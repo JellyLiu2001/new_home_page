@@ -31,6 +31,10 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
 - Images inside an article: `<a class="zoom" href="../assets/img/writing/x.jpg"><img src="../assets/img/writing/x.jpg" alt=""></a>`
   (click opens the lightbox).
 - Projects: each write-up is a `<details class="proj">` in `projects.html`; screenshots go in its `.proj-shots`.
+  Personal projects live in the "Life projects / 生活项目" section (`#life-projects`) at the bottom of `projects.html`.
+- Home page extras (`index.html`): the typing line reads its phrases from `data-words="a|b|c"`; the
+  "By the numbers" figures animate up to `data-to` (add `data-dec="1"` for one decimal); the
+  "From my writing" bento cards (`.b-card`) are hand-picked quotes from the posts, so update them when a post changes.
 - Gallery: add `<a href="assets/img/x.jpg"><img src="assets/img/x.jpg" loading="lazy" alt=""></a>` inside `.gallery`.
 
 ## Not migrated

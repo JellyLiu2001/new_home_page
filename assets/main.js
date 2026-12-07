@@ -25,19 +25,95 @@
 
   // ---- Nav border on scroll ----
   var nav = document.querySelector('.nav');
-  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 8); }
+  var bar = document.createElement('span');
+  bar.className = 'scroll-progress'; bar.setAttribute('aria-hidden', 'true');
+  nav.appendChild(bar);
+  function onScroll() {
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.setProperty('--p', max > 0 ? Math.min(1, window.scrollY / max) : 0);
+  }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
   // ---- Reveal on scroll ----
   if ('IntersectionObserver' in window && !params.has('static')) {
-    var targets = document.querySelectorAll('.section-head, .about-grid, .research-grid, .timeline li, .card, .post, .proj, .tile');
+    var targets = document.querySelectorAll('.section-head, .about-grid, .research-grid, .timeline li, .card, .post, .proj, .tile, .b-card, .stat');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     targets.forEach(function (t) { t.classList.add('reveal'); io.observe(t); });
+  } else {
+    root.classList.add('no-io');
+  }
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // ---- Home: typing rotator ----
+  document.querySelectorAll('.rotator[data-words]').forEach(function (el) {
+    var words = el.getAttribute('data-words').split('|');
+    if (reduce || words.length < 2) return;
+    var w = 0, i = words[0].length, deleting = true;
+    function tick() {
+      var word = words[w];
+      if (deleting) {
+        i--; el.textContent = word.slice(0, i);
+        if (i <= 0) { deleting = false; w = (w + 1) % words.length; }
+        setTimeout(tick, 32);
+      } else {
+        word = words[w]; i++; el.textContent = word.slice(0, i);
+        if (i >= word.length) { deleting = true; setTimeout(tick, 2400); }
+        else setTimeout(tick, 60);
+      }
+    }
+    setTimeout(tick, 2600);
+  });
+
+  // ---- Home: count-up numbers ----
+  var counters = document.querySelectorAll('.count[data-to]');
+  if (counters.length && 'IntersectionObserver' in window && !reduce) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        cio.unobserve(e.target);
+        var el = e.target, to = parseFloat(el.dataset.to), dec = parseInt(el.dataset.dec || '0', 10), t0 = null;
+        function step(ts) {
+          if (!t0) t0 = ts;
+          var k = Math.min(1, (ts - t0) / 1400), v = to * (1 - Math.pow(1 - k, 3));
+          el.textContent = v.toFixed(dec);
+          if (k < 1) requestAnimationFrame(step);
+        }
+        el.textContent = (0).toFixed(dec);
+        requestAnimationFrame(step);
+      });
+    }, { threshold: .6 });
+    counters.forEach(function (c) { cio.observe(c); });
+  }
+
+  // ---- Home: hero spotlight follows the pointer ----
+  var heroWrap = document.querySelector('.hero-wrap');
+  if (heroWrap && finePointer && !reduce) {
+    heroWrap.addEventListener('pointermove', function (e) {
+      var r = heroWrap.getBoundingClientRect();
+      heroWrap.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      heroWrap.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  }
+
+  // ---- 3D tilt + glare on cards ----
+  if (finePointer && !reduce) {
+    document.querySelectorAll('.tile, .b-card').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.transform = 'perspective(900px) rotateX(' + ((.5 - y) * 6).toFixed(2) + 'deg) rotateY(' + ((x - .5) * 8).toFixed(2) + 'deg) translateY(-4px)';
+        el.style.setProperty('--gx', (x * 100) + '%');
+        el.style.setProperty('--gy', (y * 100) + '%');
+      });
+      el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+    });
   }
 
   // ---- In-page links to a collapsed project open it ----
