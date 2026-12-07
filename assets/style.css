@@ -1152,3 +1152,54 @@ html[data-lang="zh"] .sup .q-orig { font-size: .82em; color: var(--ink-2); font-
   .gate-go { width: 46px; height: 46px; right: 22px; bottom: 22px; }
   .gate-sub { padding-right: 56px; font-size: 15px; }
 }
+
+/* =========================================================
+   LIFE — Vice City sunset palette (pink · orange · purple · teal)
+   ========================================================= */
+body[data-site="life"] {
+  --paper: #130a20; --paper-2: #24123a; --card: #1b0f2c;
+  --ink: #fdf0f7; --ink-2: #d4bfd6; --muted: #9d86ad;
+  --line: #34204d; --line-2: #553a75;
+  --accent: #ff2e88; --dark: #0b0614;
+  --vc-pink: #ff2e88; --vc-orange: #ff8a3d; --vc-gold: #ffc46b; --vc-purple: #7b2ff7; --vc-teal: #2de2e6;
+}
+body[data-site="life"] ::selection { background: #ff2e8866; }
+[data-site="life"] .hero-wrap { background: linear-gradient(180deg, #170a2b 0%, #2a0f3d 55%, #4a1440 100%); }
+[data-site="life"] .hero-wrap::before { background: radial-gradient(600px circle at var(--mx) var(--my), #ff2e8826, transparent 60%); }
+[data-site="life"] .hero-wrap::after { background-image: linear-gradient(#ff2e8812 1px, transparent 1px), linear-gradient(90deg, #2de2e612 1px, transparent 1px); }
+[data-site="life"] .aurora { opacity: .85; }
+[data-site="life"] .aurora i:nth-child(1) { background: #ff2e88; }
+[data-site="life"] .aurora i:nth-child(2) { background: #7b2ff7; }
+[data-site="life"] .aurora i:nth-child(3) { background: #ff8a3d; opacity: .8; }
+[data-site="life"] .page-home .hero h1 em,
+[data-site="life"].page-home .hero h1 em { background-image: linear-gradient(100deg, #ff2e88, #ff8a3d 30%, #ffc46b 50%, #2de2e6 70%, #ff2e88 95%); }
+[data-site="life"] .rotator { color: var(--vc-gold); border-color: var(--vc-gold); }
+[data-site="life"] .hero .socials a:hover { color: var(--vc-teal); border-color: var(--vc-teal); }
+[data-site="life"] .hero-photo img { box-shadow: 0 40px 120px -40px #ff2e88aa; }
+[data-site="life"] .badge-ring { background: #1b0a2ce6; box-shadow: 0 0 0 1px #ff2e8855, 0 0 30px -6px #ff2e88; }
+[data-site="life"] .btn.primary:hover { box-shadow: 0 10px 40px -10px #ff2e88; }
+[data-site="life"] .marquee { background: linear-gradient(90deg, #ff2e88, #ff8a3d 50%, #7b2ff7); }
+[data-site="life"] .stat b small, [data-site="life"] .stat a { color: var(--vc-pink); }
+[data-site="life"] .stat:nth-child(2) b small, [data-site="life"] .stat:nth-child(2) a { color: var(--vc-orange); }
+[data-site="life"] .stat:nth-child(3) b small, [data-site="life"] .stat:nth-child(3) a { color: var(--vc-gold); }
+[data-site="life"] .stat:nth-child(4) b small, [data-site="life"] .stat:nth-child(4) a { color: var(--vc-teal); }
+[data-site="life"] .site-tag { color: var(--vc-teal); background: #2de2e61a; border-color: #2de2e666; }
+[data-site="life"] .nav nav a::after { background: linear-gradient(90deg, #ff2e88, #ff8a3d); }
+[data-site="life"] .footer { background: linear-gradient(180deg, #12081f, #2b0d34); border-top-color: #ff2e8833; }
+[data-site="life"] .footer .big { background: linear-gradient(90deg, #ff2e88, #ff8a3d 55%, #ffc46b); -webkit-background-clip: text; background-clip: text; color: transparent; width: max-content; max-width: 100%; }
+[data-site="life"] .footer .mail { color: var(--vc-teal); }
+[data-site="life"] .site-switch:hover { color: var(--vc-teal); border-color: var(--vc-teal); }
+[data-site="life"] .gb-field input:focus, [data-site="life"] .gb-field textarea:focus { box-shadow: 0 0 0 3px #ff2e8833; }
+[data-site="life"] .gb-item.fresh { border-color: #ff2e8888; }
+/* Pocket Jelly shell in sunset colours */
+[data-site="life"] .pj-device { background: linear-gradient(160deg, #ff5fa2 0%, #ff2e88 35%, #ff8a3d 100%); box-shadow: inset 0 2px 0 #ffffff55, inset 0 -6px 0 #00000033, 0 40px 80px -40px #ff2e88aa, 0 20px 40px -24px #000; }
+[data-site="life"] .pj-screen-wrap { background: #2a0f3d; }
+[data-site="life"] .pj-actions button { background: #fff2f8; color: #7a0f45; box-shadow: 0 4px 0 #a3125a, 0 6px 12px -4px #0007; }
+[data-site="life"] .pj-actions button:active { box-shadow: 0 1px 0 #a3125a, 0 2px 6px -2px #0007; }
+[data-site="life"] .pj-menu button:hover, [data-site="life"] .pj-menu button:focus-visible { background: #ff2e88; border-color: #ff2e88; }
+[data-site="life"] .pj-bar i { background: linear-gradient(90deg, #2de2e6, #7bf1d8); }
+[data-site="life"] .pj-phd .pj-bar i { background: linear-gradient(90deg, #7b2ff7, #ff2e88); }
+/* the life card on the entry page */
+.gate-life::before { background: linear-gradient(180deg, #ff2e8800 15%, #ff2e8833 55%, #2a0b3a 92%); }
+.gate-life .gate-kicker { color: #2de2e6; }
+.gate-life:hover .gate-go { background: #ff2e88; border-color: #ff2e88; }
