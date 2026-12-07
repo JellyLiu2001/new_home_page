@@ -1420,3 +1420,43 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
 @media (prefers-reduced-motion: reduce) {
   .pj-view-body.enter > *, .pj .pj-menu .pj-tile, .pj-badges .got .pj-art, .pj-coins.bump, .pj-coin-fx, .pj .pj-stat.low .pj-bar i { animation: none !important; }
 }
+
+/* =========================================================
+   SHOWCASE STAGE — cut-out exhibits (`.ex-photo.ex-cut`, transparent PNG/WebP)
+   museum wall + spotlight from above + round plinth with floor reflection
+   ========================================================= */
+.showcase { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 26px; }
+.ex-cut {
+  position: relative; isolation: isolate; aspect-ratio: 4 / 3.4; border-radius: 12px; overflow: hidden;
+  background:
+    radial-gradient(60% 45% at 50% 0%, #ffe9d633, transparent 70%),
+    linear-gradient(180deg, #2a1440 0%, #1b0d2b 62%, #120820 62.2%, #0b0514 100%);
+}
+/* wall panelling + spotlight cone */
+.ex-cut::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    conic-gradient(from 180deg at 50% -6%, transparent 158deg, #fff3e21f 172deg, #fff3e233 180deg, #fff3e21f 188deg, transparent 202deg),
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #ffffff08 calc(25% - 1px) 25%);
+  -webkit-mask: linear-gradient(180deg, #000 0 62%, transparent 62.2%); mask: linear-gradient(180deg, #000 0 62%, transparent 62.2%);
+  transition: opacity .4s;
+}
+/* plinth: lit top ellipse + front face */
+.ex-cut::after {
+  content: ""; position: absolute; z-index: -1; left: 10%; right: 10%; bottom: 9%; height: 16%; pointer-events: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(50% 50% at 50% 45%, #ffe9d64d, transparent 70%),
+    linear-gradient(180deg, #3a2154, #251237);
+  box-shadow: 0 6px 0 -1px #1a0b28, 0 14px 0 -2px #140820, 0 26px 40px -6px #000c, inset 0 1px 0 #ffffff26;
+}
+.ex-cut img {
+  position: absolute; left: 7%; right: 7%; bottom: 15%; width: 86%; height: 68%; aspect-ratio: auto;
+  object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(0 10px 8px #000a) drop-shadow(0 0 22px #ff2e8814);
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1), filter .6s;
+}
+.exhibit:hover .ex-cut img { transform: translateY(-6px) scale(1.03); filter: drop-shadow(0 18px 12px #000a) drop-shadow(0 0 28px #ff2e8826); }
+.ex-cut::before { opacity: .85; }
+.exhibit:hover .ex-cut::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .exhibit:hover .ex-cut img { transform: none; } }

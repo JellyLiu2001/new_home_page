@@ -53,6 +53,8 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
   inside an album's `.gallery`. A new album needs a `.g-group` plus a matching button in `.g-tabs`.
 - Showcase (陈列馆, its own page `showcase.html`): each thing is a `<figure class="exhibit">` in `.showcase` (photo link `.ex-photo`, then a
   `.plaque` with `h3`, `.ex-meta`, `.ex-note`). The "No. 01" numbers come from CSS, so order = numbering.
+  For a cut-out on the lit plinth, give the link `class="ex-photo ex-cut"` and use a transparent PNG/WebP
+  (put cut-outs in `assets/img/showcase/`, trimmed tight to the object); the link's `href` can stay the original photo for the lightbox.
 
 - After changing `assets/style.css` or `assets/main.js`, bump the `?v=N` on their links in every `.html`
   file (e.g. `sed -i 's/?v=2"/?v=3"/g' *.html writing/*.html`) so browsers don't keep the old cached copy.
