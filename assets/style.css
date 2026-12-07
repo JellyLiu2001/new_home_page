@@ -759,3 +759,32 @@ blockquote.note p:last-child { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .q-arm, .q-blur { animation: none !important; } }
 .wip { margin: 18px 0 0 !important; font-size: 13.5px; color: #a9a69e !important; display: flex; align-items: center; gap: 8px; }
 .wip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffb35c; box-shadow: 0 0 0 4px #ffb35c26; flex: none; }
+
+/* FRIENDS — what friends say (about page) */
+.friends { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.friend-q {
+  position: relative; margin: 0; padding: 30px 28px 24px; border-radius: 22px; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px;
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s;
+}
+.friend-q::before {
+  content: "“"; position: absolute; right: 18px; top: -18px; font: 400 150px/1 var(--serif);
+  color: var(--accent); opacity: .14; pointer-events: none;
+}
+.friend-q:hover { transform: translateY(-4px); border-color: var(--line-2); box-shadow: 0 30px 60px -34px #000; }
+.friend-q:nth-child(2) { background: linear-gradient(160deg, #1d1736, var(--card) 70%); }
+.friend-q:nth-child(3) { background: linear-gradient(160deg, #261c0c, var(--card) 70%); }
+.fq-key {
+  align-self: flex-start; font: 700 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; padding: 5px 12px;
+}
+.friend-q:nth-child(2) .fq-key { color: #b7a3ff; border-color: #b7a3ff66; }
+.friend-q:nth-child(3) .fq-key { color: #ffb35c; border-color: #ffb35c66; }
+.friend-q blockquote { margin: 0; font: 400 clamp(18px, 1.6vw, 21px)/1.55 var(--serif); color: var(--ink); }
+.friend-q figcaption { margin-top: auto; font-size: 13px; color: var(--muted); }
+.friend-q figcaption::before { content: "— "; }
+.friends-more { margin: 22px 0 0; font-size: 14.5px; }
+.friends-more a { color: var(--accent); text-decoration: none; }
+.friends-more a:hover { text-decoration: underline; }
+.friend-q.reveal.in { transition: opacity .7s ease, transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, border-color .3s; }
+@media (max-width: 960px) { .friends { grid-template-columns: 1fr; } }
