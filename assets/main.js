@@ -38,7 +38,7 @@
 
   // ---- Reveal on scroll ----
   if ('IntersectionObserver' in window && !params.has('static')) {
-    var targets = document.querySelectorAll('.section-head, .about-grid, .research-grid, .timeline li, .card, .post, .proj, .tile, .b-card, .stat, .press-item, .friend-q');
+    var targets = document.querySelectorAll('.section-head, .about-grid, .research-grid, .timeline li, .card, .post, .proj, .tile, .b-card, .stat, .press-item, .friend-q, .exhibit');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
@@ -127,8 +127,37 @@
   openTarget(location.hash);
   window.addEventListener('hashchange', function () { openTarget(location.hash); });
 
+  // ---- Gallery: album tabs (All / Travel / Inventions / Friends / Showcase), also via #travel etc. ----
+  var gTabs = document.querySelector('.g-tabs');
+  if (gTabs) {
+    var gGroups = Array.prototype.slice.call(document.querySelectorAll('.g-group[data-cat]'));
+    var gButtons = Array.prototype.slice.call(gTabs.querySelectorAll('button[data-cat]'));
+    var gCount = function (cat) {
+      var gs = cat === 'all' ? gGroups : gGroups.filter(function (g) { return g.dataset.cat === cat; });
+      return gs.reduce(function (n, g) { return n + g.querySelectorAll('.gallery > a, .exhibit').length; }, 0);
+    };
+    gButtons.forEach(function (b) {
+      var n = document.createElement('small'); n.textContent = gCount(b.dataset.cat); b.appendChild(n);
+      b.addEventListener('click', function () { gPick(b.dataset.cat, true); });
+    });
+    var gPick = function (cat, user) {
+      if (!gButtons.some(function (b) { return b.dataset.cat === cat; })) cat = 'all';
+      gButtons.forEach(function (b) { b.classList.toggle('on', b.dataset.cat === cat); b.setAttribute('aria-pressed', b.dataset.cat === cat); });
+      gGroups.forEach(function (g) {
+        var show = cat === 'all' || g.dataset.cat === cat;
+        if (show && user && !reduce) { g.classList.remove('g-in'); void g.offsetWidth; g.classList.add('g-in'); }
+        g.hidden = !show;
+      });
+      var on = gTabs.querySelector('.on');
+      if (on) { var tr = gTabs.getBoundingClientRect(), br = on.getBoundingClientRect(); gTabs.scrollLeft += (br.left + br.width / 2) - (tr.left + tr.width / 2); }
+      if (user && history.replaceState) history.replaceState(null, '', cat === 'all' ? location.pathname + location.search : '#' + cat);
+    };
+    gPick((location.hash || '').slice(1), false);
+    window.addEventListener('hashchange', function () { gPick(location.hash.slice(1), true); });
+  }
+
   // ---- Lightbox: photo gallery + project screenshots (arrows stay within one group) ----
-  var links = Array.prototype.slice.call(document.querySelectorAll('.gallery a, .proj-shots a, .article-body a.zoom'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.gallery a, .proj-shots a, .article-body a.zoom, .showcase a.ex-photo'));
   var box = document.querySelector('.lightbox');
   if (!box) return;
   var img = box.querySelector('img');
@@ -138,7 +167,7 @@
     img.src = group[idx].getAttribute('href');
   }
   function open(a) {
-    group = Array.prototype.slice.call(a.closest('.gallery, .proj-shots, .article-body > [lang], .article-body').querySelectorAll('.gallery > a, .proj-shots > a, a.zoom'));
+    group = Array.prototype.slice.call(a.closest('.gallery, .proj-shots, .showcase, .article-body > [lang], .article-body').querySelectorAll('.gallery > a, .proj-shots > a, a.zoom, a.ex-photo'));
     show(group.indexOf(a)); box.hidden = false; document.body.style.overflow = 'hidden';
   }
   function close() { box.hidden = true; img.src = ''; document.body.style.overflow = ''; }

@@ -318,6 +318,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
           <button class="btn small" id="pgItalic" title="斜体"><i>I</i></button>
           <button class="btn small" id="pgOpenAll" hidden>展开折叠内容</button>
           <button class="btn small" id="pgAddPhoto" hidden>＋ 往相册加照片</button>
+          <button class="btn small" id="pgAddExhibit" hidden>＋ 添加展品</button>
           <button class="btn" id="pgReset">放弃修改</button>
           <button class="btn primary" id="pgSave">保存并发布</button>
         </div>
@@ -1199,6 +1200,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       a.appendChild(b);
     });
   }
+  var HINT = '<span class="muted">点文字直接改（回车是换行）；点图片可以更换、删除或挪位置；点链接或按钮可以改地址或删掉。</span>';
   function frameDoc() { return $('#pgFrame').contentDocument; }
   function pgLang() { return $('#pgLang .on').dataset.lang; }
 
@@ -1228,8 +1230,17 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     try { doc.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
     $('#pgOpenAll').hidden = !doc.querySelector('main details');
     $('#pgAddPhoto').hidden = !doc.querySelector('main .gallery');
-    ctx('<span class="muted">点文字直接改；点图片可以更换或删除；点链接可以改地址。</span>');
+    $('#pgAddExhibit').hidden = !doc.querySelector('main .showcase');
+    ctx(HINT);
     doc.addEventListener('input', function () { pg.dirty = true; });
+    // 回车只换行（<br>），不拆开段落/卡片：直接回车会把卡片、标签复制成好几份
+    doc.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+      var sel = doc.getSelection(), n = sel && sel.anchorNode;
+      var el = n && (n.nodeType === 1 ? n : n.parentElement);
+      if (el && el.closest('li')) return;          // 列表里回车 = 新的一条
+      e.preventDefault(); doc.execCommand('insertLineBreak');
+    });
     doc.addEventListener('click', onFrameClick, true);
     doc.addEventListener('submit', function (e) { e.preventDefault(); }, true);
   }
@@ -1252,20 +1263,50 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       $('#cToggle').onclick = function () { var d = sum.parentElement; if (!d.open) d.setAttribute('data-admin-opened', ''); d.open = !d.open; this.textContent = d.open ? '收起' : '展开'; };
       return;
     }
-    ctx('<span class="muted">点文字直接改；点图片可以更换或删除；点链接可以改地址。</span>');
+    ctx(HINT);
   }
   function linkCtx(a) {
-    ctx('🔗 链接地址 <input id="cHref" spellcheck="false"> <button class="btn small" id="cOpen">打开</button> <button class="btn small danger" id="cUnlink">去掉链接</button>');
+    var isBtn = a.classList.contains('btn');
+    ctx('🔗 链接地址 <input id="cHref" spellcheck="false"> <button class="btn small" id="cOpen">打开</button> ' +
+      (isBtn ? '' : '<button class="btn small" id="cUnlink">去掉链接（保留文字）</button> ') +
+      '<button class="btn small danger" id="cRemove">删除整个' + (isBtn ? '按钮' : '链接') + '</button>');
     var inp = $('#cHref'); inp.value = a.getAttribute('href') || '';
     inp.oninput = function () { a.setAttribute('href', inp.value.trim()); pg.dirty = true; };
     $('#cOpen').onclick = function () { window.open(a.href, '_blank', 'noopener'); };
-    $('#cUnlink').onclick = function () {
+    if ($('#cUnlink')) $('#cUnlink').onclick = function () {
       a.replaceWith.apply(a, Array.prototype.slice.call(a.childNodes)); pg.dirty = true; ctx('<span class="muted">已去掉链接。</span>');
+    };
+    $('#cRemove').onclick = function () {
+      if (!confirm('删除这个' + (isBtn ? '按钮' : '链接') + '（连同上面的文字）？')) return;
+      var prev = a.previousSibling;
+      if (prev && prev.nodeType === 3 && !prev.textContent.trim()) prev.remove();
+      a.remove(); pg.dirty = true; ctx('<span class="muted">已删除。</span>');
     };
   }
   function imageCtx(img) {
-    ctx('<img alt=""> 图片 <button class="btn small" id="cReplace">更换图片</button> <button class="btn small danger" id="cDel">删除图片</button>' +
+    var doc = frameDoc(), link = img.closest('a'), exhibit = img.closest('.exhibit');
+    var item = exhibit || (link && link.parentElement && link.parentElement.matches('.gallery') ? link : null);
+    var gals = $$('main .gallery', doc), here = item && !exhibit ? item.parentElement : null;
+    var moveTo = here && gals.length > 1 ? gals.filter(function (g) { return g !== here; }).map(function (g, i) {
+      return '<button class="btn small" data-move="' + gals.indexOf(g) + '">' + esc(albumName(g)) + '</button>';
+    }).join(' ') : '';
+    ctx('<img alt=""> ' + (exhibit ? '展品照片' : '图片') + ' <button class="btn small" id="cReplace">更换' + (exhibit ? '照片' : '图片') + '</button> ' +
+      '<button class="btn small danger" id="cDel">' + (exhibit ? '删除整个展品' : '删除图片') + '</button>' +
+      (item ? ' <button class="btn small" id="cPrev" title="往前挪">← 前移</button><button class="btn small" id="cNext" title="往后挪">后移 →</button>' : '') +
+      (moveTo ? ' <span class="muted">移到</span> ' + moveTo : '') +
       ' <span class="muted">描述</span><input id="cAlt" placeholder="给看不到图片的人的文字说明（可选）">');
+    if (item) {
+      $('#cPrev').onclick = function () { var p = item.previousElementSibling; if (p) { item.parentElement.insertBefore(item, p); pg.dirty = true; item.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+      $('#cNext').onclick = function () { var n = item.nextElementSibling; if (n) { item.parentElement.insertBefore(n, item); pg.dirty = true; item.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+    }
+    $$('[data-move]', $('#pgCtx')).forEach(function (b) {
+      b.onclick = function () {
+        var g = gals[+b.dataset.move];
+        g.insertBefore(item, g.firstElementChild); pg.dirty = true; clearSel();
+        toast('已移到「' + albumName(g) + '」最前面，记得保存');
+        ctx(HINT); item.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      };
+    });
     $('#pgCtx img').src = img.src;
     $('#cAlt').value = img.getAttribute('alt') || '';
     $('#cAlt').oninput = function () { img.setAttribute('alt', this.value); pg.dirty = true; };
@@ -1288,7 +1329,8 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       f.click();
     };
     $('#cDel').onclick = function () {
-      if (!confirm('删除这张图片？')) return;
+      if (!confirm(exhibit ? '删除这件展品（照片和文字一起）？' : '删除这张图片？')) return;
+      if (exhibit) { exhibit.remove(); pg.dirty = true; ctx('<span class="muted">已删除展品。</span>'); return; }
       var a = img.closest('a'), fig = img.closest('figure');
       var target = a && a.parentElement && a.parentElement.matches('.gallery, .proj-shots') ? a : fig && fig.querySelectorAll('img').length === 1 ? fig : a && a.querySelectorAll('img').length === 1 && a.textContent.trim() === '' ? a : img;
       target.remove(); pg.dirty = true;
@@ -1318,27 +1360,63 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   $('#pgOpenAll').onclick = function () {
     $$('main details:not([open])', frameDoc()).forEach(function (d) { d.setAttribute('data-admin-opened', ''); d.open = true; });
   };
-  $('#pgAddPhoto').onclick = function () {
-    var f = $('#pgPhotos');
+  function albumName(gal) {
+    var g = gal.closest('.g-group'), h = g && (g.querySelector('h2 [lang=zh]') || g.querySelector('h2'));
+    return h ? h.textContent.trim() : '相册';
+  }
+  function pickPhotos(multiple, done) {
+    var f = $(multiple ? '#pgPhotos' : '#pgFile');
     f.onchange = function () {
       var files = Array.prototype.slice.call(f.files); f.value = '';
-      var gal = $('main .gallery', frameDoc());
       files.reduce(function (p, file) {
         return p.then(function () {
           return processImage(file).then(function (img) {
             var id = 'p' + stamp() + Math.random().toString(36).slice(2, 6);
-            pg.imgs.set(id, img);
-            var a = frameDoc().createElement('a'); a.href = img.url;
-            a.innerHTML = '<img src="' + img.url + '" loading="lazy" alt="" data-admin-img="' + id + '">';
-            gal.insertBefore(frameDoc().createTextNode('\n  '), gal.firstChild);
-            gal.insertBefore(a, gal.firstChild.nextSibling);
-            pg.dirty = true;
+            pg.imgs.set(id, img); pg.dirty = true;
+            done(img, id);
           });
         });
-      }, Promise.resolve()).then(function () { toast('已加到相册最前面，记得保存'); gal.scrollIntoView({ behavior: 'smooth' }); })
-        .catch(function (e) { toast(e.message, true); });
+      }, Promise.resolve()).catch(function (e) { toast(e.message, true); });
     };
     f.click();
+  }
+  function addPhotosTo(gal) {
+    var added = 0;
+    pickPhotos(true, function (img, id) {
+      var d = frameDoc(), a = d.createElement('a'); a.href = img.url;
+      a.innerHTML = '<img src="' + img.url + '" alt="" loading="lazy" data-admin-img="' + id + '">';
+      gal.insertBefore(a, gal.firstElementChild);
+      gal.insertBefore(d.createTextNode('\n      '), a);
+      if (!added++) { toast('已加到「' + albumName(gal) + '」最前面，记得保存'); a.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    });
+  }
+  $('#pgAddPhoto').onclick = function () {
+    var gals = $$('main .gallery', frameDoc());
+    if (gals.length === 1) { addPhotosTo(gals[0]); return; }
+    ctx('<span>照片加到哪个分类？</span> ' + gals.map(function (g, i) {
+      return '<button class="btn small primary" data-gal="' + i + '">' + esc(albumName(g)) + '</button>';
+    }).join(' '));
+    $$('[data-gal]', $('#pgCtx')).forEach(function (b) { b.onclick = function () { ctx(HINT); addPhotosTo(gals[+b.dataset.gal]); }; });
+  };
+  var EXHIBIT_PH = { en: ['Name', 'Category · year', 'One line about it.'], zh: ['名字', '类别 · 年份', '写一句关于它的话。'] };
+  $('#pgAddExhibit').onclick = function () {
+    pickPhotos(false, function (img, id) {
+      var d = frameDoc(), box = $('main .showcase', d);
+      var fig = d.createElement('figure'); fig.className = 'exhibit';
+      fig.innerHTML = '\n        <a class="ex-photo" href="' + img.url + '"><img src="' + img.url + '" alt="" loading="lazy" data-admin-img="' + id + '"></a>' +
+        '\n        <figcaption class="plaque">' +
+        '\n          <h3><span lang="en">' + EXHIBIT_PH.en[0] + '</span><span lang="zh">' + EXHIBIT_PH.zh[0] + '</span></h3>' +
+        '\n          <p class="ex-meta"><span lang="en">' + EXHIBIT_PH.en[1] + '</span><span lang="zh">' + EXHIBIT_PH.zh[1] + '</span></p>' +
+        '\n          <p class="ex-note"><span lang="en">' + EXHIBIT_PH.en[2] + '</span><span lang="zh">' + EXHIBIT_PH.zh[2] + '</span></p>' +
+        '\n        </figcaption>\n      ';
+      box.appendChild(d.createTextNode('  ')); box.appendChild(fig); box.appendChild(d.createTextNode('\n    '));
+      fig.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      // 选中名字，直接打字就能改
+      var h = fig.querySelector('h3 [lang="' + pgLang() + '"]'), r = d.createRange();
+      $('#pgFrame').focus(); $('main', d).focus();
+      r.selectNodeContents(h); var sel = d.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      ctx('<span>新展品已放在最后。直接打字改名字，再点下面的「类别 · 年份」和介绍改掉。只写中文也可以，英文模式会显示同样的文字。</span>');
+    });
   };
   $('#pgReset').onclick = function () {
     if (pg && pg.dirty && !confirm('放弃这个页面上还没保存的修改？')) return;
@@ -1348,6 +1426,41 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     if (!confirmLeave()) return;
     pg = null; $('#pgFrame').srcdoc = ''; $('#pgEditor').hidden = true; $('#pgList').hidden = false;
   };
+  // 浏览器插件（比如自定义鼠标指针、语法检查）会往可编辑区域里塞 class、style 和自己的标签；
+  // 保存前去掉：只保留原页面里本来就有的 class / style / 属性 / 自定义标签，以及后台自己用的。
+  var OWN_CLASSES = ['exhibit', 'ex-photo', 'plaque', 'ex-meta', 'ex-note', 'zoom'];
+  var STD_ATTRS = ['href', 'src', 'alt', 'loading', 'class', 'lang', 'width', 'height', 'title', 'target', 'rel', 'id', 'style',
+    'open', 'hidden', 'controls', 'autoplay', 'muted', 'loop', 'playsinline', 'disabled', 'checked'];
+  function sanitizeMain(root, original) {
+    var classes = {}, styles = {}, attrs = {}, tags = {};
+    original.replace(/\sclass="([^"]*)"/g, function (m, v) { v.split(/\s+/).forEach(function (c) { classes[c] = 1; }); return m; });
+    original.replace(/\sstyle="([^"]*)"/g, function (m, v) { styles[v] = 1; return m; });
+    original.replace(/\s([a-zA-Z_:][-a-zA-Z0-9_:.]*)=/g, function (m, n) { attrs[n.toLowerCase()] = 1; return m; });
+    original.replace(/<([a-z][a-z0-9]*-[a-z0-9-]*)/gi, function (m, t) { tags[t.toLowerCase()] = 1; return m; });
+    OWN_CLASSES.forEach(function (c) { classes[c] = 1; });
+    STD_ATTRS.forEach(function (a) { attrs[a] = 1; });
+    var all = [root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+    all.forEach(function (el) {
+      if (!el.parentNode && el !== root) return;
+      var tag = el.tagName.toLowerCase();
+      if (tag.indexOf('-') > 0 && !tags[tag]) { el.remove(); return; }
+      if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;   // SVG 原样保留
+      Array.prototype.slice.call(el.attributes).forEach(function (at) { if (!attrs[at.name.toLowerCase()]) el.removeAttribute(at.name); });
+      if (el.hasAttribute('class')) {
+        var keep = el.getAttribute('class').split(/\s+/).filter(function (c) { return c && classes[c]; });
+        if (keep.length) el.setAttribute('class', keep.join(' ')); else el.removeAttribute('class');
+      }
+      var hadStyle = false;
+      if (el.hasAttribute('style')) {
+        var st = el.getAttribute('style');
+        if (!styles[st]) { el.removeAttribute('style'); hadStyle = true; }
+      }
+      // 编辑器自己生成的 <span style="…">（没有别的属性）：拆掉外壳，留下文字
+      if (hadStyle && (tag === 'span' || tag === 'font') && !el.attributes.length && el !== root) {
+        el.replaceWith.apply(el, Array.prototype.slice.call(el.childNodes));
+      }
+    });
+  }
   $('#pgSave').onclick = function () {
     if (!pg) return;
     var btn = this, doc = frameDoc();
@@ -1360,6 +1473,17 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     $$('[data-admin-opened]', main).forEach(function (n) { n.removeAttribute('data-admin-opened'); n.removeAttribute('open'); });
     $$('[contenteditable]', main).forEach(function (n) { n.removeAttribute('contenteditable'); });
     $$('[style]', main).forEach(function (n) { if (!n.getAttribute('style').trim()) n.removeAttribute('style'); });
+    // 展品：没改的占位文字，用另一种语言的文字代替
+    $$('.exhibit', main).forEach(function (ex) {
+      [['h3', 0], ['.ex-meta', 1], ['.ex-note', 2]].forEach(function (f) {
+        var el = ex.querySelector(f[0]); if (!el) return;
+        var en = el.querySelector('[lang=en]'), zh = el.querySelector('[lang=zh]'); if (!en || !zh) return;
+        var enPh = en.textContent.trim() === EXHIBIT_PH.en[f[1]], zhPh = zh.textContent.trim() === EXHIBIT_PH.zh[f[1]];
+        if (enPh && !zhPh) en.innerHTML = zh.innerHTML;
+        else if (zhPh && !enPh) zh.innerHTML = en.innerHTML;
+        else if (enPh && zhPh && f[1] > 0) { var ws = el.previousSibling; if (ws && ws.nodeType === 3 && !ws.textContent.trim()) ws.remove(); el.remove(); }   // 类别、介绍都没写：不显示
+      });
+    });
     // 数字动画：以显示的数字为准
     $$('.count[data-to]', main).forEach(function (c) {
       var v = c.textContent.trim().replace(/,/g, ''); if (/^\d+(\.\d+)?$/.test(v)) c.setAttribute('data-to', v);
@@ -1382,6 +1506,14 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       uploads.push({ path: path, blob: p.blob, img: p });
       var a = img.closest('a'); if (a && a.getAttribute('href') === img.getAttribute('src')) a.setAttribute('href', prefix + path);
       img.setAttribute('src', prefix + path);
+    });
+    sanitizeMain(main, pg.original);
+    // 相册、陈列馆：挪动/新增后重新排好缩进，一项一行
+    $$('.gallery, .showcase', main).forEach(function (box) {
+      var pre = box.previousSibling, ind = pre && pre.nodeType === 3 ? (pre.textContent.match(/[ \t]*$/) || [''])[0] : '    ';
+      Array.prototype.slice.call(box.childNodes).forEach(function (n) { if (n.nodeType === 3 && !n.textContent.trim()) n.remove(); });
+      Array.prototype.slice.call(box.children).forEach(function (c) { box.insertBefore(box.ownerDocument.createTextNode('\n' + ind + '  '), c); });
+      box.appendChild(box.ownerDocument.createTextNode('\n' + ind));
     });
     var orig = pg.original;
     var a = orig.search(/<main[\s>]/), b = orig.indexOf('</main>');

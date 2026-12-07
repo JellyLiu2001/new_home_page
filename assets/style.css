@@ -204,6 +204,55 @@ html[data-lang="zh"] [lang="en"] { display: none !important; }
 .gallery img { width: 100%; transition: transform .5s, filter .3s; }
 .gallery a:hover img { transform: scale(1.04); }
 
+/* Gallery albums: tabs + one group per category */
+.g-tabs { display: flex; gap: 8px; margin: -14px 0 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.g-tabs::-webkit-scrollbar { display: none; }
+.g-tabs button {
+  flex: none; font: 500 15px var(--sans); color: var(--ink-2); background: none; cursor: pointer;
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 16px; transition: color .2s, background .2s, border-color .2s;
+}
+.g-tabs button small { font-size: 12px; color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+.g-tabs button:hover { color: var(--ink); border-color: var(--ink-2); }
+.g-tabs button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.g-tabs button.on small { color: color-mix(in srgb, var(--paper) 60%, transparent); }
+.g-group { margin-top: 54px; }
+.g-group[hidden] { display: none; }
+.g-group.g-in { animation: g-in .45s cubic-bezier(.2, .7, .2, 1); }
+@keyframes g-in { from { opacity: 0; transform: translateY(14px); } }
+.g-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 18px; }
+.g-title h2 { font: 400 30px/1.15 var(--serif); margin: 0; }
+.g-title p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.g-title p a { color: var(--accent); }
+
+/* Showcase: one lit plinth per thing, numbered automatically */
+.showcase { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; counter-reset: ex; }
+.exhibit {
+  margin: 0; counter-increment: ex; display: flex; flex-direction: column; border-radius: 18px; padding: 14px;
+  border: 1px solid var(--line); transition: transform .35s cubic-bezier(.2, .7, .2, 1), border-color .3s, box-shadow .35s;
+  background: radial-gradient(120% 70% at 50% -10%, #ffffff17, transparent 60%), var(--card);
+}
+.exhibit:hover { transform: translateY(-4px); border-color: var(--line-2); box-shadow: 0 24px 40px -28px #000; }
+.ex-photo { display: block; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: var(--dark); }
+.ex-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .6s; }
+.exhibit:hover .ex-photo img { transform: scale(1.04); }
+.plaque { padding: 16px 6px 6px; }
+.plaque::before {
+  content: "No. " counter(ex, decimal-leading-zero); display: inline-block; margin-bottom: 10px;
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 4px; padding: 5px 7px 4px;
+}
+.plaque h3 { font: 400 23px/1.2 var(--serif); margin: 0 0 6px; }
+.plaque .ex-meta { margin: 0 0 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.plaque .ex-note { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.plaque .ex-note a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+.plaque .ex-note a:hover { text-decoration: underline; }
+.showcase::after {
+  content: "More on the way…"; display: grid; place-items: center; min-height: 200px; border-radius: 18px;
+  border: 1px dashed var(--line-2); color: var(--muted); font: italic 16px var(--serif);
+}
+html[data-lang="zh"] .showcase::after { content: "更多展品，陆续上架…"; font-style: normal; font-family: var(--sans); font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .g-group.g-in { animation: none; } .exhibit, .exhibit:hover { transform: none; } }
+
 /* POSTS */
 .posts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 20px; }
 .post { text-decoration: none; display: block; }
@@ -919,3 +968,6 @@ kbd { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; padding: 3px 6p
 .sh-more-body li { margin: 6px 0; }
 .sh-more-body strong { color: #fff; }
 @media (max-width: 960px) { .sh-more { margin: 0 24px 24px; } }
+.exhibit.reveal.in { transition: opacity .7s ease, transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s, border-color .3s; }
+.exhibit.reveal.in:hover { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .exhibit.reveal.in:hover { transform: none; } }
