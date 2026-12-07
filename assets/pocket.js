@@ -511,8 +511,8 @@
   cv.addEventListener('click', pat);
   cv.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pat(); } });
   root.querySelector('.pj-reset').addEventListener('click', function () {
-    if (!confirm(isZh() ? '确定要重新开始吗？口袋金哲会回到第一天。' : 'Start over? Pocket Jelly goes back to day one.')) return;
-    S = fresh(); act = null; save(); render(); say('Hi! I\'m Pocket Jelly 👋', '你好！我是口袋金哲 👋');
+    if (!confirm(isZh() ? '确定要重新开始吗？口袋金桔会回到第一天。' : 'Start over? Pocket Jelly goes back to day one.')) return;
+    S = fresh(); act = null; save(); render(); say('Hi! I\'m Pocket Jelly 👋', '你好！我是口袋金桔 👋');
   });
 
   /* ------------------------------------------------------------------ clock */
@@ -534,7 +534,7 @@
   window.addEventListener('pagehide', save);
 
   render(); save();
-  if (firstVisit) say("Hi! I'm Pocket Jelly 👋", '你好！我是口袋金哲 👋', 3500);
+  if (firstVisit) say("Hi! I'm Pocket Jelly 👋", '你好！我是口袋金桔 👋', 3500);
   else if (S.asleep) say(ASLEEP[0], ASLEEP[1]);
   else if (away > HOUR) say("You're back! Missed you", '你回来啦！想你了', 3200);
   requestAnimationFrame(loop);

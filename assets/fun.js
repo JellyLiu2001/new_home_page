@@ -49,7 +49,7 @@
     { k: 'page', en: 'Projects', zh: '项目', p: 'projects.html', kw: 'work portfolio 作品' },
     { k: 'page', en: 'Gallery', zh: '相册', p: 'gallery.html', kw: 'photos photography 照片 摄影', s: 'life' },
     { k: 'page', en: 'Writing', zh: '文章', p: 'writing.html', kw: 'blog posts 博客', s: 'life' },
-    { k: 'page', en: 'Games: Pocket Jelly', zh: '游戏：口袋金哲', p: 'games.html', kw: 'game games pocket jelly virtual pet tamagotchi 游戏 口袋金哲 电子宠物', id: 'games', s: 'life' },
+    { k: 'page', en: 'Games: Pocket Jelly', zh: '游戏：口袋金桔', p: 'games.html', kw: 'game games pocket jelly virtual pet tamagotchi 游戏 口袋金桔 电子宠物', id: 'games', s: 'life' },
     // sections
     { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about.html#press', kw: 'news media article 新闻 报道' },
     { k: 'section', en: 'What my supervisors say', zh: '导师评语', p: 'about.html#supervisors', kw: 'supervisor phd review feedback 导师 评语 评价' },
@@ -306,7 +306,7 @@
         ['ls [dir]', 'list pages / projects / writing', '列出 pages / projects / writing'],
         ['cat <file>', Object.keys(FILES).join(', '), Object.keys(FILES).join('、')],
         ['open <name>', 'go to a page, project or post', '打开页面、项目或文章'],
-        SITE === 'pro' ? ['projects', 'list everything I have built', '列出做过的项目'] : ['game', 'play Pocket Jelly', '玩口袋金哲'],
+        SITE === 'pro' ? ['projects', 'list everything I have built', '列出做过的项目'] : ['game', 'play Pocket Jelly', '玩口袋金桔'],
         ['research', 'what I am working on', '我在研究什么'],
         ['search <q>', 'open ⌘K search', '打开 ⌘K 搜索'], SITE === 'life' ? ['drive', 'take the Jazz for a spin', '开着 Jazz 兜一圈'] : ['drone', 'launch a drone', '放飞一架无人机'],
         ['date', 'time in Bristol', '布里斯托现在几点'], ['lang [en|zh]', 'switch language', '切换语言'],
@@ -325,7 +325,7 @@
         ['Host', t('University of Bristol', '布里斯托大学')],
         ['Uptime', t(days.toLocaleString('en') + ' days', days + ' 天')],
         ['Shell', SITE === 'life' ? 'ENTJ' : 'python3'],
-        ['Packages', SITE === 'life' ? t('30+ gadgets, 1 Pocket Jelly', '30 多件设备，1 只口袋金哲') : t('16 projects, 3 TA modules', '16 个项目，3 门助教课')],
+        ['Packages', SITE === 'life' ? t('30+ gadgets, 1 Pocket Jelly', '30 多件设备，1 只口袋金桔') : t('16 projects, 3 TA modules', '16 个项目，3 门助教课')],
         ['Locale', '中文 / English']
       ];
       logo.forEach(function (l, i) {
