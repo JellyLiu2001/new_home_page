@@ -10,7 +10,7 @@
 <meta property="og:description" content="Jinzhe (Jelly) Liu — PhD student in aerial robotics and morphological computation at the University of Bristol.">
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2314161a'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f6f4ef' font-family='Georgia,serif' font-style='italic'>J</text></svg>">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 </head>
 <body class="page-projects">
 
@@ -660,8 +660,71 @@
           <li><span class="ic">🚦</span><span lang="en">Commute light: green / yellow / red from live traffic</span><span lang="zh">通勤灯：按实时路况亮绿 / 黄 / 红</span></li>
           <li><span class="ic">⚡</span><span lang="en">Energy cost, grid carbon &amp; per-device power</span><span lang="zh">电费、电网碳强度与单个设备功率</span></li>
         </ul>
-        <span class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px"><span>ESPHome</span><span>Home Assistant</span><span>ESP32</span><span>C++</span><span>mmWave radar</span></span>
+        <span class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px"><span>ESPHome</span><span>Home Assistant</span><span>ESP32</span><span>ESP32-C6</span><span>C++</span><span>mmWave radar</span><span>WS2812</span></span>
       </div>
+      <details class="sh-more">
+        <summary><span lang="en">Read the full write-up</span><span lang="zh">展开看详细介绍</span></summary>
+        <div class="sh-more-body">
+          <div lang="en">
+            <h4>Why</h4>
+            <p>More and more of my home ended up in Home Assistant, yet turning off a light or checking the next bus still meant: find phone, unlock, open app. So each room got its own small screen: glance at it, tap it, or ideally do nothing at all and let it react on its own. Honestly, the whole project exists so I can be lazier.</p>
+
+            <h4>Three boards</h4>
+            <ul>
+              <li><strong>Bedroom "sleep board"</strong>: an ESP32-2432S028R (the "Cheap Yellow Display", 2.8" ILI9341 touchscreen). The home screen has six apps: weather &amp; live power use; lights as a 2×3 grid of cards (tap the right side to toggle, the left side to open brightness / colour temperature / colour); heating with CO₂, temperature &amp; humidity; fuel price &amp; exchange rate; electricity cost &amp; grid carbon intensity; scenes and other switches. The onboard speaker plays an hourly chime, the doorbell and reminders, with a quiet-hours window and volume on a log curve. The RGB status LED blinks red fast when the alarm goes off, stays red while armed, pulses blue for unread notifications and orange if Home Assistant is unreachable.</li>
+              <li><strong>Living-room "travel board"</strong>: the same CYD. Swipe to the second page for next trains, next buses and a plane radar whose sweep shows the flights overhead (the screen's compass heading is set in Home Assistant, so it still points the right way if I move it). An HLK-LD2410C mmWave radar wakes the screen when someone walks up and lets it fall back to a screensaver when the room is empty.</li>
+              <li><strong>Desk panel</strong>: a Waveshare ESP32-C6-LCD-1.3 (240×240) plus an 8×32 WS2812 LED matrix (256 LEDs). The little screen rotates every 5 s through clock &amp; weather, a pixel desk-pet cat whose mood comes from Home Assistant, and live Waze drive times for five routes I use a lot. The onboard RGB LED turns green / yellow / red depending on how much worse than usual the traffic is right now. The matrix alternates weather and indoor/outdoor temperature, has a dozen effects (fireworks, matrix rain, aurora, snake…), and Home Assistant can push scrolling text to it. One BOOT button does everything: click = next page, double-click = study mode, long-press = every light in the house off.</li>
+            </ul>
+
+            <h4>How it works</h4>
+            <ul>
+              <li>Everything is ESPHome YAML plus C++ lambdas, about 8,000 lines in total. No ready-made UI library: every screen is drawn by hand and the touch areas are laid out by hand.</li>
+              <li>The boards only draw and handle touch; Home Assistant does the thinking. The 4-day forecast, weather details and the tide curve are computed in Home Assistant every 15 minutes and sent over as one compact string.</li>
+              <li>The energy page shows live power for single appliances like the water heater and the heating, without a smart plug on each: Home Assistant recognises them from the jumps in the whole-house meter reading.</li>
+              <li>The screens can show Chinese. To save flash, the font only carries the ~3,700 most common characters (GB2312 level 1).</li>
+              <li>Volume, screensaver timeout, status-LED mode and so on all show up as entities in Home Assistant, so automations can use them, and Home Assistant can pop a message up on any screen.</li>
+            </ul>
+
+            <h4>Things that bit me</h4>
+            <ul>
+              <li>ESPHome could not load fonts when the project folder had Chinese characters in its path, so it has to be built from an ASCII-only path.</li>
+              <li>The radar got no data at first: on the CYD, GPIO3 is wired to the onboard CH340 USB-serial chip. I moved RX to GPIO22 and borrowed GPIO1 for TX, which meant switching off serial logging and reading logs over Wi-Fi instead.</li>
+              <li>Pressing heating − / + used to lag and lose presses while waiting for Home Assistant to confirm. Now the board keeps its own target and updates instantly, so repeated taps add up correctly.</li>
+              <li>Long-press is ignored for 1.5 s after an app opens, so a finger still resting on the icon does not trigger anything.</li>
+              <li>I also wrote UART test firmware for a 4.3" Waveshare e-paper display, only to find that the panel itself was faulty.</li>
+            </ul>
+          </div>
+          <div lang="zh">
+            <h4>为什么做</h4>
+            <p>家里接进 Home Assistant 的东西越来越多，可想关个灯、看看下一班公交，还是得掏手机、解锁、找 App。于是我给每个房间放了一块小屏：抬头就能看，伸手就能点，最好连点都不用点，它自己就会反应。说到底，做这一套就是为了更懒。</p>
+
+            <h4>三块屏</h4>
+            <ul>
+              <li><strong>卧室「睡眠屏」</strong>：ESP32-2432S028R（俗称 CYD，2.8 寸 ILI9341 触摸屏）。主界面有 6 个 App：天气与实时用电；灯光（2×3 卡片，点右边直接开关，点左边进二级菜单调亮度、色温和颜色）；暖气和 CO₂、温湿度；油价与汇率；电费与电网碳强度；场景和其它开关。板载喇叭负责整点报时、门铃和提醒，音量按对数曲线调节，夜里有免打扰时段。RGB 状态灯：报警触发时红色快闪，布防时红色常亮，有未读通知时蓝色慢闪，和 HA 断开时橙色慢闪。</li>
+              <li><strong>客厅「出行屏」</strong>：同款 CYD。左右滑到第二页是下一班火车、公交和飞机雷达，扫描线上显示头顶飞过的航班；屏幕朝向在 HA 里设置，换个摆放位置方向也不会错。接了一个 HLK-LD2410C 毫米波雷达：有人走近自动亮屏，房间没人就进屏保。</li>
+              <li><strong>桌面小屏</strong>：Waveshare ESP32-C6-LCD-1.3（240×240）加一块 8×32 的 WS2812 点阵（256 颗灯）。小屏每 5 秒轮播：时钟天气、像素小猫桌宠（心情由 HA 决定）、5 条常走路线的 Waze 实时车程；板载 RGB 灯按「比平时多堵多少分钟」亮绿、黄、红。点阵轮流显示天气和室内外温度，还有烟花、代码雨、极光、贪吃蛇等十几种灯效，HA 也能往上面推滚动文字。整块板只有一个 BOOT 键：单击翻页，双击切换学习模式，长按关掉全屋的灯。</li>
+            </ul>
+
+            <h4>怎么做的</h4>
+            <ul>
+              <li>全部用 ESPHome 的 YAML 加 C++ lambda 写成，一共大约 8000 行。没有用现成的界面库，每个页面都是自己一笔一笔画的，触摸区域也是自己划的。</li>
+              <li>屏幕只管显示和交互，计算都交给 HA：4 日预报、天气详情和潮汐曲线由 HA 每 15 分钟算一次，打包成一串文本发给屏幕。</li>
+              <li>能耗页能看到热水器、暖气等单个电器的实时功率，但没有给每个电器装计量插座：是 HA 根据总电表功率的跳变把它们认出来的。</li>
+              <li>屏幕可以显示中文。为了省 flash，字体只打包了 GB2312 一级常用汉字（约 3700 个）。</li>
+              <li>音量、屏保时间、状态灯模式等都作为实体出现在 HA 里，可以直接拿来写自动化；HA 也能往任意一块屏上弹消息。</li>
+            </ul>
+
+            <h4>踩过的坑</h4>
+            <ul>
+              <li>项目路径里有中文时，ESPHome 编译时加载不了字体，只能放在纯英文路径下编译。</li>
+              <li>雷达一开始收不到数据：CYD 上的 GPIO3 被板载 CH340 串口芯片占着。最后把 RX 改到 GPIO22，TX 借用 GPIO1，代价是关掉串口日志，改用 Wi-Fi 看日志。</li>
+              <li>按暖气的 −/+ 时，原来要等 HA 回传才更新，连按会丢。现在屏幕先用自己记的目标温度，马上显示，连按几下也能正确累加。</li>
+              <li>App 刚打开的 1.5 秒内不响应长按，防止手指还按在图标上就误触。</li>
+              <li>还给一块微雪 4.3 寸墨水屏写过 UART 测试固件，折腾半天才发现是屏本身坏了。</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </article>
   </div>
 </section>

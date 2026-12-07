@@ -897,3 +897,25 @@ kbd { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; padding: 3px 6p
 .gb-empty { padding: 28px 22px; border: 1px dashed var(--line-2); border-radius: 18px; color: var(--muted); font-size: 15px; }
 @media (max-width: 860px) { .gb { grid-template-columns: 1fr; } .gb-form { position: static; } }
 @media (prefers-reduced-motion: reduce) { .d-prop, .d-led, .kp-box, .term-win, .gb-item.fresh { animation: none !important; } }
+
+/* home: life motto under "lately" */
+.motto { margin: 6px 0 0; font-size: clamp(15px, 1.3vw, 17px); color: #ffffffa6; }
+.motto b { color: #fff; font-weight: 600; background: linear-gradient(transparent 62%, #ffb35c55 0); padding: 0 2px; }
+
+/* smart-home: full write-up */
+.sh-more { grid-column: 1 / -1; border-top: 1px solid #ffffff1a; margin: 0 32px 28px; }
+.sh-more > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px;
+  padding: 18px 0 0; font-size: 15px; font-weight: 600; color: #8ff0cc;
+}
+.sh-more > summary::-webkit-details-marker { display: none; }
+.sh-more > summary::after { content: "+"; font-size: 18px; line-height: 1; transition: transform .3s; }
+.sh-more[open] > summary::after { transform: rotate(45deg); }
+.sh-more > summary:hover { color: #fff; }
+.sh-more-body { max-width: 52em; padding-top: 6px; font-size: 15.5px; color: #ffffffbf; }
+.sh-more-body h4 { font: 600 16px/1.4 var(--sans); color: #fff; margin: 22px 0 6px; }
+.sh-more-body p { margin: 0 0 12px; }
+.sh-more-body ul { margin: 4px 0 10px; padding-left: 1.2em; }
+.sh-more-body li { margin: 6px 0; }
+.sh-more-body strong { color: #fff; }
+@media (max-width: 960px) { .sh-more { margin: 0 24px 24px; } }
