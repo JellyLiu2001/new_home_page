@@ -38,7 +38,7 @@
 
   // ---- Reveal on scroll ----
   if ('IntersectionObserver' in window && !params.has('static')) {
-    var targets = document.querySelectorAll('.section-head, .about-grid, .research-grid, .timeline li, .card, .post, .proj, .tile, .b-card, .stat');
+    var targets = document.querySelectorAll('.section-head, .about-grid, .research-grid, .timeline li, .card, .post, .proj, .tile, .b-card, .stat, .press-item');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
