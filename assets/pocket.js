@@ -178,8 +178,7 @@
     pill: ['.rrww.', 'rrrwww', '.rrww.'],
     dish: ['wcwcccw', '.wwwww.', '..www..'],
     laptop: ['..dddddddd..', '..dbccbbbd..', '..dbbbcbbd..', '..dddddddd..', 'dddddddddddd', '.dddddddddd.'],
-    drone: ['pp.....pp', '.dd...dd.', '..ddddd..', '...ded...'],
-    drone2: ['.pp...pp.', '.dd...dd.', '..ddddd..', '...ded...'],
+    jazz: ['..PPPPPPPPPP......', '.PGGGGGPGGGGP.....', '.PGGGGGPGGGGGP....', 'PPPPPPPPPPPPPPPPP.', 'PPPPPPPPPPPPPPPPPh', 'PPPPPPPPPPPPPPPPPP', '..kkk.......kkk...', '..kkk.......kkk...'],
     pad: ['.ddddddd.', 'dwddddrdd', 'wwwdddrdr', 'dwdddddrd', '.dd...dd.'],
     camera: ['.dd...', 'dddddd', 'dd.ldd', 'dddddd'],
     cap: ['....kkk....', '..kkkkkkk..', 'kkkkkkkkkkk', '..kkkkkkky.', '...kkkkk.y.', '...kkkkk.y.'],
@@ -187,7 +186,7 @@
     bang: ['wwwww', 'wwrww', 'wwrww', 'wwwww', 'wwrww', 'wwwww']
   };
   var IP = { r: '#e0453a', g: '#3f9b4b', w: '#f6f5ef', b: '#6b4423', s: '#c9ccd2', c: '#d9a36b', d: '#2b2d34',
-             l: '#6ab0ff', p: '#9aa0aa', e: '#ff3b3b', k: '#1b1b20', y: '#ffd23f', z: '#e9ecff' };
+             l: '#6ab0ff', p: '#9aa0aa', e: '#ff3b3b', P: '#ff2e88', G: '#2a1640', h: '#fff6c8', k: '#1b1b20', y: '#ffd23f', z: '#e9ecff' };
 
   function hourKind() {
     var h = new Date().getHours();
@@ -271,10 +270,10 @@
     }
     if (a && a.type === 'no') x += frame % 2 ? 1 : -1;
     if (a && (a.type === 'eat')) o.mouth = frame % 3 ? 'open' : 'flat';
-    if (a && /pat|game|drone|photo|grad|spin|pill/.test(a.type)) o.mouth = 'happy';
+    if (a && /pat|game|drive|photo|grad|spin|pill/.test(a.type)) o.mouth = 'happy';
     if (a && a.type === 'pat') o.blush = true;
     if (a && a.type === 'no') o.mouth = 'sad';
-    drawJelly(x, y, o);
+    if (!(a && a.type === 'drive')) drawJelly(x, y, o); // he is inside the car while driving
 
     if (a) {
       var p = at / a.dur;
@@ -290,9 +289,10 @@
         grid(ICON.camera, IP, x + 6, y + 17);
         if (at > 900 && at < 1060) rect(0, 0, W, H, '#ffffff');
         if (at >= 1060) { rect(60, 8, 18, 20, '#f6f5ef'); rect(62, 10, 14, 12, '#9fd3f2'); rect(62, 18, 14, 4, '#6dbb5c'); rect(70, 12, 3, 3, '#ffd23f'); }
-      } else if (a.type === 'drone') {
-        var dx = 8 + (W - 28) * (0.5 + 0.5 * Math.sin(at / 520)), dy = 6 + 4 * Math.sin(at / 230);
-        grid(frame % 2 ? ICON.drone : ICON.drone2, IP, dx, dy);
+      } else if (a.type === 'drive') { // a lap of the room in the Jazz
+        var cx = Math.round(-20 + (W + 22) * p), cy = FLOOR - 8 + (frame % 2);
+        grid(ICON.jazz, IP, cx, cy);
+        rect(cx + 9, cy + 1, 2, 1, '#17171b'); px(cx + 9, cy + 2, '#f2c9a5'); px(cx + 10, cy + 2, '#141519');
       } else if (a.type === 'study') {
         rect(28, 55, 40, 3, '#8a6240'); rect(30, 58, 2, 4, '#8a6240'); rect(64, 58, 2, 4, '#8a6240');
         grid(ICON.laptop, IP, 42, 49);
@@ -393,13 +393,13 @@
       say: [['Say cheese 📷', '茄子～📷'], ['Friends > compositions', '朋友比构图重要']] },
     { id: 'game', emoji: '🎮', en: 'PS5', zh: '打 PS5', d: { mood: 25, energy: -10, hunger: -5 },
       say: [['One more round…', '再来一局……'], ['GG!', 'GG！']] },
-    { id: 'drone', emoji: '🚁', en: 'Fly a drone', zh: '飞无人机', d: { mood: 22, energy: -8, hunger: -4 },
-      say: [['Look, it flies! 🚁', '看，飞起来了！🚁'], ['Smooth landing 😎', '稳稳落地 😎']] }
+    { id: 'drive', emoji: '🚗', en: 'Drive the Jazz', zh: '开 Jazz 兜风', d: { mood: 22, energy: -8, hunger: -4 },
+      say: [['Beep beep! 🚗', '嘀嘀！🚗'], ['So easy to park 😎', '小车就是好停 😎']] }
   ];
   var STUDY = [['Reading papers 📄', '在读论文 📄'], ['Simulation crashed. Again.', '仿真又崩了。'], ['Supervisor: good progress!', '导师：进展不错！'],
                ['Debugging at 2am', '凌晨两点在 debug'], ['Writing the literature review', '在写文献综述'], ['Soldering a new board 🔧', '在焊新板子 🔧']];
-  var IDLE = [["Thinking about drones 🚁", '在想无人机 🚁'], ['Trying to be the laziest person alive 😴', '力争全世界最懒的人 😴'],
-              ['Photo walk this weekend? 📷', '周末去扫街拍照？📷'], ['Fancy a drive later? 🚗', '待会儿去兜风？🚗'],
+  var IDLE = [['Fancy a drive in the Jazz? 🚗', '开 Jazz 去兜风？🚗'], ['Trying to be the laziest person alive 😴', '力争全世界最懒的人 😴'],
+              ['Photo walk this weekend? 📷', '周末去扫街拍照？📷'], ['Did I lock the car? 🔑', '车锁了吗？🔑'],
               ['Which Walkman today? 🎧', '今天用哪台随身听？🎧'], ['Did I water the plants? 🌱', '我浇花了吗？🌱']];
   var ASLEEP = ['Zzz… (he\'s asleep)', 'Zzz……（睡着了）'];
 
@@ -416,7 +416,7 @@
   function doPlay(o) {
     if (S.sick) return refuse('Not feeling well…', '不太舒服……');
     if (S.energy < 15) return refuse('Too tired to play', '累了，玩不动');
-    start(o.id, o.id === 'drone' ? 3200 : 2600); apply(o.d);
+    start(o.id, o.id === 'drive' ? 3200 : 2600); apply(o.d);
     var line = pick(o.say); say(line[0], line[1]);
   }
   function doStudy() {

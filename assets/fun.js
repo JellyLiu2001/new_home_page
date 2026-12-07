@@ -88,7 +88,8 @@
     { k: 'writing', en: 'Life', zh: '生活', p: 'writing/life.html', kw: 'hobbies photography flowers 爱好 摄影 养花', id: 'life' },
     // actions
     { k: 'action', en: 'Open the terminal', zh: '打开终端', act: function () { openTerm(); }, kw: 'terminal shell console cli 命令行 ~' },
-    { k: 'action', en: 'Launch a drone', zh: '放飞一架无人机', act: function () { flyDrone(); }, kw: 'drone fly 无人机 彩蛋' },
+    { k: 'action', en: 'Launch a drone', zh: '放飞一架无人机', act: function () { flyDrone(); }, kw: 'drone fly 无人机 彩蛋', s: 'pro' },
+    { k: 'action', en: 'Take the Jazz for a spin', zh: '开着 Jazz 兜一圈', act: function () { flyDrone(); }, kw: 'car jazz honda fit drive 车 飞度 本田 兜风 彩蛋', s: 'life' },
     { k: 'action', en: 'Switch language', zh: '切换语言', act: function () { toggleLang(); }, kw: 'language english chinese 中文 英文 语言' },
     { k: 'action', en: 'Download my CV (PDF)', zh: '下载简历（PDF）', act: function () { window.open(u(lang() === 'zh' ? 'assets/files/jinzhe-liu-cv-zh.pdf' : 'assets/files/jinzhe-liu-cv.pdf'), '_blank'); }, kw: 'cv resume pdf 简历' },
     { k: 'action', en: 'Email me', zh: '给我发邮件', act: function () { location.href = 'mailto:jinzheliu@outlook.com'; }, kw: 'email mail contact 邮件 联系' },
@@ -307,7 +308,7 @@
         ['open <name>', 'go to a page, project or post', '打开页面、项目或文章'],
         SITE === 'pro' ? ['projects', 'list everything I have built', '列出做过的项目'] : ['game', 'play Pocket Jelly', '玩口袋金哲'],
         ['research', 'what I am working on', '我在研究什么'],
-        ['search <q>', 'open ⌘K search', '打开 ⌘K 搜索'], ['drone', 'launch a drone', '放飞一架无人机'],
+        ['search <q>', 'open ⌘K search', '打开 ⌘K 搜索'], SITE === 'life' ? ['drive', 'take the Jazz for a spin', '开着 Jazz 兜一圈'] : ['drone', 'launch a drone', '放飞一架无人机'],
         ['date', 'time in Bristol', '布里斯托现在几点'], ['lang [en|zh]', 'switch language', '切换语言'],
         ['contact', 'email & socials', '邮箱和社交账号'], SITE === 'life' ? ['guestbook', 'leave me a message', '给我留言'] : null,
         ['cv', 'download my CV', '下载简历'], ['clear', 'clear the screen', '清屏'], ['exit', 'close the terminal', '关闭终端']
@@ -383,6 +384,7 @@
     },
     search: function (a) { openPalette(a.join(' ')); },
     drone: function () { out(t('🚁 Up, up and away…', '🚁 起飞……'), 'acc'); flyDrone(); },
+    drive: function () { out(t('🚗 Beep beep, the Jazz is off…', '🚗 嘀嘀，Jazz 出发了……'), 'acc'); flyDrone(); },
     date: function () {
       var now = new Date();
       var s;
@@ -423,8 +425,8 @@
     hello: function () { out(t('Hi there 👋 Thanks for stopping by.', '你好呀 👋 谢谢来逛。')); },
     coffee: function () { out('☕ ' + t('Brewing… done. Back to work.', '正在冲……好了，继续干活。')); }
   };
-  if (SITE === 'pro') { delete cmds.guestbook; delete cmds.game; } else delete cmds.projects;
-  var ALIAS = { cd: 'open', go: 'open', hi: 'hello', '你好': 'hello', '?': 'help', man: 'help', email: 'contact', k: 'search', quit: 'exit', cls: 'clear', vi: 'vim', nano: 'vim', resume: 'cv', play: 'game', games: 'game', pet: 'game' };
+  if (SITE === 'pro') { delete cmds.guestbook; delete cmds.game; delete cmds.drive; } else { delete cmds.projects; delete cmds.drone; }
+  var ALIAS = { cd: 'open', go: 'open', hi: 'hello', '你好': 'hello', '?': 'help', man: 'help', email: 'contact', k: 'search', quit: 'exit', cls: 'clear', vi: 'vim', nano: 'vim', resume: 'cv', car: 'drive', jazz: 'drive', play: 'game', games: 'game', pet: 'game' };
 
   function exec(line) {
     var echo = el('div', 'tl cmd');
@@ -509,9 +511,29 @@
       '<circle class="d-led" cx="0" cy="-6" r="2.6"/>' +
     '</svg>';
 
+  // On the life pages the drone is swapped for my car, a little Honda Jazz (side view, facing right)
+  var CAR = SITE === 'life';
+  var CAR_SVG =
+    '<svg viewBox="-60 -40 120 70" aria-hidden="true">' +
+      '<ellipse class="c-shadow" cx="3" cy="27" rx="54" ry="4"/>' +
+      '<path class="c-body" d="M-50 14 L-50 -18 Q-50 -27 -40 -27 L10 -28 Q18 -28 24 -22 L40 -6 L50 -3 Q56 -1 56 6 L56 12 Q56 16 52 16 L-46 16 Q-50 16 -50 14 Z"/>' +
+      '<path class="c-glass" d="M-45 -22 L-45 -9 L33 -9 L20 -22 Q17 -24 11 -24 L-41 -24 Q-45 -24 -45 -22 Z"/>' +
+      '<path class="c-shine" d="M-30 -22 L-36 -11 M-24 -22 L-30 -11"/>' +
+      '<line class="c-pillar" x1="-6" y1="-25" x2="-6" y2="14"/><line class="c-pillar" x1="-30" y1="-25" x2="-30" y2="-9"/>' +
+      '<line class="c-trim" x1="-48" y1="2" x2="54" y2="2"/>' +
+      '<rect class="c-head" x="49" y="-3" width="6" height="4" rx="1.5"/><rect class="c-tail" x="-51" y="-16" width="3" height="9" rx="1"/>' +
+      [-30, 36].map(function (x) {
+        return '<g transform="translate(' + x + ' 16)"><circle class="c-tire" r="10"/><g class="c-wheel"><circle class="c-rim" r="5.5"/>' +
+          '<line x1="-5" y1="0" x2="5" y2="0"/><line x1="0" y1="-5" x2="0" y2="5"/></g></g>';
+      }).join('') +
+    '</svg>';
+  var VEHICLE_SVG = CAR ? CAR_SVG : DRONE_SVG;
+  function spinWheels(node, deg) { node.querySelectorAll('.c-wheel').forEach(function (w) { w.setAttribute('transform', 'rotate(' + deg + ')'); }); }
+
   function flyDrone() {
-    var d = el('div', 'drone drone-fly');
-    d.innerHTML = DRONE_SVG;
+    var d = el('div', CAR ? 'drone car drone-fly' : 'drone drone-fly');
+    d.innerHTML = VEHICLE_SVG;
+    if (CAR) return driveBy(d);
     document.body.appendChild(d);
     var W = window.innerWidth, H = window.innerHeight, t0 = null, dur = reduce ? 1800 : 4200;
     var y0 = H * (0.25 + Math.random() * 0.4), amp = 40 + Math.random() * 50;
@@ -528,17 +550,37 @@
     requestAnimationFrame(step);
     if (homeDrone) homeDrone.flip();
   }
+  function driveBy(d) {
+    document.body.appendChild(d);
+    var W = window.innerWidth, H = window.innerHeight, t0 = null, dur = reduce ? 1800 : 3600;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      var x = -140 + (W + 200) * e, y = H - 96 - Math.abs(Math.sin(k * 40)) * 2;
+      d.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      spinWheels(d, x * 3);
+      if (k < 1) requestAnimationFrame(step); else d.remove();
+    }
+    requestAnimationFrame(step);
+    if (homeDrone) homeDrone.flip();
+  }
 
   var homeDrone = null;
   var heroWrap = document.querySelector('.hero-wrap');
   if (heroWrap && !reduce) {
-    var hd = el('div', 'drone drone-home');
-    hd.innerHTML = DRONE_SVG;
+    var hd = el('div', CAR ? 'drone car drone-home' : 'drone drone-home');
+    hd.innerHTML = VEHICLE_SVG;
+    var face = 1, roll = 0;
     heroWrap.appendChild(hd);
     var pos = { x: 0, y: 0 }, tgt = { x: 0, y: 0 }, vx = 0, follow = false, running = false, visible = true, flipT = 0;
     function rest() {
       // park above-left of the portrait, or top-right on narrow screens
       var r = heroWrap.getBoundingClientRect(), ph = heroWrap.querySelector('.hero-photo');
+      if (CAR) { // parked on the "road" along the bottom of the hero
+        if (!ph) return { x: r.width - 90, y: r.height - 56 };
+        var pr = ph.getBoundingClientRect();
+        return { x: pr.right - r.left - 70, y: Math.min(pr.bottom - r.top + 36, r.height - 40) };
+      }
       if (ph && window.innerWidth > 960) {
         var p = ph.getBoundingClientRect();
         return { x: p.left - r.left - 10, y: p.top - r.top + 40 };
@@ -548,13 +590,20 @@
     var start = rest(); pos.x = tgt.x = start.x; pos.y = tgt.y = start.y;
     function loop(ts) {
       if (!visible) { running = false; return; }
-      if (!follow) { var rp = rest(); tgt.x = rp.x; tgt.y = rp.y + Math.sin(ts / 600) * 8; }
+      if (!follow) { var rp = rest(); tgt.x = rp.x; tgt.y = rp.y + (CAR ? 0 : Math.sin(ts / 600) * 8); }
+      if (CAR) tgt.y = rest().y; // the car stays on the road and only follows the pointer sideways
       var nx = pos.x + (tgt.x - pos.x) * 0.055, ny = pos.y + (tgt.y - pos.y) * 0.055;
       vx = vx * 0.8 + (nx - pos.x) * 0.2;
       pos.x = nx; pos.y = ny;
       var tilt = Math.max(-28, Math.min(28, vx * 2.2));
       var flip = 0;
       if (flipT) { var k = (ts - flipT) / 700; if (k >= 1) flipT = 0; else flip = (1 - Math.pow(1 - k, 3)) * 360; }
+      if (CAR) {
+        if (Math.abs(vx) > 0.4) face = vx < 0 ? -1 : 1;
+        roll += vx * 6; spinWheels(hd, roll);
+        var hop = flip ? Math.sin(flip / 360 * Math.PI) * 46 : 0; // a hop instead of a flip
+        hd.style.transform = 'translate(' + (pos.x - 60) + 'px,' + (pos.y - 35 - hop) + 'px) scaleX(' + face + ') rotate(' + (-tilt * 0.12 - hop * 0.15) + 'deg)';
+      } else
       hd.style.transform = 'translate(' + (pos.x - 32) + 'px,' + (pos.y - 32) + 'px) rotate(' + tilt + 'deg) rotateY(' + flip + 'deg)';
       requestAnimationFrame(loop);
     }
@@ -563,7 +612,7 @@
     heroWrap.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
       var r = heroWrap.getBoundingClientRect();
-      tgt.x = e.clientX - r.left - 46; tgt.y = e.clientY - r.top - 46;
+      tgt.x = e.clientX - r.left - (CAR ? 0 : 46); tgt.y = e.clientY - r.top - 46;
       follow = true; kick();
     });
     heroWrap.addEventListener('pointerleave', function () { follow = false; });
