@@ -1227,3 +1227,6 @@ body[data-site="life"] ::selection { background: #ff2e8866; }
 [data-site="life"] .badge-ring { box-shadow: 0 0 0 1px #ffffff26; }
 [data-site="life"] .btn.primary:hover { box-shadow: none; }
 [data-site="life"] .pj-device { box-shadow: inset 0 2px 0 #ffffff55, inset 0 -6px 0 #00000033, 0 20px 40px -24px #000; }
+.gate-life img { object-position: 50% 30%; }
+.gate-life::before { background: linear-gradient(180deg, #0000 40%, #2a0b3acc 75%, #2a0b3a 96%); }
+.gate-life img { filter: saturate(1) brightness(.92); }
