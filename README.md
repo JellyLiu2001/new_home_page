@@ -35,10 +35,37 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
 - Home page extras (`index.html`): the typing line reads its phrases from `data-words="a|b|c"`; the
   "By the numbers" figures animate up to `data-to` (add `data-dec="1"` for one decimal); the
   "From my writing" bento cards (`.b-card`) are hand-picked quotes from the posts, so update them when a post changes.
-- Gallery: add `<a href="assets/img/x.jpg"><img src="assets/img/x.jpg" loading="lazy" alt=""></a>` inside `.gallery`.
+- Gallery: albums are `<div class="g-group" data-cat="travel|inventions|friends|showcase">`, picked by the tabs
+  (`gallery.html#travel` opens one directly). Add `<a href="assets/img/x.jpg"><img src="assets/img/x.jpg" loading="lazy" alt=""></a>`
+  inside an album's `.gallery`. A new album needs a `.g-group` plus a matching button in `.g-tabs`.
+- Showcase (陈列馆): each thing is a `<figure class="exhibit">` in `.showcase` (photo link `.ex-photo`, then a
+  `.plaque` with `h3`, `.ex-meta`, `.ex-note`). The "No. 01" numbers come from CSS, so order = numbering.
 
 - After changing `assets/style.css` or `assets/main.js`, bump the `?v=N` on their links in every `.html`
   file (e.g. `sed -i 's/?v=2"/?v=3"/g' *.html writing/*.html`) so browsers don't keep the old cached copy.
+
+## Admin panel (`/admin.html`)
+A browser-only editor at https://jellyjinzheliu.com/admin.html. It has no server: it commits straight to this repo
+through the GitHub API, and GitHub Pages republishes the site (usually 1–2 minutes).
+
+- **Login** = a GitHub fine-grained personal access token. Create it at GitHub → Settings → Developer settings →
+  Personal access tokens → Fine-grained tokens, with *Repository access: Only select repositories → new_home_page*
+  and *Permissions → Contents: Read and write*. Nothing else is needed. The token stays in that browser only
+  (session storage, or local storage if "记住这台设备" is ticked). Revoke it on GitHub if a device is lost.
+- **📝 文章**: write, edit or delete posts. Saving writes `writing/<slug>.html` (from the `writing/mbti.html`
+  layout), the card in `writing.html`, and the search entry in `assets/fun.js`, all in one commit. Images can be
+  pasted or dragged in. Photos are resized and re-encoded as JPEG (this also strips GPS/EXIF), small PNG/GIF/WebP files are kept as-is; they go into `assets/img/writing/`.
+  Unsaved text is kept as a draft on the device.
+- **📄 页面**: click-to-edit on the real pages (home, about, research, experience, projects, gallery, writing).
+  Only the `<main>` part of a page can be changed. Header, footer and scripts are copied over untouched. Images
+  can be replaced (they go to `assets/img/uploads/`), links re-pointed or removed, the typing-line phrases edited.
+  On the gallery: add photos to an album, move a photo to another album or along its album, and add/remove
+  showcase exhibits. Enter inserts a line break (not a new block), so cards don't get split.
+  Before saving, anything a browser extension injected (unknown classes, inline styles, attributes, custom tags)
+  is stripped: only what the original page already had is kept.
+- Every save is a normal commit ("后台：…"), so any change can be undone from the GitHub history. If the file
+  changed on GitHub since it was opened, the save stops instead of overwriting.
+- `admin.html` has `noindex` and is not linked from the site.
 
 ## Not migrated
 - "项目日志" (2026-01-19) was password-protected on WordPress, so its content could not be exported.
