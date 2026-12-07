@@ -56,7 +56,6 @@ Loaded after `main.js` on every page; bump its `?v=N` when you change it.
 ```json
 "guestbook": {
   ".read": true,
-  ".indexOn": [],
   "$id": {
     ".write": "!data.exists() && newData.exists()",
     ".validate": "newData.hasChildren(['name', 'msg', 'ts'])",
