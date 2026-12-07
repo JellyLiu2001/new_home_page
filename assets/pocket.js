@@ -6,8 +6,8 @@
   if (!root) return;
 
   var cv = root.querySelector('.pj-screen');
-  var ctx = cv.getContext('2d');
   var W = 96, H = 72, FLOOR = 62;
+  var ctx = cv.getContext('2d'); cv.width = W * 2; cv.height = H * 2; ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.imageSmoothingEnabled = false;
   var bubble = root.querySelector('.pj-bubble');
   var menu = root.querySelector('.pj-menu');
   var toastEl = root.querySelector('.pj-toast');
@@ -120,18 +120,18 @@
 
   /* ------------------------------------------------------------------ the sprite */
   var BASE = [
-    '....k..k.k..k...',
-    '...kk.kkkkk.kk..',
-    '..kkkkkkkkkkkk..',
-    '..kkkkkkkkkkkk..',
-    '..kssssssssssk..',
-    '..ssssssssssss..',
-    '..ssssssssssss..',
-    '..ssssssssssss..',
+    '.....kkkkkk.....',
+    '....kkkkkkkk....',
+    '...kkkkkkkkkk...',
+    '...kkkkkkkkkk...',
+    '...kksksssskk...',
+    '...kssssssssk...',
     '..ssssssssssss..',
     '..ssssssssssss..',
     '...ssssssssss...',
+    '...ssssssssss...',
     '....ssssssss....',
+    '.....stttts.....',
     '......ssss......',
     '...jjwwsswwjj...',
     '..jjjjwwwwjjjj..',
@@ -145,9 +145,10 @@
     '...pppp..pppp...',
     '..bbbbb..bbbbb..'
   ];
-  var COMMON = { k: '#17171b', s: '#f2c9a5', u: '#2e62c2', U: '#234e9c' };
+  var COMMON = { k: '#17171b', s: '#f2c9a5', t: '#e4b796', u: '#2e62c2', U: '#234e9c' };
   var OUTFITS = [
-    { en: 'Black jacket', zh: '黑夹克', pal: { j: '#1d1f24', w: '#f3f3ef', p: '#c6a979', b: '#3a2b22' } },
+    { en: 'Black jacket', zh: '黑夹克', pal: { j: '#1d1f24', w: '#3a3e47', p: '#c6a979', b: '#3a2b22' },
+      rows: { 12: '.....jjjjjj.....', 13: '...jjwwjjwwjj...', 14: '..jjjjjwwjjjjj..', 15: '..jjjjjwwjjjjj..' } },
     { en: 'Windbreaker & beanie', zh: '冲锋衣 + 毛线帽', pal: { j: '#6a707a', w: '#25282e', p: '#c6a979', b: '#25262b' },
       rows: { 0: '................', 1: '....uuuuuuuu....', 2: '...uuuuuuuuuu...', 3: '..uuuuuuuuuuuu..', 4: '..UUUUUUUUUUUU..' } },
     { en: 'Summer tee', zh: '夏天 T 恤', pal: { j: '#f4f1e8', w: '#f4f1e8', p: '#3d5d8f', b: '#f0f0f0' },
@@ -158,58 +159,111 @@
     { en:'Maid outfit',zh:'女仆装',pal:{j:'#24242b',w:'#f5f1ea',p:'#34313b',b:'#19191f'},rows:{14:'..jjjwwwwwjjjj..',16:'.jjjwwwwwwjjjjj.',17:'.jjjwwwwwwjjjjj.',18:'.jjjwwwwwwjjjjj.'}},
     { en:'Christmas jumper',zh:'圣诞毛衣',pal:{j:'#a43e49',w:'#e8e4cf',p:'#354f43',b:'#312a26'}}
   ];
-  var SW = 18, SH = 26, OUTLINE = '#22242b';
+  var HEAD = [
+    '...........kkkkkkkkkk...........',
+    '.........kkkkkhhhhkkkkk.........',
+    '........kkkkhhhhhhhhkkkk........',
+    '.......kkkkhhhkkkhhhhkkkk.......',
+    '......kkkkkkkkkkkkkkkkkkkk......',
+    '......kkkkkkkkkkkkkkkkkkkk......',
+    '......kkkkkkkkkkkkkkkkkkkk......',
+    '......kkkkssskkssssssskkkk......',
+    '......kkksssssssssssssskkk......',
+    '......kksssssssssssssssskk......',
+    '......kssssssssssssssssssk......',
+    '......ssssssssssssssssssss......',
+    '....esssssssssssssssssssssse....',
+    '....sesssssssssssssssssssses....',
+    '....sesssssssssssssssssssses....',
+    '....sesssssssssssssssssssses....',
+    '.....ssssssssssssssssssssss.....',
+    '......ssssssssssssssssssss......',
+    '.......ssssssssssssssssss.......',
+    '.......ssssssssssssssssss.......',
+    '........ssssssssssssssss........',
+    '.........ssssssssssssss.........',
+    '..........ssttttttttss..........',
+    '............stttttts............'
+  ];
+  // the sprite is drawn at twice the screen's resolution: every canvas that shows him is scaled 2x,
+  // so the room stays chunky and his face gets the extra detail (HEAD is his head in that finer grid)
+  var SW = 18, SH = 26, OUTLINE = '#22242b', HR = 2;
+  var HPAL = { h: '#33343c', e: '#dfa585', n: '#e3b393' };
   var spriteCache = {};
+  function up(r) { return r.split('').map(function (ch) { return ch + ch; }).join(''); }
   function sprite(i) {
     if (spriteCache[i]) return spriteCache[i];
     var o = OUTFITS[i], pal = {}, k;
     for (k in COMMON) pal[k] = COMMON[k];
+    for (k in HPAL) pal[k] = HPAL[k];
     for (k in o.pal) pal[k] = o.pal[k];
-    var rows = BASE.map(function (r, n) { return (o.rows && o.rows[n]) || r; });
-    var c = document.createElement('canvas'); c.width = SW; c.height = SH;
+    var rows = [];
+    BASE.forEach(function (r, n) {
+      var ov = o.rows && o.rows[n];
+      if (n < 12 && !ov) { rows.push(HEAD[n * 2], HEAD[n * 2 + 1]); return; }
+      var u = up(ov || r); rows.push(u, u);
+    });
+    if (!(o.rows && o.rows[12])) rows[25] = rows[25].replace(/ss/g, 'nn'); // shade under the chin
+    var cw = 32, c = document.createElement('canvas'); c.width = SW * HR; c.height = SH * HR;
     var g = c.getContext('2d');
-    var filled = function (x, y) { return y >= 0 && y < rows.length && x >= 0 && x < 16 && pal[rows[y][x]]; };
+    var filled = function (x, y) { return y >= 0 && y < rows.length && x >= 0 && x < cw && pal[rows[y][x]]; };
     for (var y = -1; y <= rows.length; y++) {
-      for (var x = -1; x <= 16; x++) {
+      for (var x = -1; x <= cw; x++) {
         var col = filled(x, y);
         if (!col && (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1))) col = OUTLINE;
-        if (col) { g.fillStyle = col; g.fillRect(x + 1, y + 1, 1, 1); }
+        if (col) { g.fillStyle = col; g.fillRect(x + 2, y + 2, 1, 1); }
       }
     }
     return (spriteCache[i] = c);
   }
+  function drawSprite(g, i, x, y) { g.imageSmoothingEnabled = false; g.drawImage(sprite(i), x | 0, y | 0, SW, SH); }
+  // make a canvas show everything twice as sharp (world coordinates stay the same)
+  function hiDPI(c, w, hh) { c.width = w * HR; c.height = hh * HR; var g = c.getContext('2d'); g.setTransform(HR, 0, 0, HR, 0, 0); g.imageSmoothingEnabled = false; return g; }
 
-  // face overlays, in BASE coordinates (+1 for the outline padding)
-  function fpx(x, y, c, r, col) { px(x + 1 + c, y + 1 + r, col); }
-  // thin dark frames, clear lenses, double bridge
+  // face overlays, in the fine (HEAD) grid: c = 0..31, r = 0..47
+  function hp(x, y, c, r, col) { ctx.fillStyle = col; ctx.fillRect((x | 0) + (c + 2) / HR, (y | 0) + (r + 2) / HR, 1 / HR, 1 / HR); }
+  function hl(x, y, c0, c1, r, col) { for (var c = c0; c <= c1; c++) hp(x, y, c, r, col); }
+  function fpx(x, y, c, r, col) { hp(x, y, c * 2, r * 2, col); hp(x, y, c * 2 + 1, r * 2, col); hp(x, y, c * 2, r * 2 + 1, col); hp(x, y, c * 2 + 1, r * 2 + 1, col); }
+  // dark brows, thin gunmetal square frames with clear lenses, narrow smiling eyes, a hint of a nose
   function glasses(x, y, glint, blink) {
-    var F = '#141519', G = '#f7ead9', E = '#2a1d16';
-    for (var c = 3; c <= 12; c++) fpx(x, y, c, 5, F);
-    [6, 7].forEach(function (r) {
-      [3, 6, 9, 12].forEach(function (c) { fpx(x, y, c, r, F); });
-      [4, 5, 10, 11].forEach(function (c) { fpx(x, y, c, r, G); });
+    var F = '#5d616b', Fd = '#41444c', E = '#2a1d16', B = '#2b2420';
+    hl(x, y, 9, 13, 10, B); hl(x, y, 18, 22, 10, B); hp(x, y, 8, 11, B); hp(x, y, 23, 11, B);
+    [[8, 14], [17, 23]].forEach(function (l) {
+      hl(x, y, l[0] + 1, l[1] - 1, 12, F); hl(x, y, l[0] + 1, l[1] - 1, 17, Fd);
+      for (var r = 13; r <= 16; r++) { hp(x, y, l[0], r, F); hp(x, y, l[1], r, Fd); }
+      hl(x, y, l[0] + 1, l[1] - 1, 13, 'rgba(255,255,255,.10)');
     });
-    [4, 5, 10, 11].forEach(function (c) { fpx(x, y, c, 8, F); });
-    fpx(x, y, 7, 6, F); fpx(x, y, 8, 6, F); // second bridge
-    if (blink) { [4, 5, 10, 11].forEach(function (c) { fpx(x, y, c, 7, E); }); }
-    else { [6, 7].forEach(function (r) { fpx(x, y, 5, r, E); fpx(x, y, 10, r, E); }); }
-    if (glint) fpx(x, y, 4, 6, '#ffffff');
+    hl(x, y, 15, 16, 13, F);                     // bridge
+    hl(x, y, 6, 7, 13, F); hl(x, y, 24, 25, 13, F); // arms to the ears
+    if (blink) { hl(x, y, 10, 12, 15, E); hl(x, y, 19, 21, 15, E); }
+    else {
+      hl(x, y, 10, 12, 14, E); hl(x, y, 10, 12, 15, E); hp(x, y, 9, 15, E);
+      hl(x, y, 19, 21, 14, E); hl(x, y, 19, 21, 15, E); hp(x, y, 22, 15, E);
+      hp(x, y, 11, 14, '#f4efe6'); hp(x, y, 20, 14, '#f4efe6');
+    }
+    if (glint) { hp(x, y, 21, 13, '#ffffff'); hp(x, y, 22, 14, '#ffffff'); }
+    hp(x, y, 16, 18, '#e0ae8b'); hl(x, y, 15, 16, 19, '#d39b78'); // nose
   }
   function mouth(x, y, kind) {
-    var M = '#7a3b2e';
-    if (kind === 'happy') { fpx(x, y, 6, 10, M); fpx(x, y, 9, 10, M); fpx(x, y, 7, 11, M); fpx(x, y, 8, 11, M); }
-    else if (kind === 'sad') { fpx(x, y, 7, 10, M); fpx(x, y, 8, 10, M); fpx(x, y, 6, 11, M); fpx(x, y, 9, 11, M); }
-    else if (kind === 'open') { fpx(x, y, 7, 10, M); fpx(x, y, 8, 10, M); fpx(x, y, 7, 11, '#b4473a'); fpx(x, y, 8, 11, '#b4473a'); }
-    else { fpx(x, y, 7, 10, M); fpx(x, y, 8, 10, M); }
+    var M = '#8a4436', I = '#b4473a';
+    if (kind === 'happy') { hp(x, y, 11, 19, M); hp(x, y, 12, 20, M); hl(x, y, 13, 18, 21, M); hp(x, y, 19, 20, M); hp(x, y, 20, 19, M); }
+    else if (kind === 'sad') { hl(x, y, 13, 18, 21, M); hp(x, y, 12, 22, M); hp(x, y, 19, 22, M); }
+    else if (kind === 'open') { hl(x, y, 14, 17, 20, M); hp(x, y, 13, 21, M); hp(x, y, 18, 21, M); hl(x, y, 14, 17, 21, I); hl(x, y, 14, 17, 22, M); }
+    else { hp(x, y, 12, 20, M); hl(x, y, 13, 18, 21, M); hp(x, y, 19, 20, M); } // his usual closed-mouth smile
   }
-  function closedEyes(x, y) { [4, 5, 10, 11].forEach(function (c) { fpx(x, y, c, 7, '#3a2a22'); }); }
+  function closedEyes(x, y) {
+    var E = '#3a2a22';
+    hp(x, y, 9, 14, E); hl(x, y, 10, 12, 15, E); hp(x, y, 13, 14, E);
+    hp(x, y, 18, 14, E); hl(x, y, 19, 21, 15, E); hp(x, y, 22, 14, E);
+    hl(x, y, 9, 13, 10, '#2b2420'); hl(x, y, 18, 22, 10, '#2b2420');
+  }
 
   function drawJelly(x, y, o) {
     o = o || {};
-    ctx.drawImage(sprite(S.outfit), x | 0, y | 0);
+    drawSprite(ctx, S.outfit, x, y);
     if (S.sick) { ctx.globalAlpha = 0.3; rect(x + 4, y + 5, 10, 8, '#6fae4f'); ctx.globalAlpha = 1; fpx(x, y, 14, 6, '#7ec3ff'); fpx(x, y, 14, 7, '#7ec3ff'); }
     if (o.eyesClosed) closedEyes(x, y); else glasses(x, y, o.glint, o.blink);
-    if (o.blush) { fpx(x, y, 3, 9, '#ef9a9a'); fpx(x, y, 12, 9, '#ef9a9a'); }
+    if (o.blush) { hl(x, y, 7, 9, 19, '#ef9a9a'); hl(x, y, 22, 24, 19, '#ef9a9a'); }
     mouth(x, y, o.mouth || 'flat');
   }
 
@@ -296,7 +350,7 @@
     rect(22, 46, 12, 7, '#dfe3ee');
     var hx = 20, hy = 33;
     ctx.save(); ctx.beginPath(); ctx.rect(hx, hy, SW, 14); ctx.clip();
-    ctx.drawImage(sprite(S.outfit), hx, hy);
+    drawSprite(ctx, S.outfit, hx, hy);
     ctx.restore();
     closedEyes(hx, hy); mouth(hx, hy, 'flat');
     rect(32, 45, 45, 10, '#5468a6'); rect(32, 45, 45, 2, '#6f84c4');
@@ -659,9 +713,9 @@
   var extraSummary = null;
   var tabsEl = root.querySelector('.pj-tabs');
   var extraPanel = root.querySelector('.pj-view-body');
-  var bannerCv = root.querySelector('.pj-banner'), bctx = bannerCv.getContext('2d');
-  var currentTab = 'daily', game = null, reviewStatus = null, memEls = null;
   var BW = 160, BH = 48;
+  var bannerCv = root.querySelector('.pj-banner'), bctx = hiDPI(bannerCv, BW, BH);
+  var currentTab = 'daily', game = null, reviewStatus = null, memEls = null;
 
   function h(tag, cls, html, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function btn(parent, en, zh, fn, disabled, cls) { var b = h('button', cls || 'pj-btn', L(en, zh), parent); b.type = 'button'; b.disabled = !!disabled; b.addEventListener('click', function () { fn(); }); return b; }
@@ -692,8 +746,8 @@
   function withCtx(g, fn) { var old = ctx; ctx = g; try { fn(); } finally { ctx = old; } }
   // a little portrait of him in any outfit (used for the shop and the header)
   function avatar(i, faceOnly) {
-    var c = mk(18, faceOnly ? 15 : 26);
-    withCtx(c.getContext('2d'), function () { ctx.drawImage(sprite(i), 0, 0); glasses(0, 0, false, false); mouth(0, 0, 'happy'); });
+    var c = document.createElement('canvas'), g = hiDPI(c, 18, faceOnly ? 15 : 26);
+    withCtx(g, function () { drawSprite(ctx, i, 0, 0); glasses(0, 0, false, false); mouth(0, 0, 'happy'); });
     return c;
   }
 
@@ -739,7 +793,7 @@
       if (currentTab === 'life') { R(g, 96, 16, 34, 20, '#e9d9bf'); R(g, 92, 13, 42, 4, '#b5523b'); R(g, 98, 9, 30, 5, '#b5523b'); R(g, 108, 25, 8, 11, '#6b4a33');
         var lit = tod !== 'day'; R(g, 100, 20, 6, 5, lit ? '#ffd76a' : '#9fd3f2'); R(g, 120, 20, 6, 5, lit ? '#ffd76a' : '#9fd3f2');
         R(g, 24, 18, 3, 16, '#6b4a33'); R(g, 17 + Math.round(Math.sin(t / 700)), 10, 17, 10, '#3f8a46'); }
-      var wx = ((t / 45) % (BW + 30)) - 20; g.drawImage(sprite(S.outfit), Math.round(wx), 34 - SH + 6 + (f % 2));
+      var wx = ((t / 45) % (BW + 30)) - 20; drawSprite(g, S.outfit, Math.round(wx), 34 - SH + 6 + (f % 2));
     } else if (currentTab === 'research') {
       R(g, 0, 0, BW, BH, '#263152'); R(g, 0, 36, BW, 12, '#6b4a33'); R(g, 0, 36, BW, 2, '#8a6240');
       R(g, 14, 6, 46, 28, '#111520'); R(g, 16, 8, 42, 22, '#0d2b26');
@@ -762,8 +816,8 @@
       R(g, 0, 0, BW, BH, '#3a2350'); R(g, 0, 40, BW, 8, '#2a1840');
       for (i = 0; i < 16; i++) R(g, i * 10, 4, 10, 7, i % 2 ? '#ff2e88' : '#fff2f8'); for (i = 0; i < 16; i++) R(g, i * 10 + 2, 11, 6, 2, i % 2 ? '#ff2e88' : '#fff2f8');
       R(g, 8, 16, 92, 24, '#1f1430'); R(g, 10, 18, 88, 20, '#ffe9c4');
-      [3, 5, 7, 4].forEach(function (o, n) { if (OUTFITS[o]) g.drawImage(sprite(o), 14 + n * 21, 17); });
-      g.drawImage(sprite(S.outfit), 124, 40 - SH + 1);
+      [3, 5, 7, 4].forEach(function (o, n) { if (OUTFITS[o]) drawSprite(g, o, 14 + n * 21, 17); });
+      drawSprite(g, S.outfit, 124, 40 - SH + 1);
       for (i = 0; i < 3; i++) { var p = ((t / 900) + i / 3) % 1; g.globalAlpha = 1 - p; R(g, 112 + i * 14, 30 - p * 24, 3, 3, '#ffc46b'); g.globalAlpha = 1; }
     } else if (currentTab === 'collection') {
       R(g, 0, 0, BW, BH, '#2a1f3d'); for (i = 0; i < 2; i++) { R(g, 8, 20 + i * 20, 144, 3, '#8a6240'); }
@@ -1068,7 +1122,7 @@
     var w = { clear: ['☀️ Sunny', '☀️ 晴'], rain: ['🌧️ Rain', '🌧️ 雨'], cloud: ['☁️ Cloudy', '☁️ 阴'] }[S.weather] || ['☀️', '☀️'];
     var wh = L(w[0], w[1]) + ' · ' + S.temperature.toFixed(0) + '°';
     if (hudWeather.innerHTML !== wh) hudWeather.innerHTML = wh;
-    if (lastAv !== S.outfit) { lastAv = S.outfit; var g = avCv.getContext('2d'); g.clearRect(0, 0, 18, 15); g.drawImage(avatar(S.outfit, true), 0, 0); }
+    if (lastAv !== S.outfit) { lastAv = S.outfit; var g = avCv.getContext('2d'); if (avCv.width !== 36) { avCv.width = 36; avCv.height = 30; } g.imageSmoothingEnabled = false; g.clearRect(0, 0, 36, 30); g.drawImage(avatar(S.outfit, true), 0, 0); }
   }
   showTab('daily', true);
   weather(); processReview();
