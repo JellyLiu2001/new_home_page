@@ -27,7 +27,7 @@
              reviewAt: 0, reviewNotice: 0, owned: [0, 1, 2], furniture: [], badges: [],
              daily: { day: '', feed: 0, study: 0, play: 0, claimed: false }, giftDay: '', gameDay: '',
              autoLife: true, nextAuto: t + 20*60000, autoCount: 0, lastAuto: 0, refusals: 0,
-             project: 'morph', projects: {morph:0, ear:0, bird:0, writing:0}, journal: 'basic', reviewJournal: 'basic', lastJournal: 'basic', published: {}, failures: 0, failStreak: 0, rejectStreak: 0,
+             project: 'morph', projects: {morph:0, ear:0, swarm:0, writing:0}, journal: 'basic', reviewJournal: 'basic', lastJournal: 'basic', published: {}, failures: 0, failStreak: 0, rejectStreak: 0,
              fuel: 100, mileage: 0, carClean:100, serviceKm:0, visits: [], lastTrip:'', collections: [], stockDay:'', stock:[],
              devices:[], lamp:0, heater:false, plugOn:false, temperature:18, powerCost:0, heaterHours:0, autoLight:true,
              hamsterFood:100, hamsterWater:100, hamsterClean:100, hamsterCareDays:0, hamsterDay:'', hamsterStreak:0,
@@ -396,7 +396,7 @@
       var d = tx - jx; if (Math.abs(d) > 0.5) jx += Math.sign(d) * Math.min(Math.abs(d), dt * 0.008);
     } else if (busy()) { jx = 39; }
     var f = Math.floor(now / 125);
-    if (f !== lastFrame) { lastFrame = f; draw(now); }
+    if (f !== lastFrame) { lastFrame = f; draw(now); if (bannerCv && !document.hidden) drawBanner(now); }
     requestAnimationFrame(loop);
   }
 
@@ -430,7 +430,7 @@
   var metaEl = root.querySelector('.pj-meta'), led = root.querySelector('.pj-led'), lastMeta = '';
   var sleepBtn = root.querySelector('[data-act="sleep"]');
   function render() {
-    daily(); checkBadges();
+    daily(); checkBadges(); hud();
     if (typeof extraSummary !== 'undefined' && extraSummary) {
       var info = L('Coins: ' + S.coins, '金币：' + S.coins) + ' · ' + L('Papers: ' + S.papers, '论文：' + S.papers) + ' · ' + L('Research: ' + S.research + '/100', '研究成果：' + S.research + '/100') + ' · ' + L('Auto: '+(S.autoLife?'on':'off'),'自主：'+(S.autoLife?'开':'关'));
       if (extraSummary.innerHTML !== info) extraSummary.innerHTML = info;
@@ -564,8 +564,9 @@
     h.innerHTML = kind === 'feed' ? L('What to eat?', '吃什么？') : L('Play what?', '玩什么？');
     menu.appendChild(h);
     opts.forEach(function (o) {
-      var b = document.createElement('button'); b.type = 'button';
-      b.innerHTML = '<i aria-hidden="true">' + o.emoji + '</i>' + L(o.en, o.zh);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pj-tile';
+      var chips = o.d ? Object.keys(o.d).map(function (k) { return '<em class="' + (o.d[k] > 0 ? 'up' : 'down') + '">' + { hunger: '🍜', mood: '💛', energy: '⚡', clean: '🫧', phd: '🎓' }[k] + (o.d[k] > 0 ? '+' : '') + o.d[k] + '</em>'; }).join('') : '';
+      b.innerHTML = '<i aria-hidden="true">' + o.emoji + '</i><span>' + L(o.en, o.zh) + '</span><small>' + chips + '</small>';
       b.addEventListener('click', function () { closeMenu(); if (S.asleep || busy()) return; (kind === 'feed' ? doFeed : doPlay)(o); render(); save(); });
       menu.appendChild(b);
     });
@@ -603,17 +604,19 @@
   cv.addEventListener('click', pat);
   cv.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pat(); } });
   root.querySelector('.pj-reset').addEventListener('click', function () {
-    if (!confirm(isZh() ? '确定要重新开始吗？口袋金哲会回到第一天。' : 'Start over? Pocket Jelly goes back to day one.')) return;
-    S = fresh(); act = null; closeMenu(); extraPanel.hidden = true; currentTab = ''; game = null; lastPat = 0; save(); render(); say('Hi! I\'m Pocket Jelly 👋', '你好！我是口袋金哲 👋');
+    if (!confirm(isZh() ? '确定要重新开始吗？口袋金桔会回到第一天。' : 'Start over? Pocket Jelly goes back to day one.')) return;
+    S = fresh(); act = null; closeMenu(); game = null; memToken++; showTab('daily', true); lastPat = 0; save(); render(); say('Hi! I\'m Pocket Jelly 👋', '你好！我是口袋金桔 👋');
   });
 
   /* ------------------------------------------------------------------ pocket jelly plus */
   var PROJECTS=[
-    {id:'morph',en:'Morphing quadcopter',zh:'变形无人机',fail:['PPO crashed again.','PPO 训练又崩了。'],lines:[['Tuning passive joints.','在调被动关节参数。'],['Testing sim-to-real.','测试 sim-to-real。']]},
-    {id:'ear',en:'Single-mic acoustic ear',zh:'单麦克风声学耳朵',fail:['Microphone data missing.','麦克风数据采集失败。'],lines:[['Processing frequency responses.','在处理频响数据。'],['Testing direction estimation.','测试声源方向识别。']]},
-    {id:'bird',en:'Flapping-wing robot',zh:'仿生扑翼鸟',fail:['Wrong spring stiffness.','弹簧刚度又不合适。'],lines:[['Measuring energy savings.','在测节能效果。']]},
-    {id:'writing',en:'Paper writing',zh:'论文写作',fail:['LaTeX compilation failed.','LaTeX 又编译失败了。'],lines:[['Revising the introduction.','修改论文引言。']]}
+    {id:'morph',icon:'🚁',en:'Morphing quadrotor',zh:'可变形四旋翼',fail:['Simulation crashed again.','仿真又崩了。'],lines:[['Running simulations.','在跑仿真。'],['Testing on the real drone.','在真机上测试。']]},
+    {id:'ear',icon:'👂',en:'Obstacle-avoidance ear',zh:'避障耳朵',fail:['The data did not record.','数据没录上。'],lines:[['Collecting data.','在采集数据。'],['Running experiments.','在做实验。']]},
+    {id:'swarm',icon:'🤖',en:'Swarm robots',zh:'集群机器人',fail:['A robot wandered off.','有个机器人跑丢了。'],lines:[['Evolving new behaviours.','在进化新行为。']]},
+    {id:'writing',icon:'✍️',en:'Paper writing',zh:'论文写作',fail:['LaTeX compilation failed.','LaTeX 又编译失败了。'],lines:[['Revising the introduction.','修改论文引言。']]}
   ];
+  if (S.projects && S.projects.bird != null) { S.projects.swarm = Math.max(S.projects.swarm || 0, S.projects.bird); delete S.projects.bird; }
+  if (S.project === 'bird') S.project = 'swarm';
   var JOURNALS=[{id:'basic',en:'Practice paper',zh:'练习投稿',prob:.75,minutes:2,reward:80},{id:'icra',en:'ICRA',zh:'ICRA',prob:.60,minutes:4,reward:110},{id:'iros',en:'IROS',zh:'IROS',prob:.65,minutes:3,reward:100},{id:'ral',en:'RA-L',zh:'RA-L',prob:.50,minutes:6,reward:150},{id:'tmech',en:'T-MECH',zh:'T-MECH',prob:.40,minutes:8,reward:220}];
   var TRIPS=[{id:'bristol',en:'Bristol',zh:'布里斯托',km:12},{id:'bath',en:'Bath',zh:'巴斯',km:45},{id:'cornwall',en:'Cornwall',zh:'康沃尔',km:320},{id:'london',en:'London',zh:'伦敦',km:360},{id:'stonehenge',en:'Stonehenge',zh:'巨石阵',km:130},{id:'costco',en:'Costco',zh:'Costco',km:18},{id:'ikea',en:'IKEA',zh:'宜家',km:15}];
   var COLLECT=[['walkman','Walkman','随身听',45],['thinkpad','ThinkPad','ThinkPad 笔记本',120],['garmin','Garmin','Garmin 手表',85],['esp32','ESP32','ESP32 开发板',12],['epaper','E-paper','墨水屏',30],['nokia','Retro Nokia','复古诺基亚',35],['camera','Camera','相机',100],['ps5','PS5','PS5',140],['printer','3D printer','3D 打印机',130],['radio','Pocket radio','迷你收音机',25],['ipod','iPod','iPod',65],['minidisc','MiniDisc','MD 随身听',90]];
@@ -652,91 +655,422 @@
     {id:'rug',kind:'furniture',price:35,en:'Rug',zh:'地毯'},
     {id:'hamster',kind:'furniture',price:80,en:'Hamster home',zh:'仓鼠小窝'}
   ];
-  var style = document.createElement('style');
-  style.textContent = '#pocket-jelly .pj-extra{margin:1rem 0;padding:.85rem;border:1px solid rgba(128,128,128,.4);border-radius:12px}#pocket-jelly .pj-extra-nav,#pocket-jelly .pj-extra-choices{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}#pocket-jelly .pj-extra button{font:inherit;font-size:.85em;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.5);border-radius:7px;padding:.4rem .65rem;cursor:pointer}#pocket-jelly .pj-extra button:disabled{opacity:.5;cursor:default}#pocket-jelly .pj-extra-panel{border-top:1px solid rgba(128,128,128,.35);padding-top:.6rem}#pocket-jelly .pj-extra-panel p{margin:.35rem 0}#pocket-jelly .pj-extra [hidden]{display:none!important}#pocket-jelly .pj-menu{overflow-y:auto;max-height:100%;box-sizing:border-box}';
-  document.head.appendChild(style);
-  var extra = document.createElement('div'); extra.className='pj-extra';
-  var extraSummary=document.createElement('p'); extra.appendChild(extraSummary);
-  var nav=document.createElement('div'); nav.className='pj-extra-nav'; extra.appendChild(nav);
-  var extraPanel=document.createElement('div'); extraPanel.className='pj-extra-panel'; extraPanel.hidden=true; extra.appendChild(extraPanel);
-  var side=root.querySelector('.pj-side'); side.insertBefore(extra, root.querySelector('.pj-reset'));
-  var currentTab='', game=null, reviewStatus=null;
-  function el(tag, html, parent){var e=document.createElement(tag);e.innerHTML=html;parent.appendChild(e);return e;}
-  function btn(parent,en,zh,fn,disabled){var b=el('button',L(en,zh),parent);b.type='button';b.disabled=!!disabled;b.addEventListener('click',fn);return b;}
-  function line(en,zh){return el('p',L(en,zh),extraPanel);}
-  function refresh(){render();save();showTab(currentTab,true);}
-  function updateResearchStatus(){if(!reviewStatus)return;var n=Math.max(0,Math.ceil((S.reviewAt-Date.now())/1000));var t=S.reviewAt?L('Under review: '+n+'s','审稿中：'+n+' 秒'):S.reviewNotice===1?L('Accepted! +'+(JOURNALS.find(function(j){return j.id===S.lastJournal;})||JOURNALS[0]).reward+' coins','论文接收！+'+(JOURNALS.find(function(j){return j.id===S.lastJournal;})||JOURNALS[0]).reward+' 金币'):S.reviewNotice===2?L('Revision requested. Research restored to at least 60.','需要修改，研究成果恢复至至少60。'):L('No paper under review.','暂无审稿中的论文。');if(reviewStatus.innerHTML!==t)reviewStatus.innerHTML=t;}
-  function showTab(tab,force){
-    if(!tab)return;
-    if(!force && currentTab===tab && !extraPanel.hidden){extraPanel.hidden=true;return;}
-    currentTab=tab;extraPanel.hidden=false;extraPanel.innerHTML='';reviewStatus=null;
-    if(tab==='daily'){
-      var d=daily();line('Daily tasks: feed '+Math.min(d.feed,2)+'/2 · study '+Math.min(d.study,2)+'/2 · play '+Math.min(d.play,1)+'/1','每日任务：喂饭 '+Math.min(d.feed,2)+'/2 · 学习 '+Math.min(d.study,2)+'/2 · 玩耍 '+Math.min(d.play,1)+'/1');
-      btn(extraPanel,'Claim 25 coins','领取25金币',function(){var x=daily();if(!x.claimed&&x.feed>=2&&x.study>=2&&x.play>=1){x.claimed=true;earn(25);refresh();}},d.claimed||d.feed<2||d.study<2||d.play<1);
-      btn(extraPanel,'Daily gift +15','每日签到 +15',function(){if(S.giftDay!==dayKey()){S.giftDay=dayKey();earn(15);refresh();}},S.giftDay===dayKey());
-    } else if(tab==='research'){
-      line('Research '+S.research+'/100 · accepted '+S.papers+' · revisions '+S.rejected,'研究成果 '+S.research+'/100 · 接收 '+S.papers+' · 返修 '+S.rejected);
-      reviewStatus=line('','');updateResearchStatus();
-      line('Night study 18:00–07:00. Game-only review odds and durations.','18:00至次日07:00学习。以下审稿概率与周期仅为游戏设定。');
-      var j=JOURNALS.find(function(j){return j.id===S.journal;})||JOURNALS[0];
-      btn(extraPanel,'Submit '+j.en,'投稿 '+j.zh,function(){if(S.research>=100&&!S.reviewAt&&!S.asleep&&!S.sick){S.research=0;S.reviewAt=Date.now()+j.minutes*60000;S.reviewJournal=j.id;S.reviewNotice=0;refresh();}},S.research<100||!!S.reviewAt||S.asleep||S.sick);
-      JOURNALS.forEach(function(j){btn(extraPanel,(S.journal===j.id?'✓ ':'')+j.en+' '+j.minutes+'m / '+Math.round(j.prob*100)+'% / +'+j.reward,(S.journal===j.id?'✓ ':'')+j.zh+' '+j.minutes+'分钟 / '+Math.round(j.prob*100)+'% / +'+j.reward,function(){S.journal=j.id;refresh();},S.journal===j.id||!!S.reviewAt);});
-      PROJECTS.forEach(function(p){btn(extraPanel,(S.project===p.id?'✓ ':'')+p.en+' '+S.projects[p.id]+'%',(S.project===p.id?'✓ ':'')+p.zh+' '+S.projects[p.id]+'%',function(){S.project=p.id;S.scene='lab';refresh();},S.project===p.id);});
-      line('Experiment failures: '+S.failures+' (failed experiments still count as study)','实验失败次数：'+S.failures+'（失败仍计入学习进度）');
-    } else if(tab==='life'){
-      line('Autonomous life: '+(S.autoLife?'on':'off')+' · actions '+S.autoCount,'自主生活：'+(S.autoLife?'开启':'关闭')+' · 自主行动 '+S.autoCount);
-      btn(extraPanel,S.autoLife?'Pause autonomy':'Enable autonomy',S.autoLife?'暂停自主生活':'开启自主生活',function(){S.autoLife=!S.autoLife;S.nextAuto=Date.now()+60000;refresh();});
-      var w=weather(),we={clear:['Sunny','晴天'],rain:['Rain','下雨'],cloud:['Cloudy','阴天']}[w];line('Simulated weather: '+we[0],'模拟天气：'+we[1]);
-      [['home','Home','客厅'],['lab','Lab','实验室'],['garage','Garage','车库'],['kitchen','Kitchen','厨房']].forEach(function(p){btn(extraPanel,(S.scene===p[0]?'✓ ':'')+p[1],(S.scene===p[0]?'✓ ':'')+p[2],function(){S.scene=p[0];refresh();},S.scene===p[0]);});
-      eventOfDay();save();S.events.forEach(function(e){line(e.en+(e.reward?' +'+e.reward:''),e.zh+(e.reward?' +'+e.reward:''));});
-    } else if(tab==='car'){
-      line('Honda Jazz e:HEV · '+S.mileage+' km · fuel '+Math.round(S.fuel)+'%','本田 Jazz e:HEV · '+S.mileage+' 公里 · 油量 '+Math.round(S.fuel)+'%');
-      line('Clean '+Math.round(S.carClean)+'% · service due in '+Math.max(0,1000-S.serviceKm)+' km','车辆整洁 '+Math.round(S.carClean)+'% · 距保养 '+Math.max(0,1000-S.serviceKm)+' 公里');
-      btn(extraPanel,'Refuel 20','加满油 20金币',function(){if(S.coins>=20&&S.fuel<100){S.coins-=20;S.fuel=100;refresh();}},S.coins<20||S.fuel>=100);
-      btn(extraPanel,'Wash 5','洗车 5金币',function(){if(S.coins>=5&&S.carClean<100){S.coins-=5;S.carClean=100;refresh();}},S.coins<5||S.carClean>=100);
-      btn(extraPanel,'Service 30','保养 30金币',function(){if(S.coins>=30&&S.serviceKm){S.coins-=30;S.serviceKm=0;refresh();}},S.coins<30||!S.serviceKm);
-      line('Travel postcards '+S.visits.length+'/'+TRIPS.length,'旅行明信片 '+S.visits.length+'/'+TRIPS.length);
-      TRIPS.forEach(function(t){var visited=S.visits.includes(t.id);btn(extraPanel,(visited?'✓ ':'')+t.en+' · '+t.km+' km',(visited?'✓ ':'')+t.zh+' · '+t.km+' 公里',function(){if(!ready()||S.energy<20||S.hunger<20)return;if(!driveCar(t.km))return;S.scene='travel';S.lastTrip=t.id;if(!S.visits.includes(t.id)){S.visits.push(t.id);earn(10);}apply({mood:20,energy:-15,hunger:-10});start('drive',3200);say('Postcard from '+t.en+'!','来自'+t.zh+'的明信片！');refresh();},S.fuel<t.km*.12||S.serviceKm>=1000||S.asleep||S.sick);});
-      if(S.visits.length){var card=document.createElement('canvas');card.width=96;card.height=48;card.style.cssText='width:144px;max-width:100%;image-rendering:pixelated;display:block;margin:.5rem 0';extraPanel.appendChild(card);var g=card.getContext('2d');g.fillStyle='#a5d2e6';g.fillRect(0,0,96,48);g.fillStyle='#f7da7c';g.fillRect(72,6,7,7);g.fillStyle='#7ca770';g.fillRect(0,25,96,23);g.fillStyle=S.lastTrip==='cornwall'?'#65a6cf':'#b7846f';g.fillRect(4,20,50,14);g.fillStyle='#e8e9df';g.fillRect(53,32,25,8);g.fillRect(59,27,12,5);g.fillStyle='#222';g.fillRect(57,38,4,4);g.fillRect(72,38,4,4);var t=TRIPS.find(function(t){return t.id===S.lastTrip;});if(t)line('Latest postcard: '+t.en,'最新明信片：'+t.zh);}
-    } else if(tab==='collection'){
-      line('Collection '+S.collections.length+'/'+COLLECT.length+' · daily rotating stock','收藏 '+S.collections.length+'/'+COLLECT.length+' · 每日刷新库存');
-      stock().forEach(function(id){var c=COLLECT.find(function(c){return c[0]===id;});if(!c)return;btn(extraPanel,c[1]+' · '+c[3],c[2]+' · '+c[3]+'金币',function(){if(S.coins>=c[3]&&!S.collections.includes(id)){S.coins-=c[3];S.collections.push(id);S.mood=clamp(S.mood+8);say('Another useless but fun gadget!','又买了一个没什么用但是很好玩的东西。');refresh();}},S.coins<c[3]||S.collections.includes(id));});
-      COLLECT.filter(function(c){return S.collections.includes(c[0]);}).forEach(function(c){btn(extraPanel,'Use '+c[1],'玩 '+c[2],function(){if(!ready())return;start(c[0]==='printer'?'print':c[0]==='ps5'?'game':c[0]==='camera'?'photo':'music',2200);apply({mood:8,energy:-2});refresh();});});
-    } else if(tab==='smart'){
-      line('Indoor '+S.temperature.toFixed(1)+'°C · heater '+(S.heater?'on':'off')+' · 2 coins/hour','室温 '+S.temperature.toFixed(1)+'°C · 暖气 '+(S.heater?'开':'关')+' · 每小时2金币');
-      DEVICES.forEach(function(d){var owned=S.devices.includes(d[0]);btn(extraPanel,d[1]+' · '+(owned?'Owned':d[3]),d[2]+' · '+(owned?'已拥有':d[3]+'金币'),function(){if(!S.devices.includes(d[0])&&S.coins>=d[3]){S.coins-=d[3];S.devices.push(d[0]);refresh();}},owned||S.coins<d[3]);});
-      if(S.devices.includes('light')){btn(extraPanel,'Toggle lamp','切换灯光',function(){S.lamp=S.lamp?0:100;S.autoLight=false;S.scene='home';refresh();});btn(extraPanel,'Auto light','自动灯光',function(){S.autoLight=!S.autoLight;refresh();});}
-      if(S.devices.includes('heater'))btn(extraPanel,S.heater?'Heater off':'Heater on',S.heater?'关闭暖气':'开启暖气',function(){if(S.heater||S.coins>0)S.heater=!S.heater;S.scene='home';refresh();},!S.heater&&!S.coins);
-      if(S.devices.includes('screen'))line('Display: '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'小屏幕时间：'+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
-      if(S.devices.includes('air'))line('Simulated air quality: '+(S.clean>=50?'good':'ventilate'),'模拟空气质量：'+(S.clean>=50?'良好':'需要通风'));
-      if(S.devices.includes('plug'))btn(extraPanel,S.plugOn?'Switch plug off':'Switch plug on',S.plugOn?'关闭智能插座':'开启智能插座',function(){S.plugOn=!S.plugOn;S.scene='home';refresh();});
-      if(S.devices.includes('echo'))btn(extraPanel,'Music routine','播放音乐（动画）',function(){if(ready()){start('music',2200);apply({mood:10});refresh();}});
-      btn(extraPanel,'Sleep routine','睡眠模式',function(){S.lamp=0;S.autoLight=false;S.heater=false;S.plugOn=false;S.scene='home';if(!S.asleep)doSleep();refresh();});
-    } else if(tab==='hamster'){
-      if(!S.furniture.includes('hamster')){line('Buy a hamster home first (80 coins).','先购买仓鼠小窝（80金币）。');btn(extraPanel,'Buy hamster home','购买仓鼠小窝',function(){if(S.coins>=80&&!S.furniture.includes('hamster')){S.coins-=80;S.furniture.push('hamster');refresh();}},S.coins<80);}
-      else{line('Food '+Math.round(S.hamsterFood)+'% · water '+Math.round(S.hamsterWater)+'% · clean '+Math.round(S.hamsterClean)+'%','食物 '+Math.round(S.hamsterFood)+'% · 饮水 '+Math.round(S.hamsterWater)+'% · 整洁 '+Math.round(S.hamsterClean)+'%');
-      [['hamsterFood','Feed','喂仓鼠'],['hamsterWater','Water','换水'],['hamsterClean','Clean cage','清理笼子']].forEach(function(a){btn(extraPanel,a[1],a[2],function(){S[a[0]]=100;S.scene='home';if(S.hamsterFood>=90&&S.hamsterWater>=90&&S.hamsterClean>=90&&S.hamsterDay!==dayKey()){var y=new Date(Date.now()-DAY);var yesterday=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.hamsterStreak=S.hamsterDay===yesterday?S.hamsterStreak+1:1;S.hamsterDay=dayKey();S.hamsterCareDays++;}refresh();});});line('Care streak '+S.hamsterStreak+' days · never dies','连续照顾 '+S.hamsterStreak+' 天 · 仓鼠不会死亡');}
-    } else if(tab==='shop'){
-      line('Balance: '+S.coins+' coins','余额：'+S.coins+' 金币');
-      SHOP.forEach(function(o){var list=o.kind==='outfit'?S.owned:S.furniture;var owned=list.includes(o.id);btn(extraPanel,o.en+' · '+(owned?'Owned':o.price),o.zh+' · '+(owned?'已拥有':o.price+'金币'),function(){if(!list.includes(o.id)&&S.coins>=o.price){S.coins-=o.price;list.push(o.id);if(o.kind==='outfit')S.outfit=o.id;refresh();}},owned||S.coins<o.price);});
-    } else if(tab==='badges'){
-      line('Achievements '+S.badges.length+'/'+BADGES.length,'成就 '+S.badges.length+'/'+BADGES.length);
-      BADGES.forEach(function(b){var mark=S.badges.includes(b[0])?'✓ ':'○ ';line(mark+b[1],mark+b[2]);});
-    } else if(tab==='memory'){
-      line('Memory game: remember the sequence, then repeat it. Win 20 coins once per day.','记忆游戏：记住顺序并重复。每天首次通关奖励20金币。');
-      if(!game || game.phase==='done'){
-        if(game&&game.result)line(game.result[0],game.result[1]);
-        btn(extraPanel,'Start memory game','开始记忆游戏',function(){game={phase:'show',seq:Array.from({length:4},function(){return Math.floor(Math.random()*4);}),step:0};showTab('memory',true);});
-      } else if(game.phase==='show'){
-        var symbols=['●','▲','■','◆'];line(game.seq.map(function(i){return symbols[i];}).join('  '),game.seq.map(function(i){return symbols[i];}).join('  '));
-        btn(extraPanel,'Ready','记住了',function(){game.phase='guess';showTab('memory',true);});
-      } else {
-        line('Step '+(game.step+1)+'/4','第 '+(game.step+1)+'/4 步');
-        ['●','▲','■','◆'].forEach(function(sym,i){btn(extraPanel,sym,sym,function(){if(game.phase!=='guess')return;if(game.seq[game.step]!==i){game.phase='done';game.result=['Try again!','再试一次！'];}else if(++game.step===game.seq.length){game.phase='done';if(S.gameDay!==dayKey()){S.gameDay=dayKey();earn(20);game.result=['Correct! +20 coins','全部正确！+20 金币'];}else game.result=['Correct! Daily reward already claimed.','全部正确！今日奖励已领取。'];}refresh();});});
-      }
+  /* ------------------------------------------------------------------ app panel: tabs, cards, animated pixel banners */
+  var extraSummary = null;
+  var tabsEl = root.querySelector('.pj-tabs');
+  var extraPanel = root.querySelector('.pj-view-body');
+  var bannerCv = root.querySelector('.pj-banner'), bctx = bannerCv.getContext('2d');
+  var currentTab = 'daily', game = null, reviewStatus = null, memEls = null;
+  var BW = 160, BH = 48;
+
+  function h(tag, cls, html, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
+  function btn(parent, en, zh, fn, disabled, cls) { var b = h('button', cls || 'pj-btn', L(en, zh), parent); b.type = 'button'; b.disabled = !!disabled; b.addEventListener('click', function () { fn(); }); return b; }
+  function line(en, zh, cls) { return h('p', cls || 'pj-note', L(en, zh), extraPanel); }
+  function section(en, zh) { return h('h3', 'pj-h', L(en, zh), extraPanel); }
+  function cards(cls) { return h('div', 'pj-cards ' + (cls || ''), null, extraPanel); }
+  function row() { return h('div', 'pj-row', null, extraPanel); }
+  function card(parent, o) {
+    var c = h(o.onClick ? 'button' : 'div', 'pj-card' + (o.on ? ' on' : '') + (o.dim ? ' dim' : '') + (o.cls ? ' ' + o.cls : ''), null, parent);
+    if (o.onClick) { c.type = 'button'; c.disabled = !!o.disabled; c.addEventListener('click', o.onClick); }
+    var art = h('span', 'pj-art', null, c);
+    if (o.canvas) art.appendChild(o.canvas); else art.textContent = o.icon || '';
+    if (o.tint) art.style.background = o.tint;
+    h('span', 'pj-card-t', L(o.en, o.zh), c);
+    if (o.subEn != null) h('span', 'pj-card-s', L(o.subEn, o.subZh), c);
+    if (o.bar != null) h('span', 'pj-mini', '<i style="width:' + Math.round(o.bar) + '%"></i>', c);
+    if (o.tag) h('span', 'pj-card-tag', L(o.tag[0], o.tag[1]), c);
+    return c;
+  }
+  function meter(parent, icon, en, zh, v, color) {
+    return h('div', 'pj-meter', '<span class="pj-meter-i">' + icon + '</span><span class="pj-meter-l">' + L(en, zh) + '</span>' +
+      '<span class="pj-mini"><i style="width:' + Math.round(v) + '%;background:' + color + '"></i></span><b>' + Math.round(v) + '%</b>', parent);
+  }
+  function refresh() { render(); save(); showTab(currentTab, true); }
+  function mk(w, hh) { var c = document.createElement('canvas'); c.width = w; c.height = hh; return c; }
+  function R(g, x, y, w, hh, c) { g.fillStyle = c; g.fillRect(x | 0, y | 0, w, hh); }
+  function gridOn(g, rows, pal, x, y) { for (var r = 0; r < rows.length; r++) for (var c = 0; c < rows[r].length; c++) { var col = pal[rows[r][c]]; if (col) R(g, x + c, y + r, 1, 1, col); } }
+  function withCtx(g, fn) { var old = ctx; ctx = g; try { fn(); } finally { ctx = old; } }
+  // a little portrait of him in any outfit (used for the shop and the header)
+  function avatar(i, faceOnly) {
+    var c = mk(18, faceOnly ? 15 : 26);
+    withCtx(c.getContext('2d'), function () { ctx.drawImage(sprite(i), 0, 0); glasses(0, 0, false, false); mouth(0, 0, 'happy'); });
+    return c;
+  }
+
+  /* ---- postcards: a tiny pixel picture of every road-trip destination */
+  function postcard(t) {
+    var c = mk(64, 40), g = c.getContext('2d');
+    var sky = function (a, b) { R(g, 0, 0, 64, 40, a); R(g, 0, 14, 64, 26, b); };
+    if (t.id === 'bristol') { sky('#8fd0f5', '#b9e3f7'); R(g, 0, 24, 18, 16, '#4f8a4f'); R(g, 46, 24, 18, 16, '#4f8a4f'); R(g, 18, 32, 28, 8, '#3d6f9e');
+      R(g, 14, 10, 3, 16, '#d8cfc0'); R(g, 47, 10, 3, 16, '#d8cfc0'); R(g, 14, 21, 36, 2, '#6b5a4e');
+      for (var x = 17; x < 47; x++) { var y = 11 + Math.round(Math.pow((x - 32) / 15, 2) * 9); R(g, x, y, 1, 1, '#6b5a4e'); if (x % 3 === 0) R(g, x, y, 1, 21 - y, '#9a8b7e'); } }
+    else if (t.id === 'bath') { sky('#a8d8f0', '#cfe9f5'); for (var i = 0; i < 4; i++) { R(g, 2 + i * 16, 12 + (i % 2) * 3, 14, 28, '#e4c68b'); for (var w = 0; w < 3; w++) for (var r = 0; r < 3; r++) R(g, 4 + i * 16 + w * 4, 16 + (i % 2) * 3 + r * 7, 2, 4, '#7b6a52'); } R(g, 0, 36, 64, 4, '#8c7a5a'); }
+    else if (t.id === 'cornwall') { sky('#7cc7ef', '#a9dcf3'); R(g, 0, 20, 64, 20, '#2f86c4'); R(g, 0, 31, 64, 9, '#e8d6a4'); R(g, 44, 12, 20, 22, '#6f8f53'); R(g, 50, 9, 14, 6, '#6f8f53');
+      for (var k = 0; k < 6; k++) R(g, 3 + k * 7, 24 + (k % 2) * 3, 4, 1, '#d5eef9'); R(g, 10, 6, 6, 6, '#ffd46b'); }
+    else if (t.id === 'london') { sky('#f3a96b', '#f9cf8f'); R(g, 0, 30, 64, 10, '#4b6f9a'); R(g, 0, 26, 64, 4, '#7a6a5e'); R(g, 26, 4, 8, 26, '#c7a46a'); R(g, 28, 0, 4, 5, '#8c6f44');
+      R(g, 27, 8, 6, 6, '#f6efd9'); R(g, 29, 10, 1, 2, '#333'); R(g, 30, 10, 2, 1, '#333'); R(g, 6, 18, 14, 8, '#a98f66'); R(g, 42, 16, 16, 10, '#a98f66'); }
+    else if (t.id === 'stonehenge') { sky('#b5cfe0', '#d9e6ee'); R(g, 0, 26, 64, 14, '#7da45a'); [[8, 14], [18, 12], [30, 14], [42, 12], [52, 14]].forEach(function (s, n) { R(g, s[0], s[1], 5, 26 - s[1] + 2, '#9a9a92'); R(g, s[0] + 1, s[1] + 2, 1, 8, '#7d7d76'); if (n < 4 && n % 2 === 0) R(g, s[0] - 1, s[1] - 2, 17, 3, '#8b8b84'); }); }
+    else if (t.id === 'costco') { sky('#9fd3f2', '#cbe7f7'); R(g, 0, 30, 64, 10, '#5d6168'); for (var l = 2; l < 64; l += 8) R(g, l, 34, 4, 1, '#e8e8e8'); R(g, 6, 12, 52, 18, '#c9cdd2'); R(g, 6, 12, 52, 4, '#d23b3b'); R(g, 6, 16, 52, 2, '#2f5fb3'); R(g, 28, 22, 8, 8, '#3a3f47'); }
+    else { sky('#9fd3f2', '#cbe7f7'); R(g, 0, 30, 64, 10, '#5d6168'); R(g, 8, 10, 48, 20, '#2c5fb2'); R(g, 8, 14, 48, 3, '#f4cf3a'); R(g, 28, 22, 8, 8, '#1d3f7a'); for (var q = 2; q < 64; q += 10) R(g, q, 35, 5, 1, '#f4cf3a'); }
+    R(g, 0, 0, 64, 1, '#ffffff66'); R(g, 0, 39, 64, 1, '#00000033');
+    return c;
+  }
+
+  /* ---- banners: one small animated pixel scene per tab */
+  var JAZZ = ['..PPPPPPPPPP......', '.PGGGGGPGGGGP.....', '.PGGGGGPGGGGGP....', 'PPPPPPPPPPPPPPPPP.', 'PPPPPPPPPPPPPPPPPh', 'PPPPPPPPPPPPPPPPPP', '..kkk.......kkk...', '..kkk.......kkk...'];
+  var JP = { P: '#c3c8d2', G: '#5b8fc2', h: '#fff3b0', k: '#1d1e24' };
+  var GADGET_COL = { walkman: '#c0392b', thinkpad: '#222', garmin: '#3a3f47', esp32: '#2b6cb0', epaper: '#e7e5dc', nokia: '#3b6ea5', camera: '#444', ps5: '#f3f3f3', printer: '#e98a2b', radio: '#b38a52', ipod: '#dcdcdc', minidisc: '#7a5fb0' };
+  function skyBands(g, tod) {
+    var cols = tod === 'day' ? ['#7cc4f0', '#93cff3', '#acdbf6', '#c6e7f9'] : tod === 'dusk' ? ['#6b3f8f', '#c4568a', '#f08a6a', '#ffc27a'] : ['#0f1330', '#181c45', '#232657', '#2e2a63'];
+    for (var i = 0; i < 4; i++) R(g, 0, i * 9, BW, 9, cols[i]);
+    return cols;
+  }
+  function drawBanner(t) {
+    var g = bctx, f = Math.floor(t / 125), tod = hourKind(), i;
+    g.clearRect(0, 0, BW, BH);
+    if (currentTab === 'daily' || currentTab === 'life') {
+      skyBands(g, tod);
+      var hr = new Date().getHours() + new Date().getMinutes() / 60, sx = Math.round(hr / 24 * (BW + 20)) - 10;
+      if (tod === 'night') { R(g, sx, 6, 6, 6, '#f6efc6'); R(g, sx + 2, 6, 4, 4, '#181c45'); for (i = 0; i < 8; i++) if ((f + i * 3) % 9) R(g, (i * 37) % BW, 3 + (i * 7) % 14, 1, 1, '#fff'); }
+      else R(g, sx, 7, 7, 7, '#ffd84a');
+      for (i = 0; i < 3; i++) { var cx = ((t / 90 + i * 70) % (BW + 40)) - 30; R(g, cx, 8 + i * 5, 18, 4, '#ffffffcc'); R(g, cx + 4, 6 + i * 5, 9, 3, '#ffffffcc'); }
+      if (S.weather === 'rain' && tod !== 'night') for (i = 0; i < 26; i++) R(g, (i * 23 + f * 2) % BW, (i * 11 + f * 5) % 34, 1, 3, '#d8ecff');
+      R(g, 0, 34, BW, 14, '#5f9a52'); R(g, 0, 34, BW, 2, '#78b565');
+      if (currentTab === 'life') { R(g, 96, 16, 34, 20, '#e9d9bf'); R(g, 92, 13, 42, 4, '#b5523b'); R(g, 98, 9, 30, 5, '#b5523b'); R(g, 108, 25, 8, 11, '#6b4a33');
+        var lit = tod !== 'day'; R(g, 100, 20, 6, 5, lit ? '#ffd76a' : '#9fd3f2'); R(g, 120, 20, 6, 5, lit ? '#ffd76a' : '#9fd3f2');
+        R(g, 24, 18, 3, 16, '#6b4a33'); R(g, 17 + Math.round(Math.sin(t / 700)), 10, 17, 10, '#3f8a46'); }
+      var wx = ((t / 45) % (BW + 30)) - 20; g.drawImage(sprite(S.outfit), Math.round(wx), 34 - SH + 6 + (f % 2));
+    } else if (currentTab === 'research') {
+      R(g, 0, 0, BW, BH, '#263152'); R(g, 0, 36, BW, 12, '#6b4a33'); R(g, 0, 36, BW, 2, '#8a6240');
+      R(g, 14, 6, 46, 28, '#111520'); R(g, 16, 8, 42, 22, '#0d2b26');
+      for (i = 0; i < 40; i++) { var yy = 19 + Math.round(Math.sin((i + f) / 4) * 6 * Math.cos((i - f) / 13)); R(g, 17 + i, yy, 1, 1, '#4ef0b0'); }
+      R(g, 34, 30, 6, 6, '#111520'); R(g, 70, 10, 34, 24, '#111520'); R(g, 72, 12, 30, 20, '#1b2240');
+      for (i = 0; i < 6; i++) R(g, 74 + (i % 2) * 4, 14 + i * 3, 8 + ((i * 7 + f) % 14), 1, ['#ff6fae', '#ffc46b', '#7fd8ff'][i % 3]);
+      R(g, 118, 4, 22, 32, '#3a4566'); for (i = 0; i < 4; i++) { R(g, 120, 6 + i * 7, 18, 5, '#2b3350'); R(g, 134, 8 + i * 7, 2, 1, (f + i) % 3 ? '#4ef0b0' : '#204a3c'); }
+      var stack = Math.min(S.papers, 8); for (i = 0; i < stack; i++) R(g, 146, 34 - i * 2, 11, 2, i % 2 ? '#f2efe6' : '#e2ded2');
+      var dy = 5 + Math.round(Math.sin(t / 260) * 3), dx = 62 + Math.round(Math.sin(t / 900) * 30);
+      gridOn(g, f % 2 ? ICON.drone : ICON.drone2, IP, dx, dy);
+    } else if (currentTab === 'car') {
+      skyBands(g, tod);
+      for (i = 0; i < 4; i++) { var hx = ((i * 60 - t / 60) % 240 + 240) % 240 - 40; R(g, hx, 22, 50, 14, '#6fa35e'); R(g, hx + 10, 18, 30, 6, '#6fa35e'); }
+      R(g, 0, 32, BW, 16, '#4b4e57'); R(g, 0, 32, BW, 2, '#8a8d96');
+      for (i = 0; i < 6; i++) R(g, ((i * 32 - t / 8) % 192 + 192) % 192 - 16, 40, 12, 1, '#f1e3a0');
+      for (i = 0; i < 4; i++) { var tx2 = ((i * 50 - t / 14) % 200 + 200) % 200 - 20; R(g, tx2 + 3, 20, 2, 12, '#6b4a33'); R(g, tx2, 14, 8, 8, '#2f7a3c'); }
+      gridOn(g, JAZZ, JP, 70, 27 + (f % 2));
+      R(g, 72, 33 + (f % 2), 3, 1, (f % 4 < 2) ? '#8a8d96' : '#1d1e24'); R(g, 82, 33 + (f % 2), 3, 1, (f % 4 < 2) ? '#1d1e24' : '#8a8d96');
+    } else if (currentTab === 'shop') {
+      R(g, 0, 0, BW, BH, '#3a2350'); R(g, 0, 40, BW, 8, '#2a1840');
+      for (i = 0; i < 16; i++) R(g, i * 10, 4, 10, 7, i % 2 ? '#ff2e88' : '#fff2f8'); for (i = 0; i < 16; i++) R(g, i * 10 + 2, 11, 6, 2, i % 2 ? '#ff2e88' : '#fff2f8');
+      R(g, 8, 16, 92, 24, '#1f1430'); R(g, 10, 18, 88, 20, '#ffe9c4');
+      [3, 5, 7, 4].forEach(function (o, n) { if (OUTFITS[o]) g.drawImage(sprite(o), 14 + n * 21, 17); });
+      g.drawImage(sprite(S.outfit), 124, 40 - SH + 1);
+      for (i = 0; i < 3; i++) { var p = ((t / 900) + i / 3) % 1; g.globalAlpha = 1 - p; R(g, 112 + i * 14, 30 - p * 24, 3, 3, '#ffc46b'); g.globalAlpha = 1; }
+    } else if (currentTab === 'collection') {
+      R(g, 0, 0, BW, BH, '#2a1f3d'); for (i = 0; i < 2; i++) { R(g, 8, 20 + i * 20, 144, 3, '#8a6240'); }
+      COLLECT.forEach(function (c, n) {
+        var x = 12 + (n % 6) * 23, y = 8 + Math.floor(n / 6) * 20, have = S.collections.includes(c[0]);
+        if (have) { R(g, x, y, 14, 12, GADGET_COL[c[0]] || '#888'); R(g, x + 2, y + 2, 6, 4, '#ffffff40'); if ((f + n) % 6 < 3) R(g, x + 11, y + 2, 1, 1, '#4ef0b0'); }
+        else { R(g, x, y + 11, 14, 1, '#ffffff22'); R(g, x, y, 1, 12, '#ffffff22'); R(g, x + 13, y, 1, 12, '#ffffff22'); }
+      });
+    } else if (currentTab === 'smart') {
+      var on = S.lamp > 0 || (S.autoLight && tod !== 'day');
+      R(g, 0, 0, BW, BH, on ? '#4a3a5e' : '#1e1a2c'); R(g, 0, 38, BW, 10, on ? '#6b4f3a' : '#2a2230');
+      if (S.devices.includes('light')) { R(g, 76, 0, 1, 8, '#888'); R(g, 70, 8, 13, 5, '#f2d48a'); if (on) { g.globalAlpha = .18 + .04 * Math.sin(t / 300); g.beginPath(); g.moveTo(70, 13); g.lineTo(83, 13); g.lineTo(110, 38); g.lineTo(43, 38); g.fill(); g.fillStyle = '#ffe9a8'; g.fill(); g.globalAlpha = 1; } }
+      R(g, 12, 18, 30, 20, S.heater ? '#e3a17e' : '#cfd2d8'); for (i = 0; i < 6; i++) R(g, 15 + i * 4, 21, 2, 14, '#a7a9ad');
+      if (S.heater) for (i = 0; i < 4; i++) R(g, 16 + i * 7 + Math.round(Math.sin(t / 200 + i) * 1.5), 8 + ((f + i * 3) % 8), 1, 3, '#ffb27a');
+      R(g, 120, 14, 26, 16, '#14161c'); R(g, 122, 16, 22, 12, S.devices.includes('screen') ? '#1d6b5e' : '#26282f');
+      if (S.devices.includes('screen')) { R(g, 125, 19, 3, 6, '#cff'); R(g, 130, 19, 3, 6, '#cff'); R(g, 135, 19, 3, 6, f % 8 < 4 ? '#cff' : '#1d6b5e'); }
+      if (S.devices.includes('echo')) { R(g, 96, 30, 10, 8, '#2b2d34'); R(g, 96, 30, 10, 1, f % 4 < 2 ? '#3fd0ff' : '#1d7a9a'); }
+      if (S.devices.includes('plug')) { R(g, 150, 30, 6, 7, '#e6e6e6'); R(g, 152, 32, 2, 1, S.plugOn ? '#4ef08a' : '#999'); }
+    } else if (currentTab === 'hamster') {
+      R(g, 0, 0, BW, BH, '#f3e4c4'); R(g, 0, 38, BW, 10, '#d9bf8a'); for (i = 0; i < BW; i += 8) R(g, i, 0, 1, 38, '#c9b07a66');
+      var have = S.furniture.includes('hamster'), cxw = 58, cyw = 22, rr = 15, ang = have ? t / 160 : 0;
+      g.strokeStyle = '#8a8f99'; g.lineWidth = 2; g.beginPath(); g.arc(cxw, cyw, rr, 0, Math.PI * 2); g.stroke();
+      for (i = 0; i < 6; i++) { var a = ang + i * Math.PI / 3; R(g, cxw + Math.cos(a) * rr - 1, cyw + Math.sin(a) * rr - 1, 2, 2, '#6b707a'); }
+      R(g, cxw - 1, cyw, 2, 18, '#8a8f99');
+      if (have) { var hb = f % 2; R(g, cxw - 5, cyw + 8 - hb, 10, 6, '#d08a4a'); R(g, cxw - 4, cyw + 6 - hb, 3, 2, '#d08a4a'); R(g, cxw + 2, cyw + 6 - hb, 3, 2, '#d08a4a'); R(g, cxw + 3, cyw + 9 - hb, 1, 1, '#222'); R(g, cxw - 3, cyw + 11 - hb, 6, 2, '#f2d1a8'); }
+      R(g, 100, 32, 18, 6, '#c0663f'); R(g, 102, 30, 14, 3, have ? (S.hamsterFood > 30 ? '#e0b44a' : '#8a6a3a') : '#8a6a3a');
+      R(g, 130, 6, 8, 22, '#cfe8f5'); R(g, 130, 6 + 22 * (1 - (have ? S.hamsterWater : 0) / 100), 8, 22 * (have ? S.hamsterWater : 0) / 100, '#5fb6e6'); R(g, 133, 28, 2, 6, '#999');
+    } else if (currentTab === 'memory') {
+      R(g, 0, 0, BW, BH, '#1c1230');
+      var C = ['#ff2e88', '#2de2e6', '#ffc46b', '#7b2ff7'], lit = Math.floor(t / 450) % 4;
+      for (i = 0; i < 4; i++) { R(g, 34 + i * 24, 12, 20, 20, C[i]); if (i !== lit) { g.globalAlpha = .55; R(g, 34 + i * 24, 12, 20, 20, '#1c1230'); g.globalAlpha = 1; } }
+    } else if (currentTab === 'badges') {
+      R(g, 0, 0, BW, BH, '#24163a');
+      for (i = 0; i < 12; i++) if ((f + i * 5) % 11 < 6) R(g, (i * 41) % BW, (i * 13) % 40 + 2, 1, 1, '#ffe7a8');
+      R(g, 70, 8, 20, 14, '#f2c14e'); R(g, 66, 10, 4, 6, '#f2c14e'); R(g, 90, 10, 4, 6, '#f2c14e'); R(g, 77, 22, 6, 6, '#d9a53a'); R(g, 72, 28, 16, 4, '#8a6240');
+      var sh = (f * 2) % 40; if (sh < 20) R(g, 70 + sh, 8, 2, 14, '#fff6d0');
+      var got = S.badges.length; for (i = 0; i < Math.min(got, 20); i++) R(g, 8 + (i % 10) * 6 + (i >= 10 ? 96 : 0), 38, 4, 4, '#ffc46b');
     }
   }
-  [['daily','Daily','每日'],['research','Research','科研'],['shop','Shop','商店'],['badges','Achievements','成就'],['memory','Memory game','记忆游戏'],['life','Life','生活'],['car','Car & travel','汽车旅行'],['collection','Collection','电子收藏'],['smart','Smart home','智能家居'],['hamster','Hamster','仓鼠']].forEach(function(a){btn(nav,a[1],a[2],function(){showTab(a[0]);});});
+
+  /* ---- tabs */
+  var TABS = [['daily', '📅', 'Today', '今日'], ['research', '🔬', 'Research', '科研'], ['car', '🚗', 'Road trips', '自驾'], ['shop', '🛍️', 'Shop', '商店'],
+              ['collection', '🎧', 'Gadgets', '收藏'], ['smart', '💡', 'Smart home', '智能家居'], ['hamster', '🐹', 'Hamster', '仓鼠'],
+              ['memory', '🧠', 'Memory', '记忆'], ['badges', '🏆', 'Badges', '成就'], ['life', '🏠', 'Life', '生活']];
+  var tabBtns = TABS.map(function (a) {
+    var b = h('button', 'pj-tab', '<i aria-hidden="true">' + a[1] + '</i>' + L(a[2], a[3]), tabsEl);
+    b.type = 'button'; b.dataset.tab = a[0]; b.setAttribute('role', 'tab');
+    b.addEventListener('click', function () { showTab(a[0]); });
+    return b;
+  });
+  function showTab(tab, force) {
+    if (!tab) tab = 'daily';
+    var changed = tab !== currentTab;
+    currentTab = tab; reviewStatus = null; memEls = null; extraPanel.hidden = false;
+    tabBtns.forEach(function (b) { var on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    extraPanel.innerHTML = '';
+    if (changed || !force) { extraPanel.classList.remove('enter'); void extraPanel.offsetWidth; extraPanel.classList.add('enter'); }
+    (VIEWS[tab] || VIEWS.daily)();
+  }
+  function journal() { return JOURNALS.find(function (j) { return j.id === S.journal; }) || JOURNALS[0]; }
+  function updateResearchStatus() {
+    if (!reviewStatus) return;
+    var n = Math.max(0, Math.ceil((S.reviewAt - Date.now()) / 1000)), lj = JOURNALS.find(function (j) { return j.id === S.lastJournal; }) || JOURNALS[0];
+    var t = S.reviewAt ? '⏳ ' + L('Under review · ' + Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2), '审稿中 · ' + Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2))
+      : S.reviewNotice === 1 ? '🎉 ' + L('Accepted! +' + lj.reward + ' coins', '论文接收！+' + lj.reward + ' 金币')
+      : S.reviewNotice === 2 ? '✍️ ' + L('Revisions requested. Research kept at 60+.', '需要返修，研究成果保留在 60 以上。')
+      : '📭 ' + L('No paper under review.', '暂无审稿中的论文。');
+    if (reviewStatus.innerHTML !== t) reviewStatus.innerHTML = t;
+  }
+  var DEV_ICON = { light: '💡', heater: '🔥', echo: '🔊', screen: '🖥️', air: '🌬️', plug: '🔌' };
+  var GADGET_ICON = { walkman: '📼', thinkpad: '💻', garmin: '⌚', esp32: '🧩', epaper: '📟', nokia: '📱', camera: '📷', ps5: '🎮', printer: '🖨️', radio: '📻', ipod: '🎵', minidisc: '💿' };
+  var BADGE_ICON = { firstmeal: '🍚', scholar: '📚', doctor: '🎓', paper: '📄', rich: '💰', friend: '🤝', home: '🛋️', week: '📆', nightowl: '🦉', refuse: '🏖️', crash: '💥', reviewer: '🧐', driver: '🚗', traveller: '🗺️', gadgets: '🎧', smart: '💡', hamcare: '🐹', electric: '⚡', eternal: '♾️', autonomous: '🤖' };
+
+  var VIEWS = {
+    daily: function () {
+      var d = daily();
+      section('Daily tasks', '每日任务');
+      var g = cards('pj-cards-3');
+      [['🍜', 'Eat twice', '吃两顿饭', d.feed, 2], ['💻', 'Study twice', '学习两次', d.study, 2], ['🎮', 'Play once', '玩一次', d.play, 1]].forEach(function (x) {
+        var n = Math.min(x[3], x[4]);
+        card(g, { icon: x[0], en: x[1], zh: x[2], subEn: n + ' / ' + x[4], subZh: n + ' / ' + x[4], bar: n / x[4] * 100, on: n >= x[4] });
+      });
+      var r = row(), ok = !d.claimed && d.feed >= 2 && d.study >= 2 && d.play >= 1;
+      btn(r, d.claimed ? 'Reward claimed ✓' : 'Claim 25 🪙', d.claimed ? '已领取 ✓' : '领取 25 🪙', function () { var x = daily(); if (!x.claimed && x.feed >= 2 && x.study >= 2 && x.play >= 1) { x.claimed = true; earn(25); refresh(); } }, !ok, 'pj-btn primary');
+      var got = S.giftDay === dayKey();
+      btn(r, got ? 'Checked in ✓' : 'Check in +15 🪙', got ? '已签到 ✓' : '签到 +15 🪙', function () { if (S.giftDay !== dayKey()) { S.giftDay = dayKey(); earn(15); refresh(); } }, got);
+      eventOfDay(); save();
+      section('Today in Bristol', '今天的布里斯托');
+      var list = h('ul', 'pj-feed', null, extraPanel);
+      S.events.forEach(function (e) { h('li', '', '<span>' + L(e.en, e.zh) + '</span>' + (e.reward ? '<b>+' + e.reward + ' 🪙</b>' : ''), list); });
+    },
+    research: function () {
+      section('Projects', '课题');
+      var g = cards('pj-cards-2');
+      PROJECTS.forEach(function (p) {
+        var v = S.projects[p.id] || 0;
+        card(g, { icon: p.icon, en: p.en, zh: p.zh, subEn: v + '%' + (S.project === p.id ? ' · working on it' : ''), subZh: v + '%' + (S.project === p.id ? ' · 进行中' : ''), bar: v, on: S.project === p.id,
+          onClick: function () { S.project = p.id; S.scene = 'lab'; refresh(); } });
+      });
+      section('Paper', '论文');
+      var box = h('div', 'pj-paper', null, extraPanel);
+      h('div', 'pj-ring', '<b>' + S.research + '</b><small>/100</small>', box).style.setProperty('--v', S.research);
+      var right = h('div', 'pj-paper-r', null, box);
+      reviewStatus = h('p', 'pj-status', '', right); updateResearchStatus();
+      h('p', 'pj-note', L('Accepted ' + S.papers + ' · revisions ' + S.rejected + ' · failed experiments ' + S.failures, '接收 ' + S.papers + ' · 返修 ' + S.rejected + ' · 实验失败 ' + S.failures), right);
+      var j = journal();
+      btn(right, 'Submit to ' + j.en, '投稿到 ' + j.zh, function () {
+        if (S.research >= 100 && !S.reviewAt && !S.asleep && !S.sick) { S.research = 0; S.reviewAt = Date.now() + j.minutes * 60000; S.reviewJournal = j.id; S.reviewNotice = 0; say('Fingers crossed 🤞', '祈祷一下 🤞'); refresh(); }
+      }, S.research < 100 || !!S.reviewAt || S.asleep || S.sick, 'pj-btn primary');
+      section('Where to submit', '投到哪里');
+      var jg = cards('pj-cards-5');
+      JOURNALS.forEach(function (x) {
+        card(jg, { icon: '📄', en: x.en, zh: x.zh, subEn: Math.round(x.prob * 100) + '% · ' + x.minutes + ' min', subZh: Math.round(x.prob * 100) + '% · ' + x.minutes + ' 分钟',
+          tag: ['+' + x.reward + ' 🪙', '+' + x.reward + ' 🪙'], on: S.journal === x.id, disabled: !!S.reviewAt, onClick: function () { S.journal = x.id; refresh(); } });
+      });
+      line('He studies from 18:00 to 07:00. Acceptance odds and review times are just game settings.', '他只在 18:00 到早上 7:00 学习。接收率和审稿时间只是游戏设定。');
+    },
+    car: function () {
+      var g = h('div', 'pj-gauges', null, extraPanel);
+      meter(g, '⛽', 'Fuel', '油量', S.fuel, '#ff8a3d'); meter(g, '🧽', 'Clean', '整洁', S.carClean, '#2de2e6'); meter(g, '🔧', 'Service', '保养', Math.max(0, 100 - S.serviceKm / 10), '#b78bff');
+      line('Honda Jazz e:HEV · ' + S.mileage.toLocaleString() + ' km', '本田 Jazz e:HEV · ' + S.mileage.toLocaleString() + ' 公里', 'pj-note strong');
+      var r = row();
+      btn(r, '⛽ Refuel · 20 🪙', '⛽ 加油 · 20 🪙', function () { if (S.coins >= 20 && S.fuel < 100) { S.coins -= 20; S.fuel = 100; refresh(); } }, S.coins < 20 || S.fuel >= 100);
+      btn(r, '🧽 Wash · 5 🪙', '🧽 洗车 · 5 🪙', function () { if (S.coins >= 5 && S.carClean < 100) { S.coins -= 5; S.carClean = 100; refresh(); } }, S.coins < 5 || S.carClean >= 100);
+      btn(r, '🔧 Service · 30 🪙', '🔧 保养 · 30 🪙', function () { if (S.coins >= 30 && S.serviceKm) { S.coins -= 30; S.serviceKm = 0; refresh(); } }, S.coins < 30 || !S.serviceKm);
+      section('Postcards · ' + S.visits.length + '/' + TRIPS.length, '明信片 · ' + S.visits.length + '/' + TRIPS.length);
+      var pg = cards('pj-cards-3 pj-postcards');
+      TRIPS.forEach(function (t) {
+        var seen = S.visits.includes(t.id), cant = S.fuel < t.km * .12 || S.serviceKm >= 1000 || S.asleep || S.sick;
+        card(pg, { canvas: postcard(t), en: t.en, zh: t.zh, subEn: t.km + ' km' + (seen ? ' · visited' : ' · +10 🪙'), subZh: t.km + ' 公里' + (seen ? ' · 去过' : ' · +10 🪙'), on: seen, dim: !seen, cls: 'postcard', disabled: cant,
+          onClick: function () {
+            if (!ready() || S.energy < 20 || S.hunger < 20) return refuse('Too tired for a road trip', '太累了，不想开远途');
+            if (!driveCar(t.km)) return;
+            S.scene = 'travel'; S.lastTrip = t.id; if (!S.visits.includes(t.id)) { S.visits.push(t.id); earn(10); }
+            apply({ mood: 20, energy: -15, hunger: -10 }); start('drive', 3200); say('Postcard from ' + t.en + '!', '来自' + t.zh + '的明信片！'); refresh();
+          } });
+      });
+    },
+    shop: function () {
+      section('Wardrobe', '衣橱');
+      var g = cards('pj-cards-4 pj-wardrobe');
+      OUTFITS.forEach(function (o, i) {
+        var item = SHOP.find(function (s) { return s.kind === 'outfit' && s.id === i; }), owned = S.owned.includes(i), price = item ? item.price : 0;
+        card(g, { canvas: avatar(i), en: o.en, zh: o.zh, subEn: owned ? (S.outfit === i ? 'Wearing' : 'Tap to wear') : price + ' 🪙', subZh: owned ? (S.outfit === i ? '穿着中' : '点击换上') : price + ' 🪙',
+          on: S.outfit === i, dim: !owned, disabled: !owned && S.coins < price,
+          onClick: function () {
+            if (!owned) { if (S.coins < price) return; S.coins -= price; S.owned.push(i); }
+            S.outfit = i; start('spin', 800); say(o.en, o.zh); refresh();
+          } });
+      });
+      section('Home', '家具');
+      var fg = cards('pj-cards-3');
+      SHOP.filter(function (s) { return s.kind === 'furniture'; }).forEach(function (s) {
+        var owned = S.furniture.includes(s.id);
+        card(fg, { icon: { shelf: '📚', rug: '🧶', hamster: '🐹' }[s.id] || '🛋️', en: s.en, zh: s.zh, subEn: owned ? 'In your room' : s.price + ' 🪙', subZh: owned ? '已摆进房间' : s.price + ' 🪙', on: owned,
+          disabled: owned || S.coins < s.price, onClick: function () { if (!S.furniture.includes(s.id) && S.coins >= s.price) { S.coins -= s.price; S.furniture.push(s.id); S.scene = 'home'; refresh(); } } });
+      });
+    },
+    collection: function () {
+      section("Today's stock", '今日上新');
+      var st = stock().filter(function (id) { return !S.collections.includes(id); });
+      if (!st.length) line('Sold out for today. Come back tomorrow.', '今天卖完了，明天再来。');
+      var g = cards('pj-cards-3');
+      st.forEach(function (id) {
+        var c = COLLECT.find(function (c) { return c[0] === id; }); if (!c) return;
+        card(g, { icon: GADGET_ICON[id] || '📦', en: c[1], zh: c[2], subEn: c[3] + ' 🪙', subZh: c[3] + ' 🪙', disabled: S.coins < c[3],
+          onClick: function () { if (S.coins >= c[3] && !S.collections.includes(id)) { S.coins -= c[3]; S.collections.push(id); S.mood = clamp(S.mood + 8); say('Another useless but fun gadget!', '又买了一个没什么用但很好玩的东西。'); refresh(); } } });
+      });
+      section('My shelf · ' + S.collections.length + '/' + COLLECT.length, '我的收藏 · ' + S.collections.length + '/' + COLLECT.length);
+      var mine = cards('pj-cards-4');
+      COLLECT.forEach(function (c) {
+        var have = S.collections.includes(c[0]);
+        card(mine, { icon: have ? GADGET_ICON[c[0]] : '❔', en: have ? c[1] : '???', zh: have ? c[2] : '？？？', subEn: have ? 'Play with it' : 'Not yet', subZh: have ? '拿来玩' : '还没有', dim: !have, disabled: !have,
+          onClick: function () { if (!ready()) return; start(c[0] === 'printer' ? 'print' : c[0] === 'ps5' ? 'game' : c[0] === 'camera' ? 'photo' : 'music', 2200); apply({ mood: 8, energy: -2 }); refresh(); } });
+      });
+    },
+    smart: function () {
+      var top = h('div', 'pj-temp', null, extraPanel);
+      top.innerHTML = '<b>' + S.temperature.toFixed(1) + '°C</b><span>' + L(S.heater ? 'Heater on · 2 🪙 an hour' : 'Heater off', S.heater ? '暖气开着 · 每小时 2 🪙' : '暖气关着') + '</span>';
+      var g = cards('pj-cards-3');
+      DEVICES.forEach(function (d) {
+        var id = d[0], owned = S.devices.includes(id);
+        if (!owned) return card(g, { icon: DEV_ICON[id], en: d[1], zh: d[2], subEn: d[3] + ' 🪙', subZh: d[3] + ' 🪙', dim: true, disabled: S.coins < d[3],
+          onClick: function () { if (!S.devices.includes(id) && S.coins >= d[3]) { S.coins -= d[3]; S.devices.push(id); refresh(); } } });
+        var lampOn = S.lamp > 0 || (S.autoLight && hourKind() !== 'day');
+        var info = { light: [lampOn ? 'On' : 'Off', lampOn ? '开' : '关'], heater: [S.heater ? 'On' : 'Off', S.heater ? '开' : '关'], plug: [S.plugOn ? 'On' : 'Off', S.plugOn ? '开' : '关'],
+          echo: ['Play music', '放音乐'], screen: [new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })],
+          air: [S.clean >= 50 ? 'Air: good' : 'Open a window', S.clean >= 50 ? '空气良好' : '需要通风'] }[id];
+        var tap = { light: function () { S.lamp = S.lamp ? 0 : 100; S.autoLight = false; }, heater: function () { if (S.heater || S.coins > 0) S.heater = !S.heater; }, plug: function () { S.plugOn = !S.plugOn; },
+          echo: function () { if (ready()) { start('music', 2200); apply({ mood: 10 }); } } }[id];
+        card(g, { icon: DEV_ICON[id], en: d[1], zh: d[2], subEn: info[0], subZh: info[1], on: (id === 'light' && lampOn) || (id === 'heater' && S.heater) || (id === 'plug' && S.plugOn), cls: 'device',
+          onClick: tap ? function () { tap(); S.scene = 'home'; refresh(); } : null });
+      });
+      var r = row();
+      if (S.devices.includes('light')) btn(r, 'Auto light: ' + (S.autoLight ? 'on' : 'off'), '自动灯光：' + (S.autoLight ? '开' : '关'), function () { S.autoLight = !S.autoLight; refresh(); });
+      btn(r, '🌙 Sleep routine', '🌙 睡眠模式', function () { S.lamp = 0; S.autoLight = false; S.heater = false; S.plugOn = false; S.scene = 'home'; if (!S.asleep) doSleep(); refresh(); });
+    },
+    hamster: function () {
+      if (!S.furniture.includes('hamster')) {
+        line('No hamster yet. Get him a hamster home and a new friend moves in.', '还没有仓鼠。买个仓鼠小窝，就会有新朋友搬进来。');
+        var g0 = cards('pj-cards-3');
+        card(g0, { icon: '🐹', en: 'Hamster home', zh: '仓鼠小窝', subEn: '80 🪙', subZh: '80 🪙', disabled: S.coins < 80,
+          onClick: function () { if (S.coins >= 80 && !S.furniture.includes('hamster')) { S.coins -= 80; S.furniture.push('hamster'); say('Welcome home, little one 🐹', '欢迎回家，小家伙 🐹'); refresh(); } } });
+        return;
+      }
+      var g = h('div', 'pj-gauges', null, extraPanel);
+      meter(g, '🌻', 'Food', '食物', S.hamsterFood, '#ffc46b'); meter(g, '💧', 'Water', '饮水', S.hamsterWater, '#5fb6e6'); meter(g, '🧹', 'Clean', '整洁', S.hamsterClean, '#4ef0b0');
+      var r = row();
+      [['hamsterFood', '🌻 Feed', '🌻 喂食'], ['hamsterWater', '💧 Water', '💧 换水'], ['hamsterClean', '🧹 Clean cage', '🧹 清理笼子']].forEach(function (a) {
+        btn(r, a[1], a[2], function () {
+          S[a[0]] = 100; S.scene = 'home';
+          if (S.hamsterFood >= 90 && S.hamsterWater >= 90 && S.hamsterClean >= 90 && S.hamsterDay !== dayKey()) {
+            var y = new Date(Date.now() - DAY), yesterday = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+            S.hamsterStreak = S.hamsterDay === yesterday ? S.hamsterStreak + 1 : 1; S.hamsterDay = dayKey(); S.hamsterCareDays++;
+          }
+          refresh();
+        }, S[a[0]] >= 99);
+      });
+      line('Care streak: ' + S.hamsterStreak + ' days. Hamsters here never die.', '连续照顾 ' + S.hamsterStreak + ' 天。这里的仓鼠不会死。');
+    },
+    memory: function () {
+      line('Watch the pads light up, then tap them in the same order. First win each day: +20 🪙.', '看方块亮起的顺序，再照着点一遍。每天第一次通关 +20 🪙。');
+      var pads = h('div', 'pj-simon', null, extraPanel);
+      var els = ['●', '▲', '■', '◆'].map(function (s, i) {
+        var b = h('button', 'pj-pad p' + i, s, pads); b.type = 'button'; b.disabled = !game || game.phase !== 'guess';
+        b.addEventListener('click', function () { press(i); }); return b;
+      });
+      var st = h('p', 'pj-status', '', extraPanel), r = row();
+      var go = btn(r, game && game.phase === 'done' ? 'Play again' : 'Start', game && game.phase === 'done' ? '再来一局' : '开始', startMemory, game && (game.phase === 'show' || game.phase === 'guess'), 'pj-btn primary');
+      memEls = { pads: els, st: st, go: go };
+      memStatus();
+    },
+    badges: function () {
+      section('Achievements · ' + S.badges.length + '/' + BADGES.length, '成就 · ' + S.badges.length + '/' + BADGES.length);
+      var g = cards('pj-cards-5 pj-badges');
+      BADGES.forEach(function (b) {
+        var got = S.badges.includes(b[0]);
+        card(g, { icon: got ? BADGE_ICON[b[0]] || '🏅' : '🔒', en: b[1], zh: b[2], on: got, dim: !got, cls: got ? 'got' : '' });
+      });
+    },
+    life: function () {
+      var sw = h('label', 'pj-switch', '<input type="checkbox"' + (S.autoLife ? ' checked' : '') + '><span class="pj-sw" aria-hidden="true"></span><span>' +
+        L('Autonomous life: he looks after himself every 20 minutes', '自主生活：每 20 分钟自己照顾一下自己') + '</span>', extraPanel);
+      sw.querySelector('input').addEventListener('change', function (e) { S.autoLife = e.target.checked; S.nextAuto = Date.now() + 60000; refresh(); });
+      line('Things he did on his own: ' + S.autoCount, '自己做过的事：' + S.autoCount + ' 次');
+      section('Where is he?', '他在哪儿？');
+      var g = cards('pj-cards-4');
+      [['home', '🛋️', 'Living room', '客厅'], ['lab', '🔬', 'Lab', '实验室'], ['garage', '🚗', 'Garage', '车库'], ['kitchen', '🍳', 'Kitchen', '厨房']].forEach(function (p) {
+        card(g, { icon: p[1], en: p[2], zh: p[3], on: S.scene === p[0], onClick: function () { S.scene = p[0]; refresh(); } });
+      });
+    }
+  };
+
+  /* ---- memory game (Simon-style) */
+  var memToken = 0;
+  function memStatus() {
+    if (!memEls) return;
+    var t = !game ? L('Press start when you are ready.', '准备好了就按开始。')
+      : game.phase === 'show' ? '👀 ' + L('Watch…', '看好了……')
+      : game.phase === 'guess' ? '👉 ' + L('Your turn · ' + game.step + '/' + game.seq.length, '轮到你了 · ' + game.step + '/' + game.seq.length)
+      : (game.win ? '🎉 ' : '😅 ') + L(game.result[0], game.result[1]);
+    memEls.st.innerHTML = t;
+    memEls.pads.forEach(function (b) { b.disabled = !game || game.phase !== 'guess'; });
+    memEls.go.disabled = !!game && (game.phase === 'show' || game.phase === 'guess');
+  }
+  function flash(i) { if (!memEls) return; var b = memEls.pads[i]; b.classList.remove('lit'); void b.offsetWidth; b.classList.add('lit'); setTimeout(function () { b.classList.remove('lit'); }, 380); }
+  function startMemory() {
+    var tok = ++memToken, len = 4 + Math.min(3, Math.floor(S.grads / 2));
+    game = { phase: 'show', seq: Array.from({ length: len }, function () { return Math.floor(Math.random() * 4); }), step: 0 };
+    memStatus();
+    game.seq.forEach(function (n, k) { setTimeout(function () { if (tok === memToken) flash(n); }, 500 + k * 620); });
+    setTimeout(function () { if (tok !== memToken || !game) return; game.phase = 'guess'; memStatus(); }, 500 + game.seq.length * 620);
+  }
+  function press(i) {
+    if (!game || game.phase !== 'guess') return;
+    flash(i);
+    if (game.seq[game.step] !== i) { game.phase = 'done'; game.win = false; game.result = ['Not quite. Try again!', '顺序错了，再来一次！']; }
+    else if (++game.step === game.seq.length) {
+      game.phase = 'done'; game.win = true;
+      if (S.gameDay !== dayKey()) { S.gameDay = dayKey(); earn(20); game.result = ['Perfect! +20 coins', '全对！+20 金币']; render(); save(); }
+      else game.result = ['Perfect! Today\'s reward is already claimed.', '全对！今天的奖励已经领过了。'];
+    }
+    memStatus();
+    if (game.phase === 'done' && memEls) memEls.go.innerHTML = L('Play again', '再来一局');
+  }
+
+  /* ---- header: avatar, coins, papers, weather */
+  var hudCoins = root.querySelector('[data-hud="coins"]'), hudPapers = root.querySelector('[data-hud="papers"]'), hudWeather = root.querySelector('[data-hud="weather"]');
+  var coinPill = root.querySelector('.pj-coins'), avCv = root.querySelector('.pj-avatar'), lastCoins = null, lastAv = -1;
+  function hud() {
+    if (!hudCoins) return;
+    if (S.coins !== lastCoins) {
+      hudCoins.textContent = S.coins;
+      if (lastCoins != null) {
+        coinPill.classList.remove('bump'); void coinPill.offsetWidth; coinPill.classList.add('bump');
+        var dlt = S.coins - lastCoins, fx = h('span', 'pj-coin-fx' + (dlt < 0 ? ' neg' : ''), (dlt > 0 ? '+' : '') + dlt, coinPill);
+        setTimeout(function () { fx.remove(); }, 1100);
+      }
+      lastCoins = S.coins;
+    }
+    hudPapers.textContent = S.papers;
+    var w = { clear: ['☀️ Sunny', '☀️ 晴'], rain: ['🌧️ Rain', '🌧️ 雨'], cloud: ['☁️ Cloudy', '☁️ 阴'] }[S.weather] || ['☀️', '☀️'];
+    var wh = L(w[0], w[1]) + ' · ' + S.temperature.toFixed(0) + '°';
+    if (hudWeather.innerHTML !== wh) hudWeather.innerHTML = wh;
+    if (lastAv !== S.outfit) { lastAv = S.outfit; var g = avCv.getContext('2d'); g.clearRect(0, 0, 18, 15); g.drawImage(avatar(S.outfit, true), 0, 0); }
+  }
+  showTab('daily', true);
   weather(); processReview();
   /* ------------------------------------------------------------------ clock */
   var ticks = 0;
@@ -757,7 +1091,7 @@
   window.addEventListener('pagehide', save);
 
   render(); save();
-  if (firstVisit) say("Hi! I'm Pocket Jelly 👋", '你好！我是口袋金哲 👋', 3500);
+  if (firstVisit) say("Hi! I'm Pocket Jelly 👋", '你好！我是口袋金桔 👋', 3500);
   else if (S.asleep) say(ASLEEP[0], ASLEEP[1]);
   else if (away > HOUR) say("You're back! Missed you", '你回来啦！想你了', 3200);
   requestAnimationFrame(loop);
