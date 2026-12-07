@@ -50,6 +50,7 @@
     { k: 'page', en: 'Writing', zh: '文章', p: 'writing.html', kw: 'blog posts 博客' },
     // sections
     { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about.html#press', kw: 'news media article 新闻 报道' },
+    { k: 'section', en: 'What my supervisors say', zh: '导师评语', p: 'about.html#supervisors', kw: 'supervisor phd review feedback 导师 评语 评价' },
     { k: 'section', en: 'What friends say', zh: '朋友眼中的我', p: 'about.html#friends', kw: 'friends quotes 朋友 评价' },
     { k: 'section', en: 'Guestbook', zh: '留言板', p: 'about.html#guestbook', kw: 'message comment 留言 guest book' },
     { k: 'section', en: 'Morphing quadrotor', zh: '可变形四旋翼', p: 'research.html#morphing', kw: 'drone quadrotor morph 无人机 变形' },

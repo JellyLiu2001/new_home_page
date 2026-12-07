@@ -897,3 +897,13 @@ kbd { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; padding: 3px 6p
 .gb-empty { padding: 28px 22px; border: 1px dashed var(--line-2); border-radius: 18px; color: var(--muted); font-size: 15px; }
 @media (max-width: 860px) { .gb { grid-template-columns: 1fr; } .gb-form { position: static; } }
 @media (prefers-reduced-motion: reduce) { .d-prop, .d-led, .kp-box, .term-win, .gb-item.fresh { animation: none !important; } }
+
+/* supervisor quotes: English original, Chinese translation underneath in ZH mode */
+.sup .q-orig { display: block; }
+html[data-lang="zh"] .sup .q-orig { font-size: .82em; color: var(--ink-2); font-style: italic; }
+.sup .q-tr { display: block; margin-top: 10px; }
+.sup .friend-q:nth-child(1) { background: linear-gradient(160deg, #0f2230, var(--card) 70%); }
+.sup .friend-q:nth-child(1) .fq-key { color: #6cc4ff; border-color: #6cc4ff66; }
+.sup .friend-q:nth-child(2) { background: linear-gradient(160deg, #0c1f1c, var(--card) 70%); }
+.sup .friend-q:nth-child(2) .fq-key { color: #6fe3b9; border-color: #6fe3b966; }
+.sup .friend-q:nth-child(3) { background: linear-gradient(160deg, #261c0c, var(--card) 70%); }
