@@ -10,9 +10,9 @@
 <meta property="og:description" content="Jinzhe (Jelly) Liu — PhD student in aerial robotics and morphological computation at the University of Bristol.">
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2314161a'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f6f4ef' font-family='Georgia,serif' font-style='italic'>J</text></svg>">
-<link rel="stylesheet" href="assets/style.css?v=23">
+<link rel="stylesheet" href="assets/style.css?v=24">
 </head>
-<body class="page-showcase" data-site="life">
+<body class="page-showcase showcase-page" data-site="life">
 
 <header class="nav">
   <a class="brand" href="index.html" title="Home / 主页">JELLY <span class="cn">刘金哲</span><span class="site-tag"><span lang="en">Life</span><span lang="zh">生活</span></span></a>
@@ -38,23 +38,45 @@
     <p class="aside"><span lang="en">Things I own, use and love, one plinth each.</span><span lang="zh">我用着、喜欢着的东西，一件一个展台。</span></p>
   </div>
 
-  <div class="showcase">
-    <figure class="exhibit">
-      <a class="ex-photo ex-cut" href="assets/img/car.jpg"><img src="assets/img/showcase/audi-a4.webp" alt="2013 Audi A4" loading="lazy"></a>
-      <figcaption class="plaque">
-        <h3><span lang="en">2013 Audi A4</span><span lang="zh">2013 款 Audi A4</span></h3>
-        <p class="ex-meta"><span lang="en">Car</span><span lang="zh">汽车</span></p>
-        <p class="ex-note"><span lang="en">It won't set your blood racing, but it puts your mind at ease.</span><span lang="zh">它不会让人热血沸腾，但会让人安心。</span> <a href="writing/my-car.html"><span lang="en">The story →</span><span lang="zh">它的故事 →</span></a></p>
-      </figcaption>
-    </figure>
-    <figure class="exhibit">
-      <a class="ex-photo ex-cut" href="assets/img/showcase/nb-2002r.jpg"><img src="assets/img/showcase/nb-2002r.webp" alt="New Balance 2002R sneakers in grey suede" loading="lazy"></a>
-      <figcaption class="plaque">
-        <h3><span lang="en">New Balance 2002R</span><span lang="zh">New Balance 2002R</span></h3>
-        <p class="ex-meta"><span lang="en">Sneakers</span><span lang="zh">鞋</span></p>
-        <p class="ex-note"><span lang="en">Grey suede, my everyday pair.</span><span lang="zh">灰色麂皮，每天都穿的那双。</span></p>
-      </figcaption>
-    </figure>
+  <nav class="g-tabs" aria-label="Halls">
+    <button type="button" data-cat="all" class="on"><span lang="en">All</span><span lang="zh">全部</span></button>
+    <button type="button" data-cat="cars"><span lang="en">Showroom</span><span lang="zh">展厅</span></button>
+    <button type="button" data-cat="shoes"><span lang="en">Shoe cabinet</span><span lang="zh">鞋柜</span></button>
+    <button type="button" data-cat="tech"><span lang="en">Shop window</span><span lang="zh">橱窗</span></button>
+  </nav>
+
+  <div class="g-group" data-cat="cars">
+    <div class="g-title"><h2><span lang="en">Showroom</span><span lang="zh">展厅</span></h2><p><span lang="en">Cars, on a turntable under the lights.</span><span lang="zh">车，放在灯下的转台上。</span></p></div>
+    <div class="showcase sc-hall">
+      <figure class="exhibit">
+        <a class="ex-photo ex-cut" href="assets/img/car.jpg"><img src="assets/img/showcase/audi-a4.webp" alt="2013 Audi A4" loading="lazy"></a>
+        <figcaption class="plaque">
+          <h3><span lang="en">2013 Audi A4</span><span lang="zh">2013 款 Audi A4</span></h3>
+          <p class="ex-meta"><span lang="en">Car</span><span lang="zh">汽车</span></p>
+          <p class="ex-note"><span lang="en">It won't set your blood racing, but it puts your mind at ease.</span><span lang="zh">它不会让人热血沸腾，但会让人安心。</span> <a href="writing/my-car.html"><span lang="en">The story →</span><span lang="zh">它的故事 →</span></a></p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="g-group" data-cat="shoes">
+    <div class="g-title"><h2><span lang="en">Shoe cabinet</span><span lang="zh">鞋柜</span></h2><p><span lang="en">Shoes, one shelf each.</span><span lang="zh">鞋，一层放一双。</span></p></div>
+    <div class="showcase sc-shoes">
+      <figure class="exhibit">
+        <a class="ex-photo ex-cut" href="assets/img/showcase/nb-2002r.jpg"><img src="assets/img/showcase/nb-2002r.webp" alt="New Balance 2002R sneakers in grey suede" loading="lazy"></a>
+        <figcaption class="plaque">
+          <h3><span lang="en">New Balance 2002R</span><span lang="zh">New Balance 2002R</span></h3>
+          <p class="ex-meta"><span lang="en">Sneakers</span><span lang="zh">鞋</span></p>
+          <p class="ex-note"><span lang="en">Grey suede, my everyday pair.</span><span lang="zh">灰色麂皮，每天都穿的那双。</span></p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="g-group" data-cat="tech">
+    <div class="g-title"><h2><span lang="en">Shop window</span><span lang="zh">橱窗</span></h2><p><span lang="en">Gadgets behind the glass.</span><span lang="zh">电子产品，摆在玻璃后面。</span></p></div>
+    <div class="showcase sc-window">
+    </div>
   </div>
 </section>
 

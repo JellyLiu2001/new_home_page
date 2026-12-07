@@ -1460,3 +1460,58 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
 .ex-cut::before { opacity: .85; }
 .exhibit:hover .ex-cut::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .exhibit:hover .ex-cut img { transform: none; } }
+
+/* ---- Showcase halls: same exhibit markup, different stage per category ---- */
+.showcase-page .g-group + .g-group { margin-top: 56px; }
+
+/* SHOE CABINET (.sc-shoes): walnut cubby, warm LED strip on top, wooden shelf */
+.sc-shoes .ex-cut {
+  aspect-ratio: 4 / 3;
+  background:
+    linear-gradient(180deg, #00000000 70%, #0000004d),
+    repeating-linear-gradient(90deg, #ffffff05 0 2px, transparent 2px 9px, #00000012 9px 11px, transparent 11px 23px),
+    linear-gradient(90deg, #2b170c, #4a2a16 18%, #573420 50%, #4a2a16 82%, #2b170c);
+  box-shadow: inset 0 0 0 9px #6b4429, inset 0 0 0 10px #2a160b, inset 0 18px 30px -10px #000a;
+}
+.sc-shoes .ex-cut::before {
+  -webkit-mask: none; mask: none; opacity: 1;
+  background:
+    linear-gradient(180deg, #ffe7b8 0 3px, transparent 3px) 50% 10px / calc(100% - 40px) 3px no-repeat,
+    radial-gradient(70% 55% at 50% 0%, #ffd79a66, #ffd79a14 55%, transparent 75%);
+}
+.sc-shoes .exhibit:hover .ex-cut::before { filter: brightness(1.25); }
+.sc-shoes .ex-cut::after {
+  left: 10px; right: 10px; bottom: 10px; height: 17%; border-radius: 0;
+  background: linear-gradient(180deg, #a2724a 0 4px, #7a5133 4px 18%, #5a391f 60%, #3a2312);
+  box-shadow: 0 -10px 22px -8px #0009, inset 0 1px 0 #ffe2b866;
+}
+.sc-shoes .ex-cut img { left: 13%; right: 13%; width: 74%; height: 58%; bottom: calc(17% + 4px); filter: drop-shadow(0 8px 6px #000b); }
+
+/* SHOP WINDOW (.sc-window): lit window bay, white riser, glass with reflections and a dark metal frame */
+.sc-window .ex-cut {
+  aspect-ratio: 4 / 3.4;
+  background:
+    radial-gradient(55% 40% at 50% 8%, #fff4e655, transparent 70%),
+    linear-gradient(180deg, #f3d7e4 0%, #e7b9d0 58%, #c98fb0 58.3%, #b77c9d 100%);
+}
+.sc-window .ex-cut::before {
+  -webkit-mask: none; mask: none; opacity: 1; z-index: -1;
+  background:
+    radial-gradient(50% 50% at 50% 50%, #3a1a3044, transparent 70%) 50% 71.5% / 46% 4% no-repeat,
+    linear-gradient(180deg, #ffffff 0 10%, #f6eef4 10% 60%, #eadbe6) 50% 92% / 52% 24% no-repeat,
+    radial-gradient(50% 50% at 50% 50%, #5a2a4a55, transparent 70%) 50% 95% / 70% 8% no-repeat;
+}
+.sc-window .ex-cut::after {
+  inset: 0; left: 0; right: 0; bottom: 0; height: auto; z-index: 2; border-radius: inherit;
+  background:
+    linear-gradient(115deg, transparent 18%, #ffffff40 19%, #ffffff10 27%, transparent 28%, transparent 34%, #ffffff26 35%, transparent 39%) -40px 0 / 140% 100% no-repeat,
+    linear-gradient(180deg, #ffffff14, transparent 40%);
+  box-shadow: inset 0 0 0 8px #24202b, inset 0 0 0 9px #ffffff26;
+  transition: background-position .8s cubic-bezier(.2, .7, .2, 1);
+}
+.sc-window .exhibit:hover .ex-cut::after { background-position: 30px 0, 0 0; }
+.sc-window .ex-cut img { left: 18%; right: 18%; width: 64%; height: 54%; bottom: 27.5%; filter: drop-shadow(0 10px 10px #0006); }
+
+/* empty-hall placeholders pick up their room's look */
+.sc-shoes::after { border-color: #8a5a3a66; }
+.sc-window::after { border-color: #e7b9d066; }

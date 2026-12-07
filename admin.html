@@ -1408,8 +1408,16 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   };
   var EXHIBIT_PH = { en: ['Name', 'Category · year', 'One line about it.'], zh: ['名字', '类别 · 年份', '写一句关于它的话。'] };
   $('#pgAddExhibit').onclick = function () {
+    var boxes = $$('main .showcase', frameDoc());
+    if (boxes.length === 1) { addExhibitTo(boxes[0]); return; }
+    ctx('<span>展品放到哪个分类？</span> ' + boxes.map(function (g, i) {
+      return '<button class="btn small primary" data-hall="' + i + '">' + esc(albumName(g)) + '</button>';
+    }).join(' '));
+    $$('[data-hall]', $('#pgCtx')).forEach(function (b) { b.onclick = function () { ctx(HINT); addExhibitTo(boxes[+b.dataset.hall]); }; });
+  };
+  function addExhibitTo(box) {
     pickPhotos(false, function (img, id) {
-      var d = frameDoc(), box = $('main .showcase', d);
+      var d = frameDoc();
       var fig = d.createElement('figure'); fig.className = 'exhibit';
       fig.innerHTML = '\n        <a class="ex-photo" href="' + img.url + '"><img src="' + img.url + '" alt="" loading="lazy" data-admin-img="' + id + '"></a>' +
         '\n        <figcaption class="plaque">' +
@@ -1425,7 +1433,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       r.selectNodeContents(h); var sel = d.getSelection(); sel.removeAllRanges(); sel.addRange(r);
       ctx('<span>新展品已放在最后。直接打字改名字，再点下面的「类别 · 年份」和介绍改掉。只写中文也可以，英文模式会显示同样的文字。</span>');
     });
-  };
+  }
   $('#pgReset').onclick = function () {
     if (pg && pg.dirty && !confirm('放弃这个页面上还没保存的修改？')) return;
     if (pg) { var p = pg; pg.dirty = false; openPage(p.path, p.name); }
