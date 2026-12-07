@@ -40,6 +40,26 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
 - After changing `assets/style.css` or `assets/main.js`, bump the `?v=N` on their links in every `.html`
   file (e.g. `sed -i 's/?v=2"/?v=3"/g' *.html writing/*.html`) so browsers don't keep the old cached copy.
 
+## Admin panel (`/admin.html`)
+A browser-only editor at https://jellyjinzheliu.com/admin.html. It has no server: it commits straight to this repo
+through the GitHub API, and GitHub Pages republishes the site (usually 1–2 minutes).
+
+- **Login** = a GitHub fine-grained personal access token. Create it at GitHub → Settings → Developer settings →
+  Personal access tokens → Fine-grained tokens, with *Repository access: Only select repositories → new_home_page*
+  and *Permissions → Contents: Read and write*. Nothing else is needed. The token stays in that browser only
+  (session storage, or local storage if "记住这台设备" is ticked). Revoke it on GitHub if a device is lost.
+- **📝 文章**: write, edit or delete posts. Saving writes `writing/<slug>.html` (from the `writing/mbti.html`
+  layout), the card in `writing.html`, and the search entry in `assets/fun.js`, all in one commit. Images can be
+  pasted or dragged in. Photos are resized and re-encoded as JPEG (this also strips GPS/EXIF), small PNG/GIF/WebP files are kept as-is; they go into `assets/img/writing/`.
+  Unsaved text is kept as a draft on the device.
+- **📄 页面**: click-to-edit on the real pages (home, about, research, experience, projects, gallery, writing).
+  Only the `<main>` part of a page can be changed. Header, footer and scripts are copied over untouched. Images
+  can be replaced (they go to `assets/img/uploads/`), links re-pointed, the typing-line phrases edited, and photos
+  added to the gallery.
+- Every save is a normal commit ("后台：…"), so any change can be undone from the GitHub history. If the file
+  changed on GitHub since it was opened, the save stops instead of overwriting.
+- `admin.html` has `noindex` and is not linked from the site.
+
 ## Not migrated
 - "项目日志" (2026-01-19) was password-protected on WordPress, so its content could not be exported.
 - WordPress comments / "leave a message" forms: replaced with an email link.
