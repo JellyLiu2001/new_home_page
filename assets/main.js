@@ -125,6 +125,7 @@
     a.addEventListener('click', function () { openTarget(a.getAttribute('href')); });
   });
   openTarget(location.hash);
+  window.addEventListener('hashchange', function () { openTarget(location.hash); });
 
   // ---- Lightbox: photo gallery + project screenshots (arrows stay within one group) ----
   var links = Array.prototype.slice.call(document.querySelectorAll('.gallery a, .proj-shots a, .article-body a.zoom'));

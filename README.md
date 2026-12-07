@@ -43,3 +43,29 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
 ## Not migrated
 - "项目日志" (2026-01-19) was password-protected on WordPress, so its content could not be exported.
 - WordPress comments / "leave a message" forms: replaced with an email link.
+
+## Fun extras (`assets/fun.js`)
+
+Loaded after `main.js` on every page; bump its `?v=N` when you change it.
+
+- **Search**: `⌘K` / `Ctrl+K` / `/`, or the search button in the nav. The index is the `ITEMS` list at the top of `fun.js`; add new pages, projects and posts there.
+- **Terminal**: press `` ` `` or `~` (or search "terminal"). Commands live in `cmds` in `fun.js`.
+- **Drone**: follows the mouse in the home hero, flips when clicked; `drone` in the terminal or search flies one across any page.
+- **Guestbook** (`about.html#guestbook`): stored in the Front_page Firebase Realtime Database under `guestbook/`, through the REST API. It stays in a "opens soon" state until these rules are added next to the existing `users` rules (Firebase console → Realtime Database → Rules):
+
+```json
+"guestbook": {
+  ".read": true,
+  ".indexOn": [],
+  "$id": {
+    ".write": "!data.exists() && newData.exists()",
+    ".validate": "newData.hasChildren(['name', 'msg', 'ts'])",
+    "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30" },
+    "msg":  { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500" },
+    "ts":   { ".validate": "newData.val() == now" },
+    "$other": { ".validate": false }
+  }
+}
+```
+
+  Visitors can only add new messages, never edit or delete. To remove a message, delete it in the Firebase console under `guestbook`.

@@ -10,7 +10,7 @@
 <meta property="og:description" content="Jinzhe (Jelly) Liu — PhD student in aerial robotics and morphological computation at the University of Bristol.">
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2314161a'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f6f4ef' font-family='Georgia,serif' font-style='italic'>J</text></svg>">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body class="page-projects">
 
@@ -52,7 +52,7 @@
   </div>
 
   <div class="cards">
-    <article class="card feature">
+    <article class="card feature" id="dissertation">
       <img src="assets/img/demo-day.jpg" alt="Online evolution for adaptive swarm robotic communication" loading="lazy">
       <div>
         <p class="tag">MSc · 2025</p>
@@ -93,7 +93,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-pid">
       <summary class="proj-head">
         <span class="tag">MSc</span>
         <h3><span lang="en">Sensor-based PID control optimisation: pushing a box smoothly and straight with the Pololu 3pi+</span><span lang="zh">基于传感器的 PID 控制优化：让 Pololu 3pi+ 平稳笔直地推箱</span></h3>
@@ -117,7 +117,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-apples">
       <summary class="proj-head">
         <span class="tag">MSc</span>
         <h3><span lang="en">Counting apples: image processing vs. machine vision (YOLOv5)</span><span lang="zh">数苹果：传统图像处理 vs. 机器视觉（YOLOv5）</span></h3>
@@ -143,7 +143,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-trust">
       <summary class="proj-head">
         <span class="tag">MSc</span>
         <h3><span lang="en">Trust repair in verbal &amp; non-verbal robots</span><span lang="zh">言语与非言语机器人的信任修复</span></h3>
@@ -175,7 +175,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-arm">
       <summary class="proj-head">
         <span class="tag">MSc</span>
         <h3><span lang="en">Robot arm modelling</span><span lang="zh">机械臂建模</span></h3>
@@ -211,7 +211,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-ai-maze">
       <summary class="proj-head">
         <span class="tag">MSc</span>
         <h3>AI Maze Dungeon</h3>
@@ -254,7 +254,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-maze">
       <summary class="proj-head">
         <span class="tag">BEng</span>
         <h3><span lang="en">Automatic maze-solving platform</span><span lang="zh">自动迷宫解谜系统</span></h3>
@@ -311,7 +311,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-rtos">
       <summary class="proj-head">
         <span class="tag">BEng</span>
         <h3><span lang="en">Embedded real-time system</span><span lang="zh">嵌入式实时系统</span></h3>
@@ -377,7 +377,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-fpga">
       <summary class="proj-head">
         <span class="tag">BEng</span>
         <h3><span lang="en">Peak detector on FPGA</span><span lang="zh">FPGA 峰值检测器</span></h3>
@@ -433,7 +433,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-smps">
       <summary class="proj-head">
         <span class="tag">BEng</span>
         <h3><span lang="en">Switched-mode power supply design</span><span lang="zh">开关电源设计</span></h3>
@@ -470,7 +470,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-actuator">
       <summary class="proj-head">
         <span class="tag">BEng</span>
         <h3><span lang="en">Electromagnetic characterisation of a short-stroke ferromagnetic actuator</span><span lang="zh">短行程铁磁执行器的电磁特性分析</span></h3>
@@ -501,7 +501,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-pcell">
       <summary class="proj-head">
         <span class="tag">BEng</span>
         <h3><span lang="en">Creating and simulating parameterised cells</span><span lang="zh">参数化单元的设计与仿真</span></h3>
@@ -525,7 +525,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-vehicle">
       <summary class="proj-head">
         <span class="tag">BEng</span>
         <h3><span lang="en">Vehicle counting system</span><span lang="zh">车辆计数系统</span></h3>
@@ -555,7 +555,7 @@
       </div>
     </details>
 
-    <details class="proj">
+    <details class="proj" id="p-covid">
       <summary class="proj-head">
         <span class="tag">BEng</span>
         <h3><span lang="en">COVID-19 &amp; air travel data dashboard</span><span lang="zh">新冠疫情与航班数据可视化</span></h3>
@@ -689,6 +689,7 @@
   <button class="lb-next" type="button" aria-label="Next">›</button>
 </div>
 
-<script src="assets/main.js?v=8"></script>
+<script src="assets/main.js?v=9"></script>
+<script src="assets/fun.js?v=1"></script>
 </body>
 </html>

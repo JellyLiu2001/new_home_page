@@ -1,0 +1,673 @@
+/* Fun extras: ⌘K search, ~ terminal, hero drone, guestbook.
+   Loaded after main.js on every page. No dependencies. */
+(function () {
+  var root = document.documentElement;
+  var BASE = new URL('..', document.currentScript.src).href; // site root (works on file:// too)
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(pointer: fine)').matches;
+  var isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+  var MOD = isMac ? '⌘' : 'Ctrl ';
+
+  function lang() { return root.getAttribute('data-lang') === 'zh' ? 'zh' : 'en'; }
+  function t(en, zh) { return lang() === 'zh' ? zh : en; }
+  function u(path) { return BASE + path; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function typing(e) {
+    var n = e.target;
+    return n && (n.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName));
+  }
+  function go(path) {
+    var target = new URL(u(path));
+    var here = new URL(location.href);
+    if (target.pathname === here.pathname && target.hash) {
+      if (location.hash === target.hash) {
+        var n = document.getElementById(target.hash.slice(1));
+        if (n) { if (n.tagName === 'DETAILS') n.open = true; n.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+      } else location.hash = target.hash;
+    } else location.href = target.href;
+  }
+  // Re-render language-dependent bits when the language toggles
+  var langHooks = [];
+  new MutationObserver(function () { langHooks.forEach(function (f) { f(); }); })
+    .observe(root, { attributes: true, attributeFilter: ['data-lang'] });
+
+  /* ------------------------------------------------------------------
+     Site index (search + terminal)
+     ------------------------------------------------------------------ */
+  var ITEMS = [
+    // pages
+    { k: 'page', en: 'Home', zh: '首页', p: 'index.html', kw: 'home start' },
+    { k: 'page', en: 'About', zh: '关于', p: 'about.html', kw: 'about me bio 关于我 生日 mbti' },
+    { k: 'page', en: 'Research', zh: '研究', p: 'research.html', kw: 'phd 博士 aerial robotics 空中机器人' },
+    { k: 'page', en: 'Experience', zh: '经历', p: 'experience.html', kw: 'cv resume 简历 teaching assistant 助教 education 教育' },
+    { k: 'page', en: 'Projects', zh: '项目', p: 'projects.html', kw: 'work portfolio 作品' },
+    { k: 'page', en: 'Gallery', zh: '相册', p: 'gallery.html', kw: 'photos photography 照片 摄影' },
+    { k: 'page', en: 'Writing', zh: '文章', p: 'writing.html', kw: 'blog posts 博客' },
+    // sections
+    { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about.html#press', kw: 'news media article 新闻 报道' },
+    { k: 'section', en: 'What friends say', zh: '朋友眼中的我', p: 'about.html#friends', kw: 'friends quotes 朋友 评价' },
+    { k: 'section', en: 'Guestbook', zh: '留言板', p: 'about.html#guestbook', kw: 'message comment 留言 guest book' },
+    { k: 'section', en: 'Morphing quadrotor', zh: '可变形四旋翼', p: 'research.html#morphing', kw: 'drone quadrotor morph 无人机 变形' },
+    { k: 'section', en: 'Obstacle-avoidance ear', zh: '避障耳朵', p: 'research.html#ear', kw: 'drone acoustic ear sound 无人机 声学 耳朵' },
+    { k: 'section', en: 'Life projects', zh: '生活项目', p: 'projects.html#life-projects', kw: 'life diy 生活' },
+    // projects
+    { k: 'project', en: 'Online evolution for adaptive swarm-robot communication', zh: '在线进化自适应集群机器人通信', p: 'projects.html#dissertation', kw: 'msc dissertation thesis swarm 毕设 论文 集群', id: 'swarm' },
+    { k: 'project', en: 'Robotic demo day', zh: '机器人展示日', p: 'projects.html#demo-day', kw: 'slides 幻灯片', id: 'demo-day' },
+    { k: 'project', en: 'PID box-pushing with the Pololu 3pi+', zh: 'PID 控制：让 Pololu 3pi+ 推箱', p: 'projects.html#p-pid', kw: 'pid pololu control 控制', id: 'pid' },
+    { k: 'project', en: 'Counting apples: image processing vs. YOLOv5', zh: '数苹果：图像处理 vs. YOLOv5', p: 'projects.html#p-apples', kw: 'yolo vision opencv 视觉 苹果', id: 'apples' },
+    { k: 'project', en: 'Trust repair in verbal & non-verbal robots', zh: '言语与非言语机器人的信任修复', p: 'projects.html#p-trust', kw: 'hri nao trust 信任', id: 'trust' },
+    { k: 'project', en: 'Robot arm modelling', zh: '机械臂建模', p: 'projects.html#p-arm', kw: 'matlab kinematics 运动学 机械臂', id: 'arm' },
+    { k: 'project', en: 'AI Maze Dungeon', zh: 'AI 迷宫地牢', p: 'projects.html#p-ai-maze', kw: 'machine learning reinforcement 机器学习 强化学习', id: 'ai-maze' },
+    { k: 'project', en: 'Automatic maze-solving platform', zh: '自动迷宫解谜系统', p: 'projects.html#p-maze', kw: 'arduino servo pcb 迷宫', id: 'maze' },
+    { k: 'project', en: 'Embedded real-time system', zh: '嵌入式实时系统', p: 'projects.html#p-rtos', kw: 'freertos arm rslk 嵌入式', id: 'rtos' },
+    { k: 'project', en: 'Peak detector on FPGA', zh: 'FPGA 峰值检测器', p: 'projects.html#p-fpga', kw: 'vhdl fpga', id: 'fpga' },
+    { k: 'project', en: 'Switched-mode power supply', zh: '开关电源设计', p: 'projects.html#p-smps', kw: 'power electronics pwm 电源', id: 'smps' },
+    { k: 'project', en: 'Short-stroke ferromagnetic actuator', zh: '短行程铁磁执行器', p: 'projects.html#p-actuator', kw: 'femm electromagnetic 电磁', id: 'actuator' },
+    { k: 'project', en: 'Parameterised cells (VLSI)', zh: '参数化单元的设计与仿真', p: 'projects.html#p-pcell', kw: 'cadence vlsi', id: 'pcell' },
+    { k: 'project', en: 'Vehicle counting system', zh: '车辆计数系统', p: 'projects.html#p-vehicle', kw: 'circuit comparator 电路', id: 'vehicle' },
+    { k: 'project', en: 'COVID-19 & air travel dashboard', zh: '新冠疫情与航班数据可视化', p: 'projects.html#p-covid', kw: 'python matplotlib covid 疫情 航班', id: 'covid' },
+    { k: 'project', en: 'My browser start page', zh: '我的浏览器主页', p: 'projects.html#front-page', kw: 'front page firebase 主页 书签', id: 'front-page' },
+    { k: 'project', en: 'Smart-home panels', zh: '智能家居屏', p: 'projects.html#smart-home', kw: 'esphome home assistant esp32 智能家居', id: 'smart-home' },
+    // writing
+    { k: 'writing', en: 'Spice Pork', zh: '水煮肉片', p: 'writing/spice-pork.html', kw: 'recipe cooking sichuan 菜谱 川菜 做饭', id: 'spice-pork' },
+    { k: 'writing', en: 'My car', zh: '我的车', p: 'writing/my-car.html', kw: 'audi a4 car 奥迪 汽车', id: 'my-car' },
+    { k: 'writing', en: 'Robotic demo day!', zh: '机器人展示日！', p: 'writing/demo-day.html', kw: 'demo slides', id: 'demo' },
+    { k: 'writing', en: 'MBTI: ENTJ', zh: 'MBTI 性格', p: 'writing/mbti.html', kw: 'entj personality 性格', id: 'mbti' },
+    { k: 'writing', en: 'CV in Chinese', zh: '标准格式简历', p: 'writing/resume-cn.html', kw: 'resume cv 简历', id: 'resume-cn' },
+    { k: 'writing', en: 'Career', zh: '职业', p: 'writing/career.html', kw: 'career job 工作', id: 'career' },
+    { k: 'writing', en: 'Devices', zh: '设备', p: 'writing/devices.html', kw: 'gadgets camera sony gear 数码 相机', id: 'devices' },
+    { k: 'writing', en: 'Life', zh: '生活', p: 'writing/life.html', kw: 'hobbies photography flowers 爱好 摄影 养花', id: 'life' },
+    // actions
+    { k: 'action', en: 'Open the terminal', zh: '打开终端', act: function () { openTerm(); }, kw: 'terminal shell console cli 命令行 ~' },
+    { k: 'action', en: 'Launch a drone', zh: '放飞一架无人机', act: function () { flyDrone(); }, kw: 'drone fly 无人机 彩蛋' },
+    { k: 'action', en: 'Switch language', zh: '切换语言', act: function () { toggleLang(); }, kw: 'language english chinese 中文 英文 语言' },
+    { k: 'action', en: 'Download my CV (PDF)', zh: '下载简历（PDF）', act: function () { window.open(u(lang() === 'zh' ? 'assets/files/jinzhe-liu-cv-zh.pdf' : 'assets/files/jinzhe-liu-cv.pdf'), '_blank'); }, kw: 'cv resume pdf 简历' },
+    { k: 'action', en: 'Email me', zh: '给我发邮件', act: function () { location.href = 'mailto:jinzheliu@outlook.com'; }, kw: 'email mail contact 邮件 联系' },
+    { k: 'action', en: 'GitHub', zh: 'GitHub', act: function () { window.open('https://github.com/JellyLiu2001', '_blank'); }, kw: 'github code 代码' }
+  ];
+  var KIND = {
+    page: ['Page', '页面'], section: ['Section', '板块'], project: ['Project', '项目'],
+    writing: ['Writing', '文章'], action: ['Action', '操作']
+  };
+  function toggleLang() { var b = document.querySelector('.lang-toggle'); if (b) b.click(); }
+  function run(item) { closePalette(); if (item.act) item.act(); else go(item.p); }
+
+  function norm(s) { return (s || '').toLowerCase(); }
+  function score(item, q) {
+    if (!q) return item.k === 'page' || item.k === 'action' ? 1 : 0;
+    var hay = [norm(item.en), norm(item.zh), norm(item.kw), norm(item.id)];
+    var best = 0;
+    hay.forEach(function (h, i) {
+      var at = h.indexOf(q);
+      if (at === 0) best = Math.max(best, i < 2 ? 100 : 60);
+      else if (at > 0) best = Math.max(best, (i < 2 ? 80 : 45) - Math.min(at, 20));
+      else if (i < 2) { // loose subsequence match on titles
+        var j = 0;
+        for (var c = 0; c < h.length && j < q.length; c++) if (h[c] === q[j]) j++;
+        if (j === q.length && q.length > 1) best = Math.max(best, 20);
+      }
+    });
+    return best;
+  }
+  function search(q) {
+    q = norm(q).trim();
+    return ITEMS.map(function (it, i) { return { it: it, s: score(it, q), i: i }; })
+      .filter(function (r) { return r.s > 0; })
+      .sort(function (a, b) { return b.s - a.s || a.i - b.i; })
+      .slice(0, 9).map(function (r) { return r.it; });
+  }
+
+  /* ------------------------------------------------------------------
+     ⌘K command palette
+     ------------------------------------------------------------------ */
+  var kp = el('div', 'kp'); kp.hidden = true;
+  kp.setAttribute('role', 'dialog'); kp.setAttribute('aria-modal', 'true');
+  kp.innerHTML =
+    '<div class="kp-box">' +
+      '<div class="kp-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>' +
+      '<input type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="kp-list"><kbd>esc</kbd></div>' +
+      '<ul class="kp-list" id="kp-list" role="listbox"></ul>' +
+      '<div class="kp-foot"></div>' +
+    '</div>';
+  document.body.appendChild(kp);
+  var kpIn = kp.querySelector('input'), kpList = kp.querySelector('.kp-list'), kpFoot = kp.querySelector('.kp-foot');
+  var kpRes = [], kpSel = 0, kpLastFocus = null;
+
+  function renderPalette() {
+    kpIn.placeholder = t('Search pages, projects, posts…', '搜索页面、项目、文章…');
+    kp.setAttribute('aria-label', t('Search', '搜索'));
+    kpFoot.textContent = t('↑ ↓ to move · ↵ to open · ~ for the terminal', '↑ ↓ 选择 · ↵ 打开 · 按 ~ 打开终端');
+    kpRes = search(kpIn.value);
+    kpSel = Math.min(kpSel, Math.max(0, kpRes.length - 1));
+    kpList.textContent = '';
+    if (!kpRes.length) {
+      kpList.appendChild(el('li', 'kp-empty', t('Nothing found. Try “drone”, “car” or “简历”.', '没找到。试试「无人机」「车」或「cv」。')));
+      return;
+    }
+    kpRes.forEach(function (it, i) {
+      var li = el('li', 'kp-item' + (i === kpSel ? ' on' : ''));
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', i === kpSel ? 'true' : 'false');
+      li.appendChild(el('span', 'kp-kind kp-' + it.k, KIND[it.k][lang() === 'zh' ? 1 : 0]));
+      li.appendChild(el('span', 'kp-title', it[lang()]));
+      if (lang() === 'zh' && it.en !== it.zh) li.appendChild(el('span', 'kp-alt', it.en));
+      li.appendChild(el('span', 'kp-go', '↵'));
+      li.addEventListener('mousemove', function () { if (kpSel !== i) { kpSel = i; mark(); } });
+      li.addEventListener('click', function () { run(it); });
+      kpList.appendChild(li);
+    });
+  }
+  function mark() {
+    Array.prototype.forEach.call(kpList.children, function (li, i) {
+      li.classList.toggle('on', i === kpSel);
+      li.setAttribute('aria-selected', i === kpSel ? 'true' : 'false');
+      if (i === kpSel) li.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function openPalette(q) {
+    closeTerm();
+    kpLastFocus = document.activeElement;
+    kp.hidden = false; root.classList.add('kp-open');
+    kpIn.value = q || ''; kpSel = 0; renderPalette();
+    kpIn.focus();
+  }
+  function closePalette() {
+    if (kp.hidden) return;
+    kp.hidden = true; root.classList.remove('kp-open');
+    if (kpLastFocus && kpLastFocus.focus) kpLastFocus.focus();
+  }
+  kpIn.addEventListener('input', function () { kpSel = 0; renderPalette(); });
+  kpIn.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); kpSel = (kpSel + 1) % Math.max(1, kpRes.length); mark(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); kpSel = (kpSel - 1 + kpRes.length) % Math.max(1, kpRes.length); mark(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (kpRes[kpSel]) run(kpRes[kpSel]); }
+    else if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+  });
+  kp.addEventListener('mousedown', function (e) { if (e.target === kp) closePalette(); });
+  langHooks.push(function () { if (!kp.hidden) renderPalette(); });
+
+  // Search button in the nav
+  var langBtn = document.querySelector('.nav .lang-toggle');
+  if (langBtn) {
+    var sb = el('button', 'kp-btn'); sb.type = 'button';
+    sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><kbd></kbd>';
+    sb.querySelector('kbd').textContent = MOD + 'K';
+    var setSbLabel = function () { sb.setAttribute('aria-label', t('Search (' + MOD + 'K)', '搜索（' + MOD + 'K）')); sb.title = sb.getAttribute('aria-label'); };
+    setSbLabel(); langHooks.push(setSbLabel);
+    sb.addEventListener('click', function () { openPalette(); });
+    langBtn.parentNode.insertBefore(sb, langBtn);
+  }
+
+  /* ------------------------------------------------------------------
+     ~ terminal
+     ------------------------------------------------------------------ */
+  var term = el('div', 'term'); term.hidden = true;
+  term.setAttribute('role', 'dialog'); term.setAttribute('aria-label', 'Terminal');
+  term.innerHTML =
+    '<div class="term-win">' +
+      '<div class="term-bar"><i></i><i></i><i></i><span>jelly@bristol: ~</span><button type="button" class="term-x" aria-label="Close">×</button></div>' +
+      '<div class="term-out" aria-live="polite"></div>' +
+      '<form class="term-line"><label class="term-ps" for="term-in">jelly@bristol:~$</label>' +
+      '<input id="term-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></form>' +
+    '</div>';
+  document.body.appendChild(term);
+  var tOut = term.querySelector('.term-out'), tIn = term.querySelector('input'), tForm = term.querySelector('form');
+  var hist = [], hIdx = 0, greeted = false;
+  try { hist = JSON.parse(sessionStorage.getItem('term-hist') || '[]'); } catch (e) {}
+  hIdx = hist.length;
+
+  function out(text, cls) { var d = el('div', 'tl' + (cls ? ' ' + cls : ''), text); tOut.appendChild(d); return d; }
+  function outLink(label, href, prefix) {
+    var d = el('div', 'tl');
+    if (prefix) d.appendChild(document.createTextNode(prefix));
+    var a = el('a', null, label); a.href = href;
+    if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+    d.appendChild(a); tOut.appendChild(d);
+  }
+  function scrollOut() { tOut.scrollTop = tOut.scrollHeight; }
+  function greet() {
+    out(t('jelly.sh — v1.0 · Bristol, UK', 'jelly.sh — v1.0 · 英国布里斯托'), 'dim');
+    out(t('Type “help” to see what I can do. Tab completes, ↑ ↓ for history.', '输入「help」查看命令。Tab 自动补全，↑ ↓ 翻历史。'), 'dim');
+  }
+  function openTerm() {
+    closePalette();
+    term.hidden = false; root.classList.add('term-open');
+    if (!greeted) { greet(); greeted = true; }
+    scrollOut();
+    tIn.focus();
+  }
+  function closeTerm() { if (term.hidden) return; term.hidden = true; root.classList.remove('term-open'); }
+  term.querySelector('.term-x').addEventListener('click', closeTerm);
+  term.addEventListener('mousedown', function (e) { if (e.target === term) closeTerm(); });
+  term.querySelector('.term-win').addEventListener('click', function (e) { if (!window.getSelection().toString() && e.target.tagName !== 'A') tIn.focus(); });
+
+  function findTarget(name) {
+    name = norm(name).replace(/\/$/, '').replace(/\.html$/, '');
+    if (!name || name === '~' || name === '..' || name === '/' || name === 'home') return ITEMS[0];
+    for (var i = 0; i < ITEMS.length; i++) {
+      var it = ITEMS[i];
+      if (!it.p) continue;
+      if (norm(it.id) === name || norm(it.en) === name || it.zh === name || it.p.replace(/\.html.*$/, '').replace('writing/', '') === name) return it;
+    }
+    var r = search(name).filter(function (it) { return it.p; });
+    return r[0] || null;
+  }
+  var FILES = {
+    'about.txt': function () {
+      out(t('Jelly Jinzhe Liu · 刘金哲', '刘金哲 · Jelly Jinzhe Liu'), 'hi');
+      out(t('PhD student in aerial robotics at the University of Bristol (2026–2030).', '布里斯托大学空中机器人方向博士生（2026–2030）。'));
+      out(t('Interested in drones that compute with their bodies: morphological computation.', '研究兴趣：用身体做计算的无人机，也就是形态学计算。'));
+      out(t('Also: cooking, photography, music, cars and far too many gadgets.', '另外：做饭、摄影、音乐、汽车，还有太多的数码产品。'));
+    },
+    'mbti.txt': function () {
+      out('ENTJ — ' + t('the Commander', '指挥官型'), 'hi');
+      [['Extraverted', '外向', 88], ['Intuitive', '直觉', 54], ['Thinking', '理性', 70], ['Judging', '评判', 89]].forEach(function (r) {
+        var n = Math.round(r[2] / 5);
+        out((t(r[0], r[1]) + '            ').slice(0, lang() === 'zh' ? 6 : 13) + ' ' + '█'.repeat(n) + '░'.repeat(20 - n) + ' ' + r[2] + '%');
+      });
+    },
+    'car.txt': function () {
+      out(t('2013 Audi A4 · manual', '2013 款 Audi A4 · 手动挡'), 'hi');
+      out(t('Mileage   200k+ km, fourth owner', '里程      20 万公里以上，第四任车主'));
+      out(t('Economy   4.3 L/100km at 70 mph', '油耗      70 mph 巡航 4.3 L/100km'));
+      outLink(t('my-car.html', '我的车'), u('writing/my-car.html'), t('More      ', '更多      '));
+    },
+    'devices.txt': function () {
+      out(t('30+ gadgets. Highlights:', '30 多件设备，挑几件：'), 'hi');
+      out('Sony A7R IV · Ricoh GR IIIx · Fuji X70 · DJI Osmo Pocket 2');
+      out('Walkman WM1AM2 · TE EP-133 K.O. II · Playdate · Steam Deck OLED · PS5');
+      out('Bambu Lab A2L · Marshall Stanmore II · Sony PCM-A10');
+      outLink(t('devices.html', '设备'), u('writing/devices.html'), t('Full list ', '完整清单 '));
+    },
+    'contact.txt': function () { cmds.contact(); }
+  };
+  var cmds = {
+    help: function () {
+      var rows = [
+        ['whoami', 'who am I', '我是谁'], ['neofetch', 'system info, sort of', '系统信息（大概）'],
+        ['ls [dir]', 'list pages / projects / writing', '列出 pages / projects / writing'],
+        ['cat <file>', 'about.txt, mbti.txt, car.txt, devices.txt', 'about.txt、mbti.txt、car.txt、devices.txt'],
+        ['open <name>', 'go to a page, project or post', '打开页面、项目或文章'],
+        ['projects', 'list everything I have built', '列出做过的项目'], ['research', 'what I am working on', '我在研究什么'],
+        ['search <q>', 'open ⌘K search', '打开 ⌘K 搜索'], ['drone', 'launch a drone', '放飞一架无人机'],
+        ['date', 'time in Bristol', '布里斯托现在几点'], ['lang [en|zh]', 'switch language', '切换语言'],
+        ['contact', 'email & socials', '邮箱和社交账号'], ['guestbook', 'leave me a message', '给我留言'],
+        ['cv', 'download my CV', '下载简历'], ['clear', 'clear the screen', '清屏'], ['exit', 'close the terminal', '关闭终端']
+      ];
+      rows.forEach(function (r) { out(('  ' + r[0] + '              ').slice(0, 16) + t(r[1], r[2])); });
+    },
+    whoami: function () { out(t('jelly — PhD student, aerial robotics, University of Bristol', 'jelly — 博士生 · 空中机器人 · 布里斯托大学')); },
+    neofetch: function () {
+      var logo = ['   ██████╗ ', '        ██║ ', '        ██║ ', '   ██   ██║ ', '   ╚█████╔╝ ', '    ╚════╝  ', '            ', '            '];
+      var born = new Date(2001, 9, 16), days = Math.floor((Date.now() - born) / 864e5);
+      var info = [
+        ['', 'jelly@bristol'], ['', '-------------'],
+        ['OS', t('PhD, Aerospace Eng. (2026–2030)', '航空航天工程博士（2026–2030）')],
+        ['Host', t('University of Bristol', '布里斯托大学')],
+        ['Uptime', t(days.toLocaleString('en') + ' days', days + ' 天')],
+        ['Shell', 'ENTJ'],
+        ['Packages', t('16 projects, 30+ gadgets', '16 个项目，30 多件设备')],
+        ['Locale', '中文 / English']
+      ];
+      logo.forEach(function (l, i) {
+        var d = el('div', 'tl');
+        d.appendChild(el('span', 'acc', l));
+        if (info[i]) {
+          if (info[i][0]) { d.appendChild(el('span', 'hi', info[i][0] + ': ')); d.appendChild(document.createTextNode(info[i][1])); }
+          else d.appendChild(el('span', i === 0 ? 'hi' : 'dim', info[i][1]));
+        }
+        tOut.appendChild(d);
+      });
+      var sw = el('div', 'tl'); sw.appendChild(el('span', null, '            '));
+      ['#ff6a3d', '#ffb35c', '#3ddc84', '#6c8cff', '#b7a3ff', '#eeece6'].forEach(function (c) { var s = el('span', 'sw'); s.style.background = c; sw.appendChild(s); });
+      tOut.appendChild(sw);
+    },
+    ls: function (a) {
+      var d = norm(a[0]).replace(/\/$/, '');
+      if (!d || d === '.' || d === '~') {
+        out('pages/  projects/  writing/  about.txt  mbti.txt  car.txt  devices.txt  contact.txt  cv.pdf');
+        return;
+      }
+      var kinds = { pages: 'page', projects: 'project', writing: 'writing', sections: 'section' };
+      if (!kinds[d]) return out('ls: ' + a[0] + t(': no such directory', '：没有这个目录'), 'err');
+      ITEMS.filter(function (it) { return it.k === kinds[d]; }).forEach(function (it) {
+        var key = it.id || it.p.replace(/\.html.*$/, '');
+        out(('  ' + key + '                  ').slice(0, 18) + it[lang()]);
+      });
+      out(t('Tip: open <name>', '提示：open <名字> 打开'), 'dim');
+    },
+    cat: function (a) {
+      var f = norm(a[0]);
+      if (!f) return out(t('usage: cat <file> — try cat mbti.txt', '用法：cat <文件>，试试 cat mbti.txt'), 'dim');
+      if (FILES[f]) return FILES[f]();
+      if (f === 'cv.pdf') return out(t('cat: cv.pdf is a binary file. Try “cv”.', 'cat：cv.pdf 是二进制文件，试试「cv」。'), 'err');
+      out('cat: ' + a[0] + t(': no such file', '：没有这个文件'), 'err');
+    },
+    open: function (a) {
+      var name = a.join(' ');
+      if (!name) return out(t('usage: open <name> — e.g. open smart-home', '用法：open <名字>，例如 open smart-home'), 'dim');
+      var it = findTarget(name);
+      if (!it) return out(t('open: nothing called “' + name + '”', 'open：没找到「' + name + '」'), 'err');
+      out(t('→ opening ', '→ 正在打开 ') + it[lang()], 'dim');
+      setTimeout(function () { closeTerm(); go(it.p); }, 250);
+    },
+    projects: function () {
+      ITEMS.filter(function (it) { return it.k === 'project'; }).forEach(function (it, i) {
+        out(('  ' + (i + 1) + '. ').slice(-5) + it[lang()] + '  ', null).appendChild(el('span', 'dim', '(' + it.id + ')'));
+      });
+      out(t('Tip: open <name>, e.g. open maze', '提示：open <名字>，例如 open maze'), 'dim');
+    },
+    research: function () {
+      out(t('1. Morphing quadrotor: a drone that changes shape in flight', '1. 可变形四旋翼：飞行中可以改变形状的无人机'));
+      out(t('2. Obstacle-avoidance ear: hearing obstacles instead of seeing them', '2. 避障耳朵：靠“听”而不是“看”来避开障碍'));
+      out(t('Both are work in progress; details after publication.', '两项都在进行中，细节待发表后公开。'), 'dim');
+      outLink('research.html', u('research.html'), '→ ');
+    },
+    search: function (a) { openPalette(a.join(' ')); },
+    drone: function () { out(t('🚁 Up, up and away…', '🚁 起飞……'), 'acc'); flyDrone(); },
+    date: function () {
+      var now = new Date();
+      var s;
+      try { s = now.toLocaleString(lang() === 'zh' ? 'zh-CN' : 'en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }); }
+      catch (e) { s = now.toUTCString(); }
+      out(t('Bristol: ', '布里斯托：') + s);
+      var h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', hour12: false }).format(now);
+      out(h < 7 ? t('I am probably asleep.', '我大概在睡觉。') : h < 12 ? t('Morning: coffee and code.', '上午：咖啡和代码。') : h < 18 ? t('Probably in the lab.', '大概在实验室。') : h < 23 ? t('Evening: cooking or gaming.', '晚上：做饭或者打游戏。') : t('Should be asleep, probably is not.', '应该睡了，但大概还没睡。'), 'dim');
+    },
+    lang: function (a) {
+      var want = norm(a[0]);
+      if (want && want !== 'en' && want !== 'zh') return out(t('usage: lang [en|zh]', '用法：lang [en|zh]'), 'dim');
+      if (!want || want !== lang()) toggleLang();
+      out(t('Language: English', '语言：中文'), 'dim');
+    },
+    contact: function () {
+      outLink('jinzheliu@outlook.com', 'mailto:jinzheliu@outlook.com', 'email     ');
+      outLink('github.com/JellyLiu2001', 'https://github.com/JellyLiu2001', 'github    ');
+      outLink('instagram.com/jelly_ljz', 'https://www.instagram.com/jelly_ljz', 'instagram ');
+      outLink('space.bilibili.com/178037945', 'https://space.bilibili.com/178037945', 'bilibili  ');
+    },
+    guestbook: function () { cmds.open(['guestbook']); },
+    cv: function () {
+      var f = lang() === 'zh' ? 'assets/files/jinzhe-liu-cv-zh.pdf' : 'assets/files/jinzhe-liu-cv.pdf';
+      outLink(f.split('/').pop(), u(f), t('→ ', '→ '));
+      window.open(u(f), '_blank');
+    },
+    echo: function (a) { out(a.join(' ')); },
+    history: function () { hist.forEach(function (h, i) { out(('   ' + (i + 1)).slice(-4) + '  ' + h); }); },
+    clear: function () { tOut.textContent = ''; },
+    exit: function () { closeTerm(); },
+    pwd: function () { out('/home/jelly' + location.pathname.replace(/^.*\/(writing\/)?([^/]*)$/, function (m, w, f) { return '/' + (w || '') + (f || 'index.html'); })); },
+    sudo: function () { out(t('jelly is not in the sudoers file. This incident will be reported. 😉', 'jelly 不在 sudoers 文件中，此事将被报告。😉'), 'err'); },
+    rm: function () { out(t('Nice try.', '想得美。'), 'err'); },
+    vim: function () { out(t('You are now stuck in vim. Just kidding: type exit.', '你被困在 vim 里了。开玩笑的，输入 exit 就能出去。'), 'dim'); },
+    hello: function () { out(t('Hi there 👋 Thanks for stopping by.', '你好呀 👋 谢谢来逛。')); },
+    coffee: function () { out('☕ ' + t('Brewing… done. Back to work.', '正在冲……好了，继续干活。')); }
+  };
+  var ALIAS = { cd: 'open', go: 'open', hi: 'hello', '你好': 'hello', '?': 'help', man: 'help', email: 'contact', k: 'search', quit: 'exit', cls: 'clear', vi: 'vim', nano: 'vim', resume: 'cv' };
+
+  function exec(line) {
+    var echo = el('div', 'tl cmd');
+    echo.appendChild(el('span', 'term-ps', 'jelly@bristol:~$ '));
+    echo.appendChild(document.createTextNode(line));
+    tOut.appendChild(echo);
+    var parts = line.trim().split(/\s+/), name = norm(parts.shift());
+    if (!name) return;
+    hist.push(line.trim()); if (hist.length > 50) hist.shift(); hIdx = hist.length;
+    try { sessionStorage.setItem('term-hist', JSON.stringify(hist)); } catch (e) {}
+    name = ALIAS[name] || name;
+    if (cmds.hasOwnProperty(name)) cmds[name](parts);
+    else out(name + t(': command not found. Try “help”.', '：找不到这个命令，试试「help」。'), 'err');
+    scrollOut();
+  }
+  tForm.addEventListener('submit', function (e) { e.preventDefault(); var v = tIn.value; tIn.value = ''; exec(v); });
+  tIn.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowUp') { e.preventDefault(); if (hIdx > 0) tIn.value = hist[--hIdx]; }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); hIdx = Math.min(hist.length, hIdx + 1); tIn.value = hist[hIdx] || ''; }
+    else if (e.key === 'Escape') { e.preventDefault(); closeTerm(); }
+    else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); cmds.clear(); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      var v = tIn.value, sp = v.lastIndexOf(' ');
+      var head = v.slice(0, sp + 1), word = norm(v.slice(sp + 1));
+      var pool = sp < 0 ? Object.keys(cmds)
+        : /^(cat)\s/.test(v) ? Object.keys(FILES)
+        : /^(ls)\s/.test(v) ? ['pages/', 'projects/', 'writing/', 'sections/']
+        : ITEMS.filter(function (it) { return it.p; }).map(function (it) { return it.id || it.p.replace(/\.html.*$/, '').replace('writing/', ''); });
+      var hits = pool.filter(function (p) { return p.indexOf(word) === 0; });
+      if (hits.length === 1) tIn.value = head + hits[0] + (sp < 0 ? ' ' : '');
+      else if (hits.length > 1) { out(hits.join('  '), 'dim'); scrollOut(); }
+    }
+  });
+
+  /* ------------------------------------------------------------------
+     Global keys: ⌘K / Ctrl+K or "/" → search, ~ or ` → terminal
+     ------------------------------------------------------------------ */
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && norm(e.key) === 'k') {
+      e.preventDefault();
+      if (kp.hidden) openPalette(); else closePalette();
+      return;
+    }
+    if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === '/' && kp.hidden && term.hidden) { e.preventDefault(); openPalette(); }
+    else if ((e.key === '`' || e.key === '~' || e.code === 'Backquote') && kp.hidden) {
+      e.preventDefault();
+      if (term.hidden) openTerm(); else closeTerm();
+    }
+  });
+
+  // Footer hint (keyboard users only)
+  var copy = document.querySelector('.footer .copy');
+  if (copy && finePointer) {
+    var hint = el('span', 'kbd-hint');
+    var setHint = function () {
+      hint.textContent = '';
+      hint.appendChild(document.createTextNode(t('Press ', '按 ')));
+      hint.appendChild(el('kbd', null, MOD + 'K'));
+      hint.appendChild(document.createTextNode(t(' to search · ', ' 搜索 · ')));
+      hint.appendChild(el('kbd', null, '~'));
+      hint.appendChild(document.createTextNode(t(' for a terminal', ' 打开终端')));
+    };
+    setHint(); langHooks.push(setHint);
+    copy.appendChild(hint);
+  }
+
+  /* ------------------------------------------------------------------
+     Drone: follows the pointer in the home hero; "drone" flies one across any page
+     ------------------------------------------------------------------ */
+  var DRONE_SVG =
+    '<svg viewBox="-50 -50 100 100" aria-hidden="true">' +
+      '<g class="d-arms"><line x1="-30" y1="-30" x2="30" y2="30"/><line x1="30" y1="-30" x2="-30" y2="30"/></g>' +
+      '<g class="d-rotors">' +
+        [[-30, -30], [30, -30], [30, 30], [-30, 30]].map(function (p, i) {
+          return '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><circle class="d-disc" r="17"/>' +
+            '<g class="d-prop' + (i % 2 ? ' ccw' : '') + '"><line x1="-15" y1="0" x2="15" y2="0"/></g><circle class="d-hub" r="3"/></g>';
+        }).join('') +
+      '</g>' +
+      '<rect class="d-body" x="-12" y="-12" width="24" height="24" rx="7"/>' +
+      '<circle class="d-led" cx="0" cy="-6" r="2.6"/>' +
+    '</svg>';
+
+  function flyDrone() {
+    var d = el('div', 'drone drone-fly');
+    d.innerHTML = DRONE_SVG;
+    document.body.appendChild(d);
+    var W = window.innerWidth, H = window.innerHeight, t0 = null, dur = reduce ? 1800 : 4200;
+    var y0 = H * (0.25 + Math.random() * 0.4), amp = 40 + Math.random() * 50;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur);
+      var x = -80 + (W + 160) * k;
+      var y = y0 + Math.sin(k * Math.PI * 3) * amp;
+      var tilt = Math.cos(k * Math.PI * 3) * 14 + 10;
+      var spin = k > 0.45 && k < 0.6 ? (k - 0.45) / 0.15 * 360 : 0; // a flip halfway across
+      d.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + tilt + 'deg) rotateX(' + spin + 'deg)';
+      if (k < 1) requestAnimationFrame(step); else d.remove();
+    }
+    requestAnimationFrame(step);
+    if (homeDrone) homeDrone.flip();
+  }
+
+  var homeDrone = null;
+  var heroWrap = document.querySelector('.hero-wrap');
+  if (heroWrap && !reduce) {
+    var hd = el('div', 'drone drone-home');
+    hd.innerHTML = DRONE_SVG;
+    heroWrap.appendChild(hd);
+    var pos = { x: 0, y: 0 }, tgt = { x: 0, y: 0 }, vx = 0, follow = false, running = false, visible = true, flipT = 0;
+    function rest() {
+      // park above-left of the portrait, or top-right on narrow screens
+      var r = heroWrap.getBoundingClientRect(), ph = heroWrap.querySelector('.hero-photo');
+      if (ph && window.innerWidth > 960) {
+        var p = ph.getBoundingClientRect();
+        return { x: p.left - r.left - 10, y: p.top - r.top + 40 };
+      }
+      return { x: r.width - 90, y: 120 };
+    }
+    var start = rest(); pos.x = tgt.x = start.x; pos.y = tgt.y = start.y;
+    function loop(ts) {
+      if (!visible) { running = false; return; }
+      if (!follow) { var rp = rest(); tgt.x = rp.x; tgt.y = rp.y + Math.sin(ts / 600) * 8; }
+      var nx = pos.x + (tgt.x - pos.x) * 0.055, ny = pos.y + (tgt.y - pos.y) * 0.055;
+      vx = vx * 0.8 + (nx - pos.x) * 0.2;
+      pos.x = nx; pos.y = ny;
+      var tilt = Math.max(-28, Math.min(28, vx * 2.2));
+      var flip = 0;
+      if (flipT) { var k = (ts - flipT) / 700; if (k >= 1) flipT = 0; else flip = (1 - Math.pow(1 - k, 3)) * 360; }
+      hd.style.transform = 'translate(' + (pos.x - 32) + 'px,' + (pos.y - 32) + 'px) rotate(' + tilt + 'deg) rotateY(' + flip + 'deg)';
+      requestAnimationFrame(loop);
+    }
+    function kick() { if (!running && visible) { running = true; requestAnimationFrame(loop); } }
+    homeDrone = { flip: function () { flipT = performance.now(); kick(); } };
+    heroWrap.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var r = heroWrap.getBoundingClientRect();
+      tgt.x = e.clientX - r.left - 46; tgt.y = e.clientY - r.top - 46;
+      follow = true; kick();
+    });
+    heroWrap.addEventListener('pointerleave', function () { follow = false; });
+    heroWrap.addEventListener('click', function (e) {
+      var r = hd.getBoundingClientRect();
+      var hit = e.clientX > r.left - 10 && e.clientX < r.right + 10 && e.clientY > r.top - 10 && e.clientY < r.bottom + 10;
+      if (hit) { homeDrone.flip(); return; }
+      if (e.target.closest('a, button')) return;
+      if (!finePointer) { // tap to send the drone somewhere
+        var hr = heroWrap.getBoundingClientRect();
+        tgt.x = e.clientX - hr.left; tgt.y = e.clientY - hr.top; follow = true; kick();
+        setTimeout(function () { follow = false; }, 2500);
+      }
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }).observe(heroWrap);
+    }
+    window.addEventListener('resize', function () { if (!follow) kick(); });
+    kick();
+  }
+
+  /* ------------------------------------------------------------------
+     Guestbook (about page) — Firebase Realtime Database over REST
+     ------------------------------------------------------------------ */
+  var gb = document.querySelector('.gb');
+  if (gb) {
+    var DB = 'https://my-bookmark-539cc-default-rtdb.firebaseio.com/guestbook';
+    var form = gb.querySelector('.gb-form'), list = gb.querySelector('.gb-list');
+    var status = gb.querySelector('.gb-status'), count = gb.querySelector('.gb-count');
+    var nameIn = form.elements.name, msgIn = form.elements.msg, hp = form.elements.website;
+    var entries = [], state = 'loading';
+    try { nameIn.value = localStorage.getItem('gb-name') || ''; } catch (e) {}
+
+    var setPh = function () {
+      nameIn.placeholder = t('Your name or nickname', '你的名字或昵称');
+      msgIn.placeholder = t('Say hi, leave a thought, or tell me what you liked…', '打个招呼、说点想法，或者告诉我你喜欢哪部分…');
+    };
+    setPh(); langHooks.push(setPh);
+    var upd = function () { count.textContent = msgIn.value.length + ' / 500'; };
+    msgIn.addEventListener('input', upd); upd();
+
+    var COLORS = ['#ff6a3d', '#ffb35c', '#3ddc84', '#6c8cff', '#b7a3ff', '#ff8bd1', '#6fe3b9'];
+    function ago(ts) {
+      var s = (Date.now() - ts) / 1000;
+      if (s < 60) return t('just now', '刚刚');
+      if (s < 3600) return t(Math.floor(s / 60) + ' min ago', Math.floor(s / 60) + ' 分钟前');
+      if (s < 86400) return t(Math.floor(s / 3600) + ' h ago', Math.floor(s / 3600) + ' 小时前');
+      if (s < 86400 * 30) return t(Math.floor(s / 86400) + ' d ago', Math.floor(s / 86400) + ' 天前');
+      return new Date(ts).toLocaleDateString(lang() === 'zh' ? 'zh-CN' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    function render() {
+      list.textContent = '';
+      if (state === 'loading') { list.appendChild(el('li', 'gb-empty', t('Loading messages…', '正在加载留言…'))); return; }
+      if (state === 'closed') { list.appendChild(el('li', 'gb-empty', t('The guestbook opens soon. Until then, email me!', '留言板马上开放，在那之前可以先发邮件给我！'))); return; }
+      if (state === 'error') { list.appendChild(el('li', 'gb-empty', t('Messages could not load right now. (The guestbook runs on Google Firebase, which may not load in mainland China.)', '暂时加载不了留言。（留言板用的是谷歌的 Firebase，在中国大陆可能打不开。）'))); return; }
+      if (!entries.length) { list.appendChild(el('li', 'gb-empty', t('No messages yet. Be the first!', '还没有留言，来当第一个吧！'))); return; }
+      entries.forEach(function (m) {
+        var li = el('li', 'gb-item' + (m.fresh ? ' fresh' : ''));
+        var name = String(m.name || '?');
+        var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+        var av = el('span', 'gb-av', Array.from(name)[0].toUpperCase());
+        av.style.background = COLORS[h % COLORS.length];
+        li.appendChild(av);
+        var body = el('div', 'gb-body');
+        var head = el('div', 'gb-head');
+        head.appendChild(el('b', null, name));
+        var tm = el('time', null, ago(m.ts)); tm.dateTime = new Date(m.ts).toISOString();
+        head.appendChild(tm);
+        body.appendChild(head);
+        body.appendChild(el('p', null, String(m.msg || '')));
+        li.appendChild(body);
+        list.appendChild(li);
+      });
+    }
+    langHooks.push(render);
+    function load() {
+      state = 'loading'; render();
+      fetch(DB + '.json?orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=60', { cache: 'no-store' })
+        .then(function (r) {
+          if (r.status === 401 || r.status === 403) { state = 'closed'; return null; }
+          if (!r.ok) throw new Error(r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          if (state === 'closed') return render();
+          entries = Object.keys(data || {}).map(function (k) { return data[k]; })
+            .filter(function (m) { return m && typeof m.msg === 'string' && typeof m.ts === 'number'; })
+            .sort(function (a, b) { return b.ts - a.ts; });
+          state = 'ok'; render();
+        })
+        .catch(function () { state = 'error'; render(); });
+    }
+    function say(msg, cls) { status.textContent = msg; status.className = 'gb-status' + (cls ? ' ' + cls : ''); }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = nameIn.value.trim().slice(0, 30), msg = msgIn.value.trim().slice(0, 500);
+      if (!name || !msg) return say(t('Please fill in your name and a message.', '请填写名字和留言。'), 'err');
+      if (hp.value) { msgIn.value = ''; upd(); return say(t('Thanks!', '谢谢！'), 'ok'); } // bot
+      var last = 0; try { last = +localStorage.getItem('gb-last') || 0; } catch (x) {}
+      if (Date.now() - last < 60000) return say(t('One message a minute, please.', '每分钟只能留言一次哦。'), 'err');
+      var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+      say(t('Sending…', '正在发送…'));
+      fetch(DB + '.json', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, msg: msg, ts: { '.sv': 'timestamp' } })
+      }).then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error('closed');
+        if (!r.ok) throw new Error(r.status);
+        try { localStorage.setItem('gb-last', String(Date.now())); localStorage.setItem('gb-name', name); } catch (x) {}
+        entries.unshift({ name: name, msg: msg, ts: Date.now(), fresh: true });
+        state = 'ok'; render();
+        msgIn.value = ''; upd();
+        say(t('Thanks for the message! 🎉', '谢谢你的留言！🎉'), 'ok');
+      }).catch(function (err) {
+        say(err.message === 'closed'
+          ? t('The guestbook is not open yet. Please email me instead.', '留言板还没开放，请先发邮件给我。')
+          : t('Could not send. Check your connection, or email me instead.', '发送失败，请检查网络，或者直接发邮件给我。'), 'err');
+      }).then(function () { btn.disabled = false; });
+    });
+    load();
+  }
+})();
