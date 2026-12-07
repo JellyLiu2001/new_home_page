@@ -167,6 +167,12 @@ html[data-lang="zh"] [lang="en"] { display: none !important; }
 .timeline .where { font-size: 14px; color: var(--ink-2); margin: 0 0 6px; }
 .timeline .where a { text-decoration-color: var(--line); }
 .timeline p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
+.timeline .tl-mods { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.timeline .tl-mods li { border: 0; padding: 0 0 0 14px; font-size: 15px; color: var(--ink-2); line-height: 1.45; }
+.timeline .tl-mods li::before { left: 0; top: .6em; width: 5px; height: 5px; background: var(--muted); border: 0; }
+.timeline .tl-mods b { color: var(--ink); font-weight: 600; }
+.timeline .tl-mods .code { font: 12px/1 ui-monospace, Menlo, monospace; color: var(--muted); margin-left: 6px; }
+.timeline .tl-mods li > span[lang] { display: block; font-size: 13.5px; color: var(--muted); }
 .timeline-photo { margin: 0; position: sticky; top: 120px; }
 .timeline-photo img { border-radius: var(--radius); }
 .timeline-photo figcaption { font: italic 15px/1.5 var(--serif); color: var(--ink-2); margin-top: 12px; }
