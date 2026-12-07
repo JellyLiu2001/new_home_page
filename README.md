@@ -3,15 +3,25 @@
 Pure HTML/CSS/JS, no build step, no WordPress. Upload the whole folder to any static host
 (GitHub Pages, Cloudflare Pages, Netlify, Vercel, OSS/COS, …). Open `index.html` locally to preview.
 
+The site is split in two, so a link sent with a job application never shows the personal half.
+Each page says which half it belongs to with `<body data-site="pro|life">`.
+Work & study pages never link to the life pages; the life footer links back to work & study.
+
 ```
-index.html            home: intro + links to every section + latest writing
-about.html            About
+Work & study (data-site="pro")
+index.html            home: research, numbers, highlights
+about.html            academic bio, press, supervisor feedback
 research.html         Research (PhD)
-experience.html       Timeline
-projects.html         All project write-ups (BEng & MSc) + demo-day slides
+experience.html       Timeline (+ links to the CV PDFs, Chinese CV and career notes)
+projects.html         All project write-ups (BEng, MSc, personal) + demo-day slides
+writing/career.html, writing/resume-cn.html, writing/demo-day.html
+
+Life (data-site="life")
+life.html             life home: intro, writing bento, friends, guestbook
 gallery.html          Photo gallery
-writing.html          List of articles
-writing/*.html        One page per article (migrated from the old WordPress posts)
+writing.html          List of life articles
+games.html            Pocket Jelly, a virtual pet (assets/pocket.js)
+writing/*.html        the other articles
 assets/style.css      styles (shared by every page)
 assets/main.js        language toggle, scroll reveal, lightbox, open-project-from-link
 assets/img/           site photos (EXIF/GPS removed)
@@ -21,8 +31,8 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
 ```
 
 ## Editing
-- Every page repeats the same `<header class="nav">` and `<footer>`; when you change the menu or footer,
-  change it in every `.html` file (pages in `writing/` use `../` in front of paths).
+- Every page repeats the `<header class="nav">` and `<footer>` of its half (work & study or life); when you
+  change the menu or footer, change it in every page of that half (pages in `writing/` use `../` in front of paths).
 - Every piece of text exists twice: `<span lang="en">…</span><span lang="zh">…</span>` (or `<div lang="…">`). Edit both.
   Posts written in only one language show that text in both modes.
 - Language: saved choice, else browser language. Force with `?lang=zh` or `?lang=en`.
@@ -76,9 +86,10 @@ through the GitHub API, and GitHub Pages republishes the site (usually 1–2 min
 Loaded after `main.js` on every page; bump its `?v=N` when you change it.
 
 - **Search**: `⌘K` / `Ctrl+K` / `/`, or the search button in the nav. The index is the `ITEMS` list at the top of `fun.js`; add new pages, projects and posts there.
+  Each page only searches its own half: items with `s: 'life'` / `s: 'pro'`; without `s`, posts (`k: 'writing'`) are life and everything else is work & study.
 - **Terminal**: press `` ` `` or `~` (or search "terminal"). Commands live in `cmds` in `fun.js`.
 - **Drone**: follows the mouse in the home hero, flips when clicked; `drone` in the terminal or search flies one across any page.
-- **Guestbook** (`about.html#guestbook`): stored in the Front_page Firebase Realtime Database under `guestbook/`, through the REST API. It stays in a "opens soon" state until these rules are added next to the existing `users` rules (Firebase console → Realtime Database → Rules):
+- **Guestbook** (`life.html#guestbook`): stored in the Front_page Firebase Realtime Database under `guestbook/`, through the REST API. It stays in a "opens soon" state until these rules are added next to the existing `users` rules (Firebase console → Realtime Database → Rules):
 
 ```json
 "guestbook": {
@@ -95,3 +106,9 @@ Loaded after `main.js` on every page; bump its `?v=N` when you change it.
 ```
 
   Visitors can only add new messages, never edit or delete. To remove a message, delete it in the Firebase console under `guestbook`.
+
+## Pocket Jelly (`games.html`, `assets/pocket.js`)
+
+A pixel virtual pet of me, drawn on a 96×72 canvas. Its state is saved in the visitor's browser
+(`localStorage` key `pj-v1`) and keeps changing in real time while the page is closed (catch-up capped at two days; he never dies).
+Feed, play, study (fill the PhD bar to graduate), sleep, tidy up the dishes, change outfits, and tap the screen to pat him.

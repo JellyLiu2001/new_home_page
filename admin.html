@@ -388,12 +388,14 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   var CAN_WATCH = /^https?:$/.test(location.protocol);       // 本地打开时无法检测是否上线
   var TOKEN_KEY = 'jelly-admin-token';
   var PAGES = [
-    { path: 'index.html', name: '首页' },
-    { path: 'about.html', name: '关于', note: '自我介绍、朋友的话、留言板' },
+    { path: 'index.html', name: '首页（工作与学习）', note: '求职用的主页：研究、项目亮点' },
+    { path: 'about.html', name: '关于', note: '学术简介、媒体报道、导师评语' },
     { path: 'research.html', name: '研究' },
     { path: 'experience.html', name: '经历' },
     { path: 'projects.html', name: '项目' },
+    { path: 'life.html', name: '生活首页', note: '生活介绍、文字摘录、朋友的话、留言板' },
     { path: 'gallery.html', name: '相册' },
+    { path: 'games.html', name: '游戏', note: '口袋金哲电子宠物' },
     { path: 'writing.html', name: '文章列表', note: '一般不用改，写文章时会自动更新' }
   ];
   var NEW_ARTICLE_TEMPLATE = 'writing/mbti.html';
@@ -651,7 +653,11 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     var idx = lines.findIndex(function (l) { return l.indexOf("p: 'writing/" + slug + ".html'") >= 0; });
     if (!entry) { if (idx >= 0) lines.splice(idx, 1); return lines.join('\n'); }
     var line = "    { k: 'writing', en: " + jsq(entry.en) + ', zh: ' + jsq(entry.zh) + ", p: 'writing/" + slug + ".html', kw: " + jsq(entry.kw) + ', id: ' + jsq(entry.id || slug) + ' },';
-    if (idx >= 0) lines[idx] = line;
+    if (idx >= 0) {
+      var site = /s: '(\w+)'/.exec(lines[idx]); // 保留文章属于哪个站（pro = 工作与学习，默认 life）
+      if (site) line = line.replace(/ \},$/, ", s: '" + site[1] + "' },");
+      lines[idx] = line;
+    }
     else {
       var at = lines.findIndex(function (l) { return /k: 'writing'/.test(l); });
       if (at < 0) return js; // 找不到位置就不动搜索索引

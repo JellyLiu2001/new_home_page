@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e0f12">
+<title>Games · Jelly 刘金哲</title>
+<meta name="description" content="Pocket Jelly: a tiny virtual me to feed, play with and send to bed.">
+<meta property="og:title" content="Games · Jelly 刘金哲">
+<meta property="og:description" content="Pocket Jelly: a tiny virtual me to feed, play with and send to bed.">
+<meta property="og:image" content="assets/img/portrait.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2314161a'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f6f4ef' font-family='Georgia,serif' font-style='italic'>J</text></svg>">
+<link rel="stylesheet" href="assets/style.css?v=16">
+</head>
+<body class="page-games" data-site="life">
+
+<header class="nav">
+  <a class="brand" href="life.html">JELLY <span class="cn">刘金哲</span><span class="site-tag"><span lang="en">Life</span><span lang="zh">生活</span></span></a>
+  <nav aria-label="Main">
+    <a href="life.html"><span lang="en">Home</span><span lang="zh">首页</span></a>
+    <a href="gallery.html"><span lang="en">Gallery</span><span lang="zh">相册</span></a>
+    <a href="writing.html"><span lang="en">Writing</span><span lang="zh">文章</span></a>
+    <a href="games.html" aria-current="page"><span lang="en">Games</span><span lang="zh">游戏</span></a>
+    <a href="life.html#guestbook"><span lang="en">Guestbook</span><span lang="zh">留言板</span></a>
+  </nav>
+  <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言">
+    <span lang="en">中文</span><span lang="zh">EN</span>
+  </button>
+</header>
+
+<main id="top">
+<section id="games" class="section games">
+  <div class="section-head">
+    <h1><span lang="en">Games</span><span lang="zh">游戏</span></h1>
+    <span class="aside"><span lang="en">Small things to play with</span><span lang="zh">随手玩玩的小东西</span></span>
+  </div>
+
+  <div class="pj" id="pocket-jelly">
+    <div class="pj-device">
+      <div class="pj-top"><span class="pj-brand">POCKET JELLY</span><span class="pj-led" aria-hidden="true"></span></div>
+      <div class="pj-screen-wrap">
+        <canvas class="pj-screen" width="96" height="72" role="img" aria-label="Pocket Jelly"></canvas>
+        <div class="pj-bubble" aria-live="polite" hidden></div>
+        <div class="pj-menu" hidden></div>
+        <div class="pj-toast" hidden></div>
+      </div>
+      <div class="pj-actions">
+        <button type="button" data-act="feed"><i aria-hidden="true">🍜</i><span lang="en">Feed</span><span lang="zh">喂饭</span></button>
+        <button type="button" data-act="play"><i aria-hidden="true">🎮</i><span lang="en">Play</span><span lang="zh">玩耍</span></button>
+        <button type="button" data-act="study"><i aria-hidden="true">💻</i><span lang="en">Study</span><span lang="zh">学习</span></button>
+        <button type="button" data-act="sleep"><i aria-hidden="true">🌙</i><span lang="en" class="pj-sleep-en">Sleep</span><span lang="zh" class="pj-sleep-zh">睡觉</span></button>
+        <button type="button" data-act="clean"><i aria-hidden="true">🫧</i><span lang="en">Tidy up</span><span lang="zh">收拾</span></button>
+        <button type="button" data-act="wear"><i aria-hidden="true">🧥</i><span lang="en">Outfit</span><span lang="zh">换装</span></button>
+      </div>
+    </div>
+
+    <div class="pj-side">
+      <p class="tag"><span lang="en">Virtual pet</span><span lang="zh">电子宠物</span></p>
+      <h2><span lang="en">Pocket Jelly</span><span lang="zh">口袋金哲</span></h2>
+      <p class="pj-intro">
+        <span lang="en">A tiny pixel me that lives in your browser. Feed him, play with him, make him study and put him to bed. He keeps living while you're away, so come back and check on him.</span>
+        <span lang="zh">一个住在你浏览器里的像素小金哲。喂他吃饭、陪他玩、督促他学习、哄他睡觉。你不在的时候他也会继续生活，记得回来看看他。</span>
+      </p>
+      <div class="pj-stats">
+        <div class="pj-stat" data-stat="hunger"><span class="pj-lbl"><span lang="en">Full</span><span lang="zh">饱腹</span></span><span class="pj-bar"><i></i></span><b>0</b></div>
+        <div class="pj-stat" data-stat="mood"><span class="pj-lbl"><span lang="en">Mood</span><span lang="zh">心情</span></span><span class="pj-bar"><i></i></span><b>0</b></div>
+        <div class="pj-stat" data-stat="energy"><span class="pj-lbl"><span lang="en">Energy</span><span lang="zh">精力</span></span><span class="pj-bar"><i></i></span><b>0</b></div>
+        <div class="pj-stat" data-stat="clean"><span class="pj-lbl"><span lang="en">Tidy</span><span lang="zh">整洁</span></span><span class="pj-bar"><i></i></span><b>0</b></div>
+        <div class="pj-stat pj-phd" data-stat="phd"><span class="pj-lbl"><span lang="en">PhD</span><span lang="zh">博士进度</span></span><span class="pj-bar"><i></i></span><b>0</b></div>
+      </div>
+      <p class="pj-meta"></p>
+      <ul class="pj-help">
+        <li><span lang="en">Tap the screen to give him a pat.</span><span lang="zh">点一下屏幕可以摸摸头。</span></li>
+        <li><span lang="en">Every meal leaves dishes. Tidy up before they pile up.</span><span lang="zh">每顿饭都会留下碗，记得收拾，不然会越堆越多。</span></li>
+        <li><span lang="en">Fill the PhD bar to graduate. He needs food and energy to study.</span><span lang="zh">博士进度满了就能毕业。吃饱、有精力才学得动。</span></li>
+        <li><span lang="en">Neglect him for too long and he gets sick. Feed menu → doctor.</span><span lang="zh">太久不管他会生病，去「喂饭」里找医生。</span></li>
+      </ul>
+      <button type="button" class="pj-reset"><span lang="en">Start over</span><span lang="zh">重新开始</span></button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div>
+    <p class="big"><span lang="en">Say hi.</span><span lang="zh">来聊天吧。</span></p>
+    <a class="mail" href="mailto:jinzheliu@outlook.com">jinzheliu@outlook.com</a>
+    <a class="site-switch" href="index.html"><span lang="en">Work &amp; study →</span><span lang="zh">工作与学习 →</span></a>
+  </div>
+  <ul class="socials">
+    <li><a href="https://www.instagram.com/jelly_ljz" target="_blank" rel="noopener">Instagram</a></li>
+    <li><a href="https://space.bilibili.com/178037945" target="_blank" rel="noopener">Bilibili</a></li>
+    <li><a href="https://github.com/JellyLiu2001" target="_blank" rel="noopener">GitHub</a></li>
+  </ul>
+  <p class="copy">© 2026 Jelly Jinzhe Liu · 刘金哲</p>
+</footer>
+
+<script src="assets/main.js?v=10"></script>
+<script src="assets/pocket.js?v=1"></script>
+<script src="assets/fun.js?v=3"></script>
+</body>
+</html>

@@ -42,20 +42,23 @@
   var ITEMS = [
     // pages
     { k: 'page', en: 'Home', zh: '首页', p: 'index.html', kw: 'home start' },
-    { k: 'page', en: 'About', zh: '关于', p: 'about.html', kw: 'about me bio 关于我 生日 mbti' },
+    { k: 'page', en: 'Home', zh: '首页', p: 'life.html', kw: 'home start life 生活', s: 'life' },
+    { k: 'page', en: 'About', zh: '关于', p: 'about.html', kw: 'about me bio 关于我 education 教育' },
     { k: 'page', en: 'Research', zh: '研究', p: 'research.html', kw: 'phd 博士 aerial robotics 空中机器人' },
     { k: 'page', en: 'Experience', zh: '经历', p: 'experience.html', kw: 'cv resume 简历 teaching assistant 助教 education 教育' },
     { k: 'page', en: 'Projects', zh: '项目', p: 'projects.html', kw: 'work portfolio 作品' },
-    { k: 'page', en: 'Gallery', zh: '相册', p: 'gallery.html', kw: 'photos photography 照片 摄影' },
-    { k: 'page', en: 'Writing', zh: '文章', p: 'writing.html', kw: 'blog posts 博客' },
+    { k: 'page', en: 'Gallery', zh: '相册', p: 'gallery.html', kw: 'photos photography 照片 摄影', s: 'life' },
+    { k: 'page', en: 'Writing', zh: '文章', p: 'writing.html', kw: 'blog posts 博客', s: 'life' },
+    { k: 'page', en: 'Games: Pocket Jelly', zh: '游戏：口袋金哲', p: 'games.html', kw: 'game games pocket jelly virtual pet tamagotchi 游戏 口袋金哲 电子宠物', id: 'games', s: 'life' },
     // sections
     { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about.html#press', kw: 'news media article 新闻 报道' },
     { k: 'section', en: 'What my supervisors say', zh: '导师评语', p: 'about.html#supervisors', kw: 'supervisor phd review feedback 导师 评语 评价' },
-    { k: 'section', en: 'What friends say', zh: '朋友眼中的我', p: 'about.html#friends', kw: 'friends quotes 朋友 评价' },
-    { k: 'section', en: 'Guestbook', zh: '留言板', p: 'about.html#guestbook', kw: 'message comment 留言 guest book' },
+    { k: 'section', en: 'A bit about me', zh: '关于我', p: 'life.html#me', kw: 'about me bio 关于我 生日 mbti', s: 'life' },
+    { k: 'section', en: 'What friends say', zh: '朋友眼中的我', p: 'life.html#friends', kw: 'friends quotes 朋友 评价', s: 'life' },
+    { k: 'section', en: 'Guestbook', zh: '留言板', p: 'life.html#guestbook', kw: 'message comment 留言 guest book', id: 'guestbook', s: 'life' },
     { k: 'section', en: 'Morphing quadrotor', zh: '可变形四旋翼', p: 'research.html#morphing', kw: 'drone quadrotor morph 无人机 变形' },
     { k: 'section', en: 'Obstacle-avoidance ear', zh: '避障耳朵', p: 'research.html#ear', kw: 'drone acoustic ear sound 无人机 声学 耳朵' },
-    { k: 'section', en: 'Life projects', zh: '生活项目', p: 'projects.html#life-projects', kw: 'life diy 生活' },
+    { k: 'section', en: 'Personal projects', zh: '个人项目', p: 'projects.html#life-projects', kw: 'personal side diy 个人 业余' },
     // projects
     { k: 'project', en: 'Online evolution for adaptive swarm-robot communication', zh: '在线进化自适应集群机器人通信', p: 'projects.html#dissertation', kw: 'msc dissertation thesis swarm 毕设 论文 集群', id: 'swarm' },
     { k: 'project', en: 'Robotic demo day', zh: '机器人展示日', p: 'projects.html#demo-day', kw: 'slides 幻灯片', id: 'demo-day' },
@@ -77,10 +80,10 @@
     // writing
     { k: 'writing', en: 'Spice Pork', zh: '水煮肉片', p: 'writing/spice-pork.html', kw: 'recipe cooking sichuan 菜谱 川菜 做饭', id: 'spice-pork' },
     { k: 'writing', en: 'My car', zh: '我的车', p: 'writing/my-car.html', kw: 'audi a4 car 奥迪 汽车', id: 'my-car' },
-    { k: 'writing', en: 'Robotic demo day!', zh: '机器人展示日！', p: 'writing/demo-day.html', kw: 'demo slides', id: 'demo' },
+    { k: 'writing', en: 'Robotic demo day!', zh: '机器人展示日！', p: 'writing/demo-day.html', kw: 'demo slides', id: 'demo', s: 'pro' },
     { k: 'writing', en: 'MBTI: ENTJ', zh: 'MBTI 性格', p: 'writing/mbti.html', kw: 'entj personality 性格', id: 'mbti' },
-    { k: 'writing', en: 'CV in Chinese', zh: '标准格式简历', p: 'writing/resume-cn.html', kw: 'resume cv 简历', id: 'resume-cn' },
-    { k: 'writing', en: 'Career', zh: '职业', p: 'writing/career.html', kw: 'career job 工作', id: 'career' },
+    { k: 'writing', en: 'CV in Chinese', zh: '标准格式简历', p: 'writing/resume-cn.html', kw: 'resume cv 简历', id: 'resume-cn', s: 'pro' },
+    { k: 'writing', en: 'Career', zh: '职业', p: 'writing/career.html', kw: 'career job 工作', id: 'career', s: 'pro' },
     { k: 'writing', en: 'Devices', zh: '设备', p: 'writing/devices.html', kw: 'gadgets camera sony gear 数码 相机', id: 'devices' },
     { k: 'writing', en: 'Life', zh: '生活', p: 'writing/life.html', kw: 'hobbies photography flowers 爱好 摄影 养花', id: 'life' },
     // actions
@@ -91,6 +94,11 @@
     { k: 'action', en: 'Email me', zh: '给我发邮件', act: function () { location.href = 'mailto:jinzheliu@outlook.com'; }, kw: 'email mail contact 邮件 联系' },
     { k: 'action', en: 'GitHub', zh: 'GitHub', act: function () { window.open('https://github.com/JellyLiu2001', '_blank'); }, kw: 'github code 代码' }
   ];
+  // Two separate sites share these scripts: work & study (pro) and life. Each only indexes its own pages.
+  var SITE = document.body.getAttribute('data-site') === 'life' ? 'life' : 'pro';
+  ITEMS = ITEMS.filter(function (it) {
+    return (it.s || (it.k === 'action' ? SITE : it.k === 'writing' ? 'life' : 'pro')) === SITE;
+  });
   var KIND = {
     page: ['Page', '页面'], section: ['Section', '板块'], project: ['Project', '项目'],
     writing: ['Writing', '文章'], action: ['Action', '操作']
@@ -263,7 +271,7 @@
       out(t('Jelly Jinzhe Liu · 刘金哲', '刘金哲 · Jelly Jinzhe Liu'), 'hi');
       out(t('PhD student in aerial robotics at the University of Bristol (2026–2030).', '布里斯托大学空中机器人方向博士生（2026–2030）。'));
       out(t('Interested in drones that compute with their bodies: morphological computation.', '研究兴趣：用身体做计算的无人机，也就是形态学计算。'));
-      out(t('Also: cooking, photography, music, cars and far too many gadgets.', '另外：做饭、摄影、音乐、汽车，还有太多的数码产品。'));
+      if (SITE === 'life') out(t('Also: cooking, photography, music, cars and far too many gadgets.', '另外：做饭、摄影、音乐、汽车，还有太多的数码产品。'));
     },
     'mbti.txt': function () {
       out('ENTJ — ' + t('the Commander', '指挥官型'), 'hi');
@@ -287,20 +295,24 @@
     },
     'contact.txt': function () { cmds.contact(); }
   };
+  if (SITE === 'pro') ['mbti.txt', 'car.txt', 'devices.txt'].forEach(function (f) { delete FILES[f]; });
+  var DIRS = { pages: 'page', projects: 'project', writing: 'writing', sections: 'section' };
+  Object.keys(DIRS).forEach(function (d) { if (!ITEMS.some(function (it) { return it.k === DIRS[d]; })) delete DIRS[d]; });
   var cmds = {
     help: function () {
       var rows = [
         ['whoami', 'who am I', '我是谁'], ['neofetch', 'system info, sort of', '系统信息（大概）'],
         ['ls [dir]', 'list pages / projects / writing', '列出 pages / projects / writing'],
-        ['cat <file>', 'about.txt, mbti.txt, car.txt, devices.txt', 'about.txt、mbti.txt、car.txt、devices.txt'],
+        ['cat <file>', Object.keys(FILES).join(', '), Object.keys(FILES).join('、')],
         ['open <name>', 'go to a page, project or post', '打开页面、项目或文章'],
-        ['projects', 'list everything I have built', '列出做过的项目'], ['research', 'what I am working on', '我在研究什么'],
+        SITE === 'pro' ? ['projects', 'list everything I have built', '列出做过的项目'] : ['game', 'play Pocket Jelly', '玩口袋金哲'],
+        ['research', 'what I am working on', '我在研究什么'],
         ['search <q>', 'open ⌘K search', '打开 ⌘K 搜索'], ['drone', 'launch a drone', '放飞一架无人机'],
         ['date', 'time in Bristol', '布里斯托现在几点'], ['lang [en|zh]', 'switch language', '切换语言'],
-        ['contact', 'email & socials', '邮箱和社交账号'], ['guestbook', 'leave me a message', '给我留言'],
+        ['contact', 'email & socials', '邮箱和社交账号'], SITE === 'life' ? ['guestbook', 'leave me a message', '给我留言'] : null,
         ['cv', 'download my CV', '下载简历'], ['clear', 'clear the screen', '清屏'], ['exit', 'close the terminal', '关闭终端']
       ];
-      rows.forEach(function (r) { out(('  ' + r[0] + '              ').slice(0, 16) + t(r[1], r[2])); });
+      rows.filter(Boolean).forEach(function (r) { out(('  ' + r[0] + '              ').slice(0, 16) + t(r[1], r[2])); });
     },
     whoami: function () { out(t('jelly — PhD student, aerial robotics, University of Bristol', 'jelly — 博士生 · 空中机器人 · 布里斯托大学')); },
     neofetch: function () {
@@ -311,8 +323,8 @@
         ['OS', t('PhD, Aerospace Eng. (2026–2030)', '航空航天工程博士（2026–2030）')],
         ['Host', t('University of Bristol', '布里斯托大学')],
         ['Uptime', t(days.toLocaleString('en') + ' days', days + ' 天')],
-        ['Shell', 'ENTJ'],
-        ['Packages', t('16 projects, 30+ gadgets', '16 个项目，30 多件设备')],
+        ['Shell', SITE === 'life' ? 'ENTJ' : 'python3'],
+        ['Packages', SITE === 'life' ? t('30+ gadgets, 1 Pocket Jelly', '30 多件设备，1 只口袋金哲') : t('16 projects, 3 TA modules', '16 个项目，3 门助教课')],
         ['Locale', '中文 / English']
       ];
       logo.forEach(function (l, i) {
@@ -331,10 +343,10 @@
     ls: function (a) {
       var d = norm(a[0]).replace(/\/$/, '');
       if (!d || d === '.' || d === '~') {
-        out('pages/  projects/  writing/  about.txt  mbti.txt  car.txt  devices.txt  contact.txt  cv.pdf');
+        out(Object.keys(DIRS).map(function (x) { return x + '/'; }).concat(Object.keys(FILES), ['cv.pdf']).join('  '));
         return;
       }
-      var kinds = { pages: 'page', projects: 'project', writing: 'writing', sections: 'section' };
+      var kinds = DIRS;
       if (!kinds[d]) return out('ls: ' + a[0] + t(': no such directory', '：没有这个目录'), 'err');
       ITEMS.filter(function (it) { return it.k === kinds[d]; }).forEach(function (it) {
         var key = it.id || it.p.replace(/\.html.*$/, '');
@@ -389,10 +401,12 @@
     contact: function () {
       outLink('jinzheliu@outlook.com', 'mailto:jinzheliu@outlook.com', 'email     ');
       outLink('github.com/JellyLiu2001', 'https://github.com/JellyLiu2001', 'github    ');
+      if (SITE === 'pro') return outLink(t('LinkedIn profile', 'LinkedIn 主页'), 'https://www.linkedin.com/in/%E9%87%91%E5%93%B2-%E5%88%98-6a1201337/', 'linkedin  ');
       outLink('instagram.com/jelly_ljz', 'https://www.instagram.com/jelly_ljz', 'instagram ');
       outLink('space.bilibili.com/178037945', 'https://space.bilibili.com/178037945', 'bilibili  ');
     },
     guestbook: function () { cmds.open(['guestbook']); },
+    game: function () { cmds.open(['games']); },
     cv: function () {
       var f = lang() === 'zh' ? 'assets/files/jinzhe-liu-cv-zh.pdf' : 'assets/files/jinzhe-liu-cv.pdf';
       outLink(f.split('/').pop(), u(f), t('→ ', '→ '));
@@ -409,7 +423,8 @@
     hello: function () { out(t('Hi there 👋 Thanks for stopping by.', '你好呀 👋 谢谢来逛。')); },
     coffee: function () { out('☕ ' + t('Brewing… done. Back to work.', '正在冲……好了，继续干活。')); }
   };
-  var ALIAS = { cd: 'open', go: 'open', hi: 'hello', '你好': 'hello', '?': 'help', man: 'help', email: 'contact', k: 'search', quit: 'exit', cls: 'clear', vi: 'vim', nano: 'vim', resume: 'cv' };
+  if (SITE === 'pro') { delete cmds.guestbook; delete cmds.game; } else delete cmds.projects;
+  var ALIAS = { cd: 'open', go: 'open', hi: 'hello', '你好': 'hello', '?': 'help', man: 'help', email: 'contact', k: 'search', quit: 'exit', cls: 'clear', vi: 'vim', nano: 'vim', resume: 'cv', play: 'game', games: 'game', pet: 'game' };
 
   function exec(line) {
     var echo = el('div', 'tl cmd');
@@ -437,7 +452,7 @@
       var head = v.slice(0, sp + 1), word = norm(v.slice(sp + 1));
       var pool = sp < 0 ? Object.keys(cmds)
         : /^(cat)\s/.test(v) ? Object.keys(FILES)
-        : /^(ls)\s/.test(v) ? ['pages/', 'projects/', 'writing/', 'sections/']
+        : /^(ls)\s/.test(v) ? Object.keys(DIRS).map(function (x) { return x + '/'; })
         : ITEMS.filter(function (it) { return it.p; }).map(function (it) { return it.id || it.p.replace(/\.html.*$/, '').replace('writing/', ''); });
       var hits = pool.filter(function (p) { return p.indexOf(word) === 0; });
       if (hits.length === 1) tIn.value = head + hits[0] + (sp < 0 ? ' ' : '');
