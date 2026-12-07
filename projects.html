@@ -9,7 +9,7 @@
 <meta property="og:description" content="Jinzhe (Jelly) Liu — PhD student in aerial robotics and morphological computation at the University of Bristol.">
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2314161a'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f6f4ef' font-family='Georgia,serif' font-style='italic'>J</text></svg>">
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body class="page-projects">
 
@@ -253,14 +253,62 @@
       </div>
     </details>
 
-    <div class="proj static">
-      <div class="proj-head">
+    <details class="proj">
+      <summary class="proj-head">
         <span class="tag">BEng</span>
         <h3><span lang="en">Automatic maze-solving platform</span><span lang="zh">自动迷宫解谜系统</span></h3>
         <p class="sum"><span lang="en">Project lead: motor-tilted maze guided by YOLOv5 + OpenCV path prediction and PID balance control.</span><span lang="zh">项目负责人：电机控制迷宫倾斜，YOLOv5 + OpenCV 识别并预测小球路径，PID 调节平衡。</span></p>
-        <span class="chips"><span>C++</span><span>YOLOv5</span><span>3D printing</span></span>
+        <span class="chips"><span>C++</span><span>Arduino</span><span>YOLOv5</span><span>PCB</span><span>3D printing</span></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="proj-body">
+        <div class="proj-text">
+          <div lang="en">
+            <p>A four-person, six-month group project: take an ordinary ball-in-a-maze toy and teach it to solve itself. A camera watches the board, a PC works out where the ball is and where it should go next, and motors tilt the maze to roll it there. I led the project and owned the whole hardware and control side.</p>
+            <h4>Hardware</h4>
+            <ul>
+              <li>An Arduino Mega 2560 drives two servos coupled to the maze's original pitch and roll knobs, so the toy still works by hand when the motors are off.</li>
+              <li>A BNO055 IMU on the board measures the real tilt angle; an I²C LCD shows the current mode, status and live X / Y / Z angles.</li>
+              <li>Calibration offsets are stored in EEPROM so the platform starts level every time.</li>
+              <li>I designed a PCB to replace the breadboard wiring and built a protective case for the Arduino; the camera bracket was 3D-printed.</li>
+            </ul>
+            <h4>Control</h4>
+            <ul>
+              <li><b>Self-check</b> on power-up: sensors, servos and display are tested before anything moves.</li>
+              <li><b>Manual mode</b>: buttons tilt each axis in ±5° steps.</li>
+              <li><b>Automatic mode</b>: the platform trims itself level, then takes target angles over a serial link from the PC, where Python image processing (YOLOv5 + OpenCV) locates the ball and plans the route; a PID loop holds each angle.</li>
+            </ul>
+            <p>I also planned the project with a Gantt chart, splitting the work into hardware, image processing, GUI and CAD streams and tracking around 50 tasks from the first brainstorm to the final presentation.</p>
+          </div>
+          <div lang="zh">
+            <p>四人小组、历时半年的项目：把一个普通的滚珠迷宫玩具改造成能自己“解谜”的平台。摄像头俯拍棋盘，电脑识别小球位置并规划下一步路线，电机倾斜迷宫把小球滚过去。我是项目负责人，负责整个硬件与控制部分。</p>
+            <h4>硬件</h4>
+            <ul>
+              <li>Arduino Mega 2560 驱动两个舵机，分别连接迷宫原有的俯仰和横滚旋钮；舵机断电时，玩具仍然可以手动玩。</li>
+              <li>BNO055 惯性传感器测量平台的真实倾角；I²C 液晶屏显示当前模式、状态和实时 X / Y / Z 角度。</li>
+              <li>校准偏移量保存在 EEPROM 中，每次开机都能自动回到水平。</li>
+              <li>我设计了 PCB 取代面包板接线，并给 Arduino 做了保护外壳；摄像头支架为 3D 打印。</li>
+            </ul>
+            <h4>控制</h4>
+            <ul>
+              <li><b>开机自检</b>：先检测传感器、舵机和显示屏，确认正常后才动作。</li>
+              <li><b>手动模式</b>：按键让每个轴以 ±5° 为步长倾斜。</li>
+              <li><b>自动模式</b>：平台先自动调平，再通过串口接收电脑发来的目标角度；电脑端用 Python 图像处理（YOLOv5 + OpenCV）定位小球并规划路线，PID 闭环保持每个角度。</li>
+            </ul>
+            <p>我还用甘特图做项目规划，把工作分成硬件、图像处理、界面和 CAD 几条线，从第一次头脑风暴到最终答辩，一共跟踪了约 50 项任务。</p>
+          </div>
+        </div>
+        <p class="skills"><b><span lang="en">Skills</span><span lang="zh">技能</span></b><span lang="en">Project management, Arduino / C++, sensors &amp; servos, PID control, serial communication, PCB design, 3D printing</span><span lang="zh">项目管理、Arduino / C++、传感器与舵机、PID 控制、串口通信、PCB 设计、3D 打印</span></p>
+        <div class="proj-shots">
+          <a href="assets/img/projects/maze-hw-1.jpg"><img src="assets/img/projects/maze-hw-1.jpg" loading="lazy" alt="Arduino, servos and wiring of the maze platform"></a>
+          <a href="assets/img/projects/maze-hw-2.jpg"><img src="assets/img/projects/maze-hw-2.jpg" loading="lazy" alt="PCB layout"></a>
+          <a href="assets/img/projects/maze-hw-3.jpg"><img src="assets/img/projects/maze-hw-3.jpg" loading="lazy" alt="System flow chart"></a>
+          <a href="assets/img/projects/maze-hw-4.jpg"><img src="assets/img/projects/maze-hw-4.jpg" loading="lazy" alt="LCD showing the auto-trim step"></a>
+          <a href="assets/img/projects/maze-hw-5.jpg"><img src="assets/img/projects/maze-hw-5.jpg" loading="lazy" alt="LCD showing live gyro angles"></a>
+          <a href="assets/img/projects/maze-hw-6.jpg"><img src="assets/img/projects/maze-hw-6.jpg" loading="lazy" alt="Gantt chart of the project"></a>
+        </div>
       </div>
-    </div>
+    </details>
 
     <details class="proj">
       <summary class="proj-head">
@@ -506,6 +554,46 @@
       </div>
     </details>
 
+    <details class="proj">
+      <summary class="proj-head">
+        <span class="tag">BEng</span>
+        <h3><span lang="en">COVID-19 &amp; air travel data dashboard</span><span lang="zh">新冠疫情与航班数据可视化</span></h3>
+        <p class="sum"><span lang="en">A first-year group project: charts, colour-coded flight maps and a simple GUI built from spreadsheets of flight and case data.</span><span lang="zh">大一小组项目：从航班与病例表格数据生成图表、按颜色标注的航班图和一个简单的图形界面。</span></p>
+        <span class="chips"><span>Python</span><span>matplotlib</span><span>Tkinter</span></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="proj-body">
+        <div class="proj-text">
+          <div lang="en">
+            <p>My first group programming project at university. During the pandemic, airline and case data were scattered across spreadsheets and hard to read at a glance, so our team built a small Python tool that turns them into pictures.</p>
+            <ul>
+              <li><b>Data</b>: Excel sheets of flights, passenger load factor, airline income and costs, and new COVID-19 cases, read with xlrd.</li>
+              <li><b>Charts</b>: a matplotlib chart that puts passenger rate, number of flights, income and costs on one timeline, plus an animated graph of how cases change.</li>
+              <li><b>Flight map</b>: each plane icon is coloured by the new cases at its destination: green for few, yellow for rising, red for more than ten.</li>
+              <li><b>GUI and web page</b>: a Tkinter launcher, so nobody has to read code or raw tables, and a compact HTML page with all the information in one place.</li>
+            </ul>
+          </div>
+          <div lang="zh">
+            <p>这是我大学里第一个小组编程项目。疫情期间，航空公司和病例数据分散在各种表格里，很难一眼看懂，于是我们小组用 Python 做了一个小工具，把数据变成图。</p>
+            <ul>
+              <li><b>数据</b>：用 xlrd 读取 Excel 表格，包括航班数量、客座率、航空公司收入与成本，以及每日新增病例。</li>
+              <li><b>图表</b>：用 matplotlib 把客座率、航班数、收入和成本画在同一条时间线上，另外还有一个展示病例变化的动画图。</li>
+              <li><b>航班图</b>：每个飞机图标按目的地的新增病例上色：绿色为少量，黄色为上升，红色为超过十例。</li>
+              <li><b>界面与网页</b>：一个 Tkinter 启动界面，用户不用看代码和原始表格；还有一个精简的 HTML 页面，把所有信息放在一起。</li>
+            </ul>
+          </div>
+        </div>
+        <p class="skills"><b><span lang="en">Skills</span><span lang="zh">技能</span></b><span lang="en">Python, matplotlib, NumPy, xlrd, Tkinter, HTML, teamwork</span><span lang="zh">Python、matplotlib、NumPy、xlrd、Tkinter、HTML、团队协作</span></p>
+        <div class="proj-shots">
+          <a href="assets/img/projects/covid-1.jpg"><img src="assets/img/projects/covid-1.jpg" loading="lazy" alt="Chart of passenger rate, flights, income and costs"></a>
+          <a href="assets/img/projects/covid-2.jpg"><img src="assets/img/projects/covid-2.jpg" loading="lazy" alt="Green plane icon: few new cases"></a>
+          <a href="assets/img/projects/covid-3.jpg"><img src="assets/img/projects/covid-3.jpg" loading="lazy" alt="Yellow plane icon: rising cases"></a>
+          <a href="assets/img/projects/covid-4.jpg"><img src="assets/img/projects/covid-4.jpg" loading="lazy" alt="Red plane icon: more than ten new cases"></a>
+        </div>
+        <p class="links"><a href="https://github.com/JellyLiu2001/Big-Project" target="_blank" rel="noopener"><span lang="en">Source on GitHub ↗</span><span lang="zh">GitHub 源码 ↗</span></a></p>
+      </div>
+    </details>
+
   </div>
 </section>
 
@@ -537,6 +625,41 @@
         </ul>
         <span class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px"><span>HTML / CSS / JS</span><span>Firebase Auth</span><span>Realtime Database</span><span>GitHub Pages</span></span>
         <p class="links"><a href="https://jellyliu2001.github.io/Front_page/" target="_blank" rel="noopener"><span lang="en">Open it ↗</span><span lang="zh">打开主页 ↗</span></a> · <a href="https://github.com/JellyLiu2001/Front_page" target="_blank" rel="noopener"><span lang="en">Source on GitHub ↗</span><span lang="zh">GitHub 源码 ↗</span></a></p>
+      </div>
+    </article>
+
+    <article class="card feature fp sh" id="smart-home">
+      <figure class="sh-fig">
+        <div class="sh-device" role="img" aria-label="Illustration of a small touch-screen panel showing a 2 by 3 grid of home controls">
+          <div class="sh-screen">
+            <div class="sh-bar"><span class="sh-time">07:42</span><span>☀️ 14°</span></div>
+            <div class="sh-grid">
+              <span class="sh-app a1"><i>⛅</i><span lang="en">Weather</span><span lang="zh">天气</span></span>
+              <span class="sh-app a2"><i>💡</i><span lang="en">Lights</span><span lang="zh">灯光</span></span>
+              <span class="sh-app a3"><i>🌡️</i><span lang="en">Climate</span><span lang="zh">温控</span></span>
+              <span class="sh-app a4"><i>🌙</i><span lang="en">Moon &amp; tides</span><span lang="zh">月相潮汐</span></span>
+              <span class="sh-app a5"><i>⚡</i><span lang="en">Energy</span><span lang="zh">能耗</span></span>
+              <span class="sh-app a6"><i>🔌</i><span lang="en">Switches</span><span lang="zh">开关</span></span>
+            </div>
+          </div>
+        </div>
+        <figcaption><span lang="en">Illustration of the bedroom panel's home screen</span><span lang="zh">卧室面板主界面示意图</span></figcaption>
+      </figure>
+      <div>
+        <p class="tag"><span lang="en">Life project · Hardware</span><span lang="zh">生活项目 · 硬件</span></p>
+        <h3><span lang="en">Smart-home panels</span><span lang="zh">智能家居屏</span></h3>
+        <p><span lang="en">A family of small ESP32 touch screens around my home. Each one is written in ESPHome, shows what matters in that room and talks to Home Assistant, so everything can also be automated from one place.</span><span lang="zh">家里各个角落的一组 ESP32 小触摸屏。每块屏都用 ESPHome 编写，只显示这个房间需要的信息，并接入 Home Assistant，所有东西都可以在一个地方统一自动化。</span></p>
+        <ul class="fp-list">
+          <li><span class="ic">🛏️</span><span lang="en">Bedroom board: lights, heating, alarm, doorbell chime</span><span lang="zh">卧室屏：灯光、暖气、闹钟、门铃提示音</span></li>
+          <li><span class="ic">🌙</span><span lang="en">Weather, moon phase &amp; tides</span><span lang="zh">天气、月相与潮汐</span></li>
+          <li><span class="ic">🚆</span><span lang="en">Living-room board: next trains &amp; buses</span><span lang="zh">客厅屏：下一班火车与公交</span></li>
+          <li><span class="ic">✈️</span><span lang="en">Plane radar for flights overhead</span><span lang="zh">头顶航班雷达</span></li>
+          <li><span class="ic">📡</span><span lang="en">mmWave sensor wakes the screen when someone is there</span><span lang="zh">毫米波雷达感应有人时点亮屏幕</span></li>
+          <li><span class="ic">🐱</span><span lang="en">Desk panel: clock, weather &amp; a pixel desk-pet cat</span><span lang="zh">桌面屏：时钟、天气和像素小猫桌宠</span></li>
+          <li><span class="ic">🚦</span><span lang="en">Commute light: green / yellow / red from live traffic</span><span lang="zh">通勤灯：按实时路况亮绿 / 黄 / 红</span></li>
+          <li><span class="ic">⚡</span><span lang="en">Energy cost, grid carbon &amp; per-device power</span><span lang="zh">电费、电网碳强度与单个设备功率</span></li>
+        </ul>
+        <span class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px"><span>ESPHome</span><span>Home Assistant</span><span>ESP32</span><span>C++</span><span>mmWave radar</span></span>
       </div>
     </article>
   </div>
