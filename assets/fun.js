@@ -41,7 +41,7 @@
      ------------------------------------------------------------------ */
   var ITEMS = [
     // pages
-    { k: 'page', en: 'Home', zh: '首页', p: 'index.html', kw: 'home start' },
+    { k: 'page', en: 'Home', zh: '首页', p: 'work.html', kw: 'home start' },
     { k: 'page', en: 'Home', zh: '首页', p: 'life.html', kw: 'home start life 生活', s: 'life' },
     { k: 'page', en: 'About', zh: '关于', p: 'about.html', kw: 'about me bio 关于我 education 教育' },
     { k: 'page', en: 'Research', zh: '研究', p: 'research.html', kw: 'phd 博士 aerial robotics 空中机器人' },

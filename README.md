@@ -3,13 +3,16 @@
 Pure HTML/CSS/JS, no build step, no WordPress. Upload the whole folder to any static host
 (GitHub Pages, Cloudflare Pages, Netlify, Vercel, OSS/COS, …). Open `index.html` locally to preview.
 
-The site is split in two, so a link sent with a job application never shows the personal half.
+The site is split in two, so a link sent with a job application never shows the personal half:
+send `work.html` (or any page of that half) to recruiters.
 Each page says which half it belongs to with `<body data-site="pro|life">`.
 Work & study pages never link to the life pages; the life footer links back to work & study.
 
 ```
+index.html            entry page: two choices, Work & study → work.html, Life → life.html
+
 Work & study (data-site="pro")
-index.html            home: research, numbers, highlights
+work.html             home: research, numbers, highlights
 about.html            academic bio, press, supervisor feedback
 research.html         Research (PhD)
 experience.html       Timeline (+ links to the CV PDFs, Chinese CV and career notes)
@@ -37,12 +40,12 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
   Posts written in only one language show that text in both modes.
 - Language: saved choice, else browser language. Force with `?lang=zh` or `?lang=en`.
 - New article: copy a file in `writing/`, change the title, date and body, then add a card for it in
-  `writing.html` (and in "Latest writing" on `index.html` if you want it there).
+  `writing.html` (and in "Latest writing" on `life.html` if you want it there).
 - Images inside an article: `<a class="zoom" href="../assets/img/writing/x.jpg"><img src="../assets/img/writing/x.jpg" alt=""></a>`
   (click opens the lightbox).
 - Projects: each write-up is a `<details class="proj">` in `projects.html`; screenshots go in its `.proj-shots`.
   Personal projects live in the "Life projects / 生活项目" section (`#life-projects`) at the bottom of `projects.html`.
-- Home page extras (`index.html`): the typing line reads its phrases from `data-words="a|b|c"`; the
+- Home page extras (`work.html`, `life.html`): the typing line reads its phrases from `data-words="a|b|c"`; the
   "By the numbers" figures animate up to `data-to` (add `data-dec="1"` for one decimal); the
   "From my writing" bento cards (`.b-card`) are hand-picked quotes from the posts, so update them when a post changes.
 - Gallery: albums are `<div class="g-group" data-cat="travel|inventions|friends|showcase">`, picked by the tabs
