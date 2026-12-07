@@ -37,6 +37,9 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
   "From my writing" bento cards (`.b-card`) are hand-picked quotes from the posts, so update them when a post changes.
 - Gallery: add `<a href="assets/img/x.jpg"><img src="assets/img/x.jpg" loading="lazy" alt=""></a>` inside `.gallery`.
 
+- After changing `assets/style.css` or `assets/main.js`, bump the `?v=N` on their links in every `.html`
+  file (e.g. `sed -i 's/?v=2"/?v=3"/g' *.html writing/*.html`) so browsers don't keep the old cached copy.
+
 ## Not migrated
 - "项目日志" (2026-01-19) was password-protected on WordPress, so its content could not be exported.
 - WordPress comments / "leave a message" forms: replaced with an email link.
