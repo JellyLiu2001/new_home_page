@@ -48,10 +48,10 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
 - Home page extras (`work.html`, `life.html`): the typing line reads its phrases from `data-words="a|b|c"`; the
   "By the numbers" figures animate up to `data-to` (add `data-dec="1"` for one decimal); the
   "From my writing" bento cards (`.b-card`) are hand-picked quotes from the posts, so update them when a post changes.
-- Gallery: albums are `<div class="g-group" data-cat="travel|inventions|friends|showcase">`, picked by the tabs
+- Gallery: albums are `<div class="g-group" data-cat="travel|inventions|friends">`, picked by the tabs
   (`gallery.html#travel` opens one directly). Add `<a href="assets/img/x.jpg"><img src="assets/img/x.jpg" loading="lazy" alt=""></a>`
   inside an album's `.gallery`. A new album needs a `.g-group` plus a matching button in `.g-tabs`.
-- Showcase (陈列馆): each thing is a `<figure class="exhibit">` in `.showcase` (photo link `.ex-photo`, then a
+- Showcase (陈列馆, its own page `showcase.html`): each thing is a `<figure class="exhibit">` in `.showcase` (photo link `.ex-photo`, then a
   `.plaque` with `h3`, `.ex-meta`, `.ex-note`). The "No. 01" numbers come from CSS, so order = numbering.
 
 - After changing `assets/style.css` or `assets/main.js`, bump the `?v=N` on their links in every `.html`
