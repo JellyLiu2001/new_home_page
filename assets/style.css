@@ -668,3 +668,51 @@ blockquote.note p:last-child { margin-bottom: 0; }
 .press-item:hover .press-go { text-decoration: underline; }
 @media (max-width: 760px) { .press { grid-template-columns: 1fr; } .press-item { padding: 26px 22px 22px; } .press-item::before { left: 22px; right: 22px; } }
 .press-item.reveal.in { transition: opacity .7s ease, transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, border-color .3s; }
+
+/* RESEARCH — obstacle-avoidance ear */
+.ear { display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; margin-top: 72px; padding-top: 56px; border-top: 1px solid #ffffff26; }
+.ear h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.ear-code { font: 600 12px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: #ffb35c; border: 1px solid #ffb35c66; border-radius: 999px; padding: 4px 10px; }
+.ear em { color: #ffb35c; font-style: italic; }
+.ear strong { color: #fff; }
+.ear-steps { list-style: none; counter-reset: s; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ear-steps li { counter-increment: s; position: relative; padding: 16px 16px 16px 50px; border: 1px solid #ffffff1f; border-radius: 14px; background: #ffffff08; font-size: 14px; color: #c9c6be; line-height: 1.5; }
+.ear-steps li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 16px; top: 16px; font: 600 12px var(--sans); color: #ff8b6e; letter-spacing: .08em; }
+.ear-steps b { display: block; color: #fff; font-size: 15px; margin-bottom: 2px; }
+.ear-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0 0 !important; }
+.ear-chips span { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #ffffff12; color: #e9e6df; }
+.ear-fig { margin: 0; }
+.ear-maze { width: 100%; height: auto; display: block; overflow: visible; }
+.ear-body { fill: #ffffff06; stroke: #ffffff2e; stroke-width: 1; }
+.ear-ch line { stroke: #f2efe8; stroke-opacity: .55; stroke-width: 3.2; stroke-linecap: round; }
+.ear-flow line { stroke: #ffb35c; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 4 30; animation: earflow 3s linear infinite; }
+@keyframes earflow { to { stroke-dashoffset: -34; } }
+.ear-mic { fill: #ff6a3d; stroke: #fff; stroke-width: 2; }
+.ear-waves path { fill: none; stroke: #ff8b6e; stroke-width: 2; stroke-linecap: round; opacity: 0; animation: earwave 3s ease-out infinite; }
+.ear-waves path:nth-child(2) { animation-delay: -1s; }
+.ear-waves path:nth-child(3) { animation-delay: -2s; }
+@keyframes earwave { 0% { opacity: 0; transform: translate(-18px, -18px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, 14px); } }
+.ear-fig figcaption { font: italic 14px/1.5 var(--serif); color: #a9a69e; margin-top: 12px; text-align: center; }
+@media (max-width: 960px) { .ear { grid-template-columns: 1fr; gap: 36px; } .ear-fig { max-width: 420px; } }
+@media (max-width: 600px) { .ear-steps { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .ear-flow line, .ear-waves path { animation: none !important; } .ear-waves path { opacity: .5; } }
+
+/* RESEARCH — morphing quadrotor */
+.ear.morph { margin-top: 72px; }
+.morph-list li.wide { grid-column: 1 / -1; }
+.morph-q { margin: 20px 0 0; font: italic 400 clamp(19px, 1.7vw, 22px)/1.45 var(--serif); color: #fff !important; }
+.quad-ill { width: 100%; height: auto; display: block; overflow: visible; }
+.q-ring { fill: none; stroke: #ffffff1f; stroke-dasharray: 2 8; }
+.q-ring2 { stroke: #ffffff14; stroke-dasharray: none; }
+.q-arm { transform: rotate(var(--a)); animation: qmorph 5s ease-in-out infinite alternate; }
+.q-arm1, .q-arm3 { animation-direction: alternate-reverse; }
+@keyframes qmorph { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) + 16deg)); } }
+.q-arm line { stroke: #f2efe8; stroke-opacity: .7; stroke-width: 9; stroke-linecap: round; }
+.q-rotor { fill: #ffffff0a; stroke: #ffffff40; stroke-width: 1.5; }
+.q-blur { fill: none; stroke: #ffb35c; stroke-width: 3; stroke-dasharray: 30 246; transform-box: fill-box; transform-origin: center; animation: spin 1.1s linear infinite; }
+.q-arm1 .q-blur, .q-arm3 .q-blur { animation-direction: reverse; }
+.q-hub { fill: #ffb35c; }
+.q-body { fill: #ff6a3d; stroke: #fff; stroke-width: 2; }
+@media (prefers-reduced-motion: reduce) { .q-arm, .q-blur { animation: none !important; } }
+.wip { margin: 18px 0 0 !important; font-size: 13.5px; color: #a9a69e !important; display: flex; align-items: center; gap: 8px; }
+.wip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffb35c; box-shadow: 0 0 0 4px #ffb35c26; flex: none; }
