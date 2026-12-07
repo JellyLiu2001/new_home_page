@@ -636,6 +636,61 @@
   }
 
   /* ------------------------------------------------------------------
+     Lately (life home) — diary entries shared from Front_page.
+     Front_page copies an entry to thoughts/<YYYY-MM-DD> only when
+     "分享到主页" is ticked; everything else stays private.
+     ------------------------------------------------------------------ */
+  var lately = document.querySelector('#lately');
+  if (lately) {
+    var LDB = 'https://my-bookmark-539cc-default-rtdb.firebaseio.com/thoughts';
+    var lList = lately.querySelector('.lately-list'), thoughts = [];
+    var WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WEEK_ZH = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    var fmtDay = function (key) {
+      var p = String(key).split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]);
+      if (isNaN(d)) return String(key);
+      return t(d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }) + ' ' + p[0] + ' · ' + WEEK_EN[d.getDay()],
+               p[0] + '年' + p[1] + '月' + p[2] + '日 · ' + WEEK_ZH[d.getDay()]);
+    };
+    var renderLately = function () {
+      lList.textContent = '';
+      thoughts.forEach(function (th) {
+        var card = el('article', 'thought');
+        var head = el('header');
+        if (th.mood) head.appendChild(el('span', 'mood', String(th.mood)));
+        var tm = el('time', null, fmtDay(th.date)); tm.dateTime = th.date; head.appendChild(tm);
+        card.appendChild(head);
+        var body = el('p', null, String(th.text || ''));
+        card.appendChild(body);
+        lList.appendChild(card);
+        requestAnimationFrame(function () {
+          if (body.scrollHeight > body.clientHeight + 4) {
+            var more = el('button', 'more-btn', t('Read more', '展开'));
+            more.type = 'button';
+            more.addEventListener('click', function () {
+              var open = card.classList.toggle('open');
+              more.textContent = open ? t('Show less', '收起') : t('Read more', '展开');
+            });
+            card.appendChild(more);
+          }
+        });
+      });
+    };
+    fetch(LDB + '.json?orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=6', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || typeof data !== 'object') return;
+        thoughts = Object.keys(data).map(function (k) { var v = data[k] || {}; return { date: v.date || k, text: v.text, mood: v.mood }; })
+          .filter(function (x) { return x.text && String(x.text).trim(); })
+          .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+        if (!thoughts.length) return;
+        lately.hidden = false;
+        renderLately();
+        langHooks.push(renderLately);
+      })
+      .catch(function () {});
+  }
+
+  /* ------------------------------------------------------------------
      Guestbook (about page) — Firebase Realtime Database over REST
      ------------------------------------------------------------------ */
   var gb = document.querySelector('.gb');

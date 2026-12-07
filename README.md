@@ -114,6 +114,23 @@ Loaded after `main.js` on every page; bump its `?v=N` when you change it.
 
   Visitors can only add new messages, never edit or delete. To remove a message, delete it in the Firebase console under `guestbook`.
 
+- **Lately / 最近的感悟** (`life.html#lately`): diary entries shared from the Front_page start page. In Front_page's
+  diary, ticking "🌐 分享到主页" copies that one entry to `thoughts/<YYYY-MM-DD>` in the same Firebase database
+  (unticking deletes it); all other entries stay private under `users/<uid>/journal`. The life page reads the latest 6
+  over REST and hides the section while there are none. It needs this rule next to `users` and `guestbook`, with your
+  own Firebase user ID (Firebase console → Authentication → Users → User UID) in place of `YOUR_UID`:
+
+```json
+"thoughts": {
+  ".read": true,
+  "$date": {
+    ".write": "auth != null && auth.uid === 'YOUR_UID'",
+    ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['text', 'date'])",
+    "text": { ".validate": "newData.isString() && newData.val().length <= 2000" }
+  }
+}
+```
+
 ## Pocket Jelly (`games.html`, `assets/pocket.js`)
 
 A pixel virtual pet of me, drawn on a 96×72 canvas. Its state is saved in the visitor's browser
