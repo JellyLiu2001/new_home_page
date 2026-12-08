@@ -1754,3 +1754,14 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
 .pj-msg.me { align-self: flex-end; background: #2bc48a; color: #0c2a1e; border-radius: 12px; border-bottom-right-radius: 4px; }
 .pj-msg.typing { opacity: .6; font-style: italic; }
 .pj-chatempty { opacity: .6; font-size: 13px; }
+
+/* Pocket Jelly: a bigger handheld. It grows up to 800px wide, but never taller than the window */
+@media (min-width: 1001px) {
+  .pj { grid-template-columns: auto minmax(280px, 1fr); gap: 36px; }
+  .pj-device { width: min(800px, max(620px, calc((100vh - 110px) / 1.09)), calc(100vw - 420px)); max-width: none; }
+  .pj-side { top: 90px; }
+}
+@media (max-width: 1000px) {
+  .pj-device, .pj-side { max-width: min(800px, calc((100vh - 90px) / 1.09)); }
+  .pj-side { max-width: 800px; }
+}
