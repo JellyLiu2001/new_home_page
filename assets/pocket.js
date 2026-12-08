@@ -1191,7 +1191,8 @@
   /* ---- friends: names only. What they are like is up to the real people, so the game invents nothing about them */
   var FRIENDS = [['mum', 'Mum', '妈'], ['hengheng', 'Hengheng', '恒恒'], ['mj', 'MJ', 'MJ'], ['milan', 'Milan', '米兰'], ['sloth', 'Sloth', '树懒'],
     ['wxf', 'Wang Xiaofeng', '王晓风'], ['laogu', 'Lao Gu', '老谷'], ['elephant', 'Elephant', '大象'], ['gaoqi', 'Liam', '李阿母'],
-    ['happydog', 'Happy Dog', '快乐狗'], ['john', 'John', 'John'], ['xiaobo', 'Xiaobo', '小博'], ['brazil', 'Brazil Sis', '巴西姐']];
+    ['happydog', 'Happy Dog', '快乐狗'], ['john', 'John', 'John'], ['xiaobo', 'Xiaobo', '小博'], ['brazil', 'Brazil Sis', '巴西姐'],
+    ['dayong', 'Korean Dayong', '韩国大勇']];
   function friend(id) { if (!S.friends[id]) S.friends[id] = { close: 50, last: 0 }; return S.friends[id]; }
   function fname(id) { return FRIENDS.find(function (f) { return f[0] === id; }) || FRIENDS[0]; }
   function contact(id, kind, t, quiet) {
@@ -1252,6 +1253,11 @@
           ['them', "How many subfigures in each big figure? Don't just count the big ones, count the subfigures too.", '每个大图里面有多少个子图？不要只看大图，还要看大图里面有多少子图'],
           ['them', 'And how are you telling the whole story? Which results prove it?', '以及你们的整一个故事要怎么讲？用什么结果去证明你们的故事'],
           ['me', 'Oh yeah.', '噢耶'], ['me', 'My mum clogged the toilet this afternoon.', '我妈妈下午把厕所拉堵了'], ['me', 'I finally unblocked it.', '我终于通下去了']],
+    dayong: [['them', 'You can go with your mon', '你可以和你妈一起去'], ['them', 'Mom', '妈'],
+          ['me', 'this is ai', '这是 AI'], ['me', 'if u go there, u know they are fucking lie', '你去了就知道，他们全是在扯淡'],
+          ['them', 'What really', '真的假的'], ['them', 'Yurui me and his roommate was about to go there this Saturday', '我和雨瑞还有他室友这周六本来就要去'],
+          ['me', 'ok', 'ok'], ['me', 'we can go', '我们可以去'], ['me', 'add me and mum', '加上我和我妈'],
+          ['them', 'Good good we can celebrate', '好好好，可以一起庆祝'], ['them', 'I want to say hello to your mon', '我想跟你妈打个招呼']],
     happydog: [['them', "Hahaha, I was thinking a few days ago,", '哈哈哈我前几天还在想'], ['them', "how come you didn't remember my birthday? Isn't that calendar of yours", '我过生日你怎么不记得，你那个日历不是应该'],
           ['them', "supposed to have all your friends' birthdays?", '朋友生日都会记在上面'], ['them', 'I wanted to ask you,', '还想问你来着'], ['them', 'then it felt a bit embarrassing, so I never did.', '后来想想有点丢脸，没好意思开口问你'],
           ['me', 'Hehe.', '嘿嘿'], ['me', "I've been way too busy.", '最近太忙了'],
