@@ -1370,7 +1370,8 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   };
   function albumName(gal) {
     var g = gal.closest('.g-group'), h = g && (g.querySelector('h2 [lang=zh]') || g.querySelector('h2'));
-    return h ? h.textContent.trim() : '相册';
+    var sub = gal.previousElementSibling, subName = sub && sub.classList.contains('pc-region') ? ' · ' + (sub.querySelector('[lang=zh]') || sub).textContent.trim() : '';
+    return h ? h.textContent.trim() + subName : '相册';
   }
   function pickPhotos(multiple, done) {
     var f = $(multiple ? '#pgPhotos' : '#pgFile');

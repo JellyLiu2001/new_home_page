@@ -1541,6 +1541,12 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
 .sc-window::after { border-color: #e7b9d066; }
 .sc-toys::after { border-color: #b48a5c88; }
 .sc-cards::after { display: none; }
+.pc-country + .pc-country { margin-top: 64px; }
+.pc-country-h { display: flex; align-items: center; gap: 12px; margin: 8px 0 6px; font: 400 clamp(24px, 3vw, 32px)/1.2 var(--serif); }
+.pc-country-h .pc-flag { font-size: .9em; }
+.pc-country-h small, .pc-region small { font: 600 12px var(--sans); color: var(--muted); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 9px; }
+.pc-region { display: flex; align-items: center; gap: 10px; margin: 34px 0 18px; font: 600 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.pc-region::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
 
 /* POSTCARD WALL (.sc-cards): pixel postcards pinned to a cork wall, a little crooked */
 .sc-cards .ex-photo {
