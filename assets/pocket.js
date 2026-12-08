@@ -38,7 +38,7 @@
              gadgetUsed:[], gadgetBuys:0, costco:0, bargains:0, overpaid:0, rmDelays:0, friends:{}, chat:[], autoShopDay:'',
              audiMiss:0, popla:0, tickets:0, dayRefuseStreak:0, winAfter5:false, noHeat:0, meatStreak:0, vegRefused:0, whatever:0, cabin:0, cabinDay:'',
              lastOut:t, lastDrive:0, netDownUntil:0, sunnyUntil:0, deadlineUntil:0, insuranceAt:t, haDown:false, haRestarts:0, mail:0, webDay:'',
-             car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true}, cheat:false, cheatCoins:0, threads:{} };
+             car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true}, cheat:false, cheatCoins:0, threads:{}, decor:{}, decorOwned:[], lastSong:'' };
   }
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { var defaults = fresh(); Object.keys(defaults).forEach(function(k) { if (s[k] == null) s[k] = defaults[k]; }); return s; } } catch (e) {}
@@ -51,7 +51,7 @@
   if (!Array.isArray(S.owned)) S.owned = [0, 1, 2];
   if (!Array.isArray(S.furniture)) S.furniture = [];
   if (!Array.isArray(S.badges)) S.badges = [];
-  if (!S.owned.includes(S.outfit) || S.outfit < 0 || S.outfit > 8) S.outfit = 0;
+  if (!S.owned.includes(S.outfit) || S.outfit < 0 || S.outfit > 14) S.outfit = 0;
   // Recover a graduation saved by the original version before its animation finished.
   if (S.phd >= 100) { S.phd = 0; S.grads++; S.mood = clamp(S.mood + 30); }
   function dayKey(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
@@ -157,7 +157,12 @@
     { en: 'Formal suit', zh: '正式西装', pal: {j:'#2c384c', w:'#f4eee3', p:'#2c384c', b:'#17171b'} },
     { en:'Maid outfit',zh:'女仆装',pal:{j:'#24242b',w:'#f5f1ea',p:'#34313b',b:'#19191f'},rows:{14:'..jjjwwwwwjjjj..',16:'.jjjwwwwwwjjjjj.',17:'.jjjwwwwwwjjjjj.',18:'.jjjwwwwwwjjjjj.'}},
     { en:'Christmas jumper',zh:'圣诞毛衣',pal:{j:'#a43e49',w:'#e8e4cf',p:'#354f43',b:'#312a26'}},
-    { en:"Arc'teryx shell",zh:'始祖鸟冲锋衣',pal:{j:'#2f3b35',w:'#19201c',p:'#3a3c44',b:'#22232a'},rows:{12:'.....jjjjjj.....',13:'...jjjjwwjjjj...',14:'..jjjjjwwjjjjj..'}}
+    { en:"Arc'teryx shell",zh:'始祖鸟冲锋衣',pal:{j:'#2f3b35',w:'#19201c',p:'#3a3c44',b:'#22232a'},rows:{12:'.....jjjjjj.....',13:'...jjjjwwjjjj...',14:'..jjjjjwwjjjjj..'}},
+    { en:'Grey hoodie',zh:'灰色卫衣',pal:{j:'#8d929b',w:'#e9e9e9',p:'#2f3440',b:'#f0f0f0'},rows:{12:'....jjjjjjjj....',13:'...jjjjjjjjjj...',14:'..jjjjwjjwjjjj..',15:'..jjjjwjjwjjjj..'}},
+    { en:'Red puffer jacket',zh:'红色羽绒服',pal:{j:'#c8373b',w:'#9e2a2e',p:'#2b2d34',b:'#1b1b20'},rows:{12:'....jjjjjjjj....',13:'...jjjjjjjjjj...',15:'..wwwwwwwwwwww..',17:'.wwwwwwwwwwwwww.',19:'.ssjjjjjjjjjjss.'}},
+    { en:'Football shirt',zh:'足球衫',pal:{j:'#d7263d',w:'#ffffff',p:'#f4f4f4',b:'#1b1b20'},rows:{13:'...jjwwwwwwjj...',17:'.sjjjjjjjjjjjjs.',18:'.sjjjjjjjjjjjjs.'}},
+    { en:'Tang suit',zh:'唐装',pal:{j:'#b3202a',w:'#e8b64c',p:'#1d1f24',b:'#1b1b20'},rows:{12:'.....jjjjjj.....',13:'...jjjjwwjjjj...',14:'..jjjjjjjjjjjj..',15:'..jjjjjwwjjjjj..',16:'.jjjjjjjjjjjjjj.',17:'.jjjjjjwwjjjjjj.'}},
+    { en:'Yellow raincoat',zh:'黄色雨衣',pal:{j:'#f2c230',w:'#d9a81c',p:'#3d5d8f',b:'#2e62c2'},rows:{0:'................',1:'....jjjjjjjj....',2:'...jjjjjjjjjj...',3:'..jjjjjjjjjjjj..',4:'..jwwwwwwwwwwj..',13:'...jjjjjjjjjj...',19:'.wwjjjjjjjjjjww.'}}
   ];
   var HEAD = [
     '...........kkkkkkkkkk...........',
@@ -321,8 +326,43 @@
   var ACTX = { home: 40, bedroom: 20, workshop: 46, kitchen: 53, lab: 44, garage: 44, shop: 33, travel: 22 };
   function actX() { return ACTX[S.scene] != null ? ACTX[S.scene] : 39; }
 
+  // renovation: every room can have its own wall and floor finish
+  var WALLS = [
+    { id: 'cream', en: 'Cream paint', zh: '奶油白', c: '#f3ead8', base: '#ddd0b4', price: 30 },
+    { id: 'stripe', en: 'Striped wallpaper', zh: '条纹墙纸', c: '#f6e6d8', base: '#d9bfa8', pat: 'stripe', pc: '#ecd0bc', price: 45 },
+    { id: 'dots', en: 'Polka-dot wallpaper', zh: '波点墙纸', c: '#dfeaf5', base: '#b9cbe0', pat: 'dots', pc: '#c3d6ea', price: 45 },
+    { id: 'sakura', en: 'Sakura wallpaper', zh: '樱花墙纸', c: '#f7dbe5', base: '#e7b9c9', pat: 'flower', pc: '#ef9fbb', price: 55 },
+    { id: 'navy', en: 'Navy feature wall', zh: '深蓝墙', c: '#34466b', base: '#28375a', price: 50 },
+    { id: 'brick', en: 'Exposed brick', zh: '红砖墙', c: '#b5684e', base: '#8f4f3a', pat: 'brick', pc: '#9c5640', price: 70 }];
+  var FLOORS = [
+    { id: 'oak', en: 'Oak boards', zh: '橡木地板', c: '#c9a27a', line: '#a98258', pat: 'boards', pc: '#b48d63', price: 40 },
+    { id: 'tile', en: 'White tiles', zh: '白瓷砖', c: '#e8e8e4', line: '#c9c9c4', pat: 'tiles', pc: '#cfcfca', price: 40 },
+    { id: 'check', en: 'Checkerboard', zh: '黑白格地砖', c: '#f0f0ec', line: '#9a9a96', pat: 'check', pc: '#2b2d34', price: 50 },
+    { id: 'carpet', en: 'Grey carpet', zh: '灰色地毯', c: '#8d8f99', line: '#7a7c85', pat: 'speck', pc: '#9a9ca6', price: 45 },
+    { id: 'herring', en: 'Herringbone parquet', zh: '人字拼地板', c: '#b88a5c', line: '#9c7148', pat: 'herring', pc: '#9c7148', price: 70 }];
+  var RENO_ROOMS = ['home', 'bedroom', 'kitchen', 'lab', 'workshop'];
+  function decorOf(room) { var d = S.decor[room] || {}; return { w: WALLS.find(function (x) { return x.id === d.w; }), f: FLOORS.find(function (x) { return x.id === d.f; }) }; }
+  function wallPat(w, x0, y0, ww, hh, put) {
+    var x, y;
+    if (w.pat === 'stripe') for (x = x0; x < x0 + ww; x += 6) put(x, y0, 2, hh, w.pc);
+    else if (w.pat === 'dots') for (y = y0 + 2; y < y0 + hh; y += 6) for (x = x0 + ((y / 6) % 2 ? 4 : 1); x < x0 + ww; x += 7) put(x, y, 1, 1, w.pc);
+    else if (w.pat === 'flower') for (y = y0 + 3; y < y0 + hh; y += 9) for (x = x0 + ((y / 9) % 2 ? 6 : 1); x < x0 + ww; x += 11) { put(x, y, 1, 1, '#fff6c9'); put(x - 1, y, 1, 1, w.pc); put(x + 1, y, 1, 1, w.pc); put(x, y - 1, 1, 1, w.pc); put(x, y + 1, 1, 1, w.pc); }
+    else if (w.pat === 'brick') for (y = y0; y < y0 + hh; y += 4) { put(x0, y, ww, 1, w.pc); for (x = x0 + ((y / 4) % 2 ? 0 : 4); x < x0 + ww; x += 8) put(x, y, 1, 4, w.pc); }
+  }
+  function floorPat(f, x0, y0, ww, hh, put) {
+    var x, y;
+    if (f.pat === 'boards') for (y = y0 + 3; y < y0 + hh; y += 3) { put(x0, y, ww, 1, f.pc); for (x = x0 + (y % 2 ? 5 : 13); x < x0 + ww; x += 18) put(x, y - 2, 1, 2, f.pc); }
+    else if (f.pat === 'tiles') { for (x = x0; x < x0 + ww; x += 8) put(x, y0, 1, hh, f.pc); for (y = y0 + 4; y < y0 + hh; y += 5) put(x0, y, ww, 1, f.pc); }
+    else if (f.pat === 'check') for (y = y0; y < y0 + hh; y += 3) for (x = x0 + ((y - y0) / 3 % 2 ? 3 : 0); x < x0 + ww; x += 6) put(x, y, 3, 3, f.pc);
+    else if (f.pat === 'speck') for (y = y0 + 2; y < y0 + hh; y += 3) for (x = x0 + (y % 3); x < x0 + ww; x += 5) put(x, y, 1, 1, f.pc);
+    else if (f.pat === 'herring') for (y = y0 + 1; y < y0 + hh; y += 2) for (x = x0 + (y % 4 ? 0 : 3); x < x0 + ww; x += 6) { put(x, y, 3, 1, f.pc); put(x + 3, y + 1, 1, 1, f.pc); }
+  }
   function floorWall(wall, base, floor, line) {
-    rect(0, 0, W, FLOOR, wall); rect(0, FLOOR - 2, W, 2, base); rect(0, FLOOR, W, H - FLOOR, floor); rect(0, FLOOR, W, 1, line);
+    var dc = RENO_ROOMS.includes(S.scene) ? decorOf(S.scene) : {}, dim = (S.scene === 'bedroom' && (S.asleep || hourKind() === 'night')) || (S.scene === 'home' && hourKind() === 'night' && !lampLit());
+    if (dc.w) { wall = dc.w.c; base = dc.w.base; } if (dc.f) { floor = dc.f.c; line = dc.f.line; }
+    rect(0, 0, W, FLOOR, wall); if (dc.w) wallPat(dc.w, 0, 0, W, FLOOR - 2, rect);
+    rect(0, FLOOR - 2, W, 2, base); rect(0, FLOOR, W, H - FLOOR, floor); if (dc.f) floorPat(dc.f, 0, FLOOR + 1, W, H - FLOOR - 1, rect); rect(0, FLOOR, W, 1, line);
+    if (dim && (dc.w || dc.f)) { ctx.globalAlpha = 0.45; rect(0, 0, W, H, '#0b1030'); ctx.globalAlpha = 1; }
   }
   function windowAt(x, y, w, hh, t, darkFrame) {
     var tod = hourKind(), fr = darkFrame ? '#3b3a46' : '#8b7a60', ix = x + 2, iy = y + 2, iw = w - 4, ih = hh - 4;
@@ -431,7 +471,10 @@
       rect(4, 46, 22, 15, '#805d48'); rect(5, 47, 20, 12, '#ead9b6'); rect(5, 57, 20, 2, '#bda477');
       if (S.hamsterClean < 40) { px(9, 56, '#8a6a3a'); px(15, 55, '#8a6a3a'); px(20, 56, '#8a6a3a'); }
       rect(19, 54, 5, 2, S.hamsterFood > 30 ? '#e0b44a' : '#8a6a3a'); rect(6, 48, 2, 6, S.hamsterWater > 30 ? '#5fb6e6' : '#cfe8f5');
-      var hx = 9 + Math.floor((Math.sin(t / 850) + 1) * 4); rect(hx, 52, 7, 5, '#c58b53'); rect(hx + 1, 51, 2, 2, '#c58b53'); rect(hx + 5, 51, 2, 2, '#c58b53'); px(hx + 5, 53, '#28242a');
+      if (hamsterNap()) { // curled up asleep in the bedding all day
+        rect(8, 54, 9, 3, '#f3e7c8'); rect(9, 52, 7, 4, '#c58b53'); rect(10, 51, 2, 1, '#c58b53'); rect(14, 51, 2, 1, '#c58b53'); rect(13, 53, 2, 1, '#28242a');
+        var zp = (t / 1800) % 1; ctx.globalAlpha = 1 - zp; grid(['zzz', '.z.', 'zzz'], { z: '#e9ecff' }, 16 + Math.round(zp * 3), 48 - Math.round(zp * 6)); ctx.globalAlpha = 1;
+      } else { var hx = 9 + Math.floor((Math.sin(t / 850) + 1) * 4); rect(hx, 52, 7, 5, '#c58b53'); rect(hx + 1, 51, 2, 2, '#c58b53'); rect(hx + 5, 51, 2, 2, '#c58b53'); px(hx + 5, 53, '#28242a'); }
     }
     // TV with the PS5 on a low cabinet
     rect(66, 48, 28, 14, '#8a6240'); rect(66, 48, 28, 2, '#6b4a33'); rect(68, 52, 10, 5, '#a8774d'); rect(80, 52, 9, 5, '#a8774d'); px(73, 54, '#6b4a33'); px(84, 54, '#6b4a33');
@@ -560,7 +603,8 @@
     for (i = 0; i < 12; i++) { rect(i * 8, 0, 8, 5, i % 2 ? '#ff2e88' : '#fff2f8'); rect(i * 8 + 2, 5, 4, 1, i % 2 ? '#ff2e88' : '#fff2f8'); }
     // clothes rack: the outfits still for sale
     rect(4, 18, 24, 2, '#9aa0aa'); rect(5, 20, 1, 41, '#9aa0aa'); rect(26, 20, 1, 41, '#9aa0aa'); rect(3, 61, 26, 1, '#7d838d');
-    [3, 4, 5, 6, 7].forEach(function (id, k) { var x = 7 + k * 4; px(x + 1, 20, '#555'); rect(x, 21, 3, 12, OUTFITS[id].pal.j); if (S.owned.includes(id)) rect(x, 33, 3, 1, '#3f9b4b'); });
+    rect(4, 36, 24, 2, '#9aa0aa');
+    [3, 4, 5, 6, 7, 9, 10, 11, 12, 13].forEach(function (id, k) { var x = 7 + (k % 5) * 4, y0 = k < 5 ? 20 : 38; px(x + 1, y0, '#555'); rect(x, y0 + 1, 3, 12, OUTFITS[id].pal.j); if (S.owned.includes(id)) rect(x, y0 + 13, 3, 1, '#3f9b4b'); });
     // smart home shelf
     rect(32, 19, 24, 2, '#8a6240'); rect(32, 8, 24, 3, '#ffd23f');
     var DC = { ha: '#3a3f47', light: '#f7d77f', heater: '#dfaa88', echo: '#353940', screen: '#63bbaa', air: '#d4d9dc', plug: '#e3e5e6' };
@@ -888,6 +932,8 @@
     if(o.id==='print'&&S.filament<=0)return refuse('Out of filament. Bambu Lab time.', '没耗材了，得上 Bambu Lab 买');
     if(o.id==='drive'&&!driveCar(12))return; if(o.room)S.scene=o.room; S.plays++; daily().play++; earn(3); start(o.animation || o.id, o.id === 'drone' ? 3200 : 2600); apply(o.d);
     var line = o.id === 'drive' ? carLine(12) : pick(o.say);
+    if (o.id === 'music') { var sg = song(); line = ['♪ ' + sg[2], '♪ ' + sg[2]]; S.lastSong = sg[0]; setTimeout(function () { nowPlaying(sg); }, 900); }
+    if (o.id === 'drive' && chance(0.5)) { var rs = song(); setTimeout(function () { nowPlaying(rs, true); }, 1200); }
     if (o.id === 'print') { S.filament--; if (chance(0.25)) line = ['Six hours of printing. Wrong dimensions.', '打印了六个小时，发现尺寸错了']; }
     if (o.id === 'drive' || o.id === 'photo') { S.lastOut = Date.now(); if (o.id === 'drive') S.lastDrive = S.lastOut; note('out', o.id === 'drive' ? 'went for a drive' : 'went on a photo walk', o.id === 'drive' ? '开车出去转了一圈' : '出门扫街拍了照'); }
     say(line[0], line[1]);
@@ -998,6 +1044,11 @@
     {id:5,kind:'outfit',price:60,en:'Formal suit',zh:'正式西装'},
     {id:6,kind:'outfit',price:45,en:'Maid outfit',zh:'女仆装'},
     {id:7,kind:'outfit',price:35,en:'Christmas jumper',zh:'圣诞毛衣'},
+    {id:9,kind:'outfit',price:30,en:'Grey hoodie',zh:'灰色卫衣'},
+    {id:10,kind:'outfit',price:55,en:'Red puffer jacket',zh:'红色羽绒服'},
+    {id:11,kind:'outfit',price:40,en:'Football shirt',zh:'足球衫'},
+    {id:12,kind:'outfit',price:50,en:'Tang suit',zh:'唐装'},
+    {id:13,kind:'outfit',price:35,en:'Yellow raincoat',zh:'黄色雨衣'},
     {id:'shelf',kind:'furniture',price:45,en:'Bookshelf',zh:'书架'},
     {id:'rug',kind:'furniture',price:35,en:'Rug',zh:'地毯'},
     {id:'hamster',kind:'furniture',price:80,en:'Hamster home',zh:'仓鼠小窝'}
@@ -1674,6 +1725,12 @@
   }
 
   /* ------------------------------------------------------------------ small actions on things in the rooms */
+  // what he's been listening to lately (titles and artists only; the 'hook' is just the title sung back)
+  var SONGS = [['oh yeah?', 'Steve Lacy', 'Oh yeah?'], ['Lies (feat. Lana Del Rey)', 'Zach Bryan / Lana Del Rey', 'Lies…'], ['Patient Zero', 'Taylor Swift', 'Patient zero~'],
+    ['Babydoll', 'Jamie Miller', 'Babydoll~'], ['Stop The Wedding!', 'Ashe', 'Stop the wedding!'], ['Paloma Blanca', 'George Baker Selection', 'Paloma Blanca~'],
+    ['一条日光大道 (Live)', '齐豫', '一条日光大道～'], ['Young Turks', 'Rod Stewart', 'Young Turks!'], ['橘子酸 sour orange', '那艺娜', '橘子酸～'], ['Peaches', '', 'Peaches~'], ['Zombieboy', 'Lady Gaga', 'Zombieboy~']];
+  function song() { return pick(SONGS); }
+  function nowPlaying(sg, radio) { var who = sg[1] ? ' · ' + sg[1] : ''; toast((radio ? '📻 On the radio: ' : '🎧 Now playing: ') + sg[0] + who, (radio ? '📻 车载电台：' : '🎧 正在听：') + sg[0] + who); }
   var GAMES_BY = {}; GAMES.forEach(function (g) { GAMES_BY[g.id] = g; });
   function need(fn) { return function () { if (S.asleep) return say(ASLEEP[0], ASLEEP[1]); if (busy()) return; fn(); render(); save(); }; }
   function soft(fn) { return function () { fn(); render(); save(); }; }
@@ -1729,6 +1786,25 @@
     }
   }
   function wear(i) { S.outfit = i; if (!S.asleep) { start('spin', 800); say(OUTFITS[i].en, OUTFITS[i].zh); } }
+  var INTRO = {
+    bristol: ['The suspension bridge never gets old.', '克利夫顿吊桥怎么看都不腻'], costco: ['Trolley the size of my car.', '这购物车比我车还大'], ikea: ['In for one lamp, out with a trolley.', '进去买个灯，出来一车东西'],
+    bath: ['All that honey-coloured stone. Very Bath.', '满城的蜜色石头，巴斯就是好看'], weston: ['Sea, sand and a very long pier.', '海边、沙滩，还有一条老长的栈桥'],
+    glastonbury: ['Climbed the Tor. You can see for miles up here.', '爬上山顶塔了，能看出去老远'], cheltenham: ['Cheltenham is posh. Even the houses wear white.', '切尔滕纳姆真讲究，房子都穿白衣服'],
+    swindon: ['Survived the Magic Roundabout. Five roundabouts in one.', '活着开过了魔幻环岛，一个环岛套五个'], cotswolds: ['Cotswolds villages look like a postcard.', '科茨沃尔德的小村子跟明信片一样'],
+    stonehenge: ['How did they even move these stones?', '这些石头当年到底怎么搬过来的'], jurassic: ['Durdle Door. The sea punched a hole in the cliff.', '杜德尔门，海水把悬崖打穿了个洞'],
+    dartmoor: ['Wild ponies and granite tors everywhere.', '到处都是野马和花岗岩石堆'], newquay: ['Proper surf at Newquay.', '纽基的浪真大，冲浪的人好多'], cornwall: ['Cornwall sea is so blue.', '康沃尔的海蓝得不像话'],
+    reading: ['Reading! Off to find Liam.', '到雷丁了，找李阿母去！'], windsor: ['Windsor Castle is enormous.', '温莎城堡太大了'], london: ['London traffic. Never again. Until next time.', '伦敦堵车，再也不来了，下次还来'],
+    southend: ['The longest pleasure pier in the world.', '世界上最长的游乐栈桥'], canterbury: ['Canterbury Cathedral is gorgeous.', '坎特伯雷大教堂真漂亮'],
+    birmingham: ['More canals than Venice, apparently.', '听说伯明翰的运河比威尼斯还多'], leicester: ['Leicester clock tower, right in the middle of town.', '莱斯特的钟楼就在市中心'],
+    shrewsbury: ['Black and white Tudor houses everywhere.', '满街都是黑白木筋老房子'], chester: ['Walked on the old city walls.', '在切斯特的古城墙上走了一圈'],
+    peak: ['The Peak District edges are wild.', '峰区的岩壁真野'], manchester: ['Manchester. It is raining, of course.', '曼彻斯特，果然在下雨'],
+    yorkshire: ['Stone walls and sheep as far as you can see.', '石头墙和羊，一眼望不到头'], lakes: ['The Lake District is unreal.', '湖区美得不真实'],
+    cardiff: ['Cardiff Castle, right in the city.', '加的夫城堡就在市中心'], brecon: ['Pen y Fan. Windy up there.', '上了 Pen y Fan，山顶风好大'], swansea: ['Swansea Bay sweeps all the way to Mumbles.', '斯旺西海湾一路弯到 Mumbles 灯塔'],
+    elan: ['The Elan Valley dam is huge!', '伊兰谷水坝真宏伟！'], gower: ["Rhossili Bay. Worm's Head is out there.", '罗斯西利海湾，远处就是蠕虫头'], aberystwyth: ['Colourful houses all along the seafront.', '海边一排彩色的房子'],
+    pembrokeshire: ['Cliffs, lighthouses and puffins.', '悬崖、灯塔，还有海鹦'], eryri: ['Snow on the Eryri peaks. Beautiful.', '史诺多尼亚的山顶有雪，真好看'],
+    causeway: ['Forty thousand stone columns. Nature is showing off.', '四万根石柱，大自然在炫技'], glencoe: ['Glencoe is moody and massive.', '格伦科的山又大又有气势'],
+    fortwilliam: ['Ben Nevis, the highest mountain in Britain.', '本尼维斯山，英国最高峰'], inverness: ['Loch Ness. Looking for Nessie.', '尼斯湖，找找水怪在不在'], skye: ['The Scottish mountains are stunning.', '苏格兰的雪山真漂亮']
+  };
   function roadTrip(t) {
     if (S.sick) return refuse('Not feeling well…', '不太舒服……');
     var far = t.km >= 600;
@@ -1738,6 +1814,8 @@
     S.fuel += stops * 90; if (!driveCar(t.km)) { S.fuel = f0; return; } S.fuel = Math.min(100, S.fuel); if (stops) spend(stops * 20);
     S.scene = 'travel'; S.lastTrip = t.id; hov = sel = null; if (!S.visits.includes(t.id)) { S.visits.push(t.id); earn(10); }
     S.lastOut = S.lastDrive = Date.now(); if (t.id === 'costco') S.costco++;
+    var intro = INTRO[t.id]; if (intro && t.id !== 'reading') setTimeout(function () { if (S.scene === 'travel') say(intro[0], intro[1], 3400); }, 3300);
+    if (chance(0.4)) { var rs = song(); setTimeout(function () { nowPlaying(rs, true); }, 1500); }
     if (t.id === 'reading') {
       var lo = friend('gaoqi'); lo.close = Math.min(100, lo.close + 15); lo.last = Date.now();
       S.chat.unshift({ t: lo.last, f: 'gaoqi', en: 'Drove to Reading to see Liam', zh: '开车去雷丁找李阿母' }); S.chat = S.chat.slice(0, 80);
@@ -1867,8 +1945,10 @@
     showMenu({ fn: function () { M.badges(back); }, back: back, icon: '🏆', en: 'Achievements · ' + S.badges.length + '/' + BADGES.length, zh: '成就 · ' + S.badges.length + '/' + BADGES.length, cols: 5, cls: 'small',
       items: BADGES.map(function (b) { var got = S.badges.includes(b[0]); if (!got && b[4]) return { icon: '❔', en: '??? hidden', zh: '？？？隐藏成就', dim: true }; return { icon: got ? BADGE_ICON[b[0]] || '🏅' : '🔒', en: b[1], zh: b[2], on: got, dim: !got }; }) });
   };
+  function hamsterNap() { var hr = new Date().getHours(); return hr >= 7 && hr < 19; }
   M.hamster = function () {
-    showMenu({ fn: M.hamster, icon: '🐹', en: 'Hamster', zh: '仓鼠', info: [L('Care streak: ' + S.hamsterStreak + ' days. Hamsters here never die.', '连续照顾 ' + S.hamsterStreak + ' 天。这里的仓鼠不会死。')],
+    if (hamsterNap() && chance(0.4)) say('Shh. Guyukao sleeps all day and parties all night.', '嘘，谷雨靠白天睡觉，晚上才开始蹦迪');
+    showMenu({ fn: M.hamster, icon: '🐹', en: 'Hamster', zh: '仓鼠', info: [L('Care streak: ' + S.hamsterStreak + ' days. Hamsters here never die.', '连续照顾 ' + S.hamsterStreak + ' 天。这里的仓鼠不会死。'), hamsterNap() ? L('Asleep until about 7pm.', '在睡觉，大概晚上七点才醒。') : L('Awake and running laps.', '醒着，在跑圈。')],
       items: [['hamsterFood', '🌻', 'Feed', '喂食'], ['hamsterWater', '💧', 'Fresh water', '换水'], ['hamsterClean', '🧹', 'Clean the cage', '清理笼子']].map(function (a) {
         return { icon: a[1], en: a[2], zh: a[3], sub: [Math.round(S[a[0]]) + '%', Math.round(S[a[0]]) + '%'], bar: S[a[0]], disabled: S[a[0]] >= 99, awake: false, act: function () { hamsterCare(a[0]); } };
       }) });
@@ -1946,6 +2026,34 @@
       var seen = S.visits.includes(t.id);
       return { canvas: postcard(t), en: t.en, zh: t.zh, sub: [t.km + ' km' + (seen ? ' · visited' : ' · +10 🪙'), t.km + ' 公里' + (seen ? ' · 去过' : ' · +10 🪙')], on: seen, close: true, act: function () { roadTrip(t); } };
     }) });
+  };
+  function swatch(room, w, f) {
+    var c = mk(48, 30), g = c.getContext('2d'), put = function (x, y, ww, hh, col) { R(g, x, y, ww, hh, col); };
+    var cur = decorOf(room); w = w === undefined ? cur.w : w; f = f === undefined ? cur.f : f;
+    put(0, 0, 48, 22, w ? w.c : '#d8d4c8'); if (w) wallPat(w, 0, 0, 48, 20, put); put(0, 20, 48, 2, w ? w.base : '#bcb6a8');
+    put(0, 22, 48, 8, f ? f.c : '#b39e78'); if (f) floorPat(f, 0, 23, 48, 7, put); put(0, 22, 48, 1, f ? f.line : '#9c8566');
+    return c;
+  }
+  var RENO_LINES = [['Looks like a new flat.', '跟换了个新家一样'], ['Not bad. My taste is good.', '还行，我品味不错'], ['The landlord had better not see this.', '可别让房东看见']];
+  M.renovate = function (back) {
+    var self = function () { M.renovate(back); };
+    showMenu({ fn: self, back: back, icon: '🏠', en: 'Renovate', zh: '装修', cls: 'cards', info: [L('Pick a room. Anything you have bought you can switch back to for free.', '选一个房间。买过的样式可以随时免费换回来。')],
+      items: RENO_ROOMS.map(function (id) { var r = ROOMS.find(function (x) { return x.id === id; }); return { canvas: swatch(id), en: r.en, zh: r.zh, awake: false, act: function () { M.renoRoom(id, self); } }; }) });
+  };
+  M.renoRoom = function (room, back) {
+    var self = function () { M.renoRoom(room, back); }, r = ROOMS.find(function (x) { return x.id === room; }), d = S.decor[room] || (S.decor[room] = {});
+    function tile(kind, o) {
+      var key = room + ':' + kind + ':' + (o ? o.id : ''), owned = !o || S.decorOwned.includes(key), on = (d[kind] || '') === (o ? o.id : '');
+      return { canvas: kind === 'w' ? swatch(room, o || null, undefined) : swatch(room, undefined, o || null), en: o ? o.en : (kind === 'w' ? 'Original walls' : 'Original floor'), zh: o ? o.zh : (kind === 'w' ? '原来的墙' : '原来的地板'),
+        sub: on ? ['In use', '使用中'] : owned ? ['Owned · use', '已拥有 · 换上'] : [o.price + ' 🪙', o.price + ' 🪙'], on: on, dim: !owned, disabled: !owned && !S.cheat && S.coins < o.price, awake: false,
+        act: function () {
+          if (!owned) { spend(o.price); S.decorOwned.push(key); note('buy', 'redecorated the ' + r.en.toLowerCase() + ': ' + o.en.toLowerCase(), '给' + r.zh + '装修：' + o.zh); toast('-' + o.price + ' 🪙', '-' + o.price + ' 🪙'); }
+          d[kind] = o ? o.id : ''; if (!S.asleep) { goRoom(room); start('spin', 800); var ln = pick(RENO_LINES); say(ln[0], ln[1]); }
+          render(); save(); self();
+        } };
+    }
+    var items = [tile('w', null)].concat(WALLS.map(function (o) { return tile('w', o); }), [tile('f', null)], FLOORS.map(function (o) { return tile('f', o); }));
+    showMenu({ fn: self, back: back, icon: '🏠', en: 'Renovate · ' + r.en, zh: '装修 · ' + r.zh, cls: 'cards', items: items });
   };
   M.postcards = function () {
     showMenu({ fn: M.postcards, icon: '📌', en: 'Postcards · ' + S.visits.length + '/' + TRIPS.length, zh: '明信片 · ' + S.visits.length + '/' + TRIPS.length, cls: 'cards',
@@ -2028,6 +2136,7 @@
       { icon: '🛒', en: 'Shopping', zh: '购物', sub: onSaleAny() ? ['Sale on today!', '今天有打折！'] : ['8 shops', '8 家店'], awake: false, act: function () { M.shops(self); } },
       { icon: '💬', en: 'Chats', zh: '聊天', sub: chatWaiting() ? ['Someone is waiting for you', '有人等你回复'] : [FRIENDS.length + ' contacts', FRIENDS.length + ' 个联系人'], on: chatWaiting(), awake: false, act: function () { M.friends(self); } },
       { icon: '📦', en: 'Parcels', zh: '快递', sub: n ? [n + ' on the way', n + ' 个在路上'] : ['None', '没有快递'], awake: false, act: function () { M.parcels(self); } },
+      { icon: '🏠', en: 'Renovate', zh: '装修', sub: ['Walls & floors', '墙面和地板'], awake: false, act: function () { M.renovate(self); } },
       { icon: '📔', en: "Jelly's diary", zh: '金桔日记', sub: [Object.keys(S.diaries).length + 1 + ' days', Object.keys(S.diaries).length + 1 + ' 天'], awake: false, act: function () { M.diary(self); } }
     ] });
   };
