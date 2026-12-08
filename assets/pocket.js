@@ -38,7 +38,7 @@
              gadgetUsed:[], gadgetBuys:0, costco:0, bargains:0, overpaid:0, rmDelays:0, friends:{}, chat:[], autoShopDay:'',
              audiMiss:0, popla:0, tickets:0, dayRefuseStreak:0, winAfter5:false, noHeat:0, meatStreak:0, vegRefused:0, whatever:0, cabin:0, cabinDay:'',
              lastOut:t, lastDrive:0, netDownUntil:0, sunnyUntil:0, deadlineUntil:0, insuranceAt:t, haDown:false, haRestarts:0, mail:0, webDay:'',
-             car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true} };
+             car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true}, cheat:false, cheatCoins:0 };
   }
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { var defaults = fresh(); Object.keys(defaults).forEach(function(k) { if (s[k] == null) s[k] = defaults[k]; }); return s; } } catch (e) {}
@@ -56,7 +56,22 @@
   if (S.phd >= 100) { S.phd = 0; S.grads++; S.mood = clamp(S.mood + 30); }
   function dayKey(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
   function daily() { if (!S.daily || S.daily.day !== dayKey()) S.daily = {day: dayKey(), feed: 0, study: 0, play: 0, claimed: false}; return S.daily; }
-  function earn(n) { S.coins += n; }
+  function earn(n) { if (!S.cheat) S.coins += n; }
+  // cheat code OJBK: unlimited coins and energy (type it on the page, or OJBK in the browser console)
+  var RICH = 99999;
+  function cheatTick() {
+    if (!S.cheat) return;
+    S.coins = RICH;
+    if (!S.asleep) S.energy = 100;
+    else if (!S.wasAsleep && S.energy >= 95) S.energy = 50; // still lets him sleep a while when he goes to bed
+  }
+  function toggleCheat() {
+    S.cheat = !S.cheat;
+    if (S.cheat) { S.cheatCoins = S.coins; cheatTick(); toast('Cheat on: unlimited coins and energy', '作弊码已开启：无限金币 + 无限精力'); say('OJBK!', 'OJBK！'); }
+    else { S.coins = S.cheatCoins || 0; toast('Cheat off', '作弊码已关闭'); }
+    render(); save();
+    return S.cheat ? 'OJBK: unlimited coins and energy ON' : 'OJBK: OFF';
+  }
   function catchUp(ms) { var end=Date.now(), gap=Math.min(Math.max(ms,0),2*DAY), time=end-gap; if(S.nextAuto>time+20*60000)S.nextAuto=time; if(S.nextLife>time+10*60000)S.nextLife=time; for(var left=gap;left>0;left-=600e3){var step=Math.min(left,600e3);time+=step;simNow=time;advance(step);checks(true);lifeTick(time,true);autoStep(time,true);}simNow=0; }
 
 
@@ -750,6 +765,7 @@
   });
   var metaEl = root.querySelector('.pj-meta'), led = root.querySelector('.pj-led'), lastMeta = '';
   function render() {
+    cheatTick();
     daily(); checkBadges(); hud();
     for (var k in stats) {
       var v = Math.round(S[k]);
@@ -760,7 +776,7 @@
     var age = Math.floor((Date.now() - S.born) / DAY);
     var m = L('Age: ' + age + (age === 1 ? ' day' : ' days'), '年龄：' + age + ' 天') + ' · ' +
             L('Graduated ×' + S.grads, '毕业 ×' + S.grads) + ' · ' + L('Meals: ' + S.meals, '吃了 ' + S.meals + ' 顿') +
-            (S.sick ? ' · ' + L('Sick 🤒', '生病了 🤒') : '') + (S.asleep ? ' · ' + L('Asleep 💤', '睡着了 💤') : '') +
+            (S.cheat ? ' · ' + L('OJBK ∞', 'OJBK ∞') : '') + (S.sick ? ' · ' + L('Sick 🤒', '生病了 🤒') : '') + (S.asleep ? ' · ' + L('Asleep 💤', '睡着了 💤') : '') +
             (S.dishes ? ' · ' + L(S.dishes + (S.dishes === 1 ? ' dirty dish' : ' dirty dishes'), S.dishes + ' 个脏碗') : '');
     if (m !== lastMeta) { metaEl.innerHTML = m; lastMeta = m; }
     led.classList.toggle('on', needsAttention());
@@ -988,7 +1004,7 @@
     if (!S.today || S.today.day !== k) { if (S.today && S.today.day) finishDay(S.today); S.today = { day: k, spent: 0, phd: 0, mood: 0, n: 0, heated: false }; newDay(t); }
     return S.today;
   }
-  function spend(n, t) { n = Math.max(0, Math.round(n)); S.coins -= n; dayStat(t).spent += n; }
+  function spend(n, t) { n = Math.max(0, Math.round(n)); if (!S.cheat) S.coins -= n; dayStat(t).spent += n; }
   function finishDay(td) {
     var d = compose(td.day, td);
     S.diaries[td.day] = { en: d.en, zh: d.zh, mood: td.n ? Math.round(td.mood / td.n) : Math.round(S.mood), spent: td.spent, phd: td.phd };
@@ -2003,6 +2019,14 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'BUTTON' && !e.target.dataset.pad) return; // let real buttons click themselves
     e.preventDefault(); pad(k);
   });
+  var typed = '';
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+    if (e.key.length !== 1) return;
+    typed = (typed + e.key.toUpperCase()).slice(-4);
+    if (typed === 'OJBK') { typed = ''; toggleCheat(); }
+  });
+  try { Object.defineProperty(window, 'OJBK', { configurable: true, get: toggleCheat }); } catch (e) {}
   function worldPt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
   cv.addEventListener('pointermove', function (e) {
     var p = worldPt(e);
@@ -2074,6 +2098,7 @@
   setInterval(function () {
     var now = Date.now(), gap = now - S.last;
     if (gap > 600e3) catchUp(gap); else advance(Math.max(0, gap));
+    cheatTick();
     S.last = now; checks(); lifeTick(now, false); autoStep(now, false); weather(); processReview(); render(); if (menu.hidden || !menu.contains(document.activeElement)) logUI();
     if (!menu.hidden && curMenu === M.paper) { var el = menu.querySelector('.pj-review'); if (el) { var t = reviewText(); if (el.innerHTML !== t) el.innerHTML = t; } }
     if (++ticks % 5 === 0 || gap > 600e3) save();
