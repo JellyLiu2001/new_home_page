@@ -32,6 +32,7 @@
              fuel: 100, mileage: 0, carClean:100, serviceKm:0, visits: [], lastTrip:'', collections: [], stockDay:'', stock:[],
              devices:[], lamp:0, heater:false, plugOn:false, temperature:18, powerCost:0, heaterHours:0, autoLight:true,
              hamsterFood:100, hamsterWater:100, hamsterClean:100, hamsterCareDays:0, hamsterDay:'', hamsterStreak:0,
+             visit:null, lastVisit:0, hosted:0, bdays:{}, wishes:0, forgot:0, moments:[], momentN:0, momentSeen:0, likesGiven:0, posts:0, labNewsDay:'', labCoffee:'', labHelp:'', labPizza:'',
              scene:'home', eventDay:'', events:[], weatherDay:'', weather:'clear', nightStudy:0, plantDay:'',
              log:[], diaries:{}, today:null, wasAsleep:false, nextLife:0, evDone:[], socialN:0, sale:null, ebayDay:'', ebay:[],
              parcels:[], priceDrops:[], pantry:{beef:0}, parts:4, filament:6, nozzle:false, oil:0, freshUntil:0, extras:[], wipers:0, builds:[], buildCount:0,
@@ -492,7 +493,7 @@
     // TV with the PS5 on a low cabinet
     rect(66, 48, 28, 14, '#8a6240'); rect(66, 48, 28, 2, '#6b4a33'); rect(68, 52, 10, 5, '#a8774d'); rect(80, 52, 9, 5, '#a8774d'); px(73, 54, '#6b4a33'); px(84, 54, '#6b4a33');
     rect(70, 33, 17, 13, '#1f2026');
-    if (acting('game')) { rect(72, 35, 13, 9, '#0b0d14'); for (i = 0; i < 5; i++) rect(72 + ((frame * 3 + i * 7) % 11), 35 + ((i * 5 + frame) % 8), 2, 2, ['#ff6a3d', '#57c7ff', '#ffd23f', '#8ef08e'][i % 4]); }
+    if (acting('game') || (visitOn() && S.visit.kind === 'ps5')) { rect(72, 35, 13, 9, '#0b0d14'); for (i = 0; i < 5; i++) rect(72 + ((frame * 3 + i * 7) % 11), 35 + ((i * 5 + frame) % 8), 2, 2, ['#ff6a3d', '#57c7ff', '#ffd23f', '#8ef08e'][i % 4]); }
     else { rect(72, 35, 13, 9, '#2b3a4a'); rect(73, 36, 3, 1, '#3d5266'); }
     rect(77, 46, 3, 2, '#1f2026'); rect(90, 38, 3, 10, '#f3f3f3'); rect(90, 38, 3, 1, '#9aa0aa'); px(91, 46, '#57c7ff');
     if (S.devices.includes('echo')) { rect(66, 45, 5, 3, '#353940'); rect(66, 45, 5, 1, acting('music') && frame % 2 ? '#9ef0ff' : '#55cce5'); }
@@ -663,6 +664,7 @@
     if (sc === 'job') { var jj = jobOf(); if (jj) add('work', [0, 0, W, H], jj.icon, jj.en, jj.zh, jobLeft() + ' min left · options', '还剩 ' + jobLeft() + ' 分钟 · 选项', function () { M.jobs(); }); return a; }
     if (!S.asleep && !acting('drive')) add('jelly', [Math.round(jx) + 3, FLOOR - SH + 1, 12, 14], '😊', 'Jelly', '金桔', 'Pat his head', '摸摸头', pat, S.mood < 25);
     if (sc === 'home') {
+      var vv = visitOn(); if (vv) add('guests', vv.who.length > 1 ? [66, 40, 28, 22] : [72, 40, 16, 22], vv.icon, vv.en, vv.zh, 'Chat with them', '聊两句', function () { var l = pick(vv.lines); say(l[0], l[1], 2800); S.mood = clamp(S.mood + 2); });
       add('garden', [3, 19, 26, 11], '🪴', 'Windowsill garden', '窗台小菜园', 'Plant, water, harvest', '种菜、浇水、收获', function () { M.garden(); }, gardenAlert());
       add('window', [4, 6, 24, 18], '🪟', 'Window', '窗户', 'Look outside', '看看外面', lookOutside);
       add('calendar', [31, 4, 12, 15], '📅', 'Calendar', '日历', 'Daily tasks & rewards', '每日任务和奖励', function () { M.daily(); }, canClaim() || S.giftDay !== dayKey());
@@ -761,6 +763,7 @@
     if (a && a.type === 'pat') o.blush = true;
     if (a && a.type === 'no') o.mouth = 'sad';
     if (!(a && a.type === 'drive')) drawJelly(x, y, o);
+    if (sc === 'home' && visitOn()) visitDraw(t);
 
     if (a) {
       var p = at / a.dur;
@@ -1038,6 +1041,9 @@
     ['rich','Savings master','储蓄达人',function(){return S.coins>=200;}],
     ['friend','Best friends','最佳伙伴',function(){return S.pats>=20;}],
     ['home','Home decorator','家居达人',function(){return S.furniture.length>=3;}],
+    ['host','Host with the most','好客之人',function(){return (S.hosted||0)>=3;}],
+    ['bday','Never forgets a birthday','生日从不忘',function(){return (S.wishes||0)>=3;}],
+    ['moments','Moments regular','朋友圈常客',function(){return (S.likesGiven||0)>=10;}],
     ['week','One week together','相伴一周',function(){return Date.now()-S.born>=7*DAY;}],
     ['nightowl','Night researcher','深夜科研人',function(){return S.nightStudy>0;}],['refuse','No daytime study','拒绝内卷',function(){return S.refusals>=10;}],['crash','Simulation disaster','科研事故',function(){return S.failStreak>=3;}],['reviewer','Reviewer two','审稿人二号',function(){return S.rejectStreak>=3;}],['driver','Jazz driver','日本车车主',function(){return S.mileage>=1000;}],['traveller','Road tripper','自驾达人',function(){return S.visits.length>=5;}],['gadgets','Gadget collector','电子产品收藏家',function(){return S.collections.length>=10;}],['smart','Smart home','智能家居达人',function(){return S.devices.length>=6;}],['hamcare','Hamster servant','仓鼠的仆人',function(){return S.hamsterStreak>=30;}],['electric','Electricity bill','电费刺客',function(){return S.heaterHours>=24;}],['eternal','Eternal PhD','永远的博士生',function(){return S.grads>=10;}],['autonomous','Independent Jelly','独立生活',function(){return S.autoCount>=20;}],
     ['ewaste','E-waste collector','电子垃圾收藏家',function(){return S.gadgetBuys>=20;},1],['esp32all','Everything can be an ESP32','万物皆可ESP32',function(){return S.buildCount>=10;},1],
@@ -1533,6 +1539,7 @@
   }
   function lifeTick(t, quiet) {
     jobTick(t, quiet);
+    if (S.visit && t >= S.visit.until) endVisit(t, quiet);
     var td = dayStat(t);
     deliver(t, quiet);
     if (S.wasAsleep && !S.asleep) note('wake', 'got up', '起床', t);
@@ -1541,7 +1548,7 @@
     Object.keys(CHATS).forEach(function (id) { var th = thread(id); if (live(id) && myTurn(id) && th.wait && t - th.wait > 2 * HOUR) finishChat(id, t); });
     if (t < S.nextLife) return;
     S.nextLife = t + 10 * 60000;
-    gardenTick(t);
+    gardenTick(t); bdayTick(t, quiet); momentTick(t); labTick(t, quiet); visitTick(t, quiet);
     var hh = hourAt(t); if (!S.asleep && hh >= 2 && hh < 5 && chance(0.03)) catchCold(t, ['stayed up too late and caught a cold', '熬夜熬感冒了'], quiet);
     td.mood += S.mood; td.n++;
     holidays(t, quiet);
@@ -1594,7 +1601,7 @@
   }
   // the autonomous part: every twenty minutes he picks something to do, the way the personality says
   function autoStep(time, quiet) {
-    if (!S.autoLife || time < S.nextAuto || S.job) return;
+    if (!S.autoLife || time < S.nextAuto || S.job || visitOn()) return;
     S.nextAuto = time + 20 * 60000;
     if (S.asleep || (!quiet && (document.hidden || busy() || !menu.hidden || simon))) return;
     var h = hourAt(time), night = h < 7 || h >= 18, td = dayStat(time), msg, anim, room;
@@ -1863,7 +1870,8 @@
     S.fuel += stops * 90; if (!driveCar(t.km)) { S.fuel = f0; return; } S.fuel = Math.min(100, S.fuel); if (stops) spend(stops * 20); defrost();
     S.scene = 'travel'; S.lastTrip = t.id; hov = sel = null; if (!S.visits.includes(t.id)) { S.visits.push(t.id); earn(10); }
     S.lastOut = S.lastDrive = Date.now(); if (t.id === 'costco') S.costco++;
-    var intro = INTRO[t.id]; if (intro && t.id !== 'reading') setTimeout(function () { if (S.scene === 'travel') say(intro[0], intro[1], 3400); }, 3300);
+    var intro = INTRO[t.id]; postMe('📍 ' + t.en + '. ' + (intro ? intro[0] : 'Worth the drive.'), '📍 ' + t.zh + '。' + (intro ? intro[1] : '值得开这一趟'), Date.now());
+    if (intro && t.id !== 'reading') setTimeout(function () { if (S.scene === 'travel') say(intro[0], intro[1], 3400); }, 3300);
     if (chance(0.4)) { var rs = song(); setTimeout(function () { nowPlaying(rs, true); }, 1500); }
     if (t.id === 'reading') {
       var lo = friend('gaoqi'); lo.close = Math.min(100, lo.close + 15); lo.last = Date.now();
@@ -2018,7 +2026,7 @@
       else { var sd = SEEDS[g.kind], ready = g.stage >= 3;
         items.push({ icon: sd[2], en: sd[0] + (ready ? ' · ready!' : ' · stage ' + (g.stage + 1) + '/4'), zh: sd[1] + (ready ? ' · 可以收了！' : ' · 第 ' + (g.stage + 1) + '/4 阶段'), sub: ready ? ['Harvest', '收获'] : g.dry ? ['Thirsty! Water me', '渴了！快浇水'] : ['Water', '浇水'], on: ready, bar: ready ? 100 : (g.stage / 3) * 100, awake: false,
           act: function () {
-            if (ready) { var key = g.kind === 'chili' ? 'chili' : 'scallion'; S.pantry[key] = (S.pantry[key] || 0) + 3; S.garden[k] = {}; S.harvests = (S.harvests || 0) + 1; note('event', 'harvested home-grown ' + sd[0].toLowerCase(), '收获了自己种的' + sd[1]); say('Home-grown! Three meals worth, check the stove.', '自己种的！够做三顿，去灶台看看'); }
+            if (ready) { var key = g.kind === 'chili' ? 'chili' : 'scallion'; S.pantry[key] = (S.pantry[key] || 0) + 3; S.garden[k] = {}; S.harvests = (S.harvests || 0) + 1; postMe(g.kind === 'chili' ? '🌶️ Home-grown chillies. Farmer era.' : '🧅 Home-grown spring onions. Farmer era.', g.kind === 'chili' ? '🌶️ 自己种的辣椒，农场主上线' : '🧅 自己种的葱，农场主上线'); note('event', 'harvested home-grown ' + sd[0].toLowerCase(), '收获了自己种的' + sd[1]); say('Home-grown! Three meals worth, check the stove.', '自己种的！够做三顿，去灶台看看'); }
             else { g.water = Date.now(); g.dry = false; S.mood = clamp(S.mood + 2); say('Watered.', '浇好水了'); }
             render(); save(); M.garden(); } }); }
     });
@@ -2170,6 +2178,7 @@
     earn(pay); S.jobs = (S.jobs || 0) + (early ? 0 : 1);
     Object.keys(j.d).forEach(function (k) { S[k] = clamp(S[k] + Math.round(j.d[k] * (early ? frac : 1))); });
     note('work', (early ? 'left a shift early: ' : 'worked a shift: ') + j.en.charAt(0).toLowerCase() + j.en.slice(1) + ' (+' + pay + ' coins)', (early ? '提前下班：' : '打了份工：') + j.zh + '（+' + pay + ' 金币）', t);
+    if (!early && chance(0.35)) postMe(j.icon + ' Shift done. ' + j.done[0], j.icon + ' 下班。' + j.done[1], t);
     S.job = null; if (S.scene === 'job') S.scene = 'home';
     if (!quiet) { roomUI(); hintUI(); toast('+' + pay + ' 🪙', '+' + pay + ' 🪙'); if (early) say('Clocked out early. Half pay.', '提前溜了，只拿一半工钱'); else say(j.done[0], j.done[1], 3200); }
   }
@@ -2301,11 +2310,183 @@
   };
   
   /* ---- the computer in the study, and his phone */
+
+  /* ---- friends over: hotpot night, PS5 night, Liam driving up from Reading */
+  var LOOKS = { mj: ['#2a2a2a', '#3b6fb6', '#2d3240'], milan: ['#5a3b22', '#e07a5f', '#33415c'], sloth: ['#1b1b1b', '#7a9e7e', '#4a4a4a'], xiaobo: ['#222222', '#f2c14e', '#2f3e57'], gaoqi: ['#141414', '#c0392b', '#2c3e50'] };
+  var VISITS = {
+    hotpot: { icon: '🍲', en: 'Hotpot night', zh: '火锅局', who: ['mj', 'milan'], cost: 20, d: { hunger: 45, mood: 25 }, lines: [['This soup base is legit.', '这锅底正宗'], ['Who put coriander in?!', '谁放的香菜？！'], ['More tripe, please.', '再来点毛肚']] },
+    ps5: { icon: '🎮', en: 'PS5 night', zh: 'PS5 之夜', who: ['sloth', 'xiaobo'], cost: 0, d: { mood: 30, energy: -10 }, lines: [['One more round.', '再来一把'], ['You are carrying the team. Downwards.', '你在带飞，往下飞'], ['Who unplugged my controller?', '谁拔了我手柄']] },
+    liam: { icon: '🚗', en: 'Liam from Reading', zh: '李阿母从雷丁来了', who: ['gaoqi'], cost: 0, d: { mood: 30 }, lines: [['The M4 was a car park.', 'M4 堵成停车场了'], ['Brought you snacks from Reading.', '给你带了雷丁的零食'], ['Your place is cleaner than I expected.', '你家比我想的干净']] }
+  };
+  function visitOn() { return S.visit && Date.now() < S.visit.until ? VISITS[S.visit.kind] : null; }
+  function startVisit(kind, t, quiet, go) {
+    var v = VISITS[kind]; t = t || Date.now();
+    if (S.job) return say('At work. Later.', '在上班呢，等会儿');
+    if (S.visit) return say('People are already here.', '已经有人在了');
+    if (v.cost && !S.cheat && S.coins < v.cost) return refuse('Need ' + v.cost + ' coins for the ingredients', '买食材要 ' + v.cost + ' 金币');
+    if (v.cost) spend(v.cost, t);
+    S.visit = { kind: kind, t0: t, until: t + 40 * 60000 }; S.lastVisit = t;
+    var names = v.who.map(fname);
+    note('friend', names.map(function (f) { return f[1]; }).join(' and ') + ' came over: ' + v.en.toLowerCase(), names.map(function (f) { return f[2]; }).join('和') + '来家里了：' + v.zh, t);
+    if (quiet) return;
+    if (go && S.scene !== 'home') { S.scene = 'home'; hov = sel = null; roomUI(); hintUI(); }
+    toast(v.icon + ' ' + v.en, v.icon + ' ' + v.zh);
+    if (kind === 'liam') say('Liam drove all the way up from Reading!', '李阿母从雷丁开过来了！', 3200); else say('Come in, shoes off!', '进来进来，换鞋！', 3000);
+  }
+  function endVisit(t, quiet) {
+    var v = VISITS[S.visit.kind]; t = Math.min(t || Date.now(), S.visit.until);
+    v.who.forEach(function (id) { var o = friend(id); o.close = Math.min(100, o.close + 10); o.last = t; });
+    Object.keys(v.d).forEach(function (k) { S[k] = clamp(S[k] + v.d[k]); });
+    S.hosted = (S.hosted || 0) + 1; S.lastOut = t;
+    postMe(v.icon + ' ' + v.en + ' at mine. Full and happy.', v.icon + ' 在我家' + v.zh + '，吃饱喝足', t);
+    S.visit = null;
+    if (!quiet) say(v.who.length > 1 ? 'Everyone has gone home. So quiet now.' : 'Liam drove back. Text me when you get there!', v.who.length > 1 ? '大家都走了，突然好安静' : '李阿母开回去了，到了说一声！', 3200);
+  }
+  function visitTick(t, quiet) {
+    var d = new Date(t), hh = d.getHours(), wd = d.getDay();
+    if (S.visit || S.job || S.asleep || S.scene === 'travel' || t - (S.lastVisit || 0) < 4 * DAY) return;
+    if (!(wd === 0 || wd === 6 || (wd === 5 && hh >= 18)) || hh < 13 || hh >= 21 || !chance(0.05)) return;
+    startVisit(pick(S.coins >= 20 ? ['hotpot', 'ps5', 'liam'] : ['ps5', 'liam']), t, quiet, false);
+  }
+  function guest(x, look, t, k, ctl) {
+    var y = FLOOR - 20 + (Math.floor(t / 280 + k * 3) % 7 === 0 ? -1 : 0);
+    rect(x + 2, y, 7, 3, look[0]); rect(x + 1, y + 1, 1, 4, look[0]); rect(x + 2, y + 3, 7, 5, '#f2c9a5'); px(x + 4, y + 5, '#28242a'); px(x + 7, y + 5, '#28242a');
+    rect(x, y + 8, 11, 8, look[1]); rect(x - 1, y + 9, 2, 5, look[1]); rect(x + 10, y + 9, 2, 5, look[1]);
+    rect(x + 2, y + 16, 3, 5, look[2]); rect(x + 6, y + 16, 3, 5, look[2]);
+    if (ctl) { rect(x + 3, y + 12, 5, 2, '#1f2026'); px(x + 4 + Math.floor(t / 150 + k) % 3, y + 12, '#57c7ff'); }
+  }
+  function visitDraw(t) {
+    var k = S.visit.kind, v = VISITS[k], i;
+    if (k === 'hotpot') { // a low table with a split red and clear pot, steaming
+      rect(44, 56, 20, 2, '#8a6240'); rect(46, 58, 2, 4, '#6b4a33'); rect(60, 58, 2, 4, '#6b4a33');
+      rect(48, 51, 12, 5, '#9aa0aa'); rect(49, 51, 5, 2, '#d6262b'); rect(54, 51, 5, 2, '#efe3c0'); px(50, 51, '#ffd23f'); px(56, 51, '#6dbb5c');
+      for (i = 0; i < 3; i++) { var sp = ((t / 900) + i / 3) % 1; ctx.globalAlpha = 0.6 * (1 - sp); rect(50 + i * 3, 49 - Math.round(sp * 8), 1, 2, '#ffffff'); } ctx.globalAlpha = 1;
+    }
+    if (v.who.length > 1) { guest(70, LOOKS[v.who[0]], t, 0, k === 'ps5'); guest(82, LOOKS[v.who[1]], t, 1, k === 'ps5'); }
+    else { guest(76, LOOKS[v.who[0]], t, 0, false); rect(89, 57, 5, 5, '#f2c14e'); rect(89, 57, 5, 1, '#d9a53a'); }
+  }
+  M.invite = function (back) {
+    var self = function () { M.invite(back); }, h = new Date().getHours(), late = h < 11 || h >= 23, on = visitOn();
+    showMenu({ fn: self, back: back, icon: '🏠', en: 'Have friends over', zh: '请朋友来家里', cols: 1,
+      info: [on ? L(on.en + ' is on right now.', '正在' + on.zh + '。') : late ? L('Too early or too late to have people over.', '这个点不适合请人来') : L('They stay about 40 minutes, in the living room. He also invites people on weekends by himself.', '在客厅待大概 40 分钟。周末他也会自己约人。')],
+      items: Object.keys(VISITS).map(function (k) { var v = VISITS[k], nm = v.who.map(fname);
+        return { icon: v.icon, en: v.en, zh: v.zh, sub: [nm.map(function (f) { return f[1]; }).join(' & ') + (v.cost ? ' · ' + v.cost + ' 🪙' : ' · free'), nm.map(function (f) { return f[2]; }).join('、') + (v.cost ? ' · ' + v.cost + ' 🪙' : ' · 免费')],
+          disabled: !!S.visit || late || !!S.job || (v.cost && !S.cheat && S.coins < v.cost), close: true, act: function () { startVisit(k, null, false, true); } }; }) });
+  };
+
+  /* ---- birthdays (made-up dates). Miss one and they notice. */
+  var BDAY = { mum: [3, 14], hengheng: [6, 2], mj: [9, 23], milan: [5, 17], sloth: [1, 29], wxf: [8, 11], laogu: [11, 3], elephant: [4, 26], gaoqi: [12, 12], happydog: [7, 7], john: [10, 19], xiaobo: [2, 20], brazil: [12, 27] };
+  function bdayKey(id, t) { return id + '-' + new Date(t || Date.now()).getFullYear(); }
+  function bdayToday(id, t) { var b = BDAY[id], d = new Date(t || Date.now()); return !!b && d.getMonth() + 1 === b[0] && d.getDate() === b[1]; }
+  function bdayDue() { return FRIENDS.filter(function (f) { var v = S.bdays[bdayKey(f[0])]; return bdayToday(f[0]) && v !== 'wished'; }).map(function (f) { return f[0]; }); }
+  function bdayNice(id) { var b = BDAY[id]; return [b[1] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][b[0] - 1], b[0] + '月' + b[1] + '日']; }
+  function bdaySoon() {
+    var now = new Date(), y = now.getFullYear(), list = FRIENDS.map(function (f) { var b = BDAY[f[0]]; if (!b) return null; var w = new Date(y, b[0] - 1, b[1]); if (w < new Date(y, now.getMonth(), now.getDate())) w = new Date(y + 1, b[0] - 1, b[1]); return [w.getTime(), f]; })
+      .filter(function (x) { return x && x[0] - Date.now() < 14 * DAY; }).sort(function (a, b) { return a[0] - b[0]; });
+    return list.length ? ['🎂 ' + L('Coming up: ', '快到了：') + list.map(function (x) { return L(x[1][1] + ' (' + bdayNice(x[1][0])[0] + ')', x[1][2] + '（' + bdayNice(x[1][0])[1] + '）'); }).join(L(', ', '、'))] : [];
+  }
+  function wish(id, gift, t, quiet) {
+    var f = fname(id), o = friend(id); t = t || Date.now();
+    if (gift) { if (!S.cheat && S.coins < 15) return refuse('Need 15 coins for a present', '买礼物要 15 金币'); spend(15, t); }
+    S.bdays[bdayKey(id, t)] = 'wished'; o.close = Math.min(100, o.close + (gift ? 15 : 8)); o.last = t; S.mood = clamp(S.mood + 6); S.wishes = (S.wishes || 0) + 1;
+    note('friend', gift ? 'sent ' + f[1] + ' a birthday present' : 'wished ' + f[1] + ' happy birthday', gift ? '给' + f[2] + '寄了生日礼物' : '祝' + f[2] + '生日快乐', t, id);
+    if (!quiet) say(gift ? 'Present sent. I am a good friend.' : 'Happy birthday, ' + f[1] + '! 🎂', gift ? '礼物寄出去了，我真是个好朋友' : f[2] + '，生日快乐！🎂', 3000);
+  }
+  function bdayTick(t, quiet) {
+    var d = new Date(t), y = d.getFullYear(), h = d.getHours();
+    FRIENDS.forEach(function (f) {
+      var id = f[0], b = BDAY[id]; if (!b) return;
+      var k = bdayKey(id, t), when = new Date(y, b[0] - 1, b[1]).getTime();
+      if (bdayToday(id, t)) {
+        if (!S.bdays[k]) { S.bdays[k] = 'due'; if (!quiet) toast('🎂 ' + f[1] + "'s birthday today!", '🎂 今天是' + f[2] + '的生日！'); }
+        if (S.bdays[k] === 'due' && h >= 21 && S.autoLife && !S.asleep) { if (chance(0.5)) wish(id, false, t, true); else S.bdays[k] = 'late'; }
+      } else if (t > when + DAY && t < when + 8 * DAY && when > S.born && S.bdays[k] !== 'wished' && S.bdays[k] !== 'missed') {
+        S.bdays[k] = 'missed'; var o = friend(id); o.close = Math.max(0, o.close - 12); S.forgot = (S.forgot || 0) + 1;
+        note('event', 'forgot ' + f[1] + "'s birthday", '忘了' + f[2] + '的生日', t, id);
+        if (!quiet) say('Oh no. I forgot ' + f[1] + "'s birthday.", '完了，忘了' + f[2] + '的生日', 3400);
+      }
+    });
+  }
+
+  /* ---- Moments: friends post, he posts, people like and comment */
+  var LAB = [['kai', 'Kai', '凯', '4th-year PhD, lives in the lab', '博四，住在实验室'], ['nora', 'Nora', '诺拉', "Postdoc, fixes everyone's bugs", '博后，专修大家的 bug'], ['ben', 'Ben', '本', 'MSc, hogs the 3D printer', '硕士，霸占 3D 打印机'], ['yuki', 'Yuki', '由纪', 'First-year PhD, many questions', '博一，问题很多']];
+  var MOMENT_POOL = {
+    mum: [['Made dumplings with the neighbours today.', '今天和邻居包了饺子'], ['It is getting cold, everyone wrap up.', '天冷了，大家多穿点']],
+    hengheng: [['Coffee and a good book.', '咖啡配好书'], ['Sunset from the window today 🌇', '今天窗外的晚霞 🌇']],
+    mj: [['Gym, day 3. Legs are gone.', '健身第三天，腿没了']], milan: [['Found the best ramen in London.', '找到伦敦最好吃的拉面了']],
+    sloth: [['Slept 12 hours. No regrets.', '睡了 12 个小时，不后悔']], wxf: [['Deadline season. Send help.', '截稿季，救命']],
+    laogu: [['Shenzhen at night never sleeps.', '深圳的夜晚不睡觉']], elephant: [['Hotpot with the family.', '和家人吃火锅']],
+    gaoqi: [['Fixed my bike. Took all day.', '修自行车修了一整天'], ['Reading town centre on a Saturday. Chaos.', '周六的雷丁市中心，乱成一锅粥']],
+    happydog: [['20k steps today.', '今天走了两万步']], john: [['Sunday roast done right.', '周日烤肉，完美']], xiaobo: [['New keyboard, who dis.', '新键盘到手']], brazil: [['Beach day! ☀️', '海边一日游！☀️']],
+    kai: [['Experiments finally working at 2am.', '凌晨两点实验终于跑通了']], nora: [['Reviewer 2 strikes again.', '二审又来了']], ben: [['Printed a whole fleet of test boats.', '打印了一整个测试小船舰队']], yuki: [['First month in the lab done!', '进实验室第一个月结束！']]
+  };
+  var CMTS_IN = [['Living the dream', '人生赢家'], ['Take me next time!', '下次带我！'], ['Where is this?', '这是哪？'], ['👍', '👍'], ['Jealous', '羡慕了']];
+  var CMTS_OUT = [['Haha', '哈哈哈'], ['Jealous!', '羡慕！'], ['Take me next time', '下次带我']];
+  function who(id) { if (id === 'me') return ['me', 'Jelly', '金桔']; return FRIENDS.find(function (f) { return f[0] === id; }) || LAB.find(function (f) { return f[0] === id; }) || FRIENDS[0]; }
+  function postMoment(by, en, zh, t) { S.momentN = (S.momentN || 0) + 1; S.moments.unshift({ id: S.momentN, t: t || nowT(), by: by, en: en, zh: zh, likes: [], liked: false, cm: [] }); S.moments = S.moments.slice(0, 40); }
+  function postMe(en, zh, t) { postMoment('me', en, zh, t); S.posts = (S.posts || 0) + 1; S.momentSeen = S.momentN; }
+  function momentsNew() { return S.moments.filter(function (m) { return m.id > (S.momentSeen || 0) && m.by !== 'me'; }).length; }
+  function momentTick(t) {
+    if (chance(0.06)) { var id = pick(Object.keys(MOMENT_POOL)), p = pick(MOMENT_POOL[id]); if (!S.moments.some(function (m) { return m.by === id && m.en === p[0] && t - m.t < 5 * DAY; })) postMoment(id, p[0], p[1], t); }
+    S.moments.forEach(function (m) {
+      if (m.by !== 'me' || t - m.t > DAY || t < m.t) return;
+      if (chance(0.25)) { var pool = FRIENDS.concat(LAB).map(function (f) { return f[0]; }).filter(function (x) { return m.likes.indexOf(x) < 0; }); if (pool.length) m.likes.push(pick(pool)); }
+      if (chance(0.08) && m.cm.length < 4) { var c = pick(CMTS_IN); m.cm.push({ by: pick(FRIENDS)[0], en: c[0], zh: c[1] }); }
+    });
+  }
+  function since(t) { var m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? [m + ' min ago', m + ' 分钟前'] : m < 1440 ? [Math.round(m / 60) + ' h ago', Math.round(m / 60) + ' 小时前'] : [Math.round(m / 1440) + ' d ago', Math.round(m / 1440) + ' 天前']; }
+  M.moments = function (back) {
+    var self = function () { M.moments(back); }; S.momentSeen = S.momentN;
+    showMenu({ fn: self, back: back, icon: '🌀', en: 'Moments', zh: '朋友圈', cols: 1,
+      info: [S.moments.length ? L('He posts after trips, shifts, harvests and parties. Tap a post to like or comment.', '他出游、打工、收菜、请客后都会发。点开可以点赞评论。') : L('Nothing yet. Everyone is busy.', '还没有动态，大家都很忙')],
+      items: S.moments.slice(0, 20).map(function (m) { var w = who(m.by), ago2 = since(m.t), lab = LAB.some(function (p) { return p[0] === m.by; });
+        var tail = ' · ❤️ ' + (m.likes.length + (m.liked ? 1 : 0)) + (m.cm.length ? ' · 💬 ' + m.cm.length : '');
+        return { icon: m.by === 'me' ? '🟠' : lab ? '🔬' : '🙂', en: w[1] + ': ' + m.en, zh: w[2] + '：' + m.zh, sub: [ago2[0] + tail, ago2[1] + tail], on: m.by === 'me', awake: false, act: function () { M.moment(m.id, self); } }; }) });
+  };
+  M.moment = function (id, back) {
+    var m = S.moments.find(function (x) { return x.id === id; }); if (!m) return back();
+    var w = who(m.by), self = function () { M.moment(id, back); }, mine = m.by === 'me', info = ['<b>' + L(w[1], w[2]) + '</b> · ' + L(since(m.t)[0], since(m.t)[1]) + '<br>' + L(m.en, m.zh)];
+    var likers = (m.liked ? [L('You', '你')] : []).concat(m.likes.map(function (x) { return L(who(x)[1], who(x)[2]); }));
+    if (likers.length) info.push('❤️ ' + likers.join(L(', ', '、')));
+    m.cm.forEach(function (c) { var cw = c.by === 'me' ? [0, 'You', '你'] : who(c.by); info.push('💬 ' + L(cw[1], cw[2]) + L(': ', '：') + L(c.en, c.zh)); });
+    var said = m.cm.some(function (x) { return x.by === 'me'; });
+    var items = mine ? [{ icon: '❤️', en: m.likes.length + ' likes', zh: m.likes.length + ' 个赞', sub: ['Friends like it over the day', '一天里朋友会陆续点赞'], dim: true }] :
+      [{ icon: '❤️', en: m.liked ? 'Liked' : 'Like', zh: m.liked ? '已赞' : '点赞', on: m.liked, disabled: m.liked, awake: false, act: function () { m.liked = true; var o = friend(m.by); o.close = Math.min(100, o.close + 2); S.likesGiven = (S.likesGiven || 0) + 1; self(); } }]
+      .concat(CMTS_OUT.map(function (c) { return { icon: '💬', en: c[0], zh: c[1], sub: said ? ['Already commented', '已评论'] : ['Comment', '评论'], disabled: said, awake: false, act: function () { m.cm.push({ by: 'me', en: c[0], zh: c[1] }); var o = friend(m.by); o.close = Math.min(100, o.close + 3); o.last = Date.now(); self(); } }; }));
+    showMenu({ fn: self, back: back, icon: '🌀', en: w[1], zh: w[2], cols: 2, info: info, items: items });
+  };
+
+  /* ---- lab mates (fictional) */
+  var LAB_TALK = {
+    kai: [['I have not seen daylight since Tuesday.', '我从周二就没见过太阳'], ['Gym? No? Badminton then.', '去健身吗？不去？那打羽毛球']],
+    nora: [['Did you check the units?', '你检查单位了吗？'], ['Write the paper first, then the code. Kidding.', '先写论文再写代码。开玩笑的']],
+    ben: [['The printer is mine until Thursday.', '打印机周四前归我'], ['Can I borrow your soldering iron? I will return it. Probably.', '借你烙铁用用？会还的，大概']],
+    yuki: [['Sorry, one quick question…', '不好意思，问个小问题……'], ['How did you survive second year?', '博二是怎么活下来的？']]
+  };
+  var LAB_NEWS = [['Ben hogged the 3D printer again.', '本又霸占了 3D 打印机'], ["Kai's paper got accepted. Happy for him. Mostly.", '凯的论文中了。替他高兴，大概'], ['Yuki asked how to use ROS. One hour gone.', '由纪问我 ROS 怎么用，一小时没了'], ['Nora brought cake to group meeting.', '诺拉带了蛋糕来组会'], ['Someone microwaved fish in the lab kitchen.', '有人在实验室微波炉热鱼'], ['The group fridge is a crime scene.', '组里的冰箱惨不忍睹']];
+  function labTick(t, quiet) {
+    var d = new Date(t), h = d.getHours(), wd = d.getDay();
+    if (wd === 0 || wd === 6 || h < 10 || h > 17 || S.asleep || S.job || S.labNewsDay === dayKey(t) || !chance(0.04)) return;
+    S.labNewsDay = dayKey(t); var n = pick(LAB_NEWS); note('event', n[0], n[1], t);
+    if (!quiet) toast('🔬 ' + n[0], '🔬 ' + n[1]);
+  }
+  M.labmates = function (back) {
+    var self = function () { M.labmates(back); }, today = dayKey(), fri = new Date().getDay() === 5;
+    showMenu({ fn: self, back: back, icon: '👥', en: 'Lab mates', zh: '实验室同学', cols: 2, info: [L('Everyone here is made up. The struggle is real.', '人物纯属虚构，痛苦是真的。')],
+      items: LAB.map(function (p) { var o = friend(p[0]); return { icon: '🧑‍🔬', en: p[1], zh: p[2], sub: [p[3], p[4]], bar: o.close, awake: false, act: function () { var l = pick(LAB_TALK[p[0]]); say(p[1] + ': ' + l[0], p[2] + '：' + l[1], 3000); o.close = Math.min(100, o.close + 1); } }; }).concat([
+        { icon: '☕', en: 'Coffee break', zh: '一起喝咖啡', sub: S.labCoffee === today ? ['Had one today', '今天喝过了'] : ['Mood +10 · everyone closer', '心情 +10 · 大家更熟'], disabled: S.labCoffee === today, close: true, act: function () { S.labCoffee = today; S.mood = clamp(S.mood + 10); S.energy = clamp(S.energy + 5); LAB.forEach(function (p) { var o = friend(p[0]); o.close = Math.min(100, o.close + 3); }); note('friend', 'had coffee with the lab', '和实验室的人喝了咖啡'); say('Coffee and gossip. Mostly gossip.', '咖啡加八卦，主要是八卦'); } },
+        { icon: '🐛', en: 'Ask Nora about a bug', zh: '找诺拉看 bug', sub: S.labHelp === today ? ['Already asked today', '今天问过了'] : ['Research +4', '研究 +4'], disabled: S.labHelp === today, close: true, act: function () { S.labHelp = today; S.research = Math.min(100, S.research + 4); var o = friend('nora'); o.close = Math.min(100, o.close + 2); note('study', 'got help with a bug from Nora', '诺拉帮我看了 bug'); say('A missing minus sign. Two days of my life.', '少了个负号。浪费我两天。', 3200); } },
+        { icon: '🍕', en: 'Pizza Friday', zh: '周五披萨', sub: !fri ? ['Fridays only', '只有周五'] : S.labPizza === today ? ['Eaten', '吃过了'] : ['Free pizza!', '免费披萨！'], disabled: !fri || S.labPizza === today, close: true, act: function () { S.labPizza = today; S.hunger = clamp(S.hunger + 35); S.mood = clamp(S.mood + 12); note('eat', 'had free pizza with the lab', '在组里蹭了免费披萨'); start('eat', 2200, { icon: 'pork' }); say('Free food tastes better.', '免费的最好吃'); } },
+        { icon: '🏸', en: 'Badminton with Kai', zh: '和凯打羽毛球', sub: ['Energy −15 · mood +20', '精力 −15 · 心情 +20'], disabled: S.energy < 20, close: true, act: function () { S.energy = clamp(S.energy - 15); S.mood = clamp(S.mood + 20); var o = friend('kai'); o.close = Math.min(100, o.close + 4); note('play', 'played badminton with Kai', '和凯打了羽毛球'); var won = chance(0.4); say(won ? 'Won! Do not tell him it was luck.' : 'Lost 21–9. He has a PhD in badminton.', won ? '赢了！别告诉他是运气' : '21 比 9 输了。他是羽毛球博士吧', 3000); } }
+      ]) });
+  };
+
   M.computer = function () {
     var n = S.parcels.length;
     showMenu({ fn: M.computer, icon: '💻', en: 'Computer', zh: '电脑', cols: 2, items: [
       { icon: '🔬', en: 'Do research', zh: '做科研', sub: [curProject().en, curProject().zh], close: true, act: function () { doStudy(); } },
       { icon: '🛒', en: 'Shop online', zh: '网购', sub: n ? [n + ' on the way', n + ' 个快递在路上'] : ['8 shops', '8 家店'], awake: false, act: function () { M.shops(M.computer); } },
+      { icon: '👥', en: 'Lab mates', zh: '实验室同学', sub: [LAB.length + ' people, all made up', LAB.length + ' 个人，纯属虚构'], awake: false, act: function () { M.labmates(M.computer); } },
       { icon: '✉️', en: 'Email', zh: '邮件', sub: S.mail ? ['1 unread', '1 封未读'] : ['Inbox zero', '没有新邮件'], on: !!S.mail, act: function () { M.mail(M.computer); } },
       { icon: '🌐', en: 'Update my website', zh: '更新网站', sub: S.webDay === dayKey() ? ['Updated today', '今天更新过了'] : ['jellyjinzheliu.com', 'jellyjinzheliu.com'], disabled: S.webDay === dayKey(), close: true, act: updateSite }
     ] });
@@ -2332,6 +2513,8 @@
       { icon: '📦', en: 'Parcels', zh: '快递', sub: n ? [n + ' on the way', n + ' 个在路上'] : ['None', '没有快递'], awake: false, act: function () { M.parcels(self); } },
       { icon: '💼', en: 'Part-time jobs', zh: '兼职', sub: S.job ? ['At work · ' + jobLeft() + ' min', '上班中 · ' + jobLeft() + ' 分钟'] : [JOBS.length + ' gigs', JOBS.length + ' 份工'], on: !!S.job, awake: false, act: function () { M.jobs(self); } },
       { icon: '🏠', en: 'Renovate', zh: '装修', sub: ['Walls & floors', '墙面和地板'], awake: false, act: function () { M.renovate(self); } },
+      { icon: '🌀', en: 'Moments', zh: '朋友圈', sub: momentsNew() ? [momentsNew() + ' new', momentsNew() + ' 条新动态'] : ['Friends\' posts', '朋友动态'], on: momentsNew() > 0, awake: false, act: function () { M.moments(self); } },
+      { icon: '🍲', en: 'Friends over', zh: '请朋友来', sub: visitOn() ? [visitOn().en, visitOn().zh] : ['Hotpot, PS5, Liam', '火锅、PS5、李阿母'], on: !!visitOn(), awake: false, act: function () { M.invite(self); } },
       { icon: '📔', en: "Jelly's diary", zh: '金桔日记', sub: [Object.keys(S.diaries).length + 1 + ' days', Object.keys(S.diaries).length + 1 + ' 天'], awake: false, act: function () { M.diary(self); } }
     ] });
   };
@@ -2389,20 +2572,22 @@
   M.friends = function (back) {
     var self = function () { M.friends(back); };
     showMenu({ fn: self, back: back, icon: '💬', en: 'Chats', zh: '聊天', cols: 3,
-      info: [L('He keeps in touch on his own. Tap someone to message, call or meet up.', '他自己也会联系朋友。点一个人发消息、打电话或者约饭。')].concat(S.chat.slice(0, 4).map(function (c) { return '<span class="pj-chatline">' + hm(c.t) + ' · ' + L(c.en, c.zh) + '</span>'; })),
-      items: FRIENDS.map(function (f) { var o = friend(f[0]), a = ago(o.last); return { icon: f[0] === 'mum' ? '👩' : '🙂', en: f[1], zh: f[2], sub: myTurn(f[0]) ? ['Your turn to reply', '等你回复'] : a, on: myTurn(f[0]), bar: o.close, awake: false, act: function () { M.friend(f[0], self); } }; }) });
+      info: [L('He keeps in touch on his own. Tap someone to message, call or meet up.', '他自己也会联系朋友。点一个人发消息、打电话或者约饭。')].concat(bdaySoon()).concat(S.chat.slice(0, 4).map(function (c) { return '<span class="pj-chatline">' + hm(c.t) + ' · ' + L(c.en, c.zh) + '</span>'; })),
+      items: FRIENDS.map(function (f) { var o = friend(f[0]), a = ago(o.last), bd = bdayDue().indexOf(f[0]) >= 0; return { icon: bd ? '🎂' : f[0] === 'mum' ? '👩' : '🙂', en: f[1], zh: f[2], sub: bd ? ['Birthday today!', '今天生日！'] : myTurn(f[0]) ? ['Your turn to reply', '等你回复'] : a, on: bd || myTurn(f[0]), bar: o.close, awake: false, act: function () { M.friend(f[0], self); } }; }) });
   };
   M.friend = function (id, back) {
     var f = fname(id), o = friend(id), self = function () { M.friend(id, back); }, h = new Date().getHours();
     var log = S.chat.filter(function (c) { return c.f === id; }).slice(0, 5);
     showMenu({ fn: self, back: back, icon: '💬', en: f[1], zh: f[2], cols: 3,
-      info: [L('Closeness ' + Math.round(o.close) + ' · last contact: ' + ago(o.last)[0], '亲密度 ' + Math.round(o.close) + ' · 上次联系：' + ago(o.last)[1])].concat(log.map(function (c) { return '<span class="pj-chatline">' + new Date(c.t).toLocaleDateString() + ' ' + hm(c.t) + ' · ' + L(c.en, c.zh) + '</span>'; })),
-      items: [
+      info: [L('Closeness ' + Math.round(o.close) + ' · last contact: ' + ago(o.last)[0] + (BDAY[id] ? ' · birthday ' + bdayNice(id)[0] : ''), '亲密度 ' + Math.round(o.close) + ' · 上次联系：' + ago(o.last)[1] + (BDAY[id] ? ' · 生日 ' + bdayNice(id)[1] : ''))].concat(log.map(function (c) { return '<span class="pj-chatline">' + new Date(c.t).toLocaleDateString() + ' ' + hm(c.t) + ' · ' + L(c.en, c.zh) + '</span>'; })),
+      items: (bdayDue().indexOf(id) >= 0 ? [
+        { icon: '🎂', en: 'Say happy birthday', zh: '说生日快乐', sub: ['Closeness +8', '亲密 +8'], on: true, close: true, act: function () { wish(id, false); } },
+        { icon: '🎁', en: 'Send a present', zh: '寄个礼物', sub: ['15 🪙 · closeness +15', '15 🪙 · 亲密 +15'], on: true, disabled: !S.cheat && S.coins < 15, close: true, act: function () { wish(id, true); } }] : []).concat([
         { icon: '💬', en: CHATS[id] ? (myTurn(id) ? 'Reply' : 'Open chat') : 'Message', zh: CHATS[id] ? (myTurn(id) ? '回复' : '打开聊天') : '发消息', on: myTurn(id), d: CHATS[id] ? null : { mood: 5 }, act: function () { if (CHATS[id]) openChat(id, self); else { contact(id, 'msg'); say('Sent.', '发过去了。'); } } },
         { icon: '📞', en: 'Call', zh: '打电话', d: { mood: id === 'mum' ? 20 : 10 }, act: function () { contact(id, 'call'); if (id === 'mum') say('Mum: Look after yourself, son.', '妈：儿啊，照顾好自己哈', 3200); else say('Good chat.', '聊得挺开心。'); } },
         { icon: '🍲', en: 'Dinner · 15 🪙', zh: '约饭 · 15 🪙', sub: FAR[id] ? FAR[id] : h < 11 || h >= 22 ? ['Too early/late', '这个点不合适'] : null, d: { hunger: 35, mood: 15 },
           disabled: !!FAR[id] || h < 11 || h >= 22 || S.coins < 15, act: function () { contact(id, 'dinner'); start('eat', 2200, { icon: 'pork' }); say('Good food, good company.', '吃饱了，开心。'); } }
-      ] });
+      ]) });
   };
 
   /* ---- the diary */
@@ -2641,12 +2826,12 @@
 
 
   /* ---- side panel: his personality (fixed, a game setting) and what he has been up to */
-  function phoneNews() { return chatWaiting() || S.parcels.length > 0 || S.chat.some(function (c) { return Date.now() - c.t < 6 * HOUR; }); }
+  function phoneNews() { return chatWaiting() || momentsNew() > 0 || bdayDue().length > 0 || S.parcels.length > 0 || S.chat.some(function (c) { return Date.now() - c.t < 6 * HOUR; }); }
   function personaUI() {
     var el = root.querySelector('.pj-persona-list'); if (!el) return;
     el.innerHTML = PERSONA.map(function (p) { return '<li><span>' + L(p[1], p[2]) + '</span><span class="pj-bar"><i style="width:' + p[3] + '%"></i></span><b>' + p[3] + '</b></li>'; }).join('');
   }
-  var LOG_ICON = { eat: '🍜', study: '💻', fail: '💥', buy: '🛒', parcel: '📦', out: '🚗', friend: '💬', build: '🔧', event: '✨', refuse: '😎', sleep: '💤', wake: '☀️', hamster: '🐹', auto: '🤖', work: '💼' };
+  var LOG_ICON = { eat: '🍜', study: '💻', fail: '💥', buy: '🛒', parcel: '📦', out: '🚗', friend: '💬', build: '🔧', event: '✨', refuse: '😎', sleep: '💤', wake: '☀️', hamster: '🐹', auto: '🤖', work: '💼', play: '🏸' };
   function logUI() {
     var el = root.querySelector('.pj-log-list'); if (!el) return;
     var rows = S.log.slice(-7).reverse().map(function (e) { return '<li><time>' + hm(e.t) + '</time><span>' + (LOG_ICON[e.k] || '•') + ' ' + L(cap(e.en), e.zh) + '</span></li>'; }).join('') || '<li><span>' + L('Nothing yet.', '还没有动态。') + '</span></li>';
