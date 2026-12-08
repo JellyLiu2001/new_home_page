@@ -1819,3 +1819,29 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
   .pj-device, .pj-side { max-width: min(800px, calc((100vh - 90px) / 1.09)); }
   .pj-side { max-width: 800px; }
 }
+
+/* Postcard wall: search, country chips, collapsible countries */
+.pc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin: 6px 0 34px; }
+.pc-search { position: relative; flex: 1 1 320px; display: flex; align-items: center; }
+.pc-search svg { position: absolute; left: 14px; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.pc-search input { width: 100%; padding: 12px 40px 12px 42px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255,255,255,.04); color: var(--ink); font: 400 15px var(--sans); outline: none; transition: border-color .2s, background .2s; }
+.pc-search input:focus { border-color: var(--accent, #ff5c8a); background: rgba(255,255,255,.07); }
+.pc-search input::-webkit-search-cancel-button { display: none; }
+.pc-clear { position: absolute; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: var(--ink-2); font-size: 18px; line-height: 1; cursor: pointer; }
+.pc-all { padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); font: 600 13px var(--sans); cursor: pointer; }
+.pc-all:hover, .pc-chip:hover { border-color: var(--ink-2); color: var(--ink); }
+.pc-chips { order: 3; flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.pc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); font: 500 13px var(--sans); cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+.pc-chip.on { background: rgba(255,255,255,.07); color: var(--ink); }
+.pc-chip small { font: 600 11px var(--sans); color: var(--muted); }
+.pc-searching .pc-chips, .pc-searching .pc-all { display: none; }
+.pc-empty { order: 4; flex: 1 1 100%; margin: 10px 0 0; color: var(--muted); }
+.pc-country-h { cursor: pointer; user-select: none; border-radius: 10px; }
+.pc-country-h:focus-visible { outline: 2px solid var(--accent, #ff5c8a); outline-offset: 4px; }
+.pc-arrow { width: 10px; height: 10px; margin-left: 4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .25s; }
+.pc-closed .pc-arrow { transform: rotate(-45deg); }
+.pc-country-h:hover .pc-arrow { border-color: var(--ink); }
+.pc-closed > :not(.pc-country-h) { display: none; }
+.pc-country.pc-closed + .pc-country { margin-top: 14px; }
+.pc-country.pc-closed { padding-bottom: 14px; border-bottom: 1px solid var(--line-2); }
+.pc-searching .pc-country + .pc-country { margin-top: 40px; }
