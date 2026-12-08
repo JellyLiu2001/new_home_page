@@ -38,7 +38,7 @@
              gadgetUsed:[], gadgetBuys:0, costco:0, bargains:0, overpaid:0, rmDelays:0, friends:{}, chat:[], autoShopDay:'',
              audiMiss:0, popla:0, tickets:0, dayRefuseStreak:0, winAfter5:false, noHeat:0, meatStreak:0, vegRefused:0, whatever:0, cabin:0, cabinDay:'',
              lastOut:t, lastDrive:0, netDownUntil:0, sunnyUntil:0, deadlineUntil:0, insuranceAt:t, haDown:false, haRestarts:0, mail:0, webDay:'',
-             car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true}, cheat:false, cheatCoins:0, threads:{}, decor:{}, decorOwned:[], lastSong:'' };
+             car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true}, cheat:false, cheatCoins:0, threads:{}, decor:{}, decorOwned:[], lastSong:'', job:null, jobs:0 };
   }
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { var defaults = fresh(); Object.keys(defaults).forEach(function(k) { if (s[k] == null) s[k] = defaults[k]; }); return s; } } catch (e) {}
@@ -320,7 +320,8 @@
     { id: 'shop', icon: '🛍️', en: 'Shop', zh: '商店' }
   ];
   var TRAVEL_ROOM = { id: 'travel', icon: '📮', en: 'Road trip', zh: '自驾游' };
-  if (S.scene !== 'travel' && !ROOMS.some(function (r) { return r.id === S.scene; })) S.scene = 'home';
+  if (S.job && S.scene !== 'job') S.scene = 'job';
+  if (S.scene !== 'travel' && !(S.scene === 'job' && S.job) && !ROOMS.some(function (r) { return r.id === S.scene; })) S.scene = 'home';
   if (S.asleep) S.scene = 'bedroom';
   var WANDER = { home: [34, 46], bedroom: [8, 16], workshop: [44, 56], kitchen: [51, 55], lab: [4, 16], garage: [42, 46], shop: [30, 36], travel: [8, 30] };
   var ACTX = { home: 40, bedroom: 20, workshop: 46, kitchen: 53, lab: 44, garage: 44, shop: 33, travel: 22 };
@@ -646,6 +647,7 @@
     var a = [], sc = S.scene, dev = function (d) { return S.devices.includes(d); };
     function add(id, r, icon, en, zh, ven, vzh, fn, al) { a.push({ id: id, r: r, icon: icon, en: en, zh: zh, ven: ven, vzh: vzh, fn: fn, alert: !!al }); }
     if (simon) return a;
+    if (sc === 'job') { var jj = jobOf(); if (jj) add('work', [0, 0, W, H], jj.icon, jj.en, jj.zh, jobLeft() + ' min left · options', '还剩 ' + jobLeft() + ' 分钟 · 选项', function () { M.jobs(); }); return a; }
     if (!S.asleep && !acting('drive')) add('jelly', [Math.round(jx) + 3, FLOOR - SH + 1, 12, 14], '😊', 'Jelly', '金桔', 'Pat his head', '摸摸头', pat, S.mood < 25);
     if (sc === 'home') {
       add('window', [4, 6, 24, 18], '🪟', 'Window', '窗户', 'Look outside', '看看外面', lookOutside);
@@ -732,6 +734,7 @@
   function draw(t) {
     if (simon) { drawSimon(t); return; }
     var sc = S.scene, list = spots();
+    if (sc === 'job') { jobScene(t); marks(t, list); return; }
     (DRAW[sc] || home)(t);
     if (S.asleep) { if (sc === 'bedroom') sleeper(t); tint(sc); marks(t, list); return; }
     var a = busy() ? act : null, at = a ? t - a.t0 : 0, frame = Math.floor(t / 125);
@@ -1026,7 +1029,8 @@
     ['costco','Costco resident','Costco常驻人口',function(){return S.costco>=30;},1],['popla','POPLA pro','POPLA专业选手',function(){return S.popla>=5;},1],
     ['carnivore','Northeastern carnivore','东北纯食肉动物',function(){return S.meatStreak>=10;},1],['saver','UK power saver','英国省电大师',function(){return S.noHeat>=7;},1],
     ['dust','Bought it, never used it','买完就吃灰',function(){return unusedGadgets()>=10;},1],['fullauto','Fully automated life','全自动生活',function(){return DEVICES.every(function(d){return S.devices.includes(d[0]);});},1],
-    ['whatever','Whatever, you decide','随便，都行，你定',function(){return S.whatever>=5;},1]
+    ['whatever','Whatever, you decide','随便，都行，你定',function(){return S.whatever>=5;},1],
+    ['grind','Side hustler','打工人',function(){return S.jobs>=10;},1]
   ];
   function unusedGadgets() { return S.collections.filter(function (id) { return !S.gadgetUsed.includes(id); }).length; }
   function checkBadges() { BADGES.forEach(function(b){if (!S.badges.includes(b[0]) && b[3]()) S.badges.push(b[0]);}); }
@@ -1106,6 +1110,7 @@
     var p1 = [zh.splice(0), en.splice(0)];
     if (of('refuse').length) { zh.push('外面天气不错，本来想去实验室，后来觉得白天这么好，搞什么科研'); en.push('the weather was nice, so I decided daylight is not for research'); }
     of('out').forEach(function (e) { zh.push(e.zh); en.push(e.en); });
+    of('work').forEach(function (e) { zh.push(e.zh); en.push(e.en); });
     var buy = of('buy');
     if (buy.length) { var bz = uniq(buy.map(function (e) { return e.zh; })), be = uniq(buy.map(function (e) { return e.en; }));
       zh.push(bz.slice(0, 5).join('，') + (bz.length > 5 ? '，还有另外 ' + (bz.length - 5) + ' 样' : '')); en.push(enList(be.slice(0, 5).concat(be.length > 5 ? [(be.length - 5) + ' more things'] : []))); }
@@ -1500,6 +1505,7 @@
     if (!quiet && !S.asleep) { say(ev[0][0], ev[0][1], 4000); toast('🎁 +25 🪙', '🎁 +25 🪙'); }
   }
   function lifeTick(t, quiet) {
+    jobTick(t, quiet);
     var td = dayStat(t);
     deliver(t, quiet);
     if (S.wasAsleep && !S.asleep) note('wake', 'got up', '起床', t);
@@ -1558,7 +1564,7 @@
   }
   // the autonomous part: every twenty minutes he picks something to do, the way the personality says
   function autoStep(time, quiet) {
-    if (!S.autoLife || time < S.nextAuto) return;
+    if (!S.autoLife || time < S.nextAuto || S.job) return;
     S.nextAuto = time + 20 * 60000;
     if (S.asleep || (!quiet && (document.hidden || busy() || !menu.hidden || simon))) return;
     var h = hourAt(time), night = h < 7 || h >= 18, td = dayStat(time), msg, anim, room;
@@ -1732,7 +1738,7 @@
   function song() { return pick(SONGS); }
   function nowPlaying(sg, radio) { var who = sg[1] ? ' · ' + sg[1] : ''; toast((radio ? '📻 On the radio: ' : '🎧 Now playing: ') + sg[0] + who, (radio ? '📻 车载电台：' : '🎧 正在听：') + sg[0] + who); }
   var GAMES_BY = {}; GAMES.forEach(function (g) { GAMES_BY[g.id] = g; });
-  function need(fn) { return function () { if (S.asleep) return say(ASLEEP[0], ASLEEP[1]); if (busy()) return; fn(); render(); save(); }; }
+  function need(fn) { return function () { if (S.job) return say('At work. Later.', '在上班呢，等会儿'); if (S.asleep) return say(ASLEEP[0], ASLEEP[1]); if (busy()) return; fn(); render(); save(); }; }
   function soft(fn) { return function () { fn(); render(); save(); }; }
   function canClaim() { var d = daily(); return !d.claimed && d.feed >= 2 && d.study >= 2 && d.play >= 1; }
   function hamsterLow() { return S.furniture.includes('hamster') && (S.hamsterFood < 30 || S.hamsterWater < 30 || S.hamsterClean < 30); }
@@ -1806,6 +1812,7 @@
     fortwilliam: ['Ben Nevis, the highest mountain in Britain.', '本尼维斯山，英国最高峰'], inverness: ['Loch Ness. Looking for Nessie.', '尼斯湖，找找水怪在不在'], skye: ['The Scottish mountains are stunning.', '苏格兰的雪山真漂亮']
   };
   function roadTrip(t) {
+    if (S.job) return say('At work. Later.', '在上班呢，等会儿');
     if (S.sick) return refuse('Not feeling well…', '不太舒服……');
     var far = t.km >= 600;
     if (S.energy < (far ? 40 : 20) || S.hunger < 20) return refuse(far ? 'That is a whole day of driving. Need more energy.' : 'Too tired for a road trip', far ? '要开一整天呢，精力不够' : '太累了，不想开远途');
@@ -1847,7 +1854,7 @@
   /* ------------------------------------------------------------------ on-screen menus */
   var DEV_ICON = { ha: '🗄️', light: '💡', heater: '🔥', echo: '🔊', screen: '🖥️', air: '🌬️', plug: '🔌' };
   var GADGET_ICON = { walkman: '📼', thinkpad: '💻', garmin: '⌚', esp32: '🧩', epaper: '📟', nokia: '📱', camera: '📷', ps5: '🎮', printer: '🖨️', radio: '📻', ipod: '🎵', minidisc: '💿', discman: '📀', gameboy: '👾', kindle: '📖', rpi: '🍓', keyboard: '⌨️', scope: '📈', cassette: '📼', polaroid: '📸', flipper: '🐬', espscreen: '🖥️' };
-  var BADGE_ICON = { firstmeal: '🍚', scholar: '📚', doctor: '🎓', paper: '📄', rich: '💰', friend: '🤝', home: '🛋️', week: '📆', nightowl: '🦉', refuse: '🏖️', crash: '💥', reviewer: '🧐', driver: '🚗', traveller: '🗺️', gadgets: '🎧', smart: '💡', hamcare: '🐹', electric: '⚡', eternal: '♾️', autonomous: '🤖', ewaste: '🗑️', esp32all: '🧩', nightsci: '🌌', nodaystudy: '😎', schrodinger: '🐈', r2nightmare: '👹', eardone: '👂', audi: '🚘', costco: '🛒', popla: '⚖️', carnivore: '🥩', saver: '🧣', dust: '🕸️', fullauto: '🏠', whatever: '🤷' };
+  var BADGE_ICON = { grind: '💼', firstmeal: '🍚', scholar: '📚', doctor: '🎓', paper: '📄', rich: '💰', friend: '🤝', home: '🛋️', week: '📆', nightowl: '🦉', refuse: '🏖️', crash: '💥', reviewer: '🧐', driver: '🚗', traveller: '🗺️', gadgets: '🎧', smart: '💡', hamcare: '🐹', electric: '⚡', eternal: '♾️', autonomous: '🤖', ewaste: '🗑️', esp32all: '🧩', nightsci: '🌌', nodaystudy: '😎', schrodinger: '🐈', r2nightmare: '👹', eardone: '👂', audi: '🚘', costco: '🛒', popla: '⚖️', carnivore: '🥩', saver: '🧣', dust: '🕸️', fullauto: '🏠', whatever: '🤷' };
   function h(tag, cls, html, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function chips(d) { return Object.keys(d).map(function (k) { return '<em class="' + (d[k] > 0 ? 'up' : 'down') + '">' + { hunger: '🍜', mood: '💛', energy: '⚡', clean: '🫧', phd: '🎓' }[k] + (d[k] > 0 ? '+' : '') + d[k] + '</em>'; }).join(''); }
   var curMenu = null, menuBack = null, menuGen = 0;
@@ -2055,6 +2062,121 @@
     var items = [tile('w', null)].concat(WALLS.map(function (o) { return tile('w', o); }), [tile('f', null)], FLOORS.map(function (o) { return tile('f', o); }));
     showMenu({ fn: self, back: back, icon: '🏠', en: 'Renovate · ' + r.en, zh: '装修 · ' + r.zh, cls: 'cards', items: items });
   };
+
+  /* ------------------------------------------------------------------ part-time jobs: each shift takes real minutes, pays coins and loops its own little scene */
+  var JOBS = [
+    { id: 'ice', icon: '🧊', en: 'Fix the ice machine at the bubble tea shop', zh: '奶茶店修制冰机', min: 30, pay: 45, d: { energy: -15, hunger: -8, mood: 4 },
+      go: ['Let me see what is wrong with this ice machine.', '我来看看这制冰机咋回事'], done: ['Fixed. That earns me a free bubble tea, right?', '修好了，奶茶能白喝一杯吧'] },
+    { id: 'port', icon: '🚢', en: 'Car software updates at the port', zh: '港口给车升级软件', min: 45, pay: 70, d: { energy: -18, hunger: -10, mood: 2 },
+      go: ['Another ship full of cars to flash.', '又来一船车等着刷系统'], done: ['All updated. Not one bricked. Today.', '全升级完了，今天一台都没刷坏'] },
+    { id: 'airport', icon: '✈️', en: 'Airport pick-up in the Jazz', zh: '开 Jazz 接送机', min: 40, pay: 55, km: 60, d: { energy: -14, hunger: -8, mood: 3 },
+      go: ['Off to Bristol Airport to pick someone up.', '去布里斯托机场接人'], done: ['Dropped them off. Five stars, please.', '送到了，记得给五星好评'] },
+    { id: 'milktea', icon: '🧋', en: 'Making bubble tea', zh: '奶茶店做奶茶', min: 60, pay: 50, d: { energy: -20, hunger: -6, mood: 6 },
+      go: ['Interning at a bubble tea shop at last.', '终于去奶茶店实习了'], done: ['Made a hundred cups. Drank three.', '做了一百杯，自己喝了三杯'] },
+    { id: 'cq', icon: '🌶️', en: 'Waiter at Chongqing Renjia', zh: '重庆人家当服务员', min: 60, pay: 55, d: { energy: -22, hunger: -12, mood: 0 },
+      go: ['Table six wants it extra spicy.', '六号桌要特辣'], done: ['I smell like hot pot now. Worth it.', '浑身火锅味，值了'] },
+    { id: 'clean', icon: '🧽', en: "Cleaning someone's flat", zh: '给别人做保洁', min: 45, pay: 45, d: { energy: -20, hunger: -10, mood: -4 },
+      go: ["Cleaning someone else's flat before my own. Classic.", '自己家没收拾，先给别人收拾'], done: ['Spotless. Mine is still a mess.', '人家家里干干净净，我家还是乱的'] },
+    { id: 'ta', icon: '👨‍🏫', en: 'Teaching assistant', zh: '当助教', min: 40, pay: 60, d: { energy: -15, hunger: -8, mood: 3 },
+      go: ['Lab session. Who forgot to save their code this time?', '实验课开始，这回又是谁没保存代码'], done: ['Answered the same question twenty times.', '同一个问题回答了二十遍'] }
+  ];
+  function jobOf() { return S.job ? JOBS.find(function (j) { return j.id === S.job.id; }) : null; }
+  function jobLeft() { return S.job ? Math.max(0, Math.ceil((S.job.until - Date.now()) / 60000)) : 0; }
+  function startJob(j) {
+    if (S.job) return say('Already at work.', '已经在上班了');
+    if (S.asleep) return say(ASLEEP[0], ASLEEP[1]);
+    if (S.sick) return refuse('Too ill to work.', '病了，干不了活');
+    if (S.energy < 25 || S.hunger < 15) return refuse('Too tired for a shift.', '太累了，上不了班');
+    if (j.km && !driveCar(j.km)) return;
+    S.job = { id: j.id, t0: Date.now(), until: Date.now() + j.min * 60000 };
+    closeMenu(); S.scene = 'job'; hov = sel = null; act = null; roomUI(); hintUI();
+    say(j.go[0], j.go[1], 3200); render(); save();
+  }
+  function finishJob(t, quiet, early) {
+    var j = jobOf(); if (!j) { S.job = null; return; }
+    var frac = early ? Math.min(1, (t - S.job.t0) / (S.job.until - S.job.t0)) : 1, pay = Math.round(j.pay * frac * (early ? 0.5 : 1));
+    earn(pay); S.jobs = (S.jobs || 0) + (early ? 0 : 1);
+    Object.keys(j.d).forEach(function (k) { S[k] = clamp(S[k] + Math.round(j.d[k] * (early ? frac : 1))); });
+    note('work', (early ? 'left a shift early: ' : 'worked a shift: ') + j.en.charAt(0).toLowerCase() + j.en.slice(1) + ' (+' + pay + ' coins)', (early ? '提前下班：' : '打了份工：') + j.zh + '（+' + pay + ' 金币）', t);
+    S.job = null; if (S.scene === 'job') S.scene = 'home';
+    if (!quiet) { roomUI(); hintUI(); toast('+' + pay + ' 🪙', '+' + pay + ' 🪙'); if (early) say('Clocked out early. Half pay.', '提前溜了，只拿一半工钱'); else say(j.done[0], j.done[1], 3200); }
+  }
+  function jobTick(t, quiet) { if (S.job && t >= S.job.until) finishJob(S.job.until, quiet); }
+  M.jobs = function (back) {
+    var self = function () { M.jobs(back); }, cur = jobOf();
+    var items = JOBS.map(function (j) {
+      return { icon: j.icon, en: j.en, zh: j.zh, sub: [j.min + ' min · +' + j.pay + ' 🪙' + (j.km ? ' · ⛽' : ''), j.min + ' 分钟 · +' + j.pay + ' 🪙' + (j.km ? ' · ⛽' : '')],
+        on: cur === j, disabled: !!cur, awake: false, act: function () { startJob(j); } };
+    });
+    if (cur) items.unshift({ icon: '🏃', en: 'Clock out early', zh: '提前下班', sub: ['Half pay for the time worked', '按上班时间拿一半工钱'], close: true, act: function () { finishJob(Date.now(), false, true); render(); save(); } });
+    showMenu({ fn: self, back: back, icon: '💼', en: 'Part-time jobs', zh: '兼职', cols: 2, info: [cur ? L('At work: ' + cur.en + ' · ' + jobLeft() + ' min left', '上班中：' + cur.zh + ' · 还剩 ' + jobLeft() + ' 分钟') : L('Shifts run in real time, even with the page closed. Coins land when the shift ends.', '按真实时间上班，关掉页面也照样上。下班就到账。')], items: items });
+  };
+  // a passer-by: little person of the given colours
+  function person(x, y, hair, shirt, pants) { rect(x + 1, y, 4, 2, hair); rect(x + 1, y + 2, 4, 3, '#f2c9a5'); rect(x, y + 5, 6, 6, shirt); rect(x + 1, y + 11, 4, 4, pants); }
+  function carOf(rows, pal, x, y) { for (var r = 0; r < rows.length; r++) for (var c = 0; c < rows[r].length; c++) { var col = pal[rows[r][c]]; if (col) rect(x + c * 2, y + r * 2, 2, 2, col); } }
+  function jobScene(t) {
+    var j = jobOf(), frame = Math.floor(t / 125), p = (t % 6000) / 6000, x = 40, y = FLOOR - SH + 1, i, k;
+    var o = { mouth: 'flat', glint: frame % 40 < 2, blink: frame % 32 === 0 };
+    var id = j ? j.id : 'ice';
+    if (id === 'ice') {
+      floorWall('#fde8ef', '#f3c6d6', '#e9d6c4', '#cdb69f');
+      rect(6, 6, 30, 15, '#3b2b25'); for (i = 0; i < 4; i++) { rect(9, 9 + i * 3, 10, 1, '#f6efe6'); rect(24, 9 + i * 3, 9, 1, ['#ff9fc0', '#ffd27a', '#c9f0c0', '#c7dcff'][i]); }
+      rect(58, 22, 32, 40, '#c9ccd2'); rect(58, 22, 32, 3, '#9aa0aa'); rect(61, 29, 13, 15, '#2b2d34'); rect(63, 31, 2, 10, '#e0453a'); rect(66, 32, 2, 9, '#57c7ff'); rect(69, 30, 2, 11, '#ffd23f');
+      rect(76, 28, 11, 18, '#e3e5e6'); rect(62, 48, 24, 11, '#cfe8f5');
+      var fixed = p > 0.62; px(86, 25, fixed ? '#4ef08a' : (frame % 2 ? '#e0453a' : '#5a1f1f'));
+      if (!fixed) { if (frame % 3) { px(66 + frame % 5, 34 + (frame * 3) % 8, '#ffd23f'); px(64 + (frame * 2) % 6, 37, '#fff6b0'); } }
+      else { o.mouth = 'happy'; for (k = 0; k < 5; k++) rect(64 + k * 4, 49 + ((frame + k * 3) % 7), 3, 3, '#f4fbff'); }
+      drawJelly(x, y, o); rect(x + 16, y + 15 + (fixed ? 0 : frame % 2), 6, 1, '#8a9099'); rect(x + 21, y + 14 + (fixed ? 0 : frame % 2), 1, 3, '#8a9099');
+    } else if (id === 'port') {
+      rect(0, 0, W, FLOOR, '#9fc9e6'); rect(0, 28, W, 12, '#3f6f95'); for (i = 0; i < 6; i++) rect(4 + i * 16, 32 + (i % 2) * 3, 6, 1, '#cfe3f1');
+      rect(0, 40, W, 22, '#8a8d93'); rect(0, FLOOR, W, H - FLOOR, '#6f7279'); for (i = 0; i < W; i += 12) rect(i, 66, 6, 1, '#f4cf3a');
+      rect(2, 22, 14, 8, '#c94b3c'); rect(16, 24, 14, 6, '#2f6f9e'); rect(2, 16, 14, 6, '#e0a33a'); rect(16, 18, 14, 6, '#3f9b4b');
+      rect(34, 4, 2, 36, '#e0a33a'); rect(26, 4, 34, 2, '#e0a33a'); var cy = 8 + Math.round(6 + 6 * Math.sin(t / 900)); rect(52, 6, 1, cy - 6, '#333'); rect(49, cy, 7, 5, '#c94b3c');
+      carOf(JAZZ, { P: '#f2f2f2', G: '#2d3a48', h: '#fff3b0', k: '#1d1e24' }, 58, 46); if (p > 0.9 && frame % 2) { rect(91, 53, 3, 2, '#fff6b0'); }
+      rect(36, 39, 14, 8, '#2b2d34'); rect(37, 40, 12, 6, '#0d2b26'); rect(38, 44, Math.round(10 * p), 1, '#4ef0b0'); rect(38, 41, 6, 1, '#7fd8ff'); rect(42, 47, 2, 15, '#555'); rect(38, 61, 10, 1, '#555'); rect(50, 44, 8, 1, '#333');
+      o.mouth = p > 0.9 ? 'happy' : 'flat'; drawJelly(16, y, o);
+    } else if (id === 'airport') {
+      rect(0, 0, W, FLOOR, '#a9d3ef'); rect(0, 22, 58, 40, '#cfd6dd'); for (i = 0; i < 7; i++) rect(2 + i * 8, 28, 6, 18, '#7fb2d6'); rect(4, 16, 42, 6, '#2f5fb3'); for (i = 0; i < 6; i++) rect(7 + i * 6, 18, 4, 2, '#ffd23f');
+      var plx = Math.round(((t / 45) % (W + 40)) - 20), ply = 14 - Math.round(plx / 12); rect(plx, ply, 12, 2, '#f3f3f3'); rect(plx, ply - 3, 2, 3, '#c8102e'); rect(plx + 5, ply + 2, 4, 1, '#c9ccd2');
+      rect(0, FLOOR, W, H - FLOOR, '#818690'); for (i = 0; i < W; i += 12) rect(i, 67, 6, 1, '#efdfaa');
+      jazz(58, 46, S.carClean < 50);
+      var walk = Math.min(1, p / 0.7), pxw = Math.round(walk * 24); if (p < 0.8) { person(pxw, 47, '#4a3322', '#c94b3c', '#2f3440'); rect(pxw - 4, 54, 3, 6, '#3a3d42'); rect(pxw - 4, 53, 3, 1, '#888'); }
+      o.mouth = p >= 0.7 ? 'happy' : 'flat'; drawJelly(34, y, o); rect(35, y - 7, 16, 6, '#ffffff'); rect(37, y - 5, 12, 1, '#333'); rect(37, y - 3, 8, 1, '#333');
+    } else if (id === 'milktea') {
+      floorWall('#fff3dc', '#f3dcb0', '#d9c3a5', '#c2a986');
+      rect(8, 6, 38, 15, '#2f4f3f'); for (i = 0; i < 4; i++) { rect(11 + i * 9, 9, 5, 7, '#f6f5ef'); rect(11 + i * 9, 12, 5, 4, ['#c99a6b', '#f2a3c0', '#9fd58a', '#7a5230'][i]); px(13 + i * 9, 15, '#222'); }
+      rect(54, 12, 36, 2, '#8a6240'); for (i = 0; i < 6; i++) rect(56 + i * 6, 5, 3, 7, ['#e0453a', '#ffd23f', '#7fd8ff', '#8ef08e', '#ff9fc0', '#c99a6b'][i]);
+      o.mouth = frame % 16 < 8 ? 'happy' : 'flat'; drawJelly(x, y, o);
+      var sh = frame % 2 ? 0 : -3; rect(x + 16, y + 9 + sh, 4, 8, '#c9ccd2'); rect(x + 16, y + 8 + sh, 4, 1, '#9aa0aa');
+      rect(0, 50, W, 12, '#f1b5c8'); rect(0, 48, W, 2, '#ffffff'); for (i = 0; i < W; i += 8) rect(i + 3, 53, 2, 6, '#f7cbd9');
+      for (k = 0; k < 3; k++) { var fl = ((frame + k * 5) % 16) / 2; rect(62 + k * 10, 39, 7, 9, '#f6f5ef'); rect(62 + k * 10, 48 - Math.round(fl), 7, Math.round(fl), '#c99a6b'); if (fl > 2) { px(63 + k * 10, 46, '#222'); px(66 + k * 10, 47, '#222'); } rect(65 + k * 10, 35, 1, 4, '#ff6fae'); }
+    } else if (id === 'cq') {
+      floorWall('#7a1f22', '#5e1719', '#4a3a32', '#3a2c26');
+      for (k = 0; k < 4; k++) { rect(12 + k * 22, 0, 1, 5, '#333'); rect(9 + k * 22, 5, 7, 7, '#e0453a'); rect(9 + k * 22, 7, 7, 1, '#ffd23f'); rect(11 + k * 22, 12, 3, 2, '#ffd23f'); }
+      rect(28, 17, 40, 7, '#2b1a1a'); for (i = 0; i < 4; i++) rect(32 + i * 9, 19, 5, 3, '#e8b64c');
+      [[4, 2], [66, 1]].forEach(function (tb) { var tx0 = tb[0]; rect(tx0, 48, 26, 3, '#6b4a33'); rect(tx0 + 3, 51, 2, 11, '#4a3322'); rect(tx0 + 21, 51, 2, 11, '#4a3322');
+        rect(tx0 + 7, 44, 12, 4, '#c9ccd2'); rect(tx0 + 8, 44, 10, 2, '#d23b1f'); px(tx0 + 10, 44, '#ffd23f'); for (var s2 = 0; s2 < 3; s2++) { ctx.globalAlpha = 0.5; px(tx0 + 9 + s2 * 3 + (frame + s2) % 2, 41 - ((frame + s2 * 2) % 4), '#ffffff'); ctx.globalAlpha = 1; }
+        person(tx0 - 1, 37, '#222', tb[1] === 2 ? '#5f86ba' : '#3f9b4b', '#2f3440'); person(tx0 + 21, 37, '#6b4423', '#c9a342', '#2f3440'); });
+      var wx = 30 + Math.round(11 + 11 * Math.sin(t / 900)); o.mouth = 'happy'; drawJelly(wx, y, o);
+      rect(wx + 12, y + 13, 9, 1, '#9aa0aa'); rect(wx + 13, y + 11, 3, 2, '#f6f5ef'); rect(wx + 17, y + 11, 3, 2, '#d23b1f');
+    } else if (id === 'clean') {
+      floorWall('#e9eef2', '#cfd8df', '#d8cbb5', '#bfae93'); windowAt(6, 6, 22, 16, t);
+      rect(60, 42, 32, 14, '#7a8fb0'); rect(60, 38, 32, 5, '#8da2c2'); rect(62, 56, 2, 6, '#4a3a32'); rect(88, 56, 2, 6, '#4a3a32'); rect(36, 8, 14, 10, '#f6f5ef'); rect(38, 10, 10, 6, '#9fd58a');
+      rect(6, 54, 8, 8, '#2f86c4'); rect(6, 53, 8, 1, '#1f5f8f'); rect(7, 52, 6, 1, '#cfe8f5');
+      for (k = 0; k < 6; k++) if (p < (k + 1) / 7) rect(18 + k * 12, 63 + (k % 2) * 3, 4, 2, '#8a7a5a');
+      var mx = 20 + Math.round(18 * (0.5 + 0.5 * Math.sin(t / 700))); o.mouth = p > 0.85 ? 'happy' : 'flat'; drawJelly(mx, y, o);
+      rect(mx + 16, y + 10, 1, 16, '#a8774d'); rect(mx + 13, y + 25, 7, 2, '#e8e8e8'); if (frame % 3 === 0) grid(ICON.spark, IP, mx + 20, 58 - (frame % 4));
+    } else {
+      floorWall('#e8ecef', '#cfd5da', '#a9b1ba', '#8f98a2');
+      rect(4, 5, 52, 26, '#9aa0aa'); rect(5, 6, 50, 24, '#f6f7f9'); rect(8, 9, 16, 1, '#2f5fb3'); rect(8, 12, 22, 1, '#2f5fb3'); rect(8, 15, 12, 1, '#e0453a');
+      for (i = 0; i < 12; i++) px(32 + i * 2, 26 - Math.round(6 * Math.abs(Math.sin(i / 2))), '#3f9b4b'); rect(32, 27, 22, 1, '#7d838d'); rect(32, 18, 1, 9, '#7d838d');
+      o.mouth = frame % 24 < 12 ? 'happy' : 'flat'; drawJelly(64, y, o); rect(61, y + 16, 4, 1, '#f2c9a5');
+      var hairs = ['#222', '#6b4423', '#c9a342', '#222', '#8a4030', '#3a2b22'], shirts = ['#5f86ba', '#c94b3c', '#3f9b4b', '#8a78ba', '#e0a33a', '#2b2d34'];
+      for (k = 0; k < 6; k++) { rect(3 + k * 10, 54, 6, 3, hairs[k]); rect(3 + k * 10, 57, 6, 3, '#f2c9a5'); rect(2 + k * 10, 60, 8, 2, shirts[k]); }
+      var asker = Math.floor(t / 1500) % 6, bulb = Math.floor(t / 750) % 2;
+      grid(bulb ? ['.yy.', 'yyyy', '.yy.', '.ss.'] : ['.yy.', 'y..y', '..y.', '....', '..y.'], { y: bulb ? '#ffd23f' : '#e0453a', s: '#9aa0aa' }, 4 + asker * 10, 47);
+    }
+  }
   M.postcards = function () {
     showMenu({ fn: M.postcards, icon: '📌', en: 'Postcards · ' + S.visits.length + '/' + TRIPS.length, zh: '明信片 · ' + S.visits.length + '/' + TRIPS.length, cls: 'cards',
       info: S.visits.length ? [] : [L('No trips yet. Take the Jazz somewhere!', '还没出去玩过。开着 Jazz 出去转转吧！')],
@@ -2136,6 +2258,7 @@
       { icon: '🛒', en: 'Shopping', zh: '购物', sub: onSaleAny() ? ['Sale on today!', '今天有打折！'] : ['8 shops', '8 家店'], awake: false, act: function () { M.shops(self); } },
       { icon: '💬', en: 'Chats', zh: '聊天', sub: chatWaiting() ? ['Someone is waiting for you', '有人等你回复'] : [FRIENDS.length + ' contacts', FRIENDS.length + ' 个联系人'], on: chatWaiting(), awake: false, act: function () { M.friends(self); } },
       { icon: '📦', en: 'Parcels', zh: '快递', sub: n ? [n + ' on the way', n + ' 个在路上'] : ['None', '没有快递'], awake: false, act: function () { M.parcels(self); } },
+      { icon: '💼', en: 'Part-time jobs', zh: '兼职', sub: S.job ? ['At work · ' + jobLeft() + ' min', '上班中 · ' + jobLeft() + ' 分钟'] : [JOBS.length + ' gigs', JOBS.length + ' 份工'], on: !!S.job, awake: false, act: function () { M.jobs(self); } },
       { icon: '🏠', en: 'Renovate', zh: '装修', sub: ['Walls & floors', '墙面和地板'], awake: false, act: function () { M.renovate(self); } },
       { icon: '📔', en: "Jelly's diary", zh: '金桔日记', sub: [Object.keys(S.diaries).length + 1 + ' days', Object.keys(S.diaries).length + 1 + ' 天'], awake: false, act: function () { M.diary(self); } }
     ] });
@@ -2304,6 +2427,7 @@
     return false;
   }
   function goRoom(id) {
+    if (S.job) { closeMenu(); return say('At work. Can leave in ' + jobLeft() + ' min.', '在上班呢，还有 ' + jobLeft() + ' 分钟才下班'); }
     closeMenu(); if (simon) simonStop();
     if (S.scene === id) return;
     S.scene = id; hov = sel = null; act = null;
@@ -2316,7 +2440,7 @@
     goRoom(ROOMS[(i + dir + ROOMS.length) % ROOMS.length].id);
   }
   function roomUI() {
-    var r = ROOMS.find(function (x) { return x.id === S.scene; }) || TRAVEL_ROOM;
+    var jr = S.scene === 'job' && jobOf(), r = jr ? { icon: jr.icon, en: jr.en + ' · ' + jobLeft() + ' min', zh: jr.zh + ' · ' + jobLeft() + ' 分钟' } : ROOMS.find(function (x) { return x.id === S.scene; }) || TRAVEL_ROOM;
     var n = '<i aria-hidden="true">' + r.icon + '</i>' + L(r.en, r.zh), d = ROOMS.map(function (x) { return '<span class="' + (x.id === S.scene ? 'on' : '') + (roomAlert(x.id) ? ' alert' : '') + '"></span>'; }).join('');
     if (roomName._h !== n) { roomName.innerHTML = n; roomName._h = n; }
     if (roomDots._h !== d) { roomDots.innerHTML = d; roomDots._h = d; }
@@ -2450,7 +2574,7 @@
     var el = root.querySelector('.pj-persona-list'); if (!el) return;
     el.innerHTML = PERSONA.map(function (p) { return '<li><span>' + L(p[1], p[2]) + '</span><span class="pj-bar"><i style="width:' + p[3] + '%"></i></span><b>' + p[3] + '</b></li>'; }).join('');
   }
-  var LOG_ICON = { eat: '🍜', study: '💻', fail: '💥', buy: '🛒', parcel: '📦', out: '🚗', friend: '💬', build: '🔧', event: '✨', refuse: '😎', sleep: '💤', wake: '☀️', hamster: '🐹', auto: '🤖' };
+  var LOG_ICON = { eat: '🍜', study: '💻', fail: '💥', buy: '🛒', parcel: '📦', out: '🚗', friend: '💬', build: '🔧', event: '✨', refuse: '😎', sleep: '💤', wake: '☀️', hamster: '🐹', auto: '🤖', work: '💼' };
   function logUI() {
     var el = root.querySelector('.pj-log-list'); if (!el) return;
     var rows = S.log.slice(-7).reverse().map(function (e) { return '<li><time>' + hm(e.t) + '</time><span>' + (LOG_ICON[e.k] || '•') + ' ' + L(cap(e.en), e.zh) + '</span></li>'; }).join('') || '<li><span>' + L('Nothing yet.', '还没有动态。') + '</span></li>';
