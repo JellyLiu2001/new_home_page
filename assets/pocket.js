@@ -57,7 +57,7 @@
   function dayKey(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
   function daily() { if (!S.daily || S.daily.day !== dayKey()) S.daily = {day: dayKey(), feed: 0, study: 0, play: 0, claimed: false}; return S.daily; }
   function earn(n) { if (!S.cheat) S.coins += n; }
-  // cheat code OJBK: unlimited coins and energy (type it on the page, or OJBK in the browser console)
+  // cheat code OJBK, typed into the site terminal (~): unlimited coins and energy
   var RICH = 99999;
   function cheatTick() {
     if (!S.cheat) return;
@@ -2019,14 +2019,7 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'BUTTON' && !e.target.dataset.pad) return; // let real buttons click themselves
     e.preventDefault(); pad(k);
   });
-  var typed = '';
-  document.addEventListener('keydown', function (e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
-    if (e.key.length !== 1) return;
-    typed = (typed + e.key.toUpperCase()).slice(-4);
-    if (typed === 'OJBK') { typed = ''; toggleCheat(); }
-  });
-  try { Object.defineProperty(window, 'OJBK', { configurable: true, get: toggleCheat }); } catch (e) {}
+  window.pocketJellyCheat = toggleCheat; // the site terminal's hidden "ojbk" command calls this
   function worldPt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
   cv.addEventListener('pointermove', function (e) {
     var p = worldPt(e);

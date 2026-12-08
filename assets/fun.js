@@ -425,6 +425,21 @@
     rm: function () { out(t('Nice try.', '想得美。'), 'err'); },
     vim: function () { out(t('You are now stuck in vim. Just kidding: type exit.', '你被困在 vim 里了。开玩笑的，输入 exit 就能出去。'), 'dim'); },
     hello: function () { out(t('Hi there 👋 Thanks for stopping by.', '你好呀 👋 谢谢来逛。')); },
+    // hidden: Pocket Jelly cheat, unlimited coins and energy (typing it again turns it off)
+    ojbk: function () {
+      var on;
+      if (window.pocketJellyCheat) on = /ON/.test(window.pocketJellyCheat());
+      else {
+        var st = {};
+        try { st = JSON.parse(localStorage.getItem('pj-v1')) || {}; } catch (e) {}
+        if (st.v !== 1) st = { v: 1, coins: 50 };
+        st.cheat = on = !st.cheat;
+        if (on) { st.cheatCoins = st.coins || 0; st.coins = 99999; st.energy = 100; } else st.coins = st.cheatCoins || 0;
+        try { localStorage.setItem('pj-v1', JSON.stringify(st)); } catch (e) {}
+      }
+      if (on) { out(t('OJBK ✔ Pocket Jelly: unlimited coins and energy.', 'OJBK ✔ 口袋金桔：无限金币 + 无限精力。'), 'acc'); if (!window.pocketJellyCheat) out(t('Type “game” to go and spend it.', '输入「game」去花钱吧。'), 'dim'); }
+      else out(t('OJBK off. Back to being broke.', 'OJBK 已关闭，回到穷光蛋生活。'), 'dim');
+    },
     coffee: function () { out('☕ ' + t('Brewing… done. Back to work.', '正在冲……好了，继续干活。')); }
   };
   if (SITE === 'pro') { delete cmds.guestbook; delete cmds.game; delete cmds.drive; } else { delete cmds.projects; delete cmds.drone; }
@@ -454,7 +469,7 @@
       e.preventDefault();
       var v = tIn.value, sp = v.lastIndexOf(' ');
       var head = v.slice(0, sp + 1), word = norm(v.slice(sp + 1));
-      var pool = sp < 0 ? Object.keys(cmds)
+      var pool = sp < 0 ? Object.keys(cmds).filter(function (c) { return c !== 'ojbk'; })
         : /^(cat)\s/.test(v) ? Object.keys(FILES)
         : /^(ls)\s/.test(v) ? Object.keys(DIRS).map(function (x) { return x + '/'; })
         : ITEMS.filter(function (it) { return it.p; }).map(function (it) { return it.id || it.p.replace(/\.html.*$/, '').replace('writing/', ''); });
