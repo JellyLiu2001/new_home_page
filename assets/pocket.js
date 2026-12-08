@@ -32,6 +32,8 @@
              fuel: 100, mileage: 0, carClean:100, serviceKm:0, visits: [], lastTrip:'', collections: [], stockDay:'', stock:[],
              devices:[], lamp:0, heater:false, plugOn:false, temperature:18, powerCost:0, heaterHours:0, autoLight:true,
              hamsterFood:100, hamsterWater:100, hamsterClean:100, hamsterCareDays:0, hamsterDay:'', hamsterStreak:0,
+             dex:{fish:{}, bird:{}}, snakeBest:0, snakeDay:'', ms:[], rejections:0,
+             regions:[], album:[], confs:[], confAt:0, confPoster:'', goal:null, goalsDone:[], house:false,
              visit:null, lastVisit:0, hosted:0, bdays:{}, wishes:0, forgot:0, moments:[], momentN:0, momentSeen:0, likesGiven:0, posts:0, labNewsDay:'', labCoffee:'', labHelp:'', labPizza:'',
              scene:'home', eventDay:'', events:[], weatherDay:'', weather:'clear', nightStudy:0, plantDay:'',
              log:[], diaries:{}, today:null, wasAsleep:false, nextLife:0, evDone:[], socialN:0, sale:null, ebayDay:'', ebay:[],
@@ -639,6 +641,7 @@
   }
 
   function travel(t) {
+    var cf = confOf(S.lastTrip); if (cf) { paintConf(ctx, W, H, cf, t); return; }
     rect(0, 0, W, H, '#a5d2e6'); rect(0, 40, W, 32, '#7ca770'); rect(0, 61, W, 11, '#818690'); rect(0, 66, W, 1, '#efdfaa'); rect(72, 9, 6, 6, '#f7da7c');
     if (paintTrip(ctx, W, 61, S.lastTrip)) { rect(0, 61, W, 11, '#818690'); rect(0, 66, W, 1, '#efdfaa'); }
     else if (S.lastTrip === 'cornwall') { rect(0, 41, 96, 16, '#65a6cf'); rect(0, 48, 29, 13, '#d0bd8f'); }
@@ -660,7 +663,7 @@
   function spots() {
     var a = [], sc = S.scene, dev = function (d) { return S.devices.includes(d); };
     function add(id, r, icon, en, zh, ven, vzh, fn, al) { a.push({ id: id, r: r, icon: icon, en: en, zh: zh, ven: ven, vzh: vzh, fn: fn, alert: !!al }); }
-    if (simon) return a;
+    if (simon || mini || ending || viva) return a;
     if (sc === 'job') { var jj = jobOf(); if (jj) add('work', [0, 0, W, H], jj.icon, jj.en, jj.zh, jobLeft() + ' min left · options', '还剩 ' + jobLeft() + ' 分钟 · 选项', function () { M.jobs(); }); return a; }
     if (!S.asleep && !acting('drive')) add('jelly', [Math.round(jx) + 3, FLOOR - SH + 1, 12, 14], '😊', 'Jelly', '金桔', 'Pat his head', '摸摸头', pat, S.mood < 25);
     if (sc === 'home') {
@@ -682,7 +685,7 @@
       add('tv', [68, 32, 26, 16], '📺', 'TV & PS5', '电视和 PS5', 'Play', '玩一会儿', function () { M.tv(); });
     } else if (sc === 'bedroom') {
       add('window', [40, 6, 22, 16], '🪟', 'Window', '窗户', 'Look outside', '看看外面', lookOutside);
-      add('photo', [69, 8, 14, 12], '🖼️', 'Photo with friends', '和朋友的合照', 'Look', '看看', function () { say('Friends > compositions', '朋友比构图重要'); });
+      add('photo', [69, 8, 14, 12], '🖼️', 'Photo album', '相册', S.album.length + ' photos', S.album.length + ' 张照片', function () { M.album(); });
       add('wardrobe', [3, 17, 24, 45], '👔', 'Wardrobe', '衣柜', 'Change clothes', '换衣服', function () { M.wardrobe(); });
       add('phone', [27, 46, 9, 16], '📱', 'Phone', '手机', 'Shopping, chats, parcels, diary', '购物、聊天、快递、日记', function () { M.phone(); }, phoneNews());
       add('bed', [36, 44, 58, 18], '🛏️', 'Bed', '床', S.asleep ? 'Wake him up' : 'Go to sleep', S.asleep ? '叫醒他' : '睡觉', doSleep, !S.asleep && S.energy < 20);
@@ -723,9 +726,13 @@
       add('rack', [3, 16, 26, 46], '👕', 'Clothes rack', '衣架', 'Buy outfits', '买衣服', function () { M.rack(); });
       add('counter', [55, 40, 24, 22], '🎧', 'Gadget counter', '电子产品柜台', "Today's stock", '今日上新', function () { M.counter(); });
       add('arcade', [79, 16, 16, 46], '🕹️', 'Arcade', '街机', 'Memory game', '记忆游戏', simonOpen);
+    } else if (sc === 'travel' && confOf(S.lastTrip)) {
+      add('poster', [48, 30, 26, 30], '🧾', 'My poster', '我的海报', S.confPoster === S.lastTrip + S.confAt ? 'Done presenting' : 'Present it', S.confPoster === S.lastTrip + S.confAt ? '讲完了' : '去讲海报', function () { presentPoster(); }, S.confPoster !== S.lastTrip + S.confAt);
+      add('plane', [60, 4, 34, 14], '✈️', 'Fly home', '飞回家', 'Back to Bristol', '回布里斯托', function () { goRoom('home'); say('Jet lag, my old friend.', '时差，老朋友了'); });
+      add('view', [0, 14, 96, 14], '🏙️', confOf(S.lastTrip).en, confOf(S.lastTrip).zh, 'Take a photo', '拍张照', need(function () { doPlay(GAMES_BY.photo); }));
     } else if (sc === 'travel') {
       add('car', [55, 44, 38, 18], '🚗', 'Honda Jazz', '本田 Jazz', 'Drive home', '开车回家', function () { goRoom('garage'); say('Home sweet home.', '到家啦。'); });
-      add('view', [0, 6, 96, 34], '🏞️', 'The view', '风景', 'Take a photo', '拍张照', need(function () { doPlay(GAMES_BY.photo); }));
+      add('view', [0, 6, 96, 34], '🏞️', 'The view', '风景', waterOf(S.lastTrip) ? 'Photo, fishing, birds' : 'Photo, birdwatching', waterOf(S.lastTrip) ? '拍照、钓鱼、观鸟' : '拍照、观鸟', function () { M.outdoor(); });
     }
     return a;
   }
@@ -749,6 +756,9 @@
 
   function draw(t) {
     if (simon) { drawSimon(t); return; }
+    if (ending) { if (t - ending.t0 < 7000) { drawEnding(t); return; } ending = null; hintUI(); }
+    if (viva) { if (t - viva.t0 < 7000) { drawViva(t); return; } viva = null; graduate(); hintUI(); }
+    if (mini) { drawMini(t); return; }
     var sc = S.scene, list = spots();
     if (sc === 'job') { jobScene(t); marks(t, list); return; }
     (DRAW[sc] || home)(t);
@@ -959,6 +969,7 @@
     if (o.id === 'music') { var sg = song(); line = ['♪ ' + sg[2], '♪ ' + sg[2]]; S.lastSong = sg[0]; setTimeout(function () { nowPlaying(sg); }, 900); }
     if (o.id === 'drive' && chance(0.5)) { var rs = song(); setTimeout(function () { nowPlaying(rs, true); }, 1200); }
     if (o.id === 'print') { S.filament--; if (chance(0.25)) line = ['Six hours of printing. Wrong dimensions.', '打印了六个小时，发现尺寸错了']; }
+    if (o.id === 'photo') { var tr = S.scene === 'travel' && TRIPS.find(function (x) { return x.id === S.lastTrip; }); if (tr) snap('trip', tr.en, tr.zh, tr.id); else if (S.scene === 'travel' && confOf(S.lastTrip)) snap('conf', confOf(S.lastTrip).en, confOf(S.lastTrip).zh, confOf(S.lastTrip).id); else snap('walk', pick(['Clifton', 'Harbourside', 'Stokes Croft', 'Gloucester Road']), pick(['克利夫顿', '港口', '斯托克斯克罗夫特', '格洛斯特路'])); }
     if (o.id === 'drive' || o.id === 'photo') { S.lastOut = Date.now(); if (o.id === 'drive') S.lastDrive = S.lastOut; note('out', o.id === 'drive' ? 'went for a drive' : 'went on a photo walk', o.id === 'drive' ? '开车出去转了一圈' : '出门扫街拍了照'); }
     say(line[0], line[1]);
   }
@@ -979,7 +990,7 @@
     daily().study++; earn(8); S.scene = 'lab';
     start('study', 2600); apply({ phd: r.gain, energy: -10, hunger: -6, mood: -3 });
     if (Date.now() < S.deadlineUntil && chance(0.3)) say('Oh no oh no oh no.', '坏了坏了坏了'); else say(r.line[0], r.line[1]);
-    if (S.phd >= 100) graduate();
+    if (S.phd >= 100) vivaDay();
   }
   function graduate() {
     S.phd = 0; S.grads++; earn(60); S.mood = clamp(S.mood + 30);
@@ -1041,6 +1052,12 @@
     ['rich','Savings master','储蓄达人',function(){return S.coins>=200;}],
     ['friend','Best friends','最佳伙伴',function(){return S.pats>=20;}],
     ['home','Home decorator','家居达人',function(){return S.furniture.length>=3;}],
+    ['angler','Angler','钓鱼佬',function(){return Object.keys(S.dex.fish).length>=5;}],
+    ['birder','Birder','观鸟人',function(){return Object.keys(S.dex.bird).length>=8;}],
+    ['snake','Snake charmer','贪吃蛇高手',function(){return (S.snakeBest||0)>=20;}],
+    ['britain','Seen all of Britain','走遍英国',function(){return (S.regions||[]).length>=6;}],
+    ['saver','Saved up','攒够了',function(){return (S.goalsDone||[]).length>=1;}],
+    ['jetset','Conference regular','开会达人',function(){return (S.confs||[]).length>=3;}],
     ['host','Host with the most','好客之人',function(){return (S.hosted||0)>=3;}],
     ['bday','Never forgets a birthday','生日从不忘',function(){return (S.wishes||0)>=3;}],
     ['moments','Moments regular','朋友圈常客',function(){return (S.likesGiven||0)>=10;}],
@@ -1062,7 +1079,7 @@
     if (!S.reviewAt || Date.now()<S.reviewAt) return;
     S.reviewAt=0; var j=JOURNALS.find(function(j){return j.id===S.reviewJournal;})||JOURNALS[0]; S.lastJournal=j.id;
     if (Math.random()<j.prob) { S.papers++; S.published[j.id]=(S.published[j.id]||0)+1; earn(j.reward); S.reviewNotice=1; S.rejectStreak=0; note('event','a paper was accepted at '+j.en,'论文被 '+j.zh+' 接收了'); say('Paper accepted at '+j.en+'! 🎉','论文被 '+j.zh+' 接收了！🎉',4000); }
-    else if (Math.random()<.4) { S.rejectStreak++; S.research=Math.max(S.research,30); S.reviewNotice=3; note('event','a paper got rejected by '+j.en,'论文被 '+j.zh+' 拒了'); say('Fine. Another journal it is.','没事儿，换一家',4000); }
+    else if (Math.random()<.4) { S.rejectStreak++; S.rejections=(S.rejections||0)+1; S.research=Math.max(S.research,30); S.reviewNotice=3; note('event','a paper got rejected by '+j.en,'论文被 '+j.zh+' 拒了'); say('Fine. Another journal it is.','没事儿，换一家',4000); }
     else { S.rejected++; S.rejectStreak++; S.research=Math.max(S.research,60); S.reviewNotice=2; note('event','reviewer 2 asked for revisions','审稿人二号要求返修'); say('Reviewer 2 wants revisions…','审稿人二号要求返修……',4000); }
     save();
   }
@@ -1548,7 +1565,7 @@
     Object.keys(CHATS).forEach(function (id) { var th = thread(id); if (live(id) && myTurn(id) && th.wait && t - th.wait > 2 * HOUR) finishChat(id, t); });
     if (t < S.nextLife) return;
     S.nextLife = t + 10 * 60000;
-    gardenTick(t); bdayTick(t, quiet); momentTick(t); labTick(t, quiet); visitTick(t, quiet);
+    gardenTick(t); msTick(t, quiet); bdayTick(t, quiet); momentTick(t); labTick(t, quiet); visitTick(t, quiet);
     var hh = hourAt(t); if (!S.asleep && hh >= 2 && hh < 5 && chance(0.03)) catchCold(t, ['stayed up too late and caught a cold', '熬夜熬感冒了'], quiet);
     td.mood += S.mood; td.n++;
     holidays(t, quiet);
@@ -1596,14 +1613,14 @@
     var drive = (S.fuel > 20 && chance(weather() === 'clear' ? 0.3 : 0.5)), car = S.car === 'audi' ? 'the Audi' : 'the Jazz', carZh = S.car === 'audi' ? '奥迪' : 'Jazz';
     S.lastOut = t; S.mood = clamp(S.mood + 15); S.energy = clamp(S.energy - 8); S.hunger = clamp(S.hunger - 5);
     if (drive) { var trip = pick(TRIPS.filter(function (x) { return x.km < 60; })); driveCar(trip.km, true); S.lastDrive = t; if (trip.id === 'costco') S.costco++; note('out', 'drove ' + car + ' to ' + trip.en, '开' + carZh + '去了趟' + trip.zh, t); return drive; }
-    note('out', 'went for a photo walk', '出门扫街拍了照', t);
+    note('out', 'went for a photo walk', '出门扫街拍了照', t); snap('walk', 'Photo walk in Bristol', '布里斯托扫街', '', t);
     return drive;
   }
   // the autonomous part: every twenty minutes he picks something to do, the way the personality says
   function autoStep(time, quiet) {
     if (!S.autoLife || time < S.nextAuto || S.job || visitOn()) return;
     S.nextAuto = time + 20 * 60000;
-    if (S.asleep || (!quiet && (document.hidden || busy() || !menu.hidden || simon))) return;
+    if (S.asleep || (!quiet && (document.hidden || busy() || !menu.hidden || simon || mini || viva || ending))) return;
     var h = hourAt(time), night = h < 7 || h >= 18, td = dayStat(time), msg, anim, room;
     if (S.sick && time - (S.sickAt || 0) > 2 * HOUR) { S.sick = false; S.hunger = Math.max(25, S.hunger); S.clean = Math.max(25, S.clean); S.dishes = Math.min(3, S.dishes); msg = ['I took my medicine.', '我自己吃药啦。']; anim = 'pill'; }
     else if (S.energy < 25 || (h >= 3 && h < 7 && S.energy < 85)) {
@@ -1868,7 +1885,8 @@
     var need = t.km * .12, stops = need > S.fuel && t.km >= 300 ? Math.ceil((need - S.fuel) / 90) : 0, f0 = S.fuel;
     if (stops && !S.cheat && S.coins < stops * 20) return refuse('Need ' + stops * 20 + ' coins for fuel stops', '路上要加油，得 ' + stops * 20 + ' 金币');
     S.fuel += stops * 90; if (!driveCar(t.km)) { S.fuel = f0; return; } S.fuel = Math.min(100, S.fuel); if (stops) spend(stops * 20); defrost();
-    S.scene = 'travel'; S.lastTrip = t.id; hov = sel = null; if (!S.visits.includes(t.id)) { S.visits.push(t.id); earn(10); }
+    S.scene = 'travel'; S.lastTrip = t.id; hov = sel = null; if (!S.visits.includes(t.id)) { S.visits.push(t.id); earn(10); setTimeout(function () { regionCheck(false); }, 5200); }
+    snap('trip', t.en, t.zh, t.id);
     S.lastOut = S.lastDrive = Date.now(); if (t.id === 'costco') S.costco++;
     var intro = INTRO[t.id]; postMe('📍 ' + t.en + '. ' + (intro ? intro[0] : 'Worth the drive.'), '📍 ' + t.zh + '。' + (intro ? intro[1] : '值得开这一趟'), Date.now());
     if (intro && t.id !== 'reading') setTimeout(function () { if (S.scene === 'travel') say(intro[0], intro[1], 3400); }, 3300);
@@ -2065,10 +2083,10 @@
   };
   M.projects = function () {
     showMenu({ fn: M.projects, icon: '📋', en: 'Projects', zh: '课题', info: [L('Research only happens from 18:00 to 07:00. Tap the computer to work.', '他只在 18:00 到早上 7:00 做科研。点电脑开始干活。')],
-      items: PROJECTS.map(function (p) {
+      items: [{ icon: '⏳', en: 'Viva countdown', zh: '答辩倒计时', sub: ['≈ ' + vivaDays() + ' days · ' + Math.floor(S.phd) + '%', '约 ' + vivaDays() + ' 天 · ' + Math.floor(S.phd) + '%'], bar: Math.floor(S.phd), awake: false, act: function () { M.viva(M.projects); } }].concat(PROJECTS.map(function (p) {
         var v = S.projects[p.id] || 0, cur = S.project === p.id;
         return { icon: p.icon, en: p.en, zh: p.zh, sub: [v + '%' + (cur ? ' · now' : ''), v + '%' + (cur ? ' · 进行中' : '')], bar: v, on: cur, awake: false, act: function () { S.project = p.id; } };
-      }) });
+      })) });
   };
   M.paper = function () {
     var j = journal(), can = S.research >= 100 && !S.reviewAt;
@@ -2086,13 +2104,14 @@
         act: function () { if (!S.gadgetUsed.includes(c[0])) S.gadgetUsed.push(c[0]); start(c[0] === 'printer' ? 'print' : c[0] === 'ps5' ? 'game' : c[0] === 'camera' ? 'photo' : 'music', 2200); apply({ mood: 8, energy: -2 });
           if (c[0] === 'esp32' || c[0] === 'espscreen') say('Such a tiny thing can do so much.', '这么小个东西能干这么多事儿'); } };
     });
+    items.unshift({ icon: '🐍', en: 'Snake on the Game Boy', zh: 'Game Boy 贪吃蛇', sub: [S.collections.includes('gameboy') ? 'Best ' + S.snakeBest : 'Borrowed from Ben · best ' + S.snakeBest, S.collections.includes('gameboy') ? '最高 ' + S.snakeBest : '找本借的 · 最高 ' + S.snakeBest], awake: true, act: function () { miniOpen('snake'); } });
     items.push(goShop());
     showMenu({ fn: M.gadgets, icon: '🎧', en: 'My shelf · ' + S.collections.length + '/' + COLLECT.length, zh: '我的收藏 · ' + S.collections.length + '/' + COLLECT.length, items: items,
       info: S.collections.length ? [] : [L('Nothing yet. The gadget counter in the shop gets new stock every day.', '还没有收藏。商店的电子产品柜台每天上新。')] });
   };
   M.car = function () {
     var items = [playTile('drive'),
-      { icon: '🔊', en: 'Car stereo', zh: '车载音响', awake: false, act: function () { if (S.car === 'audi') say('Now that is some bass.', '这低音还行'); else say("Where's the bass?", '这低音怎么一点劲儿都没有'); } },
+      { icon: '📻', en: 'Car radio', zh: '车载电台', sub: ['Tune in · his favourite songs', '听听电台 · 都是他爱听的'], awake: false, act: function () { var sg = song(); nowPlaying(sg, true); S.mood = clamp(S.mood + 3); if (S.car === 'audi') say('Now that is some bass. ♪ ' + sg[2], '这低音还行 ♪ ' + sg[2]); else say("Where's the bass? ♪ " + sg[2], '这低音怎么一点劲儿都没有 ♪ ' + sg[2]); } },
       { icon: '🛞', en: 'Tyre pressure', zh: '检查胎压', sub: [Math.round(S.tyres) + '%', Math.round(S.tyres) + '%'], bar: S.tyres, act: function () { if (S.tyres < 85) { say('Is the tyre pressure a bit low?', '这胎压是不是有点低'); S.tyres = 100; toast('🛞 Pumped up', '🛞 打好气了'); } else say('Pressure looks fine.', '胎压正常。'); } },
       { icon: '🛞', en: 'New tyres', zh: '换轮胎', sub: [Math.round(S.tyreKm) + ' km on these', '这套跑了 ' + Math.round(S.tyreKm) + ' 公里'], awake: false, act: function () { M.tyres(); } },
       { icon: '⚖️', en: 'Appeal a ticket', zh: '申诉罚单', sub: [S.tickets + ' ticket' + (S.tickets === 1 ? '' : 's') + ' · POPLA', S.tickets + ' 张罚单 · POPLA'], disabled: !S.tickets, act: appeal }];
@@ -2261,7 +2280,9 @@
   M.postcards = function () {
     showMenu({ fn: M.postcards, icon: '📌', en: 'Postcards · ' + S.visits.length + '/' + TRIPS.length, zh: '明信片 · ' + S.visits.length + '/' + TRIPS.length, cls: 'cards',
       info: S.visits.length ? [] : [L('No trips yet. Take the Jazz somewhere!', '还没出去玩过。开着 Jazz 出去转转吧！')],
-      items: TRIPS.map(function (t) { var seen = S.visits.includes(t.id); return seen ? { canvas: postcard(t), en: t.en, zh: t.zh, on: true } : { icon: '❔', en: '???', zh: '？？？', dim: true }; }) });
+      items: [{ icon: '🗺️', en: 'UK map', zh: '英国地图', sub: [S.regions.length + '/6 regions', S.regions.length + '/6 个地区'], awake: false, act: function () { M.ukmap(M.postcards); } }, { icon: '📖', en: 'Field guide', zh: '图鉴', sub: [Object.keys(S.dex.fish).length + ' fish · ' + Object.keys(S.dex.bird).length + ' birds', Object.keys(S.dex.fish).length + ' 鱼 · ' + Object.keys(S.dex.bird).length + ' 鸟'], awake: false, act: function () { M.dex(M.postcards); } }]
+        .concat(TRIPS.map(function (t) { var seen = S.visits.includes(t.id); return seen ? { canvas: postcard(t), en: t.en, zh: t.zh, on: true } : { icon: '❔', en: '???', zh: '？？？', dim: true }; }))
+        .concat(CONFS.map(function (c) { var seen = S.confs.includes(c.id); return seen ? { canvas: confCard(c), en: c.en, zh: c.zh, sub: ['Conference', '学术会议'], on: true } : { icon: '✈️', en: '???', zh: '？？？', sub: ['Conference', '学术会议'], dim: true }; })) });
   };
   M.rack = function () {
     showMenu({ fn: M.rack, icon: '👕', en: 'Clothes', zh: '衣服', items: SHOP.filter(function (s) { return s.kind === 'outfit'; }).map(function (s) {
@@ -2338,6 +2359,7 @@
     v.who.forEach(function (id) { var o = friend(id); o.close = Math.min(100, o.close + 10); o.last = t; });
     Object.keys(v.d).forEach(function (k) { S[k] = clamp(S[k] + v.d[k]); });
     S.hosted = (S.hosted || 0) + 1; S.lastOut = t;
+    snap('visit', v.en, v.zh, S.visit.kind, t);
     postMe(v.icon + ' ' + v.en + ' at mine. Full and happy.', v.icon + ' 在我家' + v.zh + '，吃饱喝足', t);
     S.visit = null;
     if (!quiet) say(v.who.length > 1 ? 'Everyone has gone home. So quiet now.' : 'Liam drove back. Text me when you get there!', v.who.length > 1 ? '大家都走了，突然好安静' : '李阿母开回去了，到了说一声！', 3200);
@@ -2481,11 +2503,341 @@
       ]) });
   };
 
+
+  /* ---- the UK map: every postcard lights up a dot; finish a region for a bonus */
+  var GEO = { bristol: [-2.59, 51.45], costco: [-2.5, 51.53], ikea: [-2.62, 51.52], bath: [-2.36, 51.38], weston: [-2.98, 51.35], glastonbury: [-2.7, 51.14], cheltenham: [-2.08, 51.9], swindon: [-1.78, 51.56], cotswolds: [-1.8, 51.85],
+    stonehenge: [-1.83, 51.18], jurassic: [-2.3, 50.62], dartmoor: [-3.9, 50.57], newquay: [-5.08, 50.41], cornwall: [-5.6, 50.07], reading: [-0.97, 51.45], windsor: [-0.6, 51.48], london: [-0.12, 51.5], southend: [0.71, 51.54], canterbury: [1.08, 51.28],
+    birmingham: [-1.9, 52.48], leicester: [-1.13, 52.63], shrewsbury: [-2.75, 52.71], chester: [-2.89, 53.19], peak: [-1.8, 53.3], manchester: [-2.24, 53.48], yorkshire: [-1.5, 54.2], lakes: [-3.1, 54.5],
+    cardiff: [-3.18, 51.48], brecon: [-3.44, 51.88], swansea: [-3.94, 51.62], elan: [-3.65, 52.27], gower: [-4.2, 51.57], aberystwyth: [-4.08, 52.41], pembrokeshire: [-5.1, 51.8], eryri: [-4.08, 53.07],
+    causeway: [-6.51, 55.24], glencoe: [-5.1, 56.68], fortwilliam: [-5.0, 56.82], inverness: [-4.22, 57.48], skye: [-6.18, 57.5] };
+  var GB = [[-5.7, 50.05], [-5.2, 49.96], [-4.1, 50.33], [-3.4, 50.6], [-2.45, 50.55], [-1.3, 50.75], [-0.1, 50.8], [1.4, 51.12], [1.45, 51.38], [0.6, 51.52], [1.3, 51.85], [1.75, 52.48], [1.3, 52.95], [0.3, 52.85], [0.35, 53.15], [0.1, 53.6],
+    [-0.08, 54.1], [-0.6, 54.5], [-1.15, 54.65], [-1.45, 55.0], [-2.0, 55.77], [-3.0, 56.0], [-2.6, 56.3], [-2.08, 57.15], [-2.0, 57.7], [-3.4, 57.7], [-4.1, 57.55], [-3.1, 58.45], [-3.4, 58.67], [-5.0, 58.62], [-5.2, 57.9], [-5.7, 57.3],
+    [-5.85, 56.95], [-5.5, 56.4], [-5.7, 55.3], [-4.65, 55.45], [-5.1, 54.9], [-3.5, 54.95], [-3.6, 54.5], [-2.9, 54.1], [-3.05, 53.4], [-3.6, 53.32], [-4.6, 53.3], [-4.75, 52.8], [-4.1, 52.4], [-4.7, 52.1], [-5.3, 51.88], [-5.1, 51.65],
+    [-4.3, 51.55], [-3.15, 51.45], [-2.7, 51.58], [-3.0, 51.3], [-3.5, 51.2], [-4.2, 51.2], [-4.55, 51.0], [-4.95, 50.55]];
+  var NI = [[-5.45, 54.4], [-5.95, 54.05], [-6.3, 54.1], [-7.0, 54.2], [-7.5, 54.1], [-8.15, 54.45], [-7.6, 54.75], [-7.4, 55.05], [-6.95, 55.2], [-6.2, 55.25], [-5.75, 55.0], [-5.6, 54.6]];
+  var REGIONS = { near: ['Around Bristol', '布里斯托周边'], sw: ['South West', '西南'], se: ['South East & London', '东南和伦敦'], mid: ['Midlands & North', '中部和北部'], wales: ['Wales', '威尔士'], scot: ['Scotland & N. Ireland', '苏格兰和北爱'] };
+  function mapXY(ll) { return [Math.round((ll[0] + 8.4) * 10), Math.round((58.9 - ll[1]) * 16)]; }
+  function ukMap(t) {
+    var c = mk(106, 148), g = c.getContext('2d');
+    R(g, 0, 0, 106, 148, '#bfe3f2');
+    [GB, NI].forEach(function (poly) { g.beginPath(); poly.forEach(function (p, i) { var q = mapXY(p); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = '#a7d38f'; g.fill(); g.strokeStyle = '#6fa060'; g.lineWidth = 1; g.stroke(); });
+    TRIPS.forEach(function (tr) { var ll = GEO[tr.id]; if (!ll) return; var q = mapXY(ll), seen = S.visits.includes(tr.id), done = S.regions.includes(tr.rg);
+      if (seen) { g.globalAlpha = 0.35; R(g, q[0] - 2, q[1] - 2, 5, 5, done ? '#ff8a3d' : '#ffd23f'); g.globalAlpha = 1; R(g, q[0] - 1, q[1] - 1, 3, 3, done ? '#ff8a3d' : '#ffd23f'); R(g, q[0], q[1], 1, 1, '#fff6c8'); }
+      else R(g, q[0], q[1], 2, 2, '#6d7b80'); });
+    var h = mapXY(GEO.bristol); R(g, h[0] - 2, h[1] - 6, 5, 3, '#e0453a'); R(g, h[0] - 1, h[1] - 8, 3, 2, '#e0453a'); R(g, h[0], h[1] - 4, 1, 2, '#6b4423');
+    return c;
+  }
+  function regionCheck(quiet) {
+    Object.keys(REGIONS).forEach(function (rg) {
+      if (S.regions.includes(rg)) return;
+      var all = TRIPS.filter(function (x) { return x.rg === rg; });
+      if (!all.every(function (x) { return S.visits.includes(x.id); })) return;
+      S.regions.push(rg); earn(50); S.mood = clamp(S.mood + 15);
+      note('event', 'visited everywhere in ' + REGIONS[rg][0] + ' (+50 coins)', '走遍了' + REGIONS[rg][1] + '（+50 金币）');
+      postMe('🗺️ Done every place in ' + REGIONS[rg][0] + '!', '🗺️ ' + REGIONS[rg][1] + '全部打卡！');
+      if (!quiet) { toast('🗺️ ' + REGIONS[rg][0] + ' complete! +50 🪙', '🗺️ ' + REGIONS[rg][1] + '全部点亮！+50 🪙'); say('Region complete. Achievement unlocked.', '这片全跑遍了，成就达成', 3200); }
+    });
+  }
+  M.ukmap = function (back) {
+    regionCheck(false);
+    var self = function () { M.ukmap(back); };
+    showMenu({ fn: self, back: back, icon: '🗺️', en: 'UK map · ' + S.visits.length + '/' + TRIPS.length, zh: '英国地图 · ' + S.visits.length + '/' + TRIPS.length, cols: 2,
+      info: ['<img class="pj-map" alt="" src="' + ukMap().toDataURL() + '" style="display:block;width:100%;max-width:240px;margin:0 auto;image-rendering:pixelated">', L('Yellow: been there. Orange: whole region done (+50 🪙 each). The red roof is home.', '黄点：去过。橙点：整个地区跑遍（每个 +50 🪙）。红房子是家。')],
+      items: Object.keys(REGIONS).map(function (rg) { var all = TRIPS.filter(function (x) { return x.rg === rg; }), n = all.filter(function (x) { return S.visits.includes(x.id); }).length, done = S.regions.includes(rg);
+        return { icon: done ? '🏅' : '📍', en: REGIONS[rg][0], zh: REGIONS[rg][1], sub: [n + '/' + all.length + (done ? ' · complete' : ''), n + '/' + all.length + (done ? ' · 已完成' : '')], bar: Math.round(n / all.length * 100), on: done }; }) });
+  };
+
+  /* ---- photo album: trips, walks, parties, conferences, birds */
+  function snap(k, en, zh, p, t) { S.album.unshift({ t: t || nowT(), k: k, en: en, zh: zh, p: p || '' }); S.album = S.album.slice(0, 60); }
+  function niceDate(t) { var d = new Date(t); return [d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日']; }
+  function photoCard(ph) {
+    if (ph.k === 'trip') { var tr = TRIPS.find(function (x) { return x.id === ph.p; }); if (tr) return postcard(tr); }
+    if (ph.k === 'conf' && confOf('conf-' + ph.p)) return confCard(confOf('conf-' + ph.p));
+    var c = mk(64, 40), g = c.getContext('2d'), i;
+    if (ph.k === 'visit') { R(g, 0, 0, 64, 40, '#dde7d0'); R(g, 0, 30, 64, 10, '#c9b48e'); R(g, 16, 26, 32, 3, '#8a6240'); R(g, 24, 20, 16, 6, '#9aa0aa'); R(g, 25, 20, 7, 2, '#d6262b'); R(g, 32, 20, 7, 2, '#efe3c0');
+      [[6, '#3b6fb6'], [48, '#e07a5f']].forEach(function (q) { R(g, q[0] + 2, 8, 6, 6, '#f2c9a5'); R(g, q[0] + 2, 7, 6, 2, '#2a2a2a'); R(g, q[0], 14, 10, 12, q[1]); }); }
+    else if (ph.k === 'bird') { R(g, 0, 0, 64, 40, '#a5d2e6'); R(g, 0, 28, 64, 12, '#7ca770'); R(g, 6, 18, 2, 12, '#6b4423'); R(g, 2, 12, 10, 8, '#4f8a4f'); var b = BIRDS.find(function (x) { return x.id === ph.p; }) || BIRDS[0]; R(g, 28, 16, 9, 6, b.c[0]); R(g, 35, 14, 4, 4, b.c[0]); R(g, 30, 19, 5, 3, b.c[1]); R(g, 39, 15, 2, 1, '#e0a33a'); R(g, 36, 15, 1, 1, '#111'); R(g, 31, 22, 1, 3, '#6b4423'); R(g, 34, 22, 1, 3, '#6b4423'); }
+    else if (ph.k === 'fish') { R(g, 0, 0, 64, 40, '#8fd0f5'); R(g, 0, 18, 64, 22, '#2f86c4'); var f = FISH.find(function (x) { return x.id === ph.p; }) || FISH[0]; R(g, 20, 20, 20, 8, f.c); R(g, 16, 18, 4, 12, f.c); R(g, 36, 22, 1, 1, '#111'); for (i = 0; i < 4; i++) R(g, 22 + i * 4, 24, 2, 1, '#ffffff66'); }
+    else { R(g, 0, 0, 64, 40, '#b9e3f7'); for (i = 0; i < 5; i++) { var hh = 14 + (i * 7) % 9; R(g, i * 13, 40 - hh - 6, 12, hh, ['#e8c39e', '#9fb7d0', '#e07a5f', '#f2c14e', '#a7d38f'][i]); R(g, i * 13 + 3, 40 - hh - 2, 3, 3, '#ffffffaa'); } R(g, 0, 34, 64, 6, '#818690'); }
+    return c;
+  }
+  M.album = function (back) {
+    var self = function () { M.album(back); };
+    showMenu({ fn: self, back: back, icon: '🖼️', en: 'Photo album · ' + S.album.length, zh: '相册 · ' + S.album.length, cls: 'cards',
+      info: S.album.length ? [L('Every trip, photo walk, party, conference and bird he snaps ends up here.', '自驾、扫街、聚会、开会、拍到的鸟都会存在这里。')] : [L('No photos yet. Go somewhere!', '还没有照片，出去走走吧！')],
+      items: S.album.slice(0, 30).map(function (ph) { var d = niceDate(ph.t); return { canvas: photoCard(ph), en: ph.en, zh: ph.zh, sub: [d[0], d[1]] }; }) });
+  };
+
+  /* ---- conferences: one each month, generic cities, flights on the travel grant */
+  var CONFS = [{ id: 'edinburgh', en: 'Edinburgh', zh: '爱丁堡', sky: '#9fb7d0', b: '#6b6f7a' }, { id: 'lisbon', en: 'Lisbon', zh: '里斯本', sky: '#8fd0f5', b: '#e8c39e' }, { id: 'vienna', en: 'Vienna', zh: '维也纳', sky: '#b9d7ef', b: '#d9cfb8' },
+    { id: 'tokyo', en: 'Tokyo', zh: '东京', sky: '#f5c4d0', b: '#7d8597' }, { id: 'boston', en: 'Boston', zh: '波士顿', sky: '#a9cbe8', b: '#a9553f' }, { id: 'singapore', en: 'Singapore', zh: '新加坡', sky: '#9be0e8', b: '#cfd8dc' }];
+  function confOf(id) { return id && id.indexOf('conf-') === 0 ? CONFS.find(function (c) { return 'conf-' + c.id === id; }) : null; }
+  function confNow() { var d = new Date(); return CONFS[(d.getFullYear() * 12 + d.getMonth()) % CONFS.length]; }
+  function paintConf(g, w, h, c, t) {
+    var k = w / 96, i, f = function (x, y, ww, hh, col) { R(g, x * k, y * k, Math.max(1, ww * k), Math.max(1, hh * k), col); };
+    f(0, 0, 96, 72, c.sky); for (i = 0; i < 8; i++) { var bh = 18 + (i * 37) % 16; f(i * 12, 46 - bh, 11, bh + 10, c.b); for (var y = 46 - bh + 3; y < 50; y += 5) { f(i * 12 + 2, y, 2, 2, '#ffffff88'); f(i * 12 + 7, y, 2, 2, '#ffffff88'); } }
+    if (c.id === 'edinburgh') { f(56, 14, 30, 22, '#4b4f58'); f(60, 8, 6, 8, '#4b4f58'); f(74, 6, 6, 10, '#4b4f58'); }
+    else if (c.id === 'tokyo') { f(70, 6, 2, 40, '#e0453a'); f(66, 18, 10, 2, '#e0453a'); f(64, 30, 14, 2, '#e0453a'); }
+    else if (c.id === 'lisbon') { f(10, 44, 18, 8, '#f2c14e'); f(12, 46, 4, 3, '#cfe9f5'); f(20, 46, 4, 3, '#cfe9f5'); }
+    else if (c.id === 'vienna') { f(62, 12, 20, 10, '#7fb5a0'); f(66, 8, 12, 4, '#7fb5a0'); f(71, 4, 2, 4, '#c9a342'); }
+    else if (c.id === 'boston') { f(60, 8, 8, 40, '#a9553f'); f(63, 4, 2, 4, '#e8e2d2'); }
+    else { [58, 70, 82].forEach(function (x) { f(x, 10, 8, 38, '#e3e8ec'); }); f(56, 8, 36, 3, '#5f6b73'); }
+    f(0, 50, 96, 22, '#9aa0aa'); f(0, 50, 96, 1, '#7d8597');
+    if (w < 90) { f(4, 4, 34, 7, '#2b3350'); f(7, 6, 28, 3, '#ffd23f'); return; }
+    // the venue: a banner, a poster board and a few delegates
+    f(4, 4, 44, 9, '#2b3350'); f(7, 7, 38, 3, '#ffd23f');
+    f(48, 30, 26, 22, '#f6f5ef'); f(48, 30, 26, 2, '#2f5fb3'); f(51, 34, 9, 7, '#c9ccd2'); f(62, 34, 9, 3, '#c9ccd2'); f(62, 39, 7, 3, '#c9ccd2'); f(51, 44, 20, 2, '#c9ccd2'); f(52, 52, 2, 10, '#6b6f7a'); f(68, 52, 2, 10, '#6b6f7a');
+    var hairs = ['#222', '#6b4423', '#c9a342'], shirts = ['#5f86ba', '#c94b3c', '#3f9b4b'];
+    for (i = 0; i < 3; i++) { var bob = Math.floor((t || 0) / 400 + i) % 4 === 0 ? -1 : 0; person(76 + i * 7, 46 + bob, hairs[i], shirts[i], '#33415c'); }
+  }
+  function confCard(c) { var cv2 = mk(64, 40); paintConf(cv2.getContext('2d'), 64, 40, c, 0); return cv2; }
+  function presentPoster() {
+    var key = S.lastTrip + S.confAt; if (S.confPoster === key) return say('Already presented. Now for the free coffee.', '已经讲完了，该去蹭咖啡了');
+    S.confPoster = key; S.research = Math.min(100, S.research + 6); S.mood = clamp(S.mood + 10); S.energy = clamp(S.energy - 8);
+    note('study', 'presented a poster at the conference', '在会议上讲了海报');
+    start('photo', 2400); var l = pick([['Someone asked a hard question. I said "future work".', '有人问了个难题，我说"未来工作"'], ['Three people stopped by. One was lost.', '来了三个人，有一个是迷路的'], ['Got a business card. Networking!', '收到一张名片，社交成功！']]); say(l[0], l[1], 3200);
+  }
+  function goConf(c) {
+    if (S.job) return say('At work. Later.', '在上班呢，等会儿');
+    if (!S.cheat && S.coins < 30) return refuse('Need 30 coins for registration', '注册费要 30 金币');
+    if (S.energy < 40) return refuse('Too tired to fly anywhere', '太累了，飞不动');
+    spend(30); S.confAt = Date.now(); if (!S.confs.includes(c.id)) { S.confs.push(c.id); toast('✈️ New postcard: ' + c.en, '✈️ 新明信片：' + c.zh); }
+    S.scene = 'travel'; S.lastTrip = 'conf-' + c.id; hov = sel = null; S.lastOut = Date.now();
+    S.energy = clamp(S.energy - 20); S.mood = clamp(S.mood + 15); S.research = Math.min(100, S.research + 4);
+    note('out', 'flew to a conference in ' + c.en, '飞去' + c.zh + '开会');
+    snap('conf', c.en, c.zh, c.id); postMe('✈️ Conference in ' + c.en + '. Poster ready, slides not.', '✈️ 在' + c.zh + '开会。海报好了，PPT 还没好', Date.now());
+    closeMenu(); roomUI(); hintUI(); say('Conference in ' + c.en + '! Free coffee and imposter syndrome.', '在' + c.zh + '开会！免费咖啡和冒名顶替综合征', 3400);
+  }
+  M.conf = function (back) {
+    var self = function () { M.conf(back); }, c = confNow(), wait = Date.now() - S.confAt < 5 * DAY, nopaper = !S.papers && !S.cheat;
+    showMenu({ fn: self, back: back, icon: '✈️', en: 'Conferences', zh: '学术会议', cols: 1,
+      info: [L('One conference a month. The travel grant covers flights; registration is 30 🪙. You need an accepted paper.', '每月一场会议。差旅基金报销机票，注册费 30 🪙。需要至少一篇接收的论文。'), L('Postcards collected: ', '已收集明信片：') + S.confs.length + '/' + CONFS.length],
+      items: [{ canvas: confCard(c), en: c.en + ' · this month', zh: c.zh + ' · 本月', sub: nopaper ? ['Get a paper accepted first', '先中一篇论文'] : wait ? ['Just got back. Next one in a few days', '刚回来，过几天再去'] : ['30 🪙 · research +, mood +', '30 🪙 · 科研 +，心情 +'], disabled: nopaper || wait || (!S.cheat && S.coins < 30), act: function () { goConf(c); } }] });
+  };
+
+  /* ---- savings goal: a new car or a house deposit */
+  var GOALS = { car: { icon: '🚙', en: 'A new car', zh: '换辆新车', target: 1500 }, house: { icon: '🏡', en: 'House deposit', zh: '买房首付', target: 5000 } };
+  var ending = null;
+  function deposit(n) { if (!S.goal) return; n = Math.min(n, S.coins); if (n <= 0) return; if (!S.cheat) S.coins -= n; S.goal.saved += n; note('buy', 'put ' + n + ' coins into savings', '存了 ' + n + ' 金币'); goalCheck(); }
+  function goalCheck() {
+    var g = S.goal && GOALS[S.goal.id]; if (!g || S.goal.saved < g.target) return;
+    var id = S.goal.id; S.goalsDone.push(id); S.goal = null; S.mood = clamp(S.mood + 40);
+    if (id === 'car') { S.car = 'audi'; note('event', 'bought a new car with his savings', '用攒的钱买了新车'); postMe('🚙 New car! Saved every coin for this.', '🚙 提新车了！每一分都是攒的'); }
+    else { S.house = true; note('event', 'put down a deposit on a flat', '付了首付，有房了'); postMe('🏡 Got the keys. A home of my own.', '🏡 拿到钥匙了，有自己的家了'); }
+    closeMenu(); ending = { k: id, t0: performance.now() }; hov = sel = null; hintUI();
+    say(id === 'car' ? 'The new car is here!' : 'I own a home. Me!', id === 'car' ? '新车到了！' : '我有房了！我！', 5000);
+    toast(GOALS[id].icon + ' ' + GOALS[id].en + ' · done!', GOALS[id].icon + ' ' + GOALS[id].zh + ' · 达成！');
+  }
+  function drawEnding(t) {
+    var p = Math.min(1, (t - ending.t0) / 2500), i, frame = Math.floor(t / 125);
+    rect(0, 0, W, H, '#ffcf8a'); rect(0, 0, W, 20, '#ffb36b'); rect(70, 10, 10, 10, '#fff2b3'); rect(0, 52, W, 20, '#7ca770');
+    if (ending.k === 'car') { rect(0, 58, W, 14, '#818690'); rect(0, 64, W, 1, '#efdfaa'); audi(-40 + Math.round(p * 86), 44, false); }
+    else {
+      rect(50, 26, 36, 28, '#e8d9c0'); for (i = 0; i < 10; i++) rect(48 + i * 2, 26 - i, 40 - i * 4, 1, '#a9553f'); rect(64, 40, 8, 14, '#6b4a33'); rect(54, 32, 6, 6, '#9fd3f2'); rect(76, 32, 6, 6, '#9fd3f2');
+      rect(88, 34, 2, 20, '#6b4423'); rect(84, 30, 10, 6, '#f6f5ef'); rect(85, 32, 8, 2, '#e0453a');
+    }
+    drawJelly(ending.k === 'car' ? 14 : 24, FLOOR - SH + 1 - (frame % 4 < 2 ? 1 : 0), { mouth: 'happy', glint: frame % 20 < 2, blink: false });
+    if (ending.k === 'house') { rect(40, 46, 3, 2, '#ffd23f'); rect(42, 47, 3, 1, '#ffd23f'); }
+    for (i = 0; i < 30; i++) { var cx = (i * 37 + Math.floor(t / 30) * (i % 3 + 1)) % W, cy = ((t / 12) * (0.6 + (i % 5) / 5) + i * 23) % H; px(cx, cy, ['#ff6a3d', '#ffd23f', '#57c7ff', '#8ef08e', '#ff8fb1'][i % 5]); }
+    rect(18, 6, 60, 10, '#2b3350'); rect(20, 8, 56, 6, '#ffd23f');
+  }
+  M.savings = function (back) {
+    var self = function () { M.savings(back); };
+    if (!S.goal) return showMenu({ fn: self, back: back, icon: '🐷', en: 'Savings', zh: '存钱', cols: 1,
+      info: [L('Pick something to save for. Coins you put in are locked away from impulse buys.', '选一个存钱目标。存进去的钱不会被冲动消费花掉。')].concat(S.goalsDone.length ? [L('Done so far: ', '已经达成：') + S.goalsDone.map(function (g) { return L(GOALS[g].en, GOALS[g].zh); }).join(L(', ', '、'))] : []),
+      items: Object.keys(GOALS).map(function (id) { var g = GOALS[id], done = S.goalsDone.includes(id); return { icon: g.icon, en: g.en, zh: g.zh, sub: done ? ['Done!', '已达成！'] : [g.target + ' 🪙', g.target + ' 🪙'], on: done, disabled: done, act: function () { S.goal = { id: id, saved: 0 }; self(); } }; }) });
+    var g = GOALS[S.goal.id], left = g.target - S.goal.saved;
+    showMenu({ fn: self, back: back, icon: '🐷', en: g.en, zh: g.zh, cols: 2,
+      info: [L('Saved ' + S.goal.saved + ' / ' + g.target + ' 🪙 · ' + left + ' to go', '已存 ' + S.goal.saved + ' / ' + g.target + ' 🪙 · 还差 ' + left)],
+      items: [10, 50, 200].map(function (n) { return { icon: '🪙', en: 'Put in ' + n, zh: '存 ' + n, sub: ['Wallet ' + S.coins, '钱包 ' + S.coins], bar: Math.round(S.goal.saved / g.target * 100), disabled: S.coins < n, act: function () { deposit(n); if (S.goal) self(); } }; })
+        .concat([{ icon: '💰', en: 'Put in everything', zh: '全部存进去', sub: [S.coins + ' 🪙', S.coins + ' 🪙'], disabled: S.coins <= 0, act: function () { deposit(S.coins); if (S.goal) self(); } },
+          { icon: '😬', en: 'Take it all out', zh: '全部取出来', sub: ['Mood −10. Weak.', '心情 −10，没出息'], disabled: !S.goal.saved, act: function () { if (!S.cheat) S.coins += S.goal.saved; S.goal = null; S.mood = clamp(S.mood - 10); say('Raided the piggy bank. No regrets. Some regrets.', '把存钱罐砸了。不后悔。有点后悔。'); self(); } }]) });
+  };
+
+
+  /* ---- outdoors on a trip: fishing and birdwatching, with a field guide */
+  var FISH = [{ id: 'mackerel', en: 'Mackerel', zh: '鲭鱼', c: '#4f7fa8', w: 'sea', p: 3 }, { id: 'bass', en: 'Sea bass', zh: '海鲈鱼', c: '#9aa7b0', w: 'sea', p: 2 }, { id: 'pollock', en: 'Pollock', zh: '青鳕', c: '#8a7a4a', w: 'sea', p: 2 },
+    { id: 'crab', en: 'Crab', zh: '螃蟹', c: '#d0603a', w: 'sea', p: 2 }, { id: 'trout', en: 'Brown trout', zh: '褐鳟', c: '#a8874f', w: 'fresh', p: 3 }, { id: 'perch', en: 'Perch', zh: '河鲈', c: '#7a9e4f', w: 'fresh', p: 3 },
+    { id: 'pike', en: 'Pike', zh: '白斑狗鱼', c: '#5d7a4a', w: 'fresh', p: 1 }, { id: 'salmon', en: 'Salmon', zh: '三文鱼', c: '#e08a6a', w: 'fresh', p: 1, rg: 'scot' }, { id: 'boot', en: 'Old boot', zh: '破靴子', c: '#5a4a3a', w: 'any', p: 1 }];
+  var BIRDS = [{ id: 'robin', en: 'Robin', zh: '知更鸟', c: ['#8a6a4a', '#e0603a'], p: 3 }, { id: 'bluetit', en: 'Blue tit', zh: '蓝山雀', c: ['#4f86c4', '#f2d24e'], p: 3 }, { id: 'magpie', en: 'Magpie', zh: '喜鹊', c: ['#1f2026', '#f3f3f3'], p: 3 },
+    { id: 'wren', en: 'Wren', zh: '鹪鹩', c: ['#8a6a4a', '#c9a37a'], p: 2 }, { id: 'gull', en: 'Herring gull', zh: '银鸥', c: ['#f3f3f3', '#9aa0aa'], p: 3, coast: true }, { id: 'puffin', en: 'Puffin', zh: '海鹦', c: ['#1f2026', '#ff8a3d'], p: 1, coast: true, months: [4, 5, 6, 7] },
+    { id: 'heron', en: 'Grey heron', zh: '苍鹭', c: ['#9aa0aa', '#f3f3f3'], p: 2 }, { id: 'kingfisher', en: 'Kingfisher', zh: '翠鸟', c: ['#2fa0d0', '#ff8a3d'], p: 1 }, { id: 'kite', en: 'Red kite', zh: '赤鸢', c: ['#a9553f', '#e0c08a'], p: 2, rg: 'wales' },
+    { id: 'eagle', en: 'Golden eagle', zh: '金雕', c: ['#6b4423', '#c9a342'], p: 1, rg: 'scot' }, { id: 'pheasant', en: 'Pheasant', zh: '雉鸡', c: ['#a9553f', '#3f9b4b'], p: 2 }, { id: 'owl', en: 'Barn owl', zh: '仓鸮', c: ['#e8d6b0', '#f6f5ef'], p: 1, night: true }];
+  var SEA = ['weston', 'jurassic', 'newquay', 'cornwall', 'gower', 'pembrokeshire', 'swansea', 'causeway', 'skye', 'southend', 'aberystwyth'], FRESH = ['lakes', 'elan', 'brecon', 'glencoe', 'fortwilliam', 'inverness', 'peak', 'eryri', 'cotswolds'];
+  function waterOf(id) { return SEA.includes(id) ? 'sea' : FRESH.includes(id) ? 'fresh' : null; }
+  function weighted(list) { var tot = list.reduce(function (a, x) { return a + x.p; }, 0), q = Math.random() * tot; for (var i = 0; i < list.length; i++) { q -= list[i].p; if (q < 0) return list[i]; } return list[0]; }
+  function tripRg() { var tr = TRIPS.find(function (x) { return x.id === S.lastTrip; }); return tr ? tr.rg : ''; }
+  function fishPool() { var w = waterOf(S.lastTrip), rg = tripRg(); return FISH.filter(function (f) { return (f.w === w || f.w === 'any') && (!f.rg || f.rg === rg); }); }
+  function birdPool() { var coast = SEA.includes(S.lastTrip), rg = tripRg(), m = new Date().getMonth() + 1, h = new Date().getHours(), night = h >= 19 || h < 6;
+    return BIRDS.filter(function (b) { return (!b.coast || coast) && (!b.rg || b.rg === rg) && (!b.months || b.months.includes(m)) && (b.night ? night : true); }); }
+  M.outdoor = function () {
+    var w = waterOf(S.lastTrip), tr = TRIPS.find(function (x) { return x.id === S.lastTrip; }) || { en: 'Out', zh: '外面' };
+    showMenu({ fn: M.outdoor, icon: '🏞️', en: tr.en, zh: tr.zh, cols: 2, items: [
+      { icon: '📷', en: 'Take a photo', zh: '拍张照', sub: ['Goes in the album', '存进相册'], close: true, act: function () { doPlay(GAMES_BY.photo); } },
+      { icon: '🎣', en: 'Go fishing', zh: '钓鱼', sub: w ? [w === 'sea' ? 'Sea fishing' : 'Lake / river', w === 'sea' ? '海钓' : '湖钓 / 河钓'] : ['No water here', '这里没水'], disabled: !w, close: true, act: function () { miniOpen('fish'); } },
+      { icon: '🔭', en: 'Birdwatching', zh: '观鸟', sub: ['Snap what flies by', '拍下飞过的鸟'], close: true, act: function () { miniOpen('bird'); } },
+      { icon: '📖', en: 'Field guide', zh: '图鉴', sub: [Object.keys(S.dex.fish).length + '/' + FISH.length + ' fish · ' + Object.keys(S.dex.bird).length + '/' + BIRDS.length + ' birds', Object.keys(S.dex.fish).length + '/' + FISH.length + ' 鱼 · ' + Object.keys(S.dex.bird).length + '/' + BIRDS.length + ' 鸟'], awake: false, act: function () { M.dex(M.outdoor); } }
+    ] });
+  };
+  M.dex = function (back) {
+    var self = function () { M.dex(back); }, cell = function (x, kind) { var n = S.dex[kind][x.id];
+      return n ? { canvas: photoCard({ k: kind, p: x.id }), en: x.en, zh: x.zh, sub: ['× ' + n + (x.p === 1 ? ' · rare' : ''), '× ' + n + (x.p === 1 ? ' · 稀有' : '')], on: true } : { icon: '❔', en: '???', zh: '？？？', sub: [kind === 'fish' ? 'Fish' : 'Bird', kind === 'fish' ? '鱼' : '鸟'], dim: true }; };
+    showMenu({ fn: self, back: back, icon: '📖', en: 'Field guide', zh: '图鉴', cls: 'cards',
+      info: [L('Fish at the coast, lakes and rivers on road trips; birds anywhere. Some only show up in certain regions, seasons or at night.', '自驾到海边、湖边、河边可以钓鱼，哪里都能观鸟。有些只在特定地区、季节或夜里出现。')],
+      items: FISH.map(function (f) { return cell(f, 'fish'); }).concat(BIRDS.map(function (b) { return cell(b, 'bird'); })) });
+  };
+
+  /* ---- mini-games on the screen: fishing, birdwatching, Game Boy snake */
+  var mini = null;
+  function miniOpen(type) {
+    if (type !== 'snake' && S.energy < 10) return refuse('Too tired. The fish can wait.', '太累了，鱼可以等');
+    closeMenu(); hov = sel = null; mini = { type: type, phase: 'ready', t0: performance.now(), until: 0 };
+    if (type === 'snake') snakeReset();
+    hintUI();
+  }
+  function miniStop() { mini = null; hintUI(); }
+  function miniText() {
+    var m = mini, ty = m.type;
+    if (ty === 'snake') return m.phase === 'run' ? '🐍 ' + L('Score ' + m.score + ' · best ' + S.snakeBest, '得分 ' + m.score + ' · 最高 ' + S.snakeBest) : m.phase === 'ready' ? L('A to start · ▲▼◀▶ to steer · B to leave', 'A 开始 · ▲▼◀▶ 控制方向 · B 离开') : '💥 ' + L(m.result[0] + ' · A again · B leave', m.result[1] + ' · A 再来 · B 离开');
+    if (m.phase === 'ready') return ty === 'fish' ? L('A to cast · press A the moment it bites · B to leave', 'A 甩竿 · 咬钩那一刻按 A · B 离开') : L('A to look through the binoculars · A again to snap when a bird lands · B to leave', 'A 拿起望远镜 · 鸟落下时再按 A 拍照 · B 离开');
+    if (m.phase === 'wait') return ty === 'fish' ? '🎣 ' + L('Waiting… patience.', '等着……要有耐心') : '🔭 ' + L('Scanning the trees…', '在树上找……');
+    if (m.phase === 'bite') return ty === 'fish' ? '❗ ' + L('BITE! Press A!', '咬钩了！按 A！') : '❗ ' + L('There! Press A!', '在那！按 A！');
+    return (m.win ? '🎉 ' : '😅 ') + L(m.result[0] + ' · A again · B leave', m.result[1] + ' · A 再来 · B 离开');
+  }
+  function miniPad(k) {
+    if (k === 'b' || k === 'select') return miniStop();
+    var m = mini, now = performance.now();
+    if (m.type === 'snake') {
+      var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[k];
+      if (d && m.phase === 'run') { if (d[0] !== -m.dir[0] || d[1] !== -m.dir[1]) m.next = d; return; }
+      if ((k === 'a' || k === 'start') && m.phase !== 'run') { snakeReset(); m.phase = 'run'; m.last = now; hintUI(); }
+      return;
+    }
+    if (k !== 'a' && k !== 'start') return;
+    if (m.phase === 'ready' || m.phase === 'done') {
+      if (S.energy < 10) { miniStop(); return refuse('Too tired. Time to head home.', '太累了，该回家了'); }
+      S.energy = clamp(S.energy - 2); m.phase = 'wait'; m.until = now + 1500 + Math.random() * 3000; m.catchOf = m.type === 'fish' ? weighted(fishPool()) : weighted(birdPool()); hintUI(); return;
+    }
+    if (m.phase === 'wait') { m.phase = 'done'; m.win = false; m.result = m.type === 'fish' ? ['Too early, scared it off', '太早了，鱼吓跑了'] : ['Nothing there yet', '那里还没有鸟']; hintUI(); return; }
+    if (m.phase === 'bite') miniCatch();
+  }
+  function miniTap(p) {
+    var m = mini;
+    if (m.type === 'snake' && m.phase === 'run') { var hd = m.body[0], dx = p[0] - (hd[0] * 4 + 2), dy = p[1] - (8 + hd[1] * 4 + 2); miniPad(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); return; }
+    miniPad('a');
+  }
+  function miniCatch() {
+    var m = mini, x = m.catchOf, kind = m.type === 'fish' ? 'fish' : 'bird', first = !S.dex[kind][x.id];
+    S.dex[kind][x.id] = (S.dex[kind][x.id] || 0) + 1; m.phase = 'done'; m.win = true; S.mood = clamp(S.mood + 4);
+    m.result = kind === 'fish' ? (x.id === 'boot' ? ['An old boot. Classic.', '钓到一只破靴子，经典'] : ['Caught a ' + x.en.toLowerCase() + '!', '钓到一条' + x.zh + '！']) : ['Snapped a ' + x.en.toLowerCase() + '!', '拍到了' + x.zh + '！'];
+    note('play', (kind === 'fish' ? 'caught ' : 'spotted ') + an(x.en.toLowerCase()), (kind === 'fish' ? '钓到了' : '拍到了') + x.zh);
+    if (first) { earn(5); toast('📖 New ' + kind + ': ' + x.en + ' +5 🪙', '📖 新' + (kind === 'fish' ? '鱼' : '鸟') + '：' + x.zh + ' +5 🪙'); snap(kind, x.en, x.zh, x.id); if (x.p === 1) postMe((kind === 'fish' ? '🎣 ' : '🔭 ') + 'Rare one today: ' + x.en + '!', (kind === 'fish' ? '🎣 ' : '🔭 ') + '今天遇到稀有的：' + x.zh + '！'); }
+    hintUI(); save();
+  }
+  function snakeReset() { var m = mini; m.body = [[8, 7], [7, 7], [6, 7]]; m.dir = [1, 0]; m.next = [1, 0]; m.score = 0; m.food = [16, 7]; m.phase = m.phase === 'run' ? 'run' : m.phase; }
+  function snakeStep(now) {
+    var m = mini; if (now - m.last < Math.max(80, 150 - m.score * 3)) return; m.last = now; m.dir = m.next;
+    var hd = [m.body[0][0] + m.dir[0], m.body[0][1] + m.dir[1]];
+    if (hd[0] < 0 || hd[0] >= 24 || hd[1] < 0 || hd[1] >= 14 || m.body.some(function (b) { return b[0] === hd[0] && b[1] === hd[1]; })) {
+      m.phase = 'done'; var best = m.score > S.snakeBest; if (best) S.snakeBest = m.score;
+      var paid = m.score >= 10 && S.snakeDay !== dayKey(); if (paid) { S.snakeDay = dayKey(); earn(15); }
+      m.result = [(best ? 'New best! ' : 'Game over. ') + m.score + (paid ? ' · +15 coins' : ''), (best ? '新纪录！' : '游戏结束。') + m.score + ' 分' + (paid ? ' · +15 金币' : '')];
+      S.mood = clamp(S.mood + 3); note('play', 'played Snake on the Game Boy (' + m.score + ')', '玩 Game Boy 贪吃蛇（' + m.score + ' 分）'); hintUI(); return;
+    }
+    m.body.unshift(hd);
+    if (hd[0] === m.food[0] && hd[1] === m.food[1]) { m.score++; do { m.food = [Math.floor(Math.random() * 24), Math.floor(Math.random() * 14)]; } while (m.body.some(function (b) { return b[0] === m.food[0] && b[1] === m.food[1]; })); hintUI(); }
+    else m.body.pop();
+  }
+  function drawMini(t) {
+    var m = mini, now = performance.now(), frame = Math.floor(t / 125), i;
+    if (m.type === 'snake') {
+      if (m.phase === 'run') snakeStep(now);
+      rect(0, 0, W, H, '#0f380f'); rect(0, 8, W, 56, '#9bbc0f'); rect(0, 0, W, 8, '#306230'); rect(2, 2, 3, 3, '#8bac0f');
+      for (i = 0; i < Math.min(m.score, 20); i++) px(8 + i * 4, 3, '#9bbc0f');
+      rect(m.food[0] * 4 + 1, 8 + m.food[1] * 4 + 1, 2, 2, '#0f380f'); px(m.food[0] * 4 + 2, 8 + m.food[1] * 4, '#306230');
+      m.body.forEach(function (b, k) { rect(b[0] * 4, 8 + b[1] * 4, 4, 4, k ? '#306230' : '#0f380f'); if (k) rect(b[0] * 4 + 1, 8 + b[1] * 4 + 1, 2, 2, '#8bac0f'); });
+      rect(0, 64, W, 8, '#306230'); if (m.phase !== 'run') { rect(28, 30, 40, 12, '#0f380f'); rect(30, 32, 36, 8, '#8bac0f'); for (i = 0; i < 5; i++) rect(33 + i * 6, 35, 4, 2, '#0f380f'); }
+      return;
+    }
+    if (m.phase === 'wait' && now > m.until) { m.phase = 'bite'; m.until = now + (m.catchOf.p === 1 ? 700 : 950); hintUI(); }
+    if (m.phase === 'bite' && now > m.until) { m.phase = 'done'; m.win = false; m.result = m.type === 'fish' ? ['It got away', '跑了'] : ['It flew off', '飞走了']; hintUI(); }
+    if (m.type === 'fish') {
+      var sea = waterOf(S.lastTrip) === 'sea';
+      rect(0, 0, W, H, '#a5d2e6'); rect(0, 22, W, 50, sea ? '#2f86c4' : '#3d7f8f'); for (i = 0; i < 8; i++) rect((i * 23 + frame) % W, 28 + (i * 9) % 40, 6, 1, '#ffffff55');
+      rect(0, 50, 30, 22, sea ? '#d0bd8f' : '#6f8f53');
+      drawJelly(4, 50 - SH + 1, { mouth: m.win ? 'happy' : 'flat', glint: false, blink: frame % 32 === 0 });
+      var bx = 58, by = 40 + (m.phase === 'bite' ? 3 + (frame % 2) : Math.round(Math.sin(t / 400))), tip = [24, 14];
+      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(16, 34); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
+      if (m.phase !== 'ready') { ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.quadraticCurveTo(44, 22, bx + 1, by); ctx.stroke(); rect(bx, by, 3, 2, '#e0453a'); rect(bx, by + 2, 3, 1, '#f3f3f3'); }
+      if (m.phase === 'bite') { rect(bx + 1, by - 10, 2, 5, '#ffd23f'); rect(bx + 1, by - 4, 2, 2, '#ffd23f'); }
+      if (m.phase === 'done' && m.win) { var x = m.catchOf; rect(36, 10, 30, 14, '#f6f5ef'); rect(42, 13, 16, 7, x.c); rect(39, 12, 3, 11, x.c); px(55, 15, '#111'); }
+    } else {
+      rect(0, 0, W, H, '#a5d2e6'); rect(0, 44, W, 28, '#7ca770'); for (i = 0; i < 3; i++) { rect(12 + i * 30, 26, 4, 20, '#6b4423'); rect(4 + i * 30, 12, 20, 16, '#4f8a4f'); rect(8 + i * 30, 8, 12, 6, '#5fa05a'); }
+      var bird = m.catchOf;
+      if ((m.phase === 'bite' || (m.phase === 'done' && m.win)) && bird) { var bxx = 50, byy = 20; rect(bxx, byy, 9, 6, bird.c[0]); rect(bxx + 7, byy - 2, 4, 4, bird.c[0]); rect(bxx + 2, byy + 3, 5, 3, bird.c[1]); rect(bxx + 11, byy - 1, 2, 1, '#e0a33a'); px(bxx + 8, byy - 1, '#111'); rect(bxx + 3, byy + 6, 1, 2, '#6b4423'); rect(bxx + 6, byy + 6, 1, 2, '#6b4423'); }
+      if (m.phase !== 'ready' && !(m.phase === 'done' && m.win)) { // binocular view
+        var cx = 52 + Math.round(Math.sin(t / 700) * (m.phase === 'bite' ? 2 : 18)), cy = 24;
+        ctx.save(); ctx.fillStyle = '#0b0d14'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.ellipse(cx, cy, 22, 14, 0, 0, 7); ctx.fill('evenodd'); ctx.restore(); rect(cx - 1, cy - 14, 2, 4, '#0b0d14'); rect(cx - 1, cy + 11, 2, 4, '#0b0d14');
+      } else drawJelly(6, FLOOR - SH + 1, { mouth: m.win ? 'happy' : 'flat', glint: false, blink: frame % 32 === 0 });
+      if (m.phase === 'done' && m.win) { rect(0, 0, W, 2, '#fff'); }
+    }
+  }
+
+  /* ---- the viva: countdown, milestones, and the big day */
+  var MILESTONES = [
+    ['review1', '📋', 'First annual review', '第一次年度评审', function () { return S.phd >= 30 || S.grads > 0; }],
+    ['submit', '📮', 'Submit a paper', '投出第一篇稿', function () { return !!S.reviewAt || S.papers > 0 || S.rejected > 0 || (S.rejections || 0) > 0; }],
+    ['reject', '💔', 'Survive a rejection', '挺过一次拒稿', function () { return (S.rejections || 0) > 0; }],
+    ['revise', '✏️', 'Do the revisions', '完成返修', function () { return S.rejected > 0; }],
+    ['review2', '📋', 'Second annual review', '第二次年度评审', function () { return S.phd >= 65 || S.grads > 0; }],
+    ['thesis', '📚', 'Thesis drafted', '论文初稿完成', function () { return S.phd >= 90 || S.grads > 0; }],
+    ['viva', '🎓', 'The viva', '答辩', function () { return S.grads > 0; }]
+  ];
+  var REVIEW_LINES = [['The panel said: keep going.', '评审组说：继续加油。'], ['Passed. Two pages of comments, all of them fair.', '过了。两页意见，都挺中肯。'], ['Passed. Somebody asked about the timeline. Gulp.', '过了。有人问时间线，咽了口水。']];
+  function vivaDays() { return Math.max(0, Math.ceil((100 - S.phd) / 6)); }
+  function msTick(t, quiet) {
+    MILESTONES.forEach(function (m) {
+      if (S.ms.includes(m[0]) || !m[4]()) return; S.ms.push(m[0]);
+      if (m[0] === 'review1' || m[0] === 'review2') { var l = pick(REVIEW_LINES); S.mood = clamp(S.mood + 5); note('event', 'passed the ' + (m[0] === 'review1' ? 'first' : 'second') + ' annual review', '通过了' + (m[0] === 'review1' ? '第一次' : '第二次') + '年度评审', t); if (!quiet) { toast('📋 ' + m[2] + ': passed', '📋 ' + m[3] + '：通过'); say(l[0], l[1], 3400); } }
+      else if (m[0] !== 'viva' && !quiet) toast(m[1] + ' ' + L('Milestone: ', '里程碑：') + L(m[2], m[3]), m[1] + ' ' + L('Milestone: ', '里程碑：') + L(m[2], m[3]));
+    });
+  }
+  M.viva = function (back) {
+    var self = function () { M.viva(back); }, d = vivaDays();
+    showMenu({ fn: self, back: back, icon: '⏳', en: 'Viva countdown', zh: '答辩倒计时', cols: 1,
+      info: ['<b style="font-size:1.4em">' + L(d ? '≈ ' + d + ' days to go' : 'Ready for the viva', d ? '还有约 ' + d + ' 天' : '可以答辩了') + '</b>', L('PhD ' + Math.floor(S.phd) + '% · at a normal pace. Research at night to get there. Reaching 100% starts the viva.', '博士进度 ' + Math.floor(S.phd) + '% · 按正常速度估算。晚上做科研推进度，到 100% 就答辩。')],
+      items: MILESTONES.map(function (m) { var ok = S.ms.includes(m[0]) || m[4](); return { icon: ok ? '✅' : m[1], en: m[2], zh: m[3], sub: ok ? ['Done', '已完成'] : ['Not yet', '还没'], on: ok, dim: !ok }; }) });
+  };
+  var viva = null;
+  function vivaDay() {
+    closeMenu(); hov = sel = null; act = null; viva = { t0: performance.now() }; S.scene = 'lab'; hintUI();
+    say('Viva day. Deep breaths.', '答辩日，深呼吸', 2200);
+    setTimeout(function () { if (viva) say('Examiner: "Interesting. Why this approach?"', '考官："有意思。为什么用这个方法？"', 2400); }, 2300);
+    setTimeout(function () { if (viva) say('"Congratulations, Dr. Jelly. Minor corrections."', '"恭喜你，刘博士。小修即可。"', 2600); }, 4700);
+  }
+  function drawViva(t) {
+    var e = t - viva.t0, frame = Math.floor(t / 125), i;
+    rect(0, 0, W, H, '#2b3350'); rect(0, FLOOR + 1, W, H - FLOOR, '#4b4f58');
+    rect(6, 6, 40, 26, '#f6f5ef'); rect(6, 6, 40, 3, '#2f5fb3'); // the slide
+    var sl = Math.floor(e / 900) % 3;
+    if (sl === 0) { for (i = 0; i < 4; i++) rect(10 + i * 8, 28 - (6 + i * 4), 5, 6 + i * 4, ['#57c7ff', '#3f9b4b', '#ffd23f', '#e0453a'][i]); }
+    else if (sl === 1) { for (i = 0; i < 4; i++) rect(10, 12 + i * 4, 30 - i * 5, 2, '#9aa0aa'); }
+    else { ctx.strokeStyle = '#e0453a'; ctx.beginPath(); ctx.moveTo(10, 28); for (i = 0; i < 8; i++) ctx.lineTo(10 + i * 4, 28 - i * 2 - (i % 2) * 2); ctx.stroke(); }
+    rect(56, 46, 38, 4, '#8a6240'); rect(58, 50, 2, 12, '#6b4a33'); rect(90, 50, 2, 12, '#6b4a33');
+    guest(62, ['#6b6f7a', '#3b4a6b', '#2d3240'], t, 0, false); guest(78, ['#c9c6bb', '#6b3b3b', '#2d3240'], t, 1, false);
+    rect(56, 46, 38, 4, '#8a6240');
+    drawJelly(28, FLOOR - SH + 1, { mouth: e > 4600 ? 'happy' : 'flat', glint: frame % 30 < 2, blink: frame % 32 === 0 });
+    if (e < 2300) { rect(44, 40, 4, 1, '#e0453a'); }
+    else if (e < 4600) { if (frame % 4 < 2) { rect(68, 30, 2, 2, '#ffd23f'); rect(70, 28, 2, 2, '#ffd23f'); rect(69, 34, 2, 2, '#ffd23f'); } }
+    else { rect(20, 2, 56, 8, '#ffd23f'); rect(22, 4, 52, 4, '#3f9b4b'); for (i = 0; i < 24; i++) px((i * 37 + Math.floor(t / 25)) % W, ((t / 10) * (0.5 + (i % 4) / 4) + i * 17) % H, ['#ff6a3d', '#ffd23f', '#57c7ff', '#8ef08e'][i % 4]); }
+  }
+
   M.computer = function () {
     var n = S.parcels.length;
     showMenu({ fn: M.computer, icon: '💻', en: 'Computer', zh: '电脑', cols: 2, items: [
       { icon: '🔬', en: 'Do research', zh: '做科研', sub: [curProject().en, curProject().zh], close: true, act: function () { doStudy(); } },
       { icon: '🛒', en: 'Shop online', zh: '网购', sub: n ? [n + ' on the way', n + ' 个快递在路上'] : ['8 shops', '8 家店'], awake: false, act: function () { M.shops(M.computer); } },
+      { icon: '✈️', en: 'Conferences', zh: '学术会议', sub: [confNow().en + ' this month', '本月：' + confNow().zh], awake: false, act: function () { M.conf(M.computer); } },
       { icon: '👥', en: 'Lab mates', zh: '实验室同学', sub: [LAB.length + ' people, all made up', LAB.length + ' 个人，纯属虚构'], awake: false, act: function () { M.labmates(M.computer); } },
       { icon: '✉️', en: 'Email', zh: '邮件', sub: S.mail ? ['1 unread', '1 封未读'] : ['Inbox zero', '没有新邮件'], on: !!S.mail, act: function () { M.mail(M.computer); } },
       { icon: '🌐', en: 'Update my website', zh: '更新网站', sub: S.webDay === dayKey() ? ['Updated today', '今天更新过了'] : ['jellyjinzheliu.com', 'jellyjinzheliu.com'], disabled: S.webDay === dayKey(), close: true, act: updateSite }
@@ -2515,6 +2867,8 @@
       { icon: '🏠', en: 'Renovate', zh: '装修', sub: ['Walls & floors', '墙面和地板'], awake: false, act: function () { M.renovate(self); } },
       { icon: '🌀', en: 'Moments', zh: '朋友圈', sub: momentsNew() ? [momentsNew() + ' new', momentsNew() + ' 条新动态'] : ['Friends\' posts', '朋友动态'], on: momentsNew() > 0, awake: false, act: function () { M.moments(self); } },
       { icon: '🍲', en: 'Friends over', zh: '请朋友来', sub: visitOn() ? [visitOn().en, visitOn().zh] : ['Hotpot, PS5, Liam', '火锅、PS5、李阿母'], on: !!visitOn(), awake: false, act: function () { M.invite(self); } },
+      { icon: '🖼️', en: 'Album', zh: '相册', sub: [S.album.length + ' photos', S.album.length + ' 张照片'], awake: false, act: function () { M.album(self); } },
+      { icon: '🐷', en: 'Savings', zh: '存钱', sub: S.goal ? [Math.floor(S.goal.saved / GOALS[S.goal.id].target * 100) + '% · ' + GOALS[S.goal.id].en, Math.floor(S.goal.saved / GOALS[S.goal.id].target * 100) + '% · ' + GOALS[S.goal.id].zh] : ['Pick a goal', '定个目标'], awake: false, act: function () { M.savings(self); } },
       { icon: '📔', en: "Jelly's diary", zh: '金桔日记', sub: [Object.keys(S.diaries).length + 1 + ' days', Object.keys(S.diaries).length + 1 + ' 天'], awake: false, act: function () { M.diary(self); } }
     ] });
   };
@@ -2685,7 +3039,7 @@
   }
   function goRoom(id) {
     if (S.job) { closeMenu(); return say('At work. Can leave in ' + jobLeft() + ' min.', '在上班呢，还有 ' + jobLeft() + ' 分钟才下班'); }
-    closeMenu(); if (simon) simonStop();
+    closeMenu(); if (simon) simonStop(); if (mini) miniStop();
     if (S.scene === id) return;
     S.scene = id; hov = sel = null; act = null;
     var wr = WANDER[id] || [30, 46]; jx = tx = (wr[0] + wr[1]) / 2;
@@ -2697,7 +3051,7 @@
     goRoom(ROOMS[(i + dir + ROOMS.length) % ROOMS.length].id);
   }
   function roomUI() {
-    var jr = S.scene === 'job' && jobOf(), r = jr ? { icon: jr.icon, en: jr.en + ' · ' + jobLeft() + ' min', zh: jr.zh + ' · ' + jobLeft() + ' 分钟' } : ROOMS.find(function (x) { return x.id === S.scene; }) || TRAVEL_ROOM;
+    var jr = S.scene === 'job' && jobOf(), cfr = S.scene === 'travel' && confOf(S.lastTrip), r = cfr ? { icon: '✈️', en: 'Conference · ' + cfr.en, zh: '学术会议 · ' + cfr.zh } : jr ? { icon: jr.icon, en: jr.en + ' · ' + jobLeft() + ' min', zh: jr.zh + ' · ' + jobLeft() + ' 分钟' } : ROOMS.find(function (x) { return x.id === S.scene; }) || TRAVEL_ROOM;
     var n = '<i aria-hidden="true">' + r.icon + '</i>' + L(r.en, r.zh), d = ROOMS.map(function (x) { return '<span class="' + (x.id === S.scene ? 'on' : '') + (roomAlert(x.id) ? ' alert' : '') + '"></span>'; }).join('');
     if (roomName._h !== n) { roomName.innerHTML = n; roomName._h = n; }
     if (roomDots._h !== d) { roomDots.innerHTML = d; roomDots._h = d; }
@@ -2705,6 +3059,8 @@
   function hintUI() {
     var html;
     if (simon) html = simonText();
+    else if (mini) html = miniText();
+    else if (viva || ending) html = '🎉';
     else if (!menu.hidden) html = L('◀ ▶ ▲ ▼ choose · A pick · B back', '◀ ▶ ▲ ▼ 选择 · A 确定 · B 返回');
     else { var s = curSpot(); html = s ? '<b>' + s.icon + ' ' + L(s.en, s.zh) + '</b> · ' + L(s.ven, s.vzh) + ' <kbd>A</kbd>' : L('Tap things in the room · ◀ ▶ change room', '点房间里的东西互动 · ◀ ▶ 换房间'); }
     if (hintEl._h !== html) { hintEl.innerHTML = html; hintEl._h = html; }
@@ -2764,6 +3120,8 @@
 
   /* ------------------------------------------------------------------ controls: D-pad, A/B, MAP/MENU, keyboard, tapping the screen */
   function pad(k) {
+    if (mini) return miniPad(k);
+    if (viva || ending) return;
     if (simon) {
       if (k === 'b' || k === 'select') return simonStop();
       if (k === 'a' || k === 'start') { if (simon.phase === 'ready' || simon.phase === 'done') simonStart(); return; }
@@ -2798,19 +3156,22 @@
   cv.addEventListener('pointermove', function (e) {
     var p = worldPt(e);
     if (simon) { cv.style.cursor = padAt(p) >= 0 ? 'pointer' : 'default'; return; }
+    if (mini) { cv.style.cursor = 'pointer'; return; }
     var s = spotAt(p), id = s ? s.id : null;
     if (id !== hov) { hov = id; cv.style.cursor = s ? 'pointer' : 'default'; hintUI(); }
   });
   cv.addEventListener('pointerleave', function () { if (hov) { hov = null; hintUI(); } });
   cv.addEventListener('click', function (e) {
     var p = worldPt(e);
+    if (mini) return miniTap(p);
+    if (viva || ending) return;
     if (simon) { var i = padAt(p); if (i >= 0) simonPress(i); else if (simon.phase === 'ready' || simon.phase === 'done') simonStart(); return; }
     var s = spotAt(p);
     if (s) { sel = s.id; use(s); }
   });
   root.querySelector('.pj-reset').addEventListener('click', function () {
     if (!confirm(isZh() ? '确定要重新开始吗？口袋金桔会回到第一天。' : 'Start over? Pocket Jelly goes back to day one.')) return;
-    S = fresh(); act = null; closeMenu(); if (simon) simonStop(); hov = sel = null; lastPat = 0; jx = tx = 40; save(); render(); say("Hi! I'm Pocket Jelly 👋", '你好！我是口袋金桔 👋');
+    S = fresh(); act = null; closeMenu(); if (simon) simonStop(); if (mini) miniStop(); hov = sel = null; lastPat = 0; jx = tx = 40; save(); render(); say("Hi! I'm Pocket Jelly 👋", '你好！我是口袋金桔 👋');
   });
 
 
@@ -2869,7 +3230,7 @@
     S.last = now; checks(); lifeTick(now, false); autoStep(now, false); weather(); processReview(); render(); if (menu.hidden || !menu.contains(document.activeElement)) logUI();
     if (!menu.hidden && curMenu === M.paper) { var el = menu.querySelector('.pj-review'); if (el) { var t = reviewText(); if (el.innerHTML !== t) el.innerHTML = t; } }
     if (++ticks % 5 === 0 || gap > 600e3) save();
-    if (ticks % 28 === 0 && !S.asleep && !busy() && bubble.hidden && menu.hidden && !simon) {
+    if (ticks % 28 === 0 && !S.asleep && !busy() && bubble.hidden && menu.hidden && !simon && !mini && !viva && !ending) {
       var l = S.sick ? ['Feeling rough, but still alive. Damn.', '有点难受，但是还活着，擦'] :
               S.hunger < 30 ? ["Hungry… what's to eat? Time to mooch a meal.", '饿了……今天吃啥，该去蹭饭了'] :
               S.energy < 25 ? ["Can't. Need sleep.", '不行了，得睡了'] :
