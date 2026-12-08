@@ -940,7 +940,7 @@
               ['Did nothing today. Still exhausted.', '今天啥也没干，怎么还这么累'], ["I've got a brilliant idea.", '我有一个绝妙的想法'], ['Never mind. Too much effort.', '算了，太麻烦了'],
               ['I should update my website.', '有空得把我网站更新一下'], ['Maybe I should go on a trip.', '要不出去旅游吧'], ['Where did all my money go?', '我钱都花哪去了'],
               ['I swear I barely bought anything.', '我寻思我也没买啥啊'], ['How much does this cost in China?', '这玩意儿国内卖多少钱']];
-  var PATS = [['Dandruff incoming.', '头皮屑掉下来了'], ['My stamen tickles.', '雄蕊痒痒的'], ['Ahh, that hit the spot.', '摸爽了'], ['Wait, what was I doing?', '我要干什么来着'],
+  var PATS = [['Dayong is a little bitch.', '大勇是个小bitch'], ['Dandruff incoming.', '头皮屑掉下来了'], ['My stamen tickles.', '雄蕊痒痒的'], ['Ahh, that hit the spot.', '摸爽了'], ['Wait, what was I doing?', '我要干什么来着'],
               ['Did MJ have a fight today?', 'MJ 有没有吵架'], ['Milan makes bank fixing lifts.', '米兰修电梯真挣钱啊'], ["What's Sloth up to these days?", '树懒最近在干嘛'],
               ["Haven't seen Wang Xiaofeng in ages.", '好久没找王晓风了'], ['Has Lao Gu lost weight yet?', '老谷瘦了没有'], ["How's Elephant's master's going?", '大象研究生咋样了'],
               ['Has Liam finished studying yet?', '李阿母学完没呢'], ['Is Happy Dog still happy?', '快乐狗还快乐吗'], ['Did John cook today?', 'John 今天做饭没呢'],
