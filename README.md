@@ -131,6 +131,23 @@ Loaded after `main.js` on every page; bump its `?v=N` when you change it.
 }
 ```
 
+- **Showcase likes** (`showcase.html`): every exhibit gets a ♥ button. Each browser makes a random 16-character id
+  (`localStorage` `sc-liker`); a like is stored at `likes/<image file name>/<that id>: true` and the count is the
+  number of ids. Tapping again deletes it. The id comes from the exhibit's image name, so renaming an image resets its
+  likes. Without this rule the buttons still work locally but show no count:
+
+```json
+"likes": {
+  ".read": true,
+  "$exhibit": {
+    "$who": {
+      ".write": true,
+      ".validate": "newData.val() === true && $exhibit.matches(/^[a-z0-9_-]{1,60}$/) && $who.matches(/^[a-zA-Z0-9]{16}$/)"
+    }
+  }
+}
+```
+
 ## Pocket Jelly (`games.html`, `assets/pocket.js`)
 
 A pixel virtual pet of me, drawn on a 96×72 canvas. Its state is saved in the visitor's browser

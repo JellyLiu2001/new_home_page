@@ -691,6 +691,72 @@
   }
 
   /* ------------------------------------------------------------------
+     Showcase likes: a ♥ on every exhibit. Each browser gets a random id
+     (localStorage 'sc-liker') and a like is stored in Firebase as
+     likes/<image name>/<that id>: true, so the count is simply how many
+     ids are there, and tapping again deletes your own entry.
+     ------------------------------------------------------------------ */
+  var exhibits = document.querySelectorAll('.showcase .exhibit');
+  if (exhibits.length) {
+    var KDB = 'https://my-bookmark-539cc-default-rtdb.firebaseio.com/likes';
+    var me = localStorage.getItem('sc-liker');
+    if (!/^[a-zA-Z0-9]{16}$/.test(me || '')) {
+      me = ''; var abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', rnd = new Uint32Array(16);
+      (window.crypto || window.msCrypto).getRandomValues(rnd); for (var q = 0; q < 16; q++) me += abc[rnd[q] % abc.length];
+      try { localStorage.setItem('sc-liker', me); } catch (e) {}
+    }
+    var counts = {}, mine = {}, online = false, btns = {};
+    try { mine = JSON.parse(localStorage.getItem('sc-likes')) || {}; } catch (e) {}
+    var exId = function (fig) {
+      var img = fig.querySelector('img'); if (!img) return null;
+      var n = (img.getAttribute('src') || '').split('?')[0].split('/').pop().replace(/\.[a-z0-9]+$/i, '').toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+      return n ? n.slice(0, 60) : null;
+    };
+    var paint = function (id) {
+      var b = btns[id]; if (!b) return;
+      var on = !!mine[id];
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.querySelector('b').textContent = online ? (counts[id] || 0) : '';
+      b.title = on ? t('Liked. Tap again to undo', '已点赞，再点一下取消') : t('Like', '点赞');
+    };
+    exhibits.forEach(function (fig) {
+      var id = exId(fig), cap = fig.querySelector('.plaque');
+      if (!id || !cap || btns[id]) return;
+      var b = el('button', 'like-btn');
+      b.type = 'button';
+      b.innerHTML = '<i aria-hidden="true">♥</i><b></b>';
+      b.setAttribute('aria-label', t('Like', '点赞'));
+      b.addEventListener('click', function () {
+        var on = !mine[id], url = KDB + '/' + id + '/' + me + '.json';
+        if (on) mine[id] = 1; else delete mine[id];
+        try { localStorage.setItem('sc-likes', JSON.stringify(mine)); } catch (e) {}
+        if (online) counts[id] = Math.max(0, (counts[id] || 0) + (on ? 1 : -1));
+        b.classList.remove('pop'); void b.offsetWidth; if (on) b.classList.add('pop');
+        paint(id);
+        fetch(url, on ? { method: 'PUT', body: 'true' } : { method: 'DELETE' }).catch(function () {});
+      });
+      cap.appendChild(b);
+      btns[id] = b; paint(id);
+    });
+    fetch(KDB + '.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        online = true; counts = {};
+        Object.keys(data && typeof data === 'object' ? data : {}).forEach(function (id) {
+          var who = data[id] && typeof data[id] === 'object' ? data[id] : {};
+          counts[id] = Object.keys(who).length;
+          if (who[me]) mine[id] = 1; else delete mine[id]; // the database is the truth
+        });
+        Object.keys(mine).forEach(function (id) { if (!data || !data[id]) delete mine[id]; });
+        try { localStorage.setItem('sc-likes', JSON.stringify(mine)); } catch (e) {}
+        Object.keys(btns).forEach(paint);
+      })
+      .catch(function () {});
+    langHooks.push(function () { Object.keys(btns).forEach(paint); });
+  }
+
+  /* ------------------------------------------------------------------
      Guestbook (about page) — Firebase Realtime Database over REST
      ------------------------------------------------------------------ */
   var gb = document.querySelector('.gb');

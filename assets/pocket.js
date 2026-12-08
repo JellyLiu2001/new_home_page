@@ -81,7 +81,7 @@
     else if(S.energy<25||(night&&h>=3&&h<7&&S.energy<85)){S.asleep=true;S.scene='bedroom';msg=['Time for bed.','困了，睡觉去。'];}
     else if(S.hunger<40){S.hunger=clamp(S.hunger+25);S.mood=clamp(S.mood+4);S.meals++;msg=['I made myself lunch.','我自己弄了点吃的。'];anim='eat';}
     else if(S.dishes>=3||S.clean<35){S.dishes=0;S.clean=100;msg=['Time to tidy up.','收拾一下房间。'];anim='clean';}
-    else if(S.furniture.includes('hamster')&&(S.hamsterFood<40||S.hamsterWater<40||S.hamsterClean<40)){S.hamsterFood=100;S.hamsterWater=100;S.hamsterClean=100;msg=['Hamster care time.','该照顾仓鼠啦。'];anim='pat';}
+    else if(S.furniture.includes('hamster')&&(S.hamsterFood<40||S.hamsterWater<40||S.hamsterClean<40)){S.hamsterFood=100;S.hamsterWater=100;S.hamsterClean=100;msg=['Time to look after Guyukao.','该照顾谷雨靠啦。'];anim='pat';}
     else if(night&&S.hunger>=45&&S.energy>=40&&S.mood>=45&&S.phd<95){S.phd=Math.min(99,S.phd+4);S.research=clamp(S.research+4);S.projects[S.project]=clamp((S.projects[S.project]||0)+4);S.energy=clamp(S.energy-6);S.hunger=clamp(S.hunger-4);S.mood=clamp(S.mood-2);msg=['A little late-night research.','深夜搞一点科研。'];anim='study';}
     else if(S.mood<75&&S.energy>=30){S.mood=clamp(S.mood+10);S.energy=clamp(S.energy-4);S.hunger=clamp(S.hunger-2);msg=['A little music break.','听会儿音乐。'];anim='music';}
     else return;
@@ -279,6 +279,9 @@
     tea: ['.s.s...', '.......', 'ggggg..', 'gwwggg.', 'ggggg..', '.ggg...'],
     cake: ['...r...', '..www..', '.wwwww.', '.ccccc.', '.rrrrr.', '.ccccc.'],
     pill: ['.rrww.', 'rrrwww', '.rrww.'],
+    beer: ['.www..', 'yyyy..', 'yyyyww', 'yyyy.w', 'yyyyww', 'yyyy..'],
+    milktea: ['...k..', '.wwkw.', '.cccc.', '.cccc.', '.kcck.', '..cc..'],
+    stew: ['.g.c.g.', 'wgccgcw', 'wwwwwww', '.wwwww.', '..www..'],
     dish: ['wcwcccw', '.wwwww.', '..www..'],
     laptop: ['..dddddddd..', '..dbccbbbd..', '..dbbbcbbd..', '..dddddddd..', 'dddddddddddd', '.dddddddddd.'],
     drone: ['pp.....pp', '.dd...dd.', '..ddddd..', '...ded...'],
@@ -564,7 +567,7 @@
     } else if (sc === 'kitchen') {
       add('medicine', [39, 8, 14, 12], '💊', 'Medicine box', '药箱', S.sick ? 'See the doctor' : 'Have a look', S.sick ? '吃药看病' : '看看', need(medicine), S.sick);
       add('clock', [57, 7, 11, 11], '🕒', 'Clock', '挂钟', 'What time is it?', '几点了？', tellTime);
-      add('cupboard', [4, 6, 30, 14], '🫙', 'Cupboard', '橱柜', 'Open', '打开', function () { say('Lao Gan Ma, and more Lao Gan Ma.', '老干妈，还是老干妈。'); });
+      add('cupboard', [4, 6, 30, 14], '🫙', 'Cupboard', '橱柜', 'Open', '打开', function () { say('White vinegar with Master Kong beef noodles. Unbeatable.', '白醋配康师傅红烧牛肉面，太必了'); });
       add('stove', [5, 32, 17, 13], '🍳', 'Stove', '灶台', 'Cook a meal', '做饭', function () { M.stove(); }, S.hunger < 25);
       add('sink', [22, 34, 15, 12], '🚰', 'Sink', '水槽', S.dishes ? 'Wash ' + S.dishes + (S.dishes > 1 ? ' dishes' : ' dish') : 'Tidy up', S.dishes ? '洗 ' + S.dishes + ' 个碗' : '收拾一下', need(doClean), S.dishes >= 3 || S.clean < 25);
       add('kettle', [37, 33, 12, 12], '☕', 'Kettle', '水壶', 'Coffee or tea', '咖啡还是茶', function () { M.kettle(); });
@@ -740,8 +743,8 @@
   var FOODS = [
     { id: 'pork', icon: 'pork', emoji: '🌶️', en: 'Spicy boiled pork', zh: '水煮肉片', d: { hunger: 40, mood: 12 }, dish: true,
       say: [['Spicy! Tastes like home 🌶️', '辣！就是家里的味道 🌶️'], ['Need rice. More rice.', '米饭，再来一碗米饭。']] },
-    { id: 'coffee', icon: 'coffee', emoji: '☕', en: 'Coffee', zh: '咖啡', d: { energy: 20, hunger: 3, mood: 4 },
-      say: [['Coffee = PhD fuel ☕', '咖啡＝博士燃料 ☕'], ['OK, I can read one more paper', '好，还能再读一篇论文']] },
+    { id: 'coffee', icon: 'coffee', emoji: '☕', en: 'Coffee', zh: '咖啡', d: { energy: -8, mood: -8 },
+      say: [["I'm f**king allergic to coffee.", '我特么咖啡过敏'], ['Ugh, disgusting.', '呕，真难喝']] },
     { id: 'apple', icon: 'apple', emoji: '🍎', en: 'Apple', zh: '苹果', d: { hunger: 15, mood: 2 },
       say: [['Crunchy. Healthy-ish 🍎', '嘎嘣脆，算健康吧 🍎']] },
     {id:'rice',icon:'rice',emoji:'🍚',en:'Rice bowl',zh:'盖饭',d:{hunger:30,mood:6},dish:true,say:[['Proper lunch!', '好好吃顿饭！']]},
@@ -750,39 +753,54 @@
     {id:'guobaorou',icon:'pork',emoji:'🍖',en:'Crispy sweet & sour pork',zh:'锅包肉',d:{hunger:38,mood:18},dish:true,say:[['Crunchy!','外酥里嫩！']]},
     {id:'soy',icon:'tea',emoji:'🥛',en:'Soy milk',zh:'豆奶',d:{hunger:12,mood:3,energy:6},say:[['Daily soy milk.','今天也喝豆奶。']]},
     {id:'hotpot',icon:'pork',emoji:'🍲',en:'Hot pot',zh:'火锅',d:{hunger:55,mood:22},dish:true,say:[['More hot pot!','再涮一点！']]},
-    {id:'cake',icon:'cake',emoji:'🍰',en:'Cake',zh:'蛋糕',d:{hunger:20,mood:15},say:[['Dessert time!', '甜品时间！']]}
+    {id:'cake',icon:'cake',emoji:'🍰',en:'Cake',zh:'蛋糕',d:{hunger:20,mood:15},say:[['Dessert time! A bit too sweet!', '甜品时间，有点甜！']]},
+    {id:'beer',icon:'beer',emoji:'🍺',en:'Beer',zh:'啤酒',d:{energy:-8,mood:-8},say:[["Really don't like it. Don't give me that. No.", '真不爱喝，别给我，不要']]},
+    {id:'milktea',icon:'milktea',emoji:'🧋',en:'Bubble tea',zh:'奶茶',d:{hunger:10,mood:10},say:[["Interning at a bubble tea shop wouldn't be bad.", '去奶茶店实习还是不错的']]},
+    {id:'stew',icon:'stew',emoji:'🥘',en:'Green beans & potato stew',zh:'豆角炖土豆',d:{hunger:40,mood:18},dish:true,say:[['Makes me miss home.', '想家里了']]},
+    {id:'veg',icon:'apple',emoji:'🥦',en:'Vegetables',zh:'蔬菜',d:{},say:[["Keep it away. I'm a pure carnivore.", '别给我，我是纯食肉动物']]}
   ];
   var DOCTOR = { id: 'pill', emoji: '💊', en: 'See the doctor', zh: '看医生' };
   var GAMES = [
     { id: 'photo', emoji: '📷', en: 'Photo walk', zh: '扫街拍照', d: { mood: 20, energy: -8, hunger: -4 },
-      say: [['Say cheese 📷', '茄子～📷'], ['Friends > compositions', '朋友比构图重要']] },
+      say: [['Gimme a kiss, babe.', '亲一口宝贝儿'], ["Friends > compositions. Can't stand landscape photographers.", '朋友比构图重要，看不惯风景照人']] },
     { id: 'game', room: 'home', emoji: '🎮', en: 'PS5', zh: '打 PS5', d: { mood: 25, energy: -10, hunger: -5 },
-      say: [['One more round…', '再来一局……'], ['GG!', 'GG！']] },
+      say: [["Jason's so hot. And Lucia…", '杰森好帅，露西亚……'], ['WTF, who drove off in my car?', '我擦我车被谁开走了']] },
     { id: 'drone', room: 'lab', emoji: '🚁', en: 'Fly a drone', zh: '飞无人机', d: { mood: 22, energy: -8, hunger: -4 },
-      say: [['Look, it flies! 🚁', '看，飞起来了！🚁'], ['Smooth landing 😎', '稳稳落地 😎']] },
-    {id:'drive',room:'garage',animation:'drive',emoji:'🚗',en:'Drive the Jazz',zh:'开 Jazz 兜风',d:{mood:24,energy:-7,hunger:-4},say:[['Time for a drive!', '出门兜风！']]},
-    {id:'music',animation:'music',emoji:'🎧',en:'Listen to music',zh:'听音乐',d:{mood:17,energy:-2,hunger:-2},say:[['Favourite track.', '最喜欢的歌。']]},
-    {id:'print',room:'lab',animation:'print',emoji:'🛠️',en:'3D print',zh:'玩 3D 打印',d:{mood:16,energy:-6,hunger:-3},say:[['First layer looks good!', '首层打印成功！']]}
+      say: [['Look, it flies! 🚁', '看，飞起来了！🚁'], ["Smooth landing. Holy sh*t, I'm good.", '稳稳落地，卧槽牛逼']] },
+    {id:'drive',room:'garage',animation:'drive',emoji:'🚗',en:'Drive the Jazz',zh:'开 Jazz 兜风',d:{mood:24,energy:-7,hunger:-4},say:[['Crappy car. Damn, I miss the Audi.', '破车，妈的，想念奥迪']]},
+    {id:'music',animation:'music',emoji:'🎧',en:'Listen to music',zh:'听音乐',d:{mood:17,energy:-2,hunger:-2},say:[['♪ Spring goes, spring comes back~', '♪ 春去春回来~'], ['♪ Because the butterflies sent word…', '♪ 因为蝴蝶那边捎来了消息……']]},
+    {id:'print',room:'lab',animation:'print',emoji:'🛠️',en:'3D print',zh:'玩 3D 打印',d:{mood:16,energy:-6,hunger:-3},say:[['First layer looks good!', '首层打印成功！'], ["F**k, it's warping again.", '我操了，又翘边了']]}
   ];
   var STUDY = [['Reading papers 📄', '在读论文 📄'], ['Simulation crashed. Again.', '仿真又崩了。'], ['Supervisor: good progress!', '导师：进展不错！'],
                ['Debugging at 2am', '凌晨两点在 debug'], ['Writing the literature review', '在写文献综述'], ['Soldering a new board 🔧', '在焊新板子 🔧']];
   var IDLE = [["Thinking about drones 🚁", '在想无人机 🚁'], ['Trying to be the laziest person alive 😴', '力争全世界最懒的人 😴'],
-              ['Photo walk this weekend? 📷', '周末去扫街拍照？📷'], ['Fancy a drive later? 🚗', '待会儿去兜风？🚗'],
-              ['Which Walkman today? 🎧', '今天用哪台随身听？🎧'], ['Did I water the plants? 🌱', '我浇花了吗？🌱'], ['Should I buy another ESP32?', '要不要再买个 ESP32？'], ['The heating bill again…', '暖气电费又来了……'], ['I should appeal that parking ticket.', '停车罚单？我要申诉！']];
-  var ASLEEP = ['Zzz… (he\'s asleep)', 'Zzz……（睡着了）'];
+              ['Costco run this weekend?', '周末去 Costco 采购？'], ['Fancy a drive later? 🚗', '待会儿去兜风？🚗'],
+              ['Which Walkman today? 🎧', '今天用哪台随身听？🎧'], ['Did I water the plants? 🌱', '我浇花了吗？🌱'], ['Should I buy another ESP32?', '要不要再买个 ESP32？'], ['The heating bill again…', '暖气电费又来了……'], ['I should appeal that parking ticket.', '停车罚单？我要申诉！'],
+              ["What's my mum up to?", '我妈噶哈呢'], ["Is my supervisor over being ill yet? I need those parts.", '我导最近生病结束没，我着急要零件呢'],
+              ['Anything worth buying on eBay?', 'eBay 最近有啥可以买的没'], ['Time to change the car air freshener?', '我车上的香薰是不是该换了'],
+              ['Should I head to Reading?', '我是不是该去雷丁了'], ['Did I forget something?', '我是不是忘了啥'], ['Who was I going to see?', '我要去找谁来着'],
+              ["Whatever, anything's fine, you decide.", '随便，都行，你定'], ["Ooh, Arc'teryx sale!", '诶，始祖鸟打折！'],
+              ['Let me check the new cars at the dealer.', '去 4S 店看看有啥新车'], ['Brazil Sis is out again.', '巴西姐又出门了']];
+  var PATS = [['Dandruff incoming.', '头皮屑掉下来了'], ['My stamen tickles.', '雄蕊痒痒的'], ['Ahh, that hit the spot.', '摸爽了'], ['Wait, what was I doing?', '我要干什么来着'],
+              ['Did MJ have a fight today?', 'MJ 有没有吵架'], ['Milan makes bank fixing lifts.', '米兰修电梯真挣钱啊'], ["What's Sloth up to these days?", '树懒最近在干嘛'],
+              ["Haven't seen Wang Xiaofeng in ages.", '好久没找王晓风了'], ['Has Lao Gu lost weight yet?', '老谷瘦了没有'], ["How's Elephant's master's going?", '大象研究生咋样了'],
+              ['Has Gao Qi finished studying yet?', '高琪学完没呢'], ['Is Happy Dog still happy?', '快乐狗还快乐吗'], ['Did John cook today?', 'John 今天做饭没呢'],
+              ["Has Xiaobo's finger grown back yet?", '小博手指头长出来点没'], ['Gotta shower at the lab today.', '今天得去实验室洗个澡']];
+  var ASLEEP = ["Don't f**king touch me. Sleeping.", '别他妈碰我，睡觉呢'];
 
   function doFeed(o) {
     if (o.id === 'pill') {
       S.sick = false; start('pill', 1800); apply({ mood: 5, hunger: Math.max(0, Math.ceil(25-S.hunger)), clean: Math.max(0, Math.ceil(25-S.clean)) }); if(S.dishes>=5) S.dishes=4; say('Feeling better already 💊', '感觉好多了 💊'); return;
     }
-    if (o.id === 'coffee' && S.energy >= 95) return refuse('Already buzzing ⚡', '已经很精神了 ⚡');
-    if (o.id !== 'coffee' && S.hunger >= 95) return refuse("I'm full, really", '真的吃不下了');
+    if (o.id === 'veg') return refuse(o.say[0][0], o.say[0][1]);
+    if (o.id === 'tea' && S.energy >= 95) return refuse('Already buzzing ⚡', '已经很精神了 ⚡');
+    if (['coffee', 'beer', 'tea'].indexOf(o.id) < 0 && S.hunger >= 95) return refuse("I'm full, really", '真的吃不下了');
     S.scene='kitchen'; S.meals++; daily().feed++; start('eat', 2200, { icon: o.icon }); apply(o.d);
     var line = pick(o.say); say(line[0], line[1]);
     if (o.dish) S.dishes = Math.min(5, S.dishes + (o.id==='hotpot'?2:1)); checks();
   }
   function doPlay(o) {
-    if (S.sick) return refuse('Not feeling well…', '不太舒服……');
+    if (S.sick) return refuse("Feeling off. I'm dying.", '不得劲了，要死了');
     if (S.energy < 15) return refuse('Too tired to play', '累了，玩不动');
     if(o.id==='drive'&&!driveCar(12))return; if(o.room)S.scene=o.room; S.plays++; daily().play++; earn(3); start(o.animation || o.id, o.id === 'drone' ? 3200 : 2600); apply(o.d);
     var line = pick(o.say); say(line[0], line[1]);
@@ -811,10 +829,10 @@
   function doSleep() {
     if (S.asleep) {
       S.asleep = false;
-      if (S.energy < 80) { S.mood = clamp(S.mood - 8); say('Five more minutes…', '再睡五分钟……'); }
-      else say('Good morning! ☀️', '早上好！☀️');
+      if (S.energy < 80) { S.mood = clamp(S.mood - 8); say("Damn, I'm dead tired. What's all this crap?", '妈的困死了，整着逼事儿'); }
+      else say('F**k, survived another day.', '操，又活了一天');
     } else {
-      closeMenu(); act = null; S.asleep = true; S.scene = 'bedroom'; say('Good night 🌙', '晚安 🌙');
+      closeMenu(); act = null; S.asleep = true; S.scene = 'bedroom'; say('Night night, babe.', '晚安宝贝儿');
     }
     render(); save();
   }
@@ -833,7 +851,7 @@
     if (S.asleep) return say(ASLEEP[0], ASLEEP[1]);
     if (busy() || Date.now() - lastPat < 900) return;
     lastPat = Date.now(); S.pats++; S.mood = clamp(S.mood + 3); start('pat', 1200);
-    var l = pick([['Hehe', '嘿嘿'], ['Thanks 😊', '谢谢 😊'], ['Again!', '再摸一下！'], ['My hair! 😆', '发型！😆']]);
+    var l = pick(PATS);
     say(l[0], l[1], 1500); render(); save();
   }
   /* ------------------------------------------------------------------ research, trips, shop data */
@@ -849,7 +867,7 @@
   var TRIPS=[{id:'bristol',en:'Bristol',zh:'布里斯托',km:12},{id:'bath',en:'Bath',zh:'巴斯',km:45},{id:'cornwall',en:'Cornwall',zh:'康沃尔',km:320},{id:'london',en:'London',zh:'伦敦',km:360},{id:'stonehenge',en:'Stonehenge',zh:'巨石阵',km:130},{id:'costco',en:'Costco',zh:'Costco',km:18},{id:'ikea',en:'IKEA',zh:'宜家',km:15}];
   var COLLECT=[['walkman','Walkman','随身听',45],['thinkpad','ThinkPad','ThinkPad 笔记本',120],['garmin','Garmin','Garmin 手表',85],['esp32','ESP32','ESP32 开发板',12],['epaper','E-paper','墨水屏',30],['nokia','Retro Nokia','复古诺基亚',35],['camera','Camera','相机',100],['ps5','PS5','PS5',140],['printer','3D printer','3D 打印机',130],['radio','Pocket radio','迷你收音机',25],['ipod','iPod','iPod',65],['minidisc','MiniDisc','MD 随身听',90]];
   var DEVICES=[['light','Smart lamp','智能灯',25],['heater','Panel heater','电暖气',45],['echo','Echo Dot','Echo Dot',35],['screen','ESP32 display','ESP32 小屏幕',30],['air','Air monitor','空气质量传感器',40],['plug','Smart plug','智能插座',20]];
-  function driveCar(km){var fuel=km*.12;if(S.fuel<fuel){refuse('Need to refuel!','油量不足，先加油吧！');return false;}if(S.serviceKm>=1000){refuse('Time for a service.','该保养汽车啦。');return false;}S.fuel=Math.max(0,S.fuel-fuel);S.mileage+=km;S.serviceKm+=km;S.carClean=clamp(S.carClean-km*.04);return true;}
+  function driveCar(km){var fuel=km*.12;if(S.fuel<fuel){refuse('Need to refuel!','油量不足，先加油吧！');return false;}if(S.serviceKm>=1000){refuse('Is my timing chain loose?','我正时链条是不是松了');return false;}S.fuel=Math.max(0,S.fuel-fuel);S.mileage+=km;S.serviceKm+=km;S.carClean=clamp(S.carClean-km*.04);return true;}
   function weather(){if(S.weatherDay!==dayKey()){S.weatherDay=dayKey();S.weather=pick(['clear','rain','cloud']);}return S.weather;}
   function stock(){if(S.stockDay!==dayKey()){S.stockDay=dayKey();var a=COLLECT.filter(function(c){return !S.collections.includes(c[0]);});S.stock=[];while(a.length&&S.stock.length<5)S.stock.push(a.splice(Math.floor(Math.random()*a.length),1)[0][0]);}return S.stock;}
   function ready(){if(S.asleep){say(ASLEEP[0],ASLEEP[1]);return false;}if(busy())return false;if(S.sick){refuse('Not feeling well…','不太舒服……');return false;}return true;}
@@ -942,9 +960,9 @@
   }
   function readBook() {
     start('read', 2000); apply({ mood: 6, energy: -2 });
-    var l = pick([['One more chapter…', '再看一章……'], ['Good book.', '这本书不错。'], ['Reading instead of writing my thesis.', '用看书逃避写论文。']]); say(l[0], l[1]);
+    var l = pick([['Fugui, you poor thing. — To Live', '福贵儿，你好惨 ——《活着》'], ['One tree becomes a forest. — The Secrets of Plants', '独木成林 ——《植物的奥秘》'], ["How's the Elephant's Foot doing now? — Chernobyl", '大象腿现在怎么样了 ——《切尔诺贝利》']]); say(l[0], l[1]);
   }
-  function medicine() { if (!S.sick) return say("I'm fine, no medicine needed.", '我很好，不用吃药。'); doFeed(DOCTOR); }
+  function medicine() { if (!S.sick) return say("I'm not sick, why would I take medicine?", '我没病吃什么药'); doFeed(DOCTOR); }
   function refuel() {
     if (S.fuel >= 100) return say('The tank is full.', '油是满的。');
     if (S.coins < 20) return say('Need 20 coins to refuel.', '加油要 20 金币。');
@@ -1057,8 +1075,8 @@
   function goShop() { return { icon: '🛍️', en: 'More at the shop', zh: '去商店买更多', awake: false, act: function () { goRoom('shop'); } }; }
 
   var M = {};
-  M.fridge = function () { showMenu({ fn: M.fridge, icon: '🧊', en: 'Fridge', zh: '冰箱', info: [L('Snacks and cold things.', '零食和冷饮。')], items: foodTiles(['apple', 'cake', 'soy']) }); };
-  M.stove = function () { showMenu({ fn: M.stove, icon: '🍳', en: 'Stove', zh: '灶台', info: [L('A proper meal. Every one leaves dirty dishes in the sink.', '做顿正经饭。每顿饭都会在水槽里留下脏碗。')], items: foodTiles(['pork', 'rice', 'kungpao', 'guobaorou', 'hotpot']) }); };
+  M.fridge = function () { showMenu({ fn: M.fridge, icon: '🧊', en: 'Fridge', zh: '冰箱', info: [L('Snacks and cold things.', '零食和冷饮。')], items: foodTiles(['apple', 'cake', 'soy', 'milktea', 'beer', 'veg']) }); };
+  M.stove = function () { showMenu({ fn: M.stove, icon: '🍳', en: 'Stove', zh: '灶台', info: [L('A proper meal. Every one leaves dirty dishes in the sink.', '做顿正经饭。每顿饭都会在水槽里留下脏碗。')], items: foodTiles(['pork', 'stew', 'rice', 'kungpao', 'guobaorou', 'hotpot']) }); };
   M.kettle = function () { showMenu({ fn: M.kettle, icon: '☕', en: 'Kettle', zh: '水壶', items: foodTiles(['coffee', 'tea']) }); };
   M.tv = function () { showMenu({ fn: M.tv, icon: '📺', en: 'TV & PS5', zh: '电视和 PS5', items: ['game', 'music'].map(playTile) }); };
   M.daily = function (back) {
@@ -1163,7 +1181,7 @@
     showMenu({ fn: M.furniture, icon: '🛋️', en: 'Furniture', zh: '家具', items: SHOP.filter(function (s) { return s.kind === 'furniture'; }).map(function (s) {
       var owned = S.furniture.includes(s.id);
       return { icon: { shelf: '📚', rug: '🧶', hamster: '🐹' }[s.id] || '🛋️', en: s.en, zh: s.zh, sub: owned ? ['In the living room', '已摆进客厅'] : [s.price + ' 🪙', s.price + ' 🪙'], on: owned, disabled: owned || S.coins < s.price, awake: false,
-        act: function () { if (!S.furniture.includes(s.id) && S.coins >= s.price) { S.coins -= s.price; S.furniture.push(s.id); if (s.id === 'hamster') say('A hamster moved into the living room 🐹', '有只仓鼠搬进客厅啦 🐹'); else toast('Delivered: ' + s.en, '送到了：' + s.zh); } } };
+        act: function () { if (!S.furniture.includes(s.id) && S.coins >= s.price) { S.coins -= s.price; S.furniture.push(s.id); if (s.id === 'hamster') say('Guyukao moved into the living room 🐹', '有只谷雨靠搬进客厅啦 🐹'); else toast('Delivered: ' + s.en, '送到了：' + s.zh); } } };
     }) });
   };
   M.counter = function () {
@@ -1377,11 +1395,11 @@
     if (!menu.hidden && curMenu === M.paper) { var el = menu.querySelector('.pj-review'); if (el) { var t = reviewText(); if (el.innerHTML !== t) el.innerHTML = t; } }
     if (++ticks % 5 === 0 || gap > 600e3) save();
     if (ticks % 28 === 0 && !S.asleep && !busy() && bubble.hidden && menu.hidden && !simon) {
-      var l = S.sick ? ["I don't feel well…", '不太舒服……'] :
-              S.hunger < 30 ? ['Hungry… 水煮肉片?', '饿了……来份水煮肉片？'] :
-              S.energy < 25 ? ['So sleepy…', '好困……'] :
-              (S.dishes >= 2 || S.clean < 30) ? ['The dishes are piling up 😬', '碗越堆越多了 😬'] :
-              S.mood < 30 ? ["Bored. Let's play?", '好无聊，陪我玩？'] : pick(IDLE);
+      var l = S.sick ? ['Feeling rough, but still alive. Damn.', '有点难受，但是还活着，擦'] :
+              S.hunger < 30 ? ["Hungry… what's to eat? Time to mooch a meal.", '饿了……今天吃啥，该去蹭饭了'] :
+              S.energy < 25 ? ["Can't. Need sleep.", '不行了，得睡了'] :
+              (S.dishes >= 2 || S.clean < 30) ? ["Can't be bothered with the dishes. Anyone got a dishwasher?", '懒得洗碗，有没有洗碗机'] :
+              S.mood < 30 ? ['So bored. Missing Hengheng.', '好无聊，想恒恒了'] : pick(IDLE);
       say(l[0], l[1]);
     }
   }, 1000);
@@ -1391,6 +1409,6 @@
   render(); save();
   if (firstVisit) say("Hi! I'm Pocket Jelly 👋 Tap things in my home!", '你好！我是口袋金桔 👋 点点我家里的东西吧！', 4000);
   else if (S.asleep) say(ASLEEP[0], ASLEEP[1]);
-  else if (away > HOUR) say("You're back! Missed you", '你回来啦！想你了', 3200);
+  else if (away > HOUR) say("Yo babe, you're back!", '哟宝贝儿，你回来啦！', 3200);
   requestAnimationFrame(loop);
 })();
