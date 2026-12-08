@@ -79,6 +79,7 @@
     { k: 'project', en: 'My browser start page', zh: '我的浏览器主页', p: 'projects.html#front-page', kw: 'front page firebase 主页 书签', id: 'front-page' },
     { k: 'project', en: 'Smart-home panels', zh: '智能家居屏', p: 'projects.html#smart-home', kw: 'esphome home assistant esp32 智能家居', id: 'smart-home' },
     // writing
+    { k: 'writing', en: 'Chinese birthday cake', zh: '葡萄牙版本的戚风蛋糕菜谱', p: 'writing/chinese-birthday-cake.html', kw: '菜谱', id: 'chinese-birthday-cake' },
     { k: 'writing', en: 'Spice Pork', zh: '水煮肉片', p: 'writing/spice-pork.html', kw: 'recipe cooking sichuan 菜谱 川菜 做饭', id: 'spice-pork' },
     { k: 'writing', en: 'My car', zh: '我的车', p: 'writing/my-car.html', kw: 'audi a4 car 奥迪 汽车', id: 'my-car' },
     { k: 'writing', en: 'Robotic demo day!', zh: '机器人展示日！', p: 'writing/demo-day.html', kw: 'demo slides', id: 'demo', s: 'pro' },
