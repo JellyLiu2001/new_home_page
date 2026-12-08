@@ -1841,7 +1841,8 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 .pc-arrow { width: 10px; height: 10px; margin-left: 4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .25s; }
 .pc-closed .pc-arrow { transform: rotate(-45deg); }
 .pc-country-h:hover .pc-arrow { border-color: var(--ink); }
-.pc-closed > :not(.pc-country-h) { display: none; }
+.pc-closed > :not(.pc-country-h):not(.pc-country-note) { display: none; }
 .pc-country.pc-closed + .pc-country { margin-top: 14px; }
 .pc-country.pc-closed { padding-bottom: 14px; border-bottom: 1px solid var(--line-2); }
 .pc-searching .pc-country + .pc-country { margin-top: 40px; }
+.pc-country-note { margin: 4px 0 0; color: var(--ink-2); font: italic 400 15px/1.6 var(--serif); }
