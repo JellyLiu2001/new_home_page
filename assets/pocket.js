@@ -34,7 +34,7 @@
              hamsterFood:100, hamsterWater:100, hamsterClean:100, hamsterCareDays:0, hamsterDay:'', hamsterStreak:0,
              scene:'home', eventDay:'', events:[], weatherDay:'', weather:'clear', nightStudy:0, plantDay:'',
              log:[], diaries:{}, today:null, wasAsleep:false, nextLife:0, evDone:[], socialN:0, sale:null, ebayDay:'', ebay:[],
-             parcels:[], priceDrops:[], pantry:{beef:0}, parts:4, filament:6, nozzle:false, oil:0, freshUntil:0, extras:[], builds:[], buildCount:0,
+             parcels:[], priceDrops:[], pantry:{beef:0}, parts:4, filament:6, nozzle:false, oil:0, freshUntil:0, extras:[], wipers:0, builds:[], buildCount:0,
              gadgetUsed:[], gadgetBuys:0, costco:0, bargains:0, overpaid:0, rmDelays:0, friends:{}, chat:[], autoShopDay:'',
              audiMiss:0, popla:0, tickets:0, dayRefuseStreak:0, winAfter5:false, noHeat:0, meatStreak:0, vegRefused:0, whatever:0, cabin:0, cabinDay:'',
              lastOut:t, lastDrive:0, netDownUntil:0, sunnyUntil:0, deadlineUntil:0, insuranceAt:t, haDown:false, haRestarts:0, mail:0, webDay:'',
@@ -265,6 +265,9 @@
     if (o.eyesClosed) closedEyes(x, y); else glasses(x, y, o.glint, o.blink);
     if (o.blush) { hl(x, y, 7, 9, 19, '#ef9a9a'); hl(x, y, 22, 24, 19, '#ef9a9a'); }
     mouth(x, y, o.mouth || 'flat');
+    if (S.scene === 'travel' && S.extras.includes('backpack')) { // Arc'teryx pack: straps over the shoulders, the bag peeking out at the sides
+      rect(x + 5, y + 14, 1, 6, '#9aa3ad'); rect(x + 12, y + 14, 1, 6, '#9aa3ad'); rect(x + 5, y + 17, 8, 1, '#9aa3ad');
+      rect(x, y + 13, 1, 7, '#4f6a8a'); rect(x + 17, y + 13, 1, 7, '#4f6a8a'); px(x + 12, y + 15, '#f3f3f3'); }
   }
 
   /* ------------------------------------------------------------------ props */
@@ -334,17 +337,30 @@
   }
   var JAZZ = ['..PPPPPPPPPP......', '.PGGGGGPGGGGP.....', '.PGGGGGPGGGGGP....', 'PPPPPPPPPPPPPPPPP.', 'PPPPPPPPPPPPPPPPPh', 'PPPPPPPPPPPPPPPPPP', '..kkk.......kkk...', '..kkk.......kkk...'];
   var JP = { P: '#a9d1ea', G: '#3f5f7a', h: '#fff3b0', k: '#1d1e24' };
+  function carCharm(x, y) { rect(x + 22, y + 2, 1, 1, '#e7e9ec'); rect(x + 21, y + 3, 3, 1, '#ff6fae'); rect(x + 21.5, y + 4, 2, 1, '#ff6fae'); px(x + 22, y + 5, '#ff6fae'); }
   function jazz(x, y, dirty) { // his light-blue Honda Jazz, drawn at 2x
     for (var r = 0; r < JAZZ.length; r++) for (var c = 0; c < JAZZ[r].length; c++) { var col = JP[JAZZ[r][c]]; if (col) rect(x + c * 2, y + r * 2, 2, 2, col); }
     rect(x + 2, y + 8, 32, 1, '#86b4d2'); rect(x + 15, y + 9, 2, 1, '#5d7f99');
+    if (S.freshUntil > Date.now()) carCharm(x, y);
     if (dirty) { rect(x + 5, y + 10, 3, 1, '#8a7a5a'); rect(x + 20, y + 9, 2, 2, '#8a7a5a'); rect(x + 28, y + 11, 3, 1, '#8a7a5a'); }
   }
+  // tiny 4x4 portraits of each gadget for the study shelf (the PS5 lives by the TV, the printer has its own cabinet)
+  var MP = { k: '#1b1b20', d: '#3a3d42', g: '#8a9099', s: '#c9ccd2', w: '#f3f3f3', r: '#c0392b', o: '#ff8a3d', b: '#2b6cb0', l: '#7fc8ff', G: '#3f9b4b', y: '#ffd23f', n: '#8a6240', c: '#dcd8cc', t: '#63bbaa', e: '#9bbc0f', p: '#ff6fae' };
+  var MINI = {
+    walkman: ['.oo.', 'o..o', 'rrrr', 'rssr'], thinkpad: ['kkkk', 'kllk', 'kkkk', 'ddrd'], garmin: ['.kk.', 'kllk', 'kllk', '.kk.'], esp32: ['bbbb', 'bssb', 'bbbb', 's.s.'],
+    epaper: ['cccc', 'ckkc', 'ccrc', 'cccc'], nokia: ['bbbb', 'beeb', 'bbbb', 'bwwb'], camera: ['.k..', 'kkkk', 'ksgk', 'kkkk'], radio: ['...s', 'nnns', 'nkkn', 'nnnn'],
+    ipod: ['wwww', 'wllw', 'wssw', 'wwww'], minidisc: ['ssss', 'sbbs', 'sbbs', 'ssss'], discman: ['.ss.', 'spls', 'slps', '.ss.'], gameboy: ['cccc', 'ceec', 'cccc', 'dcrc'],
+    kindle: ['kkkk', 'kcck', 'kcck', 'kkkk'], rpi: ['GGGG', 'GssG', 'GGkG', 'sGGs'], keyboard: ['....', 'kkkk', 'wgwg', 'gwgw'], scope: ['bbbb', 'bkkb', 'byyb', 'bbbb'],
+    cassette: ['nnnn', 'nwwn', 'nkkn', 'nnnn'], polaroid: ['wwww', 'wkkw', 'wwww', 'ryGb'], flipper: ['wwww', 'woow', 'wwkw', 'wwww'], espscreen: ['dddd', 'dttd', 'dttd', 'dddd']
+  };
+  var SHELF = Object.keys(MINI);
   var GADGET_COL = { discman: '#b9bec6', gameboy: '#c9c6bb', kindle: '#2b2d34', rpi: '#3f9b4b', keyboard: '#5d6570', scope: '#2f86c4', cassette: '#8a6240', polaroid: '#f3f3f3', flipper: '#ff8a3d', espscreen: '#63bbaa',  walkman: '#c0392b', thinkpad: '#222', garmin: '#3a3f47', esp32: '#2b6cb0', epaper: '#e7e5dc', nokia: '#3b6ea5', camera: '#444', ps5: '#f3f3f3', printer: '#e98a2b', radio: '#b38a52', ipod: '#dcdcdc', minidisc: '#7a5fb0' };
   var AUDI = ['....AAAAAAAA......', '...AGGGGAGGGGA....', '.AAAAAAAAAAAAAAAA.', 'AAAAAAAAAAAAAAAAAh', 'AArAAAAAAAAAAAArAA', 'AAAAAAAAAAAAAAAAAA', '..kkk.......kkk...', '..kkk.......kkk...'];
   var AP = { A: '#8d939b', G: '#2d3a48', h: '#fff3b0', k: '#1d1e24', r: '#c8ccd2' };
   function audi(x, y, dirty) { // a silver Audi A4, drawn at 2x like the Jazz
     for (var r = 0; r < AUDI.length; r++) for (var c = 0; c < AUDI[r].length; c++) { var col = AP[AUDI[r][c]]; if (col) rect(x + c * 2, y + r * 2, 2, 2, col); }
     [0, 3, 6, 9].forEach(function (k) { rect(x + 14 + k, y + 9, 2, 2, '#e7e9ec'); });
+    if (S.freshUntil > Date.now()) carCharm(x, y);
     if (dirty) for (var i = 0; i < 6; i++) rect(x + 3 + i * 5, y + 9 + (i % 2) * 2, 2, 1, '#8b7a5e');
   }
   function workshop(t) {
@@ -378,6 +394,8 @@
     floorWall(hourKind() === 'night' && !lampOn ? '#b7c0ad' : '#dde7d0', '#b4bfa5', '#c9b48e', '#a8916b');
     for (i = 6; i < W; i += 16) rect(i, FLOOR + 4 + (i % 3), 1, 4, '#b39e78');
     if (S.furniture.includes('rug')) { rect(30, 64, 36, 6, '#7275a9'); rect(33, 65, 30, 4, '#a7aad3'); }
+    if (S.furniture.includes('box')) { // IKEA storage boxes stacked in the corner
+      rect(56, 54, 10, 8, '#e8e2d2'); rect(56, 54, 10, 1, '#2f5fb3'); rect(59, 57, 4, 1, '#b9b2a0'); rect(57, 47, 8, 7, '#d9cfb8'); rect(57, 47, 8, 1, '#2f5fb3'); rect(59, 50, 4, 1, '#ada592'); rect(58, 45, 3, 2, '#f4cf3a'); }
     windowAt(4, 6, 24, 18, t);
     // calendar: three ticks for today's tasks, a star when the reward is waiting
     var d = daily();
@@ -478,6 +496,9 @@
     // fridge with a magnet for every road trip
     rect(74, 14, 20, 48, '#dfe2e6'); rect(74, 14, 20, 1, '#f4f5f7'); rect(74, 30, 20, 1, '#a9adb3'); rect(76, 19, 1, 7, '#8a8f96'); rect(76, 34, 1, 10, '#8a8f96');
     S.visits.slice(0, 8).forEach(function (v, k) { rect(80 + (k % 4) * 3, 18 + Math.floor(k / 4) * 4, 2, 2, ['#ff6fae', '#57c7ff', '#ffd23f', '#8ef08e'][k % 4]); });
+    // Costco haul on top of the fridge: a case of soy milk and a cake box
+    if (S.pantry.soy > 0) { rect(75, 7, 9, 7, '#f3efe2'); rect(75, 9, 9, 2, '#3f9b4b'); rect(76, 7, 1, 7, '#d6d0bf'); for (i = 0; i < Math.min(3, Math.ceil(S.pantry.soy / 2)); i++) rect(77 + i * 2, 5, 1, 2, '#e9e4d3'); }
+    if (S.pantry.cake > 0) { rect(85, 9, 8, 5, '#fbfbf8'); rect(88, 9, 2, 5, '#e0453a'); rect(85, 11, 8, 1, '#e0453a'); rect(87, 8, 4, 1, '#e0453a'); }
   }
 
   function lab(t) {
@@ -492,8 +513,8 @@
     });
     rect(26, 9, 5, 1, '#5f86ba'); rect(26, 12, 4, 1, '#5f86ba'); rect(27, 15, 4, 1, '#e0453a'); rect(26, 18, 5, 1, '#5f86ba');
     // gadget shelf
-    rect(38, 13, 24, 2, '#8a6240'); rect(38, 23, 24, 2, '#8a6240');
-    COLLECT.forEach(function (c, n) { if (S.collections.includes(c[0])) rect(39 + (n % 11) * 2, n < 11 ? 9 : 19, 2, 4, GADGET_COL[c[0]] || '#888'); });
+    for (i = 0; i < 4; i++) rect(37, 6 + i * 7, 26, 1, '#8a6240');
+    SHELF.forEach(function (id, n) { var gx = 38 + (n % 5) * 5, gy = 2 + Math.floor(n / 5) * 7; if (S.collections.includes(id)) grid(MINI[id], MP, gx, gy); else rect(gx, gy + 3, 4, 1, '#00000014'); });
     if (S.furniture.includes('desklamp')) { rect(36, 42, 4, 2, '#3a3d42'); rect(37, 35, 1, 7, '#3a3d42'); rect(36, 34, 5, 2, '#e0453a'); if (hourKind() !== 'day') { ctx.globalAlpha = 0.25; rect(35, 36, 8, 8, '#ffe9a8'); ctx.globalAlpha = 1; } }
     if (S.mail && Math.floor(t / 400) % 2) rect(58, 29, 3, 2, '#e0453a');
     // drone on its charging dock
@@ -615,7 +636,7 @@
       add('tray', [60, 33, 12, 11], '📮', 'Paper tray', '论文', 'Write & submit', '写论文投稿', function () { M.paper(); }, S.research >= 100 && !S.reviewAt);
       add('monitor', [41, 26, 22, 18], '💻', 'Computer', '电脑', 'Research, shopping, email', '科研、网购、邮件', function () { M.computer(); }, !!S.mail);
       add('board', [4, 6, 30, 19], '📋', 'Whiteboard', '白板', 'Pick a project', '选课题', function () { M.projects(); });
-      add('gadgets', [37, 6, 26, 19], '🎧', 'Gadget shelf', '收藏架', 'Play with gadgets', '玩收藏', function () { M.gadgets(); });
+      add('gadgets', [37, 1, 26, 26], '🎧', 'Gadget shelf', '收藏架', 'Play with gadgets', '玩收藏', function () { M.gadgets(); });
       add('drone', [64, 9, 16, 13], '🚁', 'Drone', '无人机', 'Fly it', '飞一圈', need(function () { doPlay(GAMES_BY.drone); }));
       add('printer', [76, 29, 18, 20], '🖨️', '3D printer', '3D 打印机', 'Print something', '打印点东西', need(function () { doPlay(GAMES_BY.print); }));
     } else if (sc === 'workshop') {
@@ -807,6 +828,8 @@
     {id:'milktea',icon:'milktea',emoji:'🧋',en:'Bubble tea',zh:'奶茶',d:{hunger:10,mood:10},say:[["Interning at a bubble tea shop wouldn't be bad.", '去奶茶店实习还是不错的']]},
     {id:'stew',icon:'stew',emoji:'🥘',en:'Green beans & potato stew',zh:'豆角炖土豆',d:{hunger:40,mood:18},dish:true,say:[['Makes me miss home.', '想家里了']]},
     {id:'veg',icon:'apple',emoji:'🥦',en:'Vegetables',zh:'蔬菜',d:{},say:[["Keep it away. I'm a pure carnivore.", '别给我，我是纯食肉动物']]},
+    {id:'csoy',icon:'tea',emoji:'🥛',en:'Costco soy milk',zh:'Costco 豆奶',pantry:'soy',d:{hunger:15,mood:8,energy:12},say:[['A whole box of soy milk. Living well.', '一整箱豆奶，日子过得挺好']]},
+    {id:'ccake',icon:'cake',emoji:'🎂',en:'Costco cake',zh:'Costco 大蛋糕',pantry:'cake',d:{hunger:28,mood:28},say:[['Costco cake. Too big, too sweet, no regrets.', 'Costco 的蛋糕，又大又甜，不后悔']]},
     {id:'steak',icon:'pork',emoji:'🥩',en:'Costco beef',zh:'Costco 牛肉',pantry:'beef',d:{hunger:45,mood:20},dish:true,say:[['Costco beef. The membership pays for itself.', 'Costco 的牛肉，会员费没白交。']]}
   ];
   var FOODS_BY = {}; FOODS.forEach(function (f) { FOODS_BY[f.id] = f; });
@@ -1257,9 +1280,11 @@
     if (it.kind === 'gadget') return S.collections.includes(it.id);
     if (it.kind === 'car') return S.car === 'audi';
     if (it.kind === 'nozzle') return S.nozzle;
+    if (it.kind === 'wipers') return S.wipers > 0;
+    if (it.kind === 'fresh') return S.freshUntil > Date.now();
     return false;
   }
-  function unique(it) { return ['furn', 'outfit', 'extra', 'gadget', 'car', 'nozzle'].indexOf(it.kind) >= 0; }
+  function unique(it) { return ['furn', 'outfit', 'extra', 'gadget', 'car', 'nozzle', 'wipers', 'fresh'].indexOf(it.kind) >= 0; }
   function gadgetItem(id, price) { var c = COLLECT.find(function (x) { return x[0] === id; }); return { shop: 'ebay', id: id, kind: 'gadget', en: c[1], zh: c[2], price: price, icon: GADGET_ICON[id] || '📦' }; }
   function ebay() {
     if (S.ebayDay !== dayKey()) {
@@ -1307,6 +1332,7 @@
     else if (p.kind === 'nozzle') S.nozzle = true;
     else if (p.kind === 'oil') S.oil++;
     else if (p.kind === 'fresh') S.freshUntil = t + 14 * DAY;
+    else if (p.kind === 'wipers') S.wipers = 25;
     else if (p.kind === 'parts') S.parts += 6;
     else if (p.kind === 'car') S.car = 'audi';
   }
@@ -1719,9 +1745,11 @@
       apply({ mood: 30, energy: -20, hunger: -12 }); start('drive', 3200); say('Reading! Off to find Liam.', '到雷丁了，找李阿母去！', 3200); return;
     }
     var car = S.car === 'audi' ? ['the Audi', '奥迪'] : ['the Jazz', 'Jazz']; note('out', 'drove ' + car[0] + ' to ' + t.en, '开' + car[1] + '去了趟' + t.zh);
-    apply(far ? { mood: 30, energy: -35, hunger: -20 } : { mood: 20, energy: -15, hunger: -10 }); start('drive', 3200);
+    apply(far ? { mood: 30, energy: -35, hunger: -20 } : { mood: 20, energy: -15, hunger: -10 }); start('drive', 3200); if (S.freshUntil > Date.now()) S.mood = clamp(S.mood + 5);
     if (t.id === 'causeway') say('Drove up to Cairnryan and took the ferry over.', '开到凯恩莱恩，坐渡轮过去的');
     else if (stops) say('Stopped for fuel ' + stops + (stops > 1 ? ' times' : ' time') + ' on the way.', '路上加了 ' + stops + ' 次油');
+    else if (weather() === 'rain' && chance(0.7)) { if (S.wipers > 0) { S.wipers--; S.mood = clamp(S.mood + 5); say('New wiper blades. Crystal clear in the rain.', '新雨刷就是好使，下雨也看得清清楚楚'); } else { S.mood = clamp(S.mood - 4); say("These wipers just smear everything.", '这破雨刷刮不干净啊，得换了'); } }
+    else if (S.freshUntil > Date.now() && chance(0.35)) { S.mood = clamp(S.mood + 5); say('The car smells nice.', '车里香香的，开着舒服'); }
     else if (t.km >= 100 && chance(0.5)) { var cl = carLine(t.km); say(cl[0], cl[1]); } else say('Postcard from ' + t.en + '!', '来自' + t.zh + '的明信片！');
   }
   function journal() { return JOURNALS.find(function (j) { return j.id === S.journal; }) || JOURNALS[0]; }
@@ -1807,7 +1835,11 @@
   function goShop() { return { icon: '🛍️', en: 'More at the shop', zh: '去商店买更多', awake: false, act: function () { goRoom('shop'); } }; }
 
   var M = {};
-  M.fridge = function () { showMenu({ fn: M.fridge, icon: '🧊', en: 'Fridge', zh: '冰箱', info: [L('Snacks and cold things.', '零食和冷饮。')], items: foodTiles(['apple', 'cake', 'soy', 'milktea', 'beer', 'veg']) }); };
+  M.fridge = function () {
+    var items = foodTiles(['apple', 'cake', 'soy', 'milktea', 'beer', 'veg']);
+    foodTiles(['csoy', 'ccake']).forEach(function (f, k) { var key = ['soy', 'cake'][k], n = S.pantry[key] || 0; f.sub = [n + ' left · Costco', '还剩 ' + n + ' 份 · Costco']; f.disabled = !n; items.push(f); });
+    showMenu({ fn: M.fridge, icon: '🧊', en: 'Fridge', zh: '冰箱', info: [L('Snacks and cold things. Costco stuff runs out.', '零食和冷饮。Costco 买的吃完就没了。')], items: items });
+  };
   M.stove = function () {
     var items = foodTiles(['pork', 'stew', 'rice', 'kungpao', 'guobaorou', 'hotpot']);
     var beef = S.pantry.beef || 0, st = foodTiles(['steak'])[0]; st.sub = [beef + ' left · Costco', '还剩 ' + beef + ' 顿 · Costco']; st.disabled = !beef; items.push(st);
