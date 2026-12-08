@@ -48,7 +48,7 @@
     { k: 'page', en: 'Experience', zh: '经历', p: 'experience.html', kw: 'cv resume 简历 teaching assistant 助教 education 教育' },
     { k: 'page', en: 'Projects', zh: '项目', p: 'projects.html', kw: 'work portfolio 作品' },
     { k: 'page', en: 'Gallery', zh: '相册', p: 'gallery.html', kw: 'photos photography 照片 摄影', s: 'life' },
-    { k: 'page', en: 'Showcase', zh: '陈列馆', p: 'showcase.html', kw: 'things gadgets car collection 展品 收藏 物品', s: 'life' },
+    { k: 'page', en: 'Showcase', zh: '陈列馆', p: 'showcase.html', kw: 'things gadgets car collection toys electronics 展品 收藏 物品 玩具 电子产品 橱窗 书架', s: 'life' },
     { k: 'page', en: 'Writing', zh: '文章', p: 'writing.html', kw: 'blog posts 博客', s: 'life' },
     { k: 'page', en: 'Games: Pocket Jelly', zh: '游戏：口袋金桔', p: 'games.html', kw: 'game games pocket jelly virtual pet tamagotchi 游戏 口袋金桔 电子宠物', id: 'games', s: 'life' },
     // sections
