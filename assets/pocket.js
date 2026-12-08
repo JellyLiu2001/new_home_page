@@ -1192,7 +1192,7 @@
   var FRIENDS = [['mum', 'Mum', '妈'], ['hengheng', 'Hengheng', '恒恒'], ['mj', 'MJ', 'MJ'], ['milan', 'Milan', '米兰'], ['sloth', 'Sloth', '树懒'],
     ['wxf', 'Wang Xiaofeng', '王晓风'], ['laogu', 'Lao Gu', '老谷'], ['elephant', 'Elephant', '大象'], ['gaoqi', 'Liam', '李阿母'],
     ['happydog', 'Happy Dog', '快乐狗'], ['john', 'John', 'John'], ['xiaobo', 'Xiaobo', '小博'], ['brazil', 'Brazil Sis', '巴西姐'],
-    ['dayong', 'Korean Dayong', '韩国大勇']];
+    ['dayong', 'Korean Dayong', '韩国大勇'], ['jinyu', 'Goldfish', '金鱼']];
   function friend(id) { if (!S.friends[id]) S.friends[id] = { close: 50, last: 0 }; return S.friends[id]; }
   function fname(id) { return FRIENDS.find(function (f) { return f[0] === id; }) || FRIENDS[0]; }
   function contact(id, kind, t, quiet) {
@@ -1230,7 +1230,13 @@
     sloth: [['me', "I'm getting ready to change cars.", '我要准备换车了'], ['me', 'My Audi is properly leaking oil now.', '我的奥迪彻底漏油了'],
           ['voice', '5″', '5″'], ['them', "Changing cars again? What's up? The A4 isn't enough for you any more.", '你又要换车，怎么了？A4已经满足不了你了。'],
           ['me', "I'm going even cheaper. A Toyota Yaris.", '我要换更破的，丰田雅力士了'],
-          ['voice', '11″', '11″'], ['them', "Sounds fine to me. I reckon you shouldn't be too flashy when you change cars. Something low-key like an RSQ8 will do. I reckon.", '我觉得没毛病，我觉得吧，咱换车不能换得太高调，换个低调一点的那个RSQ8就可以。我觉得。']],
+          ['voice', '11″', '11″'], ['them', "Sounds fine to me. I reckon you shouldn't be too flashy when you change cars. Something low-key like an RSQ8 will do. I reckon.", '我觉得没毛病，我觉得吧，咱换车不能换得太高调，换个低调一点的那个RSQ8就可以。我觉得。'],
+          ['me', 'Sloth.', '树懒'], ['me', 'Lend me 692. When will you be paid back? In the future.', '借我692， 未来什么时候会还'],
+          ['me', '[Screenshot of a fortune-teller chat]', '[算命聊天截图]'], ['me', "I can't afford my luck-changing ritual 😡", '我的转运没钱付了😡'],
+          ['them', '[WeChat transfer · ¥700]', '[微信转账 · ¥700]'], ['me', '[Received ¥700]', '[已收款 ¥700]'],
+          ['me', '[WeChat transfer · ¥710]', '[微信转账 · ¥710]'], ['me', '[Sticker: two grinning Shiba Inus]', '[表情包：两只咧嘴笑的柴犬]'],
+          ['them', 'Why did you send extra?', '咋还多转'], ['them', '[Returned ¥710]', '[已退还 ¥710]'], ['them', 'Send it again.', '重新转'],
+          ['me', '[WeChat transfer · ¥701 · accepted]', '[微信转账 · ¥701 · 已收款]'], ['me', '[Sticker: "Pay back what you borrow, and borrowing again is easy"]', '[表情包：有借有还，再借不难]']],
     wxf: [['me', "What's up?", '咋啦'], ['them', 'Just bothering you a bit.', '骚扰你一下'], ['them', "Don't be too sad.", '别太难过'],
           ['me', 'I was just missing you, actually.', '正好我还想你了'], ['them', '😁', '😁'],
           ['me', "Nothing to be sad about.", '没啥难过的'], ['me', 'She was 100. It was always going to happen.', '都100了，早晚的事儿'], ['me', "How've you been?", '你最近咋样'],
@@ -1253,6 +1259,20 @@
           ['them', "How many subfigures in each big figure? Don't just count the big ones, count the subfigures too.", '每个大图里面有多少个子图？不要只看大图，还要看大图里面有多少子图'],
           ['them', 'And how are you telling the whole story? Which results prove it?', '以及你们的整一个故事要怎么讲？用什么结果去证明你们的故事'],
           ['me', 'Oh yeah.', '噢耶'], ['me', 'My mum clogged the toilet this afternoon.', '我妈妈下午把厕所拉堵了'], ['me', 'I finally unblocked it.', '我终于通下去了']],
+    jinyu: [['them', "Going over to John's today?", '今天去john那边吗'],
+          ['me', 'Not going today.', '我今天不去诶'],
+          ['them', 'oka', 'oka'], ['them', 'Righto.', '好嘞'],
+          ['me', 'Goldfish.', '金鱼'], ['me', "I'll come pick you up today~", '偶今日去接你哦'],
+          ['them', 'Yay.', '诶'],
+          ['me', '[Sticker: a blown kiss 😘]', '[表情包：飞吻 😘]'],
+          ['them', 'Okie.', '好滴'], ['them', '2 o\'clock?', '2 点?'],
+          ['me', 'Roughly.', '大差不差'],
+          ['them', 'Come and get me soon.', '快来找我吧'], ['them', "I'm going stir-crazy at home.", '家里快待无聊了'],
+          ['me', 'Righto.', '好嘞'],
+          ['me', 'Leaving now.', '我准备现在走'], ['me', 'Had lunch?', '你吃午饭没'], ['me', "We're going to John's for fried dumplings,", '去John家吃煎饺'], ['me', 'then grocery shopping.', '然后去采购'], ['me', 'Endorphins!', '内啡肽'], ['me', 'Endorphins!', '内啡肽'],
+          ['them', 'ok', 'ok'], ['them', 'No lunch yet.', '没吃午饭'],
+          ['me', 'Come downstairs.', '准备下楼'], ['me', "We're here.", '我们过来了'],
+          ['them', 'ok', 'ok']],
     dayong: [['them', 'You can go with your mon', '你可以和你妈一起去'], ['them', 'Mom', '妈'],
           ['me', 'this is ai', '这是 AI'], ['me', 'if u go there, u know they are fucking lie', '你去了就知道，他们全是在扯淡'],
           ['them', 'What really', '真的假的'], ['them', 'Yurui me and his roommate was about to go there this Saturday', '我和雨瑞还有他室友这周六本来就要去'],
@@ -1283,7 +1303,11 @@
           ['them', 'OK.', '行'],
           ['me', 'Tell me when you finish work.', '你快下班了告诉我'], ['me', "I'm on standby at home.", '我在家待命呢'],
           ['them', 'Just finished.', '刚结束'], ['them', "Oh, by the way, I've had a bit of flu for over a week.", '对了我最近一周多都有点流感'],
-          ['me', "Don't care.", '无所谓']]
+          ['me', "Don't care.", '无所谓'],
+          ['me', 'Xiaobo, did you get the email?', '小博， 你收到邮件了吗'],
+          ['them', 'No.', '没'], ['them', 'What is it?', '啥东西'],
+          ['me', 'Costco.', 'costco'], ['me', 'I want to book a tyre change.', '我要预约换轮胎'],
+          ['them', 'No email here.', '没有邮件呢']]
   };
   // friends who live far away: no dinners
   var FAR = { mum: ['In China', '在国内'], laogu: ['In Shenzhen', '在深圳'], elephant: ['In China', '在中国'] };
