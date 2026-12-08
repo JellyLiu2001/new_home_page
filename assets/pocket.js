@@ -38,7 +38,7 @@
              gadgetUsed:[], gadgetBuys:0, costco:0, bargains:0, overpaid:0, rmDelays:0, friends:{}, chat:[], autoShopDay:'',
              audiMiss:0, popla:0, tickets:0, dayRefuseStreak:0, winAfter5:false, noHeat:0, meatStreak:0, vegRefused:0, whatever:0, cabin:0, cabinDay:'',
              lastOut:t, lastDrive:0, netDownUntil:0, sunnyUntil:0, deadlineUntil:0, insuranceAt:t, haDown:false, haRestarts:0, mail:0, webDay:'',
-             car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true}, cheat:false, cheatCoins:0 };
+             car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true}, cheat:false, cheatCoins:0, threads:{} };
   }
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { var defaults = fresh(); Object.keys(defaults).forEach(function(k) { if (s[k] == null) s[k] = defaults[k]; }); return s; } } catch (e) {}
@@ -840,7 +840,7 @@
   var PATS = [['Dandruff incoming.', '头皮屑掉下来了'], ['My stamen tickles.', '雄蕊痒痒的'], ['Ahh, that hit the spot.', '摸爽了'], ['Wait, what was I doing?', '我要干什么来着'],
               ['Did MJ have a fight today?', 'MJ 有没有吵架'], ['Milan makes bank fixing lifts.', '米兰修电梯真挣钱啊'], ["What's Sloth up to these days?", '树懒最近在干嘛'],
               ["Haven't seen Wang Xiaofeng in ages.", '好久没找王晓风了'], ['Has Lao Gu lost weight yet?', '老谷瘦了没有'], ["How's Elephant's master's going?", '大象研究生咋样了'],
-              ['Has Gao Qi finished studying yet?', '高琪学完没呢'], ['Is Happy Dog still happy?', '快乐狗还快乐吗'], ['Did John cook today?', 'John 今天做饭没呢'],
+              ['Has Liam finished studying yet?', '李阿母学完没呢'], ['Is Happy Dog still happy?', '快乐狗还快乐吗'], ['Did John cook today?', 'John 今天做饭没呢'],
               ["Has Xiaobo's finger grown back yet?", '小博手指头长出来点没'], ['Gotta shower at the lab today.', '今天得去实验室洗个澡']];
   var ASLEEP = ["Don't f**king touch me. Sleeping.", '别他妈碰我，睡觉呢'];
 
@@ -1067,12 +1067,18 @@
 
   /* ---- friends: names only. What they are like is up to the real people, so the game invents nothing about them */
   var FRIENDS = [['mum', 'Mum', '妈'], ['hengheng', 'Hengheng', '恒恒'], ['mj', 'MJ', 'MJ'], ['milan', 'Milan', '米兰'], ['sloth', 'Sloth', '树懒'],
-    ['wxf', 'Wang Xiaofeng', '王晓风'], ['laogu', 'Lao Gu', '老谷'], ['elephant', 'Elephant', '大象'], ['gaoqi', 'Gao Qi', '高琪'],
+    ['wxf', 'Wang Xiaofeng', '王晓风'], ['laogu', 'Lao Gu', '老谷'], ['elephant', 'Elephant', '大象'], ['gaoqi', 'Liam', '李阿母'],
     ['happydog', 'Happy Dog', '快乐狗'], ['john', 'John', 'John'], ['xiaobo', 'Xiaobo', '小博'], ['brazil', 'Brazil Sis', '巴西姐']];
   function friend(id) { if (!S.friends[id]) S.friends[id] = { close: 50, last: 0 }; return S.friends[id]; }
   function fname(id) { return FRIENDS.find(function (f) { return f[0] === id; }) || FRIENDS[0]; }
   function contact(id, kind, t, quiet) {
     t = t || Date.now(); var f = fname(id), o = friend(id), n = f[1], z = f[2], mins = 5 + Math.floor(Math.random() * 40), line;
+    if ((kind === 'msg' || kind === 'in') && CHATS[id]) {
+      if (quiet) { if (!live(id)) startChat(id, kind === 'in'); finishChat(id, t); return; }
+      startChat(id, kind === 'in'); pump(id); S.socialN++;
+      if (kind === 'in') { say("Well, if it isn't Mr Busy.", '哟，这不是大忙人吗'); toast('💬 ' + n + ' sent a message', '💬 ' + z + ' 发来了消息'); }
+      return;
+    }
     if (kind === 'msg') { o.close = Math.min(100, o.close + 4); S.mood = clamp(S.mood + 5); line = ['messaged ' + n, '给' + z + '发了消息']; }
     else if (kind === 'in') { o.close = Math.min(100, o.close + 3); S.mood = clamp(S.mood + 15); line = [n + ' messaged me', z + '发来了消息']; }
     else if (kind === 'call') { o.close = Math.min(100, o.close + 8); S.mood = clamp(S.mood + (id === 'mum' ? 20 : 10)); S.energy = clamp(S.energy - 3); line = ['had ' + an(mins + '-minute') + ' call with ' + n, '和' + z + '打了 ' + mins + ' 分钟电话']; }
@@ -1082,6 +1088,134 @@
     note('friend', line[0], line[1], t, id);
     if (!quiet && kind === 'in') say("Well, if it isn't Mr Busy.", '哟，这不是大忙人吗');
   }
+
+  /* ---- real chats on his phone, one script per friend, taken from actual conversations.
+     [who, en, zh]: 'me' is Jelly (you press send), 'them' the friend, 'voice'/'sticker' are shown as such */
+  var CHATS = {
+    mum: [['me', "Eat less. You'll get diabetes when you're older.", '少吃点，老了容易得糖尿病'],
+          ['them', "OK. I haven't been eating much lately. Look after yourself.", '好的，妈妈最近吃的不多，你照顾好自己'],
+          ['me', 'OK, old lady.', '好的老太']],
+    hengheng: [['them', 'Gege, how are you doing lately~', 'giegie最近如何呀～'], ['them', "How far's the research got~", '研究推进到什么进度了～'],
+          ['me', 'What are your orders?', '什么指示'], ['me', 'Speak.', '说'],
+          ['voice', '7″', '7″'], ['them', 'No orders, just checking in on you.', '有啥指示，就是单纯问问你关心一下。'],
+          ['me', '😪', '😪'], ['me', 'The first step is done.', '目前第一步已经做出来了'], ['me', 'Back to it.', '接着干']],
+    mj: [['them', 'Are you still driving people around?', '你还给人开车吗'], ['them', 'A rich lady needs a car.', '有个富婆要用车'],
+          ['me', 'When and where?', '时间 地点'],
+          ['sticker', 'a dancing kitten', '一只跳舞的小猫'], ['them', "She says it's a rental, not a chauffeur.", '她说租车不是包车'], ['them', 'Bristol to Manchester.', '布里斯托到曼城'],
+          ['me', 'No way am I lending it to her.', '那不可能借她']],
+    sloth: [['me', "I'm getting ready to change cars.", '我要准备换车了'], ['me', 'My Audi is properly leaking oil now.', '我的奥迪彻底漏油了'],
+          ['voice', '5″', '5″'], ['them', "Changing cars again? What's up? The A4 isn't enough for you any more.", '你又要换车，怎么了？A4已经满足不了你了。'],
+          ['me', "I'm going even cheaper. A Toyota Yaris.", '我要换更破的，丰田雅力士了'],
+          ['voice', '11″', '11″'], ['them', "Sounds fine to me. I reckon you shouldn't be too flashy when you change cars. Something low-key like an RSQ8 will do. I reckon.", '我觉得没毛病，我觉得吧，咱换车不能换得太高调，换个低调一点的那个RSQ8就可以。我觉得。']],
+    wxf: [['me', "What's up?", '咋啦'], ['them', 'Just bothering you a bit.', '骚扰你一下'], ['them', "Don't be too sad.", '别太难过'],
+          ['me', 'I was just missing you, actually.', '正好我还想你了'], ['them', '😁', '😁'],
+          ['me', "Nothing to be sad about.", '没啥难过的'], ['me', 'She was 100. It was always going to happen.', '都100了，早晚的事儿'], ['me', "How've you been?", '你最近咋样'],
+          ['them', 'When my grandma passed I was in London too.', '我奶奶走的时候我也在伦敦'], ['them', "I'm doing well lately.", '我最近挺好的'], ['them', 'Saved up a bit of money.', '攒了点钱']],
+    laogu: [['them', 'Gege, how long does it usually take for the school to post it back?', '那哥哥一般学校寄回来得多久呢'],
+          ['me', 'A month.', '一个月'],
+          ['them', "I'm thinking of not having the school post it.", '我想要不让学校寄的了'], ['sticker', 'a meme', '表情包'], ['them', 'I want you to post it for me.', '要你帮我寄呢'],
+          ['me', "Why don't I just scan it and send you the PDF?", '那我直接给你扫描完发过去电子版不就OK了'], ['me', 'Dummy.', '呆逼'],
+          ['them', 'Fair point!', '有道理嗷'], ['them', "Then I'll email the school again to chase it.", '那我再给学校发个邮件催催看'], ['them', "If that doesn't work, it'll have to be the 16th.", '要是不行就只能16号了'],
+          ['me', 'Mm.', '嗯、']],
+    elephant: [['me', 'When do you expect to finish IELTS?', '你预计什么时候考完雅思'],
+          ['them', 'My best guess is about 20 days from now.', '其实我最好的估计是20天后左右'], ['them', 'But… there are always surprises 😳', '但……总有意外😳'],
+          ['me', 'Done any mock tests?', '做mock test了吗'],
+          ['them', 'Yes.', '做了'], ['them', 'But my reading is pretty inconsistent.', '但阅读挺不稳定的'], ['them', 'Listening needs a bit more practice.', '听力还得再练习一段时间'],
+          ['me', 'Go for it, babe.', '加油宝贝'], ['me', 'You can do it.', '你可以的'],
+          ['them', 'Guaranteed 👌', '包的👌'], ['them', 'Love you, mwah 😘', '爱你么么😘'],
+          ['me', "Once IELTS is done you're free.", '考完雅思就解放了'], ['me', 'You survived the gaokao, after all.', '连高考都挺过来了']],
+    gaoqi: [['me', 'How many figures should my paper have, roughly?', '我的文章大概几张图片比较好啊'],
+          ['them', 'Look at other papers from your field in that journal and see how many figures and tables they use.', '参考你们这个领域在这个期刊上面其他的文章，看他们大概用了多少图和表'],
+          ['them', "How many subfigures in each big figure? Don't just count the big ones, count the subfigures too.", '每个大图里面有多少个子图？不要只看大图，还要看大图里面有多少子图'],
+          ['them', 'And how are you telling the whole story? Which results prove it?', '以及你们的整一个故事要怎么讲？用什么结果去证明你们的故事'],
+          ['me', 'Oh yeah.', '噢耶'], ['me', 'My mum clogged the toilet this afternoon.', '我妈妈下午把厕所拉堵了'], ['me', 'I finally unblocked it.', '我终于通下去了']],
+    happydog: [['them', "Hahaha, I was thinking a few days ago,", '哈哈哈我前几天还在想'], ['them', "how come you didn't remember my birthday? Isn't that calendar of yours", '我过生日你怎么不记得，你那个日历不是应该'],
+          ['them', "supposed to have all your friends' birthdays?", '朋友生日都会记在上面'], ['them', 'I wanted to ask you,', '还想问你来着'], ['them', 'then it felt a bit embarrassing, so I never did.', '后来想想有点丢脸，没好意思开口问你'],
+          ['me', 'Hehe.', '嘿嘿'], ['me', "I've been way too busy.", '最近太忙了'],
+          ['them', "Didn't your phone remind you?", '你手机没有提示吗'],
+          ['me', 'No.', '没有'],
+          ['them', 'Busy bringing your hamster back to life, right?', '忙着复活仓鼠是吧'],
+          ['me', 'Only my computer has it.', '只有电脑有']],
+    john: [['me', "What's for dinner?", '晚上吃什么'],
+          ['them', 'Just something simple tonight.', '晚上随便吃点'], ['sticker', '"Huh?"', '咋'], ['them', 'You coming?', '你要来?'],
+          ['me', "If it's just something simple, I'll skip it.", '随便吃点就不去了'], ['me', "I'll park outside yours and go get Gurt Wings.", '我把车停你家楼下去买gurt wing'],
+          ['them', '?', '?'], ['them', 'Just come.', '你来吧'], ['them', 'Three dishes.', '三个菜'], ['them', 'Or was it four.', '还是四个菜来着']],
+    xiaobo: [['them', "I won't be home until at least half nine.", '我应该至少九点半以后才会回家'],
+          ['me', "I'll head over about then too.", '我也差不多那个时候去'],
+          ['them', 'Are you coming by bus?', '你坐公交来吗'],
+          ['me', 'Yep.', '嗯呢'], ['me', "I'll drive to UWE, then take the bus.", '我把车开到uwe，然后坐公交去'], ['me', 'Then go straight back to UWE for work tomorrow,', '然后明天直接回uwe上班'], ['me', 'and drive home.', '再开车回家'],
+          ['them', 'OK.', '行'],
+          ['me', 'Tell me when you finish work.', '你快下班了告诉我'], ['me', "I'm on standby at home.", '我在家待命呢'],
+          ['them', 'Just finished.', '刚结束'], ['them', "Oh, by the way, I've had a bit of flu for over a week.", '对了我最近一周多都有点流感'],
+          ['me', "Don't care.", '无所谓']]
+  };
+  // friends who live far away: no dinners
+  var FAR = { mum: ['In China', '在国内'], laogu: ['In Shenzhen', '在深圳'], elephant: ['In China', '在中国'] };
+  function thread(id) { if (!S.threads[id]) S.threads[id] = { p: -1, log: [], wait: 0 }; return S.threads[id]; }
+  function live(id) { var th = thread(id); return CHATS[id] && th.p >= 0 && th.p < CHATS[id].length; }
+  function myTurn(id) { return live(id) && CHATS[id][thread(id).p][0] === 'me'; }
+  function pushLine(id, line, t) { var th = thread(id); th.log.push([line[0], line[1], line[2], t || nowT()]); if (th.log.length > 60) th.log.splice(0, th.log.length - 60); }
+  // start a conversation; if Jelly starts it but the script opens with them, he says hi first
+  function startChat(id, incoming) {
+    var th = thread(id), sc = CHATS[id]; if (!sc) return false;
+    if (live(id)) return true;
+    th.p = 0; th.wait = 0;
+    if (sc[0][0] !== 'me' && !incoming) pushLine(id, ['me', 'You there?', '在吗'], nowT());
+    return true;
+  }
+  function endChat(id, t) {
+    var th = thread(id); th.p = -1;
+    var f = fname(id), o = friend(id); o.close = Math.min(100, o.close + 6); o.last = t || nowT(); S.mood = clamp(S.mood + 8);
+    S.chat.unshift({ t: o.last, f: id, en: 'Chatted with ' + f[1], zh: '和' + f[2] + '聊了几句' }); S.chat = S.chat.slice(0, 80);
+    note('friend', 'chatted with ' + f[1], '和' + f[2] + '聊了几句', o.last, id);
+  }
+  // play the rest of a conversation at once (he does it himself while you are away)
+  function finishChat(id, t) {
+    var th = thread(id), sc = CHATS[id], tt = t || nowT();
+    while (th.p >= 0 && th.p < sc.length) { pushLine(id, sc[th.p], tt); th.p++; tt += 40e3; }
+    endChat(id, t);
+  }
+  // their lines arrive one by one, like someone typing; Jelly's lines wait for you to press send
+  var pumpT = {}, typingNow = {};
+  function pump(id) {
+    if (pumpT[id] || !live(id) || myTurn(id)) { refreshChat(id); return; }
+    var line = CHATS[id][thread(id).p], ms = line[0] === 'voice' || line[0] === 'sticker' ? 900 : 700 + Math.min(2200, line[2].length * 90);
+    typingNow[id] = true; refreshChat(id);
+    pumpT[id] = setTimeout(function () {
+      pumpT[id] = 0; typingNow[id] = false;
+      var th = thread(id); if (!live(id)) return;
+      pushLine(id, CHATS[id][th.p]); th.p++;
+      if (th.p >= CHATS[id].length) endChat(id); else if (myTurn(id)) th.wait = Date.now();
+      save(); render(); pump(id);
+    }, ms);
+  }
+  function sendNext(id) {
+    if (!myTurn(id)) return;
+    var th = thread(id); pushLine(id, CHATS[id][th.p]); th.p++;
+    if (th.p >= CHATS[id].length) endChat(id); else if (myTurn(id)) th.wait = Date.now();
+    pump(id);
+  }
+  function refreshChat(id) { if (!menu.hidden && curMenu === chatFn(id)) chatFn(id)(); }
+  var CHAT_FNS = {};
+  function chatFn(id) { return CHAT_FNS[id] || (CHAT_FNS[id] = function () { chatMenu(id); }); }
+  function msgHtml(l) {
+    var c = l[0] === 'me' ? 'me' : 'them', body = l[0] === 'voice' ? '🔊 ' + l[1] : l[0] === 'sticker' ? '<i>[' + L('Sticker: ' + l[1], '表情包：' + l[2]) + ']</i>' : L(l[1], l[2]);
+    return '<span class="pj-msg ' + c + '">' + body + '</span>';
+  }
+  function chatMenu(id) {
+    var f = fname(id), th = thread(id), next = myTurn(id) ? CHATS[id][th.p] : null, back = CHAT_BACK[id] || null;
+    var log = th.log.slice(-24).map(msgHtml).join('') + (typingNow[id] ? '<span class="pj-msg them typing">' + L('typing…', '对方正在输入…') + '</span>' : '');
+    var items = next ? [{ icon: '📤', en: next[1], zh: next[2], sub: ['Send', '发送'], on: true, act: function () { sendNext(id); } }]
+      : live(id) ? [{ icon: '⏳', en: 'Waiting for a reply…', zh: '等对方回复…', dim: true }]
+      : [{ icon: '💬', en: 'Start a chat', zh: '发起聊天', act: function () { startChat(id); pump(id); } }];
+    showMenu({ fn: chatFn(id), back: back, icon: '💬', en: f[1], zh: f[2], cls: 'chat', cols: 1, items: items,
+      info: ['<span class="pj-chatbox">' + (log || '<span class="pj-chatempty">' + L('No messages yet.', '还没有聊天记录。') + '</span>') + '</span>'] });
+    var box = menu.querySelector('.pj-chatbox'); if (box) box.scrollTop = box.scrollHeight;
+  }
+  var CHAT_BACK = {};
+  function openChat(id, back) { CHAT_BACK[id] = back; if (!live(id)) startChat(id); pump(id); chatFn(id)(); }
+  function chatWaiting() { return Object.keys(CHATS).some(function (id) { return myTurn(id); }); }
+
   function lonelyFriend() { return FRIENDS.slice().sort(function (a, b) { return friend(a[0]).last - friend(b[0]).last; })[0][0]; }
 
   /* ---- shopping: eight shops on his computer and phone, parcels arrive in real time */
@@ -1246,7 +1380,7 @@
   var EVENTS = [
     { id: 'idea', when: function (t) { var h = hourAt(t); return !S.asleep && h >= 1 && h < 4; }, say: ['Wait. I think I just figured it out.', '等会儿，我好像想明白了'],
       fx: function (t) { S.research = clamp(S.research + 5); S.phd = Math.min(99, S.phd + 5); dayStat(t).phd += 5; return ['had a sudden idea at 2am (+5 research)', '凌晨突然来了科研灵感（科研 +5）']; } },
-    { id: 'msg', when: awakeOnly, fx: function (t, quiet) { var f = pick(FRIENDS.slice(1))[0]; contact(f, 'in', t, true); return null; }, say: ["Well, if it isn't Mr Busy.", '哟，这不是大忙人吗'] },
+    { id: 'msg', when: awakeOnly, fx: function (t, quiet) { var f = pick(FRIENDS.slice(1))[0]; contact(f, 'in', t, quiet || S.asleep); return null; }, say: ["Well, if it isn't Mr Busy.", '哟，这不是大忙人吗'] },
     { id: 'family', when: function (t) { var h = hourAt(t); return !S.asleep && h >= 8 && h < 23; }, say: ["As long as everyone at home is fine.", '家里都挺好的就行'],
       fx: function (t) { contact('mum', 'call', t, true); return null; } },
     { id: 'deal', when: function () { return true; }, say: ['Ooh, this price is interesting.', '这价格有点意思啊'],
@@ -1292,6 +1426,7 @@
     if (S.wasAsleep && !S.asleep) note('wake', 'got up', '起床', t);
     S.wasAsleep = S.asleep;
     if (S.heater) td.heated = true;
+    Object.keys(CHATS).forEach(function (id) { var th = thread(id); if (live(id) && myTurn(id) && th.wait && t - th.wait > 2 * HOUR) finishChat(id, t); });
     if (t < S.nextLife) return;
     S.nextLife = t + 10 * 60000;
     td.mood += S.mood; td.n++;
@@ -1369,7 +1504,7 @@
     }
     else if (S.coins >= 120 && S.autoShopDay !== td.day && time >= S.netDownUntil && chance(P.gadget * 0.5) && autoShop(time)) { S.autoShopDay = td.day; msg = ['Oh, this is on sale!', '诶，这个东西打折了']; }
     else if (S.socialN < 3 && chance(P.social * 0.3)) {
-      var fid = chance(0.6) ? lonelyFriend() : pick(FRIENDS)[0], kind = night && h < 7 ? 'msg' : (h >= 11 && h < 21 && fid !== 'mum' && S.coins >= 30 && S.hunger < 80 && chance(0.3)) ? 'dinner' : chance(0.4) ? 'call' : 'msg';
+      var fid = chance(0.6) ? lonelyFriend() : pick(FRIENDS)[0], kind = night && h < 7 ? 'msg' : (h >= 11 && h < 21 && !FAR[fid] && S.coins >= 30 && S.hunger < 80 && chance(0.3)) ? 'dinner' : chance(0.4) ? 'call' : 'msg';
       contact(fid, kind, time, true); msg = fid === 'mum' && kind === 'call' ? ['Should give Mum a call.', '给我妈打个电话吧'] : [cap(S.chat[0].en) + '.', S.chat[0].zh + '。'];
     }
     else if (S.parts >= 2 && S.energy >= 35 && chance(P.hands * 0.2)) {
@@ -1742,7 +1877,7 @@
     if (chance(0.15)) say('Why did I open my phone again?', '我打开手机要干啥来着');
     showMenu({ fn: self, back: back, icon: '📱', en: 'Phone', zh: '手机', cols: 2, items: [
       { icon: '🛒', en: 'Shopping', zh: '购物', sub: onSaleAny() ? ['Sale on today!', '今天有打折！'] : ['8 shops', '8 家店'], awake: false, act: function () { M.shops(self); } },
-      { icon: '💬', en: 'Chats', zh: '聊天', sub: [FRIENDS.length + ' contacts', FRIENDS.length + ' 个联系人'], awake: false, act: function () { M.friends(self); } },
+      { icon: '💬', en: 'Chats', zh: '聊天', sub: chatWaiting() ? ['Someone is waiting for you', '有人等你回复'] : [FRIENDS.length + ' contacts', FRIENDS.length + ' 个联系人'], on: chatWaiting(), awake: false, act: function () { M.friends(self); } },
       { icon: '📦', en: 'Parcels', zh: '快递', sub: n ? [n + ' on the way', n + ' 个在路上'] : ['None', '没有快递'], awake: false, act: function () { M.parcels(self); } },
       { icon: '📔', en: "Jelly's diary", zh: '金桔日记', sub: [Object.keys(S.diaries).length + 1 + ' days', Object.keys(S.diaries).length + 1 + ' 天'], awake: false, act: function () { M.diary(self); } }
     ] });
@@ -1802,7 +1937,7 @@
     var self = function () { M.friends(back); };
     showMenu({ fn: self, back: back, icon: '💬', en: 'Chats', zh: '聊天', cols: 3,
       info: [L('He keeps in touch on his own. Tap someone to message, call or meet up.', '他自己也会联系朋友。点一个人发消息、打电话或者约饭。')].concat(S.chat.slice(0, 4).map(function (c) { return '<span class="pj-chatline">' + hm(c.t) + ' · ' + L(c.en, c.zh) + '</span>'; })),
-      items: FRIENDS.map(function (f) { var o = friend(f[0]), a = ago(o.last); return { icon: f[0] === 'mum' ? '👩' : '🙂', en: f[1], zh: f[2], sub: a, bar: o.close, awake: false, act: function () { M.friend(f[0], self); } }; }) });
+      items: FRIENDS.map(function (f) { var o = friend(f[0]), a = ago(o.last); return { icon: f[0] === 'mum' ? '👩' : '🙂', en: f[1], zh: f[2], sub: myTurn(f[0]) ? ['Your turn to reply', '等你回复'] : a, on: myTurn(f[0]), bar: o.close, awake: false, act: function () { M.friend(f[0], self); } }; }) });
   };
   M.friend = function (id, back) {
     var f = fname(id), o = friend(id), self = function () { M.friend(id, back); }, h = new Date().getHours();
@@ -1810,10 +1945,10 @@
     showMenu({ fn: self, back: back, icon: '💬', en: f[1], zh: f[2], cols: 3,
       info: [L('Closeness ' + Math.round(o.close) + ' · last contact: ' + ago(o.last)[0], '亲密度 ' + Math.round(o.close) + ' · 上次联系：' + ago(o.last)[1])].concat(log.map(function (c) { return '<span class="pj-chatline">' + new Date(c.t).toLocaleDateString() + ' ' + hm(c.t) + ' · ' + L(c.en, c.zh) + '</span>'; })),
       items: [
-        { icon: '💬', en: 'Message', zh: '发消息', d: { mood: 5 }, act: function () { contact(id, 'msg'); say('Sent.', '发过去了。'); } },
-        { icon: '📞', en: 'Call', zh: '打电话', d: { mood: id === 'mum' ? 20 : 10 }, act: function () { contact(id, 'call'); if (id === 'mum') say("As long as everyone at home is fine.", '家里都挺好的就行'); else say('Good chat.', '聊得挺开心。'); } },
-        { icon: '🍲', en: 'Dinner · 15 🪙', zh: '约饭 · 15 🪙', sub: id === 'mum' ? ['She is in China', '在国内呢'] : h < 11 || h >= 22 ? ['Too early/late', '这个点不合适'] : null, d: { hunger: 35, mood: 15 },
-          disabled: id === 'mum' || h < 11 || h >= 22 || S.coins < 15, act: function () { contact(id, 'dinner'); start('eat', 2200, { icon: 'pork' }); say('Good food, good company.', '吃饱了，开心。'); } }
+        { icon: '💬', en: CHATS[id] ? (myTurn(id) ? 'Reply' : 'Open chat') : 'Message', zh: CHATS[id] ? (myTurn(id) ? '回复' : '打开聊天') : '发消息', on: myTurn(id), d: CHATS[id] ? null : { mood: 5 }, act: function () { if (CHATS[id]) openChat(id, self); else { contact(id, 'msg'); say('Sent.', '发过去了。'); } } },
+        { icon: '📞', en: 'Call', zh: '打电话', d: { mood: id === 'mum' ? 20 : 10 }, act: function () { contact(id, 'call'); if (id === 'mum') say('Mum: Look after yourself, son.', '妈：儿啊，照顾好自己哈', 3200); else say('Good chat.', '聊得挺开心。'); } },
+        { icon: '🍲', en: 'Dinner · 15 🪙', zh: '约饭 · 15 🪙', sub: FAR[id] ? FAR[id] : h < 11 || h >= 22 ? ['Too early/late', '这个点不合适'] : null, d: { hunger: 35, mood: 15 },
+          disabled: !!FAR[id] || h < 11 || h >= 22 || S.coins < 15, act: function () { contact(id, 'dinner'); start('eat', 2200, { icon: 'pork' }); say('Good food, good company.', '吃饱了，开心。'); } }
       ] });
   };
 
@@ -2052,7 +2187,7 @@
 
 
   /* ---- side panel: his personality (fixed, a game setting) and what he has been up to */
-  function phoneNews() { return S.parcels.length > 0 || S.chat.some(function (c) { return Date.now() - c.t < 6 * HOUR; }); }
+  function phoneNews() { return chatWaiting() || S.parcels.length > 0 || S.chat.some(function (c) { return Date.now() - c.t < 6 * HOUR; }); }
   function personaUI() {
     var el = root.querySelector('.pj-persona-list'); if (!el) return;
     el.innerHTML = PERSONA.map(function (p) { return '<li><span>' + L(p[1], p[2]) + '</span><span class="pj-bar"><i style="width:' + p[3] + '%"></i></span><b>' + p[3] + '</b></li>'; }).join('');
@@ -2117,6 +2252,7 @@
   checks(true); lifeTick(S.last, true);
   if (S.asleep) S.scene = 'bedroom';
   personaUI(); logUI();
+  Object.keys(CHATS).forEach(function (id) { if (live(id)) pump(id); });
   render(); save();
   if (firstVisit) say("Hi! I'm Pocket Jelly 👋 Tap things in my home!", '你好！我是口袋金桔 👋 点点我家里的东西吧！', 4000);
   else if (S.asleep) say(ASLEEP[0], ASLEEP[1]);
