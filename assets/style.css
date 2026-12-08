@@ -1540,6 +1540,29 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
 .sc-shoes::after { border-color: #8a5a3a66; }
 .sc-window::after { border-color: #e7b9d066; }
 .sc-toys::after { border-color: #b48a5c88; }
+.sc-cards::after { display: none; }
+
+/* POSTCARD WALL (.sc-cards): pixel postcards pinned to a cork wall, a little crooked */
+.sc-cards .ex-photo {
+  position: relative; overflow: visible; padding: 10px 10px 26px; border-radius: 3px;
+  background: #fbf7ec; box-shadow: 0 1px 0 #fff inset, 0 12px 22px -8px #000a, 0 2px 4px #0005;
+  transform: rotate(-1.4deg); transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+}
+.sc-cards .exhibit:nth-child(2n) .ex-photo { transform: rotate(1.2deg); }
+.sc-cards .exhibit:nth-child(3n) .ex-photo { transform: rotate(-.5deg); }
+.sc-cards .exhibit:hover .ex-photo { transform: rotate(0) translateY(-4px); }
+.sc-cards .ex-photo::before {
+  content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle at 35% 35%, #ff8a7a, #d6262b 60%, #8f1418); box-shadow: 0 3px 4px #0007;
+}
+.sc-cards .ex-photo::after {
+  content: "Greetings from the road"; position: absolute; left: 12px; bottom: 6px;
+  font: italic 12px var(--serif); color: #8a7a62; letter-spacing: .02em;
+}
+html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问候"; font-style: normal; font-family: var(--sans); }
+.sc-cards .ex-photo img { aspect-ratio: 8 / 5; image-rendering: pixelated; border-radius: 1px; }
+.sc-cards .exhibit:hover .ex-photo img { transform: none; }
+@media (prefers-reduced-motion: reduce) { .sc-cards .ex-photo, .sc-cards .exhibit:hover .ex-photo { transform: none; } }
 
 /* =========================================================
    LATELY — shared diary entries (Front_page → Firebase thoughts/)
