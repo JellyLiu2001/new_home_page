@@ -135,4 +135,11 @@ Loaded after `main.js` on every page; bump its `?v=N` when you change it.
 
 A pixel virtual pet of me, drawn on a 96×72 canvas. Its state is saved in the visitor's browser
 (`localStorage` key `pj-v1`) and keeps changing in real time while the page is closed (catch-up capped at two days; he never dies).
-Feed, play, study (fill the PhD bar to graduate), sleep, tidy up the dishes, change outfits, and tap the screen to pat him.
+The whole game is played on the handheld: ◀ ▶ walks him between six rooms (living room, bedroom, kitchen, study,
+garage, shop), and every object drawn in a room is a hotspot. Tap it, or pick it with ▲ ▼ and press A; B goes back or pats him,
+MAP jumps to a room, MENU has today's tasks, achievements, auto life and help. Keyboard: arrows, Z/Enter = A, X/Esc = B.
+Menus open over the screen. The side panel only shows status (coins, stats, today's tasks, controls).
+
+Rooms and their hotspots are defined in `spots()` in `assets/pocket.js` (rectangles in the 96×72 world), the pixel art of
+each room in `home()`, `bedroom()`, `kitchen()`, `lab()`, `garage()`, `shop()`, and the menus in the `M` object.
+A yellow ! is drawn on a hotspot whose `alert` is true (dirty dishes, finished paper, low fuel…).
