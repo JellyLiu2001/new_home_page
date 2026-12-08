@@ -562,6 +562,7 @@
     rect(0, 0, W, H, '#a5d2e6'); rect(0, 40, W, 32, '#7ca770'); rect(0, 61, W, 11, '#818690'); rect(0, 66, W, 1, '#efdfaa'); rect(72, 9, 6, 6, '#f7da7c');
     if (S.lastTrip === 'cornwall') { rect(0, 41, 96, 16, '#65a6cf'); rect(0, 48, 29, 13, '#d0bd8f'); }
     else if (S.lastTrip === 'stonehenge') { [[10, 30], [22, 28], [34, 30], [46, 28]].forEach(function (s) { rect(s[0], s[1], 6, 44 - s[1], '#9a9a92'); }); rect(8, 27, 18, 3, '#8b8b84'); rect(32, 27, 18, 3, '#8b8b84'); }
+    else if (S.lastTrip === 'reading') { rect(0, 50, 96, 9, '#5b8bb8'); for (var r = 0; r < 4; r++) { rect(3 + r * 24, 24, 18, 20, '#a9553f'); rect(3 + r * 24, 22, 18, 2, '#5d4037'); rect(6 + r * 24, 28, 3, 4, '#f6efc6'); rect(14 + r * 24, 28, 3, 4, '#f6efc6'); rect(10 + r * 24, 37, 3, 7, '#3b2b25'); } }
     else for (var i = 0; i < 4; i++) { rect(5 + i * 24, 27, 14, 17, '#b7846f'); rect(7 + i * 24, 25, 10, 2, '#6a5152'); rect(9 + i * 24, 31, 3, 3, '#f6efc6'); }
     if (!acting('drive')) jazz(56, 46, S.carClean < 50);
   }
@@ -930,7 +931,7 @@
   if (S.projects && S.projects.bird != null) { S.projects.swarm = Math.max(S.projects.swarm || 0, S.projects.bird); delete S.projects.bird; }
   if (S.project === 'bird') S.project = 'swarm';
   var JOURNALS=[{id:'basic',en:'Practice paper',zh:'练习投稿',prob:.75,minutes:2,reward:80},{id:'icra',en:'ICRA',zh:'ICRA',prob:.60,minutes:4,reward:110},{id:'iros',en:'IROS',zh:'IROS',prob:.65,minutes:3,reward:100},{id:'ral',en:'RA-L',zh:'RA-L',prob:.50,minutes:6,reward:150},{id:'tmech',en:'T-MECH',zh:'T-MECH',prob:.40,minutes:8,reward:220}];
-  var TRIPS=[{id:'bristol',en:'Bristol',zh:'布里斯托',km:12},{id:'bath',en:'Bath',zh:'巴斯',km:45},{id:'cornwall',en:'Cornwall',zh:'康沃尔',km:320},{id:'london',en:'London',zh:'伦敦',km:360},{id:'stonehenge',en:'Stonehenge',zh:'巨石阵',km:130},{id:'costco',en:'Costco',zh:'Costco',km:18},{id:'ikea',en:'IKEA',zh:'宜家',km:15}];
+  var TRIPS=[{id:'bristol',en:'Bristol',zh:'布里斯托',km:12},{id:'bath',en:'Bath',zh:'巴斯',km:45},{id:'cornwall',en:'Cornwall',zh:'康沃尔',km:320},{id:'london',en:'London',zh:'伦敦',km:360},{id:'stonehenge',en:'Stonehenge',zh:'巨石阵',km:130},{id:'costco',en:'Costco',zh:'Costco',km:18},{id:'ikea',en:'IKEA',zh:'宜家',km:15},{id:'reading',en:'Reading · see Liam',zh:'雷丁 · 找李阿母',km:120}];
   var COLLECT=[['walkman','Walkman','随身听',45],['thinkpad','ThinkPad','ThinkPad 笔记本',120],['garmin','Garmin','Garmin 手表',85],['esp32','ESP32','ESP32 开发板',12],['epaper','E-paper','墨水屏',30],['nokia','Retro Nokia','复古诺基亚',35],['camera','Camera','相机',100],['ps5','PS5','PS5',140],['printer','3D printer','3D 打印机',130],['radio','Pocket radio','迷你收音机',25],['ipod','iPod','iPod',65],['minidisc','MiniDisc','MD 随身听',90],['discman','Discman','CD 随身听',55],['gameboy','Game Boy','Game Boy',60],['kindle','Kindle','Kindle',50],['rpi','Raspberry Pi','树莓派',35],['keyboard','Mechanical keyboard','机械键盘',70],['scope','Oscilloscope','示波器',110],['cassette','Cassette deck','磁带机',75],['polaroid','Instant camera','拍立得',60],['flipper','Flipper Zero','Flipper Zero',95],['espscreen','ESP32 screen','ESP32 屏幕',9]];
   var DEVICES=[['light','Smart lamp','智能灯',25],['heater','Panel heater','电暖气',45],['echo','Echo Dot','Echo Dot',35],['screen','ESP32 display','ESP32 小屏幕',30],['air','Air monitor','空气质量传感器',40],['plug','Smart plug','智能插座',20],['ha','Home Assistant server','HA 服务器',60]];
   function driveCar(km,quiet){var fuel=km*.12;if(S.fuel<fuel){if(!quiet)refuse('Need to refuel!','油量不足，先加油吧！');return false;}if(S.serviceKm>=1000){if(!quiet)refuse('Is my timing chain loose?','我正时链条是不是松了');return false;}S.fuel=Math.max(0,S.fuel-fuel);S.mileage+=km;S.serviceKm+=km;S.tyreKm+=km;S.tyres=Math.max(40,S.tyres-km*.02);S.carClean=clamp(S.carClean-km*.04);return true;}
@@ -1546,6 +1547,9 @@
     else if (t.id === 'london') { sky('#f3a96b', '#f9cf8f'); R(g, 0, 30, 64, 10, '#4b6f9a'); R(g, 0, 26, 64, 4, '#7a6a5e'); R(g, 26, 4, 8, 26, '#c7a46a'); R(g, 28, 0, 4, 5, '#8c6f44');
       R(g, 27, 8, 6, 6, '#f6efd9'); R(g, 29, 10, 1, 2, '#333'); R(g, 30, 10, 2, 1, '#333'); R(g, 6, 18, 14, 8, '#a98f66'); R(g, 42, 16, 16, 10, '#a98f66'); }
     else if (t.id === 'stonehenge') { sky('#b5cfe0', '#d9e6ee'); R(g, 0, 26, 64, 14, '#7da45a'); [[8, 14], [18, 12], [30, 14], [42, 12], [52, 14]].forEach(function (s, n) { R(g, s[0], s[1], 5, 26 - s[1] + 2, '#9a9a92'); R(g, s[0] + 1, s[1] + 2, 1, 8, '#7d7d76'); if (n < 4 && n % 2 === 0) R(g, s[0] - 1, s[1] - 2, 17, 3, '#8b8b84'); }); }
+    else if (t.id === 'reading') { sky('#a9d4ee', '#cfe6f3'); R(g, 0, 31, 64, 9, '#4f7fae'); for (var w = 3; w < 64; w += 9) R(g, w, 34, 5, 1, '#cfe3f1');
+      for (var bh = 0; bh < 5; bh++) { R(g, 2 + bh * 12, 15 + (bh % 2) * 2, 11, 16 - (bh % 2) * 2, '#b0563f'); R(g, 2 + bh * 12, 13 + (bh % 2) * 2, 11, 2, '#5d4037'); R(g, 4 + bh * 12, 19 + (bh % 2) * 2, 2, 3, '#f6efc6'); R(g, 8 + bh * 12, 19 + (bh % 2) * 2, 2, 3, '#f6efc6'); }
+      R(g, 40, 25, 14, 5, '#6b6f75'); R(g, 42, 21, 9, 4, '#3a3d42'); R(g, 49, 19, 4, 4, '#3a3d42'); R(g, 43, 25, 2, 2, '#3a3d42'); R(g, 49, 25, 2, 2, '#3a3d42'); }
     else if (t.id === 'costco') { sky('#9fd3f2', '#cbe7f7'); R(g, 0, 30, 64, 10, '#5d6168'); for (var l = 2; l < 64; l += 8) R(g, l, 34, 4, 1, '#e8e8e8'); R(g, 6, 12, 52, 18, '#c9cdd2'); R(g, 6, 12, 52, 4, '#d23b3b'); R(g, 6, 16, 52, 2, '#2f5fb3'); R(g, 28, 22, 8, 8, '#3a3f47'); }
     else { sky('#9fd3f2', '#cbe7f7'); R(g, 0, 30, 64, 10, '#5d6168'); R(g, 8, 10, 48, 20, '#2c5fb2'); R(g, 8, 14, 48, 3, '#f4cf3a'); R(g, 28, 22, 8, 8, '#1d3f7a'); for (var q = 2; q < 64; q += 10) R(g, q, 35, 5, 1, '#f4cf3a'); }
     R(g, 0, 0, 64, 1, '#ffffff66'); R(g, 0, 39, 64, 1, '#00000033');
@@ -1614,6 +1618,12 @@
     if (!driveCar(t.km)) return;
     S.scene = 'travel'; S.lastTrip = t.id; hov = sel = null; if (!S.visits.includes(t.id)) { S.visits.push(t.id); earn(10); }
     S.lastOut = S.lastDrive = Date.now(); if (t.id === 'costco') S.costco++;
+    if (t.id === 'reading') {
+      var lo = friend('gaoqi'); lo.close = Math.min(100, lo.close + 15); lo.last = Date.now();
+      S.chat.unshift({ t: lo.last, f: 'gaoqi', en: 'Drove to Reading to see Liam', zh: '开车去雷丁找李阿母' }); S.chat = S.chat.slice(0, 80);
+      note('friend', 'drove to Reading to see Liam', '开车去雷丁找了李阿母', lo.last, 'gaoqi');
+      apply({ mood: 30, energy: -20, hunger: -12 }); start('drive', 3200); say('Reading! Off to find Liam.', '到雷丁了，找李阿母去！', 3200); return;
+    }
     var car = S.car === 'audi' ? ['the Audi', '奥迪'] : ['the Jazz', 'Jazz']; note('out', 'drove ' + car[0] + ' to ' + t.en, '开' + car[1] + '去了趟' + t.zh);
     apply({ mood: 20, energy: -15, hunger: -10 }); start('drive', 3200);
     if (t.km >= 100 && chance(0.5)) { var cl = carLine(t.km); say(cl[0], cl[1]); } else say('Postcard from ' + t.en + '!', '来自' + t.zh + '的明信片！');
