@@ -1846,3 +1846,4 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 .pc-country.pc-closed { padding-bottom: 14px; border-bottom: 1px solid var(--line-2); }
 .pc-searching .pc-country + .pc-country { margin-top: 40px; }
 .pc-country-note { margin: 4px 0 0; color: var(--ink-2); font: italic 400 15px/1.6 var(--serif); }
+.pj-menu-info img.pj-tv-photo { display: block; width: 100%; max-width: 360px; margin: 4px auto 2px; aspect-ratio: 13 / 9; object-fit: cover; border: 6px solid #1f2026; border-radius: 6px; box-shadow: 0 0 0 1px #000, 0 0 24px rgba(120,180,255,.35); }

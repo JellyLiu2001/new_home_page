@@ -496,6 +496,7 @@
     rect(66, 48, 28, 14, '#8a6240'); rect(66, 48, 28, 2, '#6b4a33'); rect(68, 52, 10, 5, '#a8774d'); rect(80, 52, 9, 5, '#a8774d'); px(73, 54, '#6b4a33'); px(84, 54, '#6b4a33');
     rect(70, 33, 17, 13, '#1f2026');
     if (acting('game') || (visitOn() && S.visit.kind === 'ps5')) { rect(72, 35, 13, 9, '#0b0d14'); for (i = 0; i < 5; i++) rect(72 + ((frame * 3 + i * 7) % 11), 35 + ((i * 5 + frame) % 8), 2, 2, ['#ff6a3d', '#57c7ff', '#ffd23f', '#8ef08e'][i % 4]); }
+    else if (S.plugOn && tvPic && tvPic.complete && tvPic.naturalWidth) { ctx.imageSmoothingEnabled = true; ctx.drawImage(tvPic, 72, 35, 13, 9); ctx.imageSmoothingEnabled = false; }
     else { rect(72, 35, 13, 9, '#2b3a4a'); rect(73, 36, 3, 1, '#3d5266'); }
     rect(77, 46, 3, 2, '#1f2026'); rect(90, 38, 3, 10, '#f3f3f3'); rect(90, 38, 3, 1, '#9aa0aa'); px(91, 46, '#57c7ff');
     if (S.devices.includes('echo')) { rect(66, 45, 5, 3, '#353940'); rect(66, 45, 5, 1, acting('music') && frame % 2 ? '#9ef0ff' : '#55cce5'); }
@@ -1825,7 +1826,9 @@
     S.heater = !S.heater; toast(S.heater ? 'Heater on · 2 🪙 an hour' : 'Heater off', S.heater ? '暖气开了 · 每小时 2 🪙' : '暖气关了');
     if (S.heater) say("I'm warm, and my electricity meter is happy.", '暖和是暖和，电表也挺开心'); else say("I'll just put another layer on.", '穿个衣服得了');
   }
-  function togglePlug() { S.plugOn = !S.plugOn; toast(S.plugOn ? 'Plug on' : 'Plug off', S.plugOn ? '插座打开' : '插座关闭'); }
+  // the smart plug powers the TV, which wakes up on this photo
+  var tvPic = new Image(); tvPic.src = 'assets/img/pocket-tv.jpg';
+  function togglePlug() { S.plugOn = !S.plugOn; toast(S.plugOn ? '📺 Plug on: the TV wakes up on… this' : 'Plug off', S.plugOn ? '📺 插座打开：电视一亮就是……这张' : '插座关闭'); }
   function defrost() { if (weather() === 'snow' && S.defrostDay !== dayKey()) { S.defrostDay = dayKey(); S.energy = clamp(S.energy - 3); setTimeout(function () { toast('❄️ Scraped the ice off the windscreen first', '❄️ 先给挡风玻璃除了霜'); }, 700); } }
   function lookOutside() {
     var w = weather(), tod = hourKind();
@@ -2028,7 +2031,9 @@
     S.whatever = 0; var o = FOODS_BY[pick(['pork', 'stew', 'guobaorou', 'hotpot', 'kungpao'])]; say('Hmm… ' + o.en + '. I miss proper Northeastern food.', '嗯……' + o.zh + '。想吃顿正经东北菜');
   }
   M.kettle = function () { showMenu({ fn: M.kettle, icon: '☕', en: 'Kettle', zh: '水壶', items: foodTiles(['coffee', 'tea']) }); };
-  M.tv = function () { showMenu({ fn: M.tv, icon: '📺', en: 'TV & PS5', zh: '电视和 PS5', items: ['game', 'music'].map(playTile) }); };
+  M.tv = function () { showMenu({ fn: M.tv, icon: '📺', en: 'TV & PS5', zh: '电视和 PS5', cls: S.plugOn ? 'tv-on' : '',
+    info: S.plugOn ? ['<img class="pj-tv-photo" src="assets/img/pocket-tv.jpg" alt="Photo on the TV / 电视上的照片">'] : null,
+    items: ['game', 'music'].map(playTile) }); };
   M.daily = function (back) {
     eventOfDay(); var d = daily(), got = S.giftDay === dayKey(), self = function () { M.daily(back); };
     showMenu({ fn: self, back: back, icon: '📅', en: 'Today', zh: '今天',
