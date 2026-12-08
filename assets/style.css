@@ -1580,8 +1580,8 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
   display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
   background: #fff2f8; color: #7a0f45; font: 800 10.5px/1 var(--sans);
 }
-.pj .pj-bubble { top: 44px; z-index: 3; }
-.pj .pj-toast { bottom: 42px; z-index: 3; }
+.pj .pj-bubble { top: 44px; z-index: 5; }
+.pj .pj-toast { bottom: 42px; z-index: 5; }
 
 /* menus open over the screen, like a game's own UI */
 .pj .pj-menu {
@@ -1731,3 +1731,20 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
 .like-btn:focus-visible { outline: 2px solid #ff2e88; outline-offset: 2px; }
 @keyframes like-pop { 0% { transform: scale(1); } 40% { transform: scale(1.55); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .like-btn.pop i { animation: none; } }
+
+/* Pocket Jelly: life log, personality, diary, chats */
+.pj-box h3 small { font: 500 11px/1 var(--sans); color: var(--muted); margin-left: 6px; }
+.pj-log-list, .pj-persona-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13px; color: var(--ink-2); }
+.pj-log-list li { display: flex; gap: 10px; align-items: baseline; }
+.pj-log-list time { flex: none; width: 38px; font: 500 12px/1.4 ui-monospace, Menlo, monospace; color: var(--muted); }
+.pj-persona-list li { display: grid; grid-template-columns: minmax(0, 1fr) 72px 26px; gap: 8px; align-items: center; }
+.pj-persona-list .pj-bar { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; display: block; }
+.pj-persona-list .pj-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb347, #ff2e88); }
+.pj-persona-list b { font: 600 12px/1 ui-monospace, Menlo, monospace; color: var(--ink); text-align: right; }
+.pj-menu .pj-chatline { display: block; font-size: 12px; opacity: .8; margin-top: 2px; }
+.pj-menu.diary .pj-menu-info { font-size: 13.5px; line-height: 1.6; }
+.pj-diary-h { display: block; font-weight: 700; margin-bottom: 6px; }
+.pj-diary-p { display: block; margin-bottom: 6px; }
+.pj-diary-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.pj-diary-stats > span { display: grid; gap: 2px; padding: 8px 4px; border-radius: 10px; background: rgba(255, 255, 255, .08); font-size: 11px; }
+.pj-diary-stats b { font-size: 18px; }

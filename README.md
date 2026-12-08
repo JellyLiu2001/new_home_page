@@ -152,11 +152,21 @@ Loaded after `main.js` on every page; bump its `?v=N` when you change it.
 
 A pixel virtual pet of me, drawn on a 96×72 canvas. Its state is saved in the visitor's browser
 (`localStorage` key `pj-v1`) and keeps changing in real time while the page is closed (catch-up capped at two days; he never dies).
-The whole game is played on the handheld: ◀ ▶ walks him between six rooms (living room, bedroom, kitchen, study,
-garage, shop), and every object drawn in a room is a hotspot. Tap it, or pick it with ▲ ▼ and press A; B goes back or pats him,
+The whole game is played on the handheld: ◀ ▶ walks him between seven rooms (living room, bedroom, kitchen, study,
+workshop, garage, shop), and every object drawn in a room is a hotspot. Tap it, or pick it with ▲ ▼ and press A; B goes back or pats him,
 MAP jumps to a room, MENU has today's tasks, achievements, auto life and help. Keyboard: arrows, Z/Enter = A, X/Esc = B.
 Menus open over the screen. The side panel only shows status (coins, stats, today's tasks, controls).
 
 Rooms and their hotspots are defined in `spots()` in `assets/pocket.js` (rectangles in the 96×72 world), the pixel art of
 each room in `home()`, `bedroom()`, `kitchen()`, `lab()`, `garage()`, `shop()`, and the menus in the `M` object.
 A yellow ! is drawn on a hotspot whose `alert` is true (dirty dishes, finished paper, low fuel…).
+
+He also lives on his own (the "life" block in `assets/pocket.js`). A fixed personality (`PERSONA`, shown in the side panel,
+a game setting only) steers what `autoStep()` picks every 20 minutes: late-night research, rarely washing up, shopping when
+he has coins, going out on nice days, contacting friends, building things in the workshop. `lifeTick()` runs every 10 minutes
+for parcels (delivered in real time, Royal Mail delays), Home Assistant automations and random life events (`EVENTS`).
+Everything he does goes into `S.log`; at midnight `compose()` turns the day's log into a diary entry (`S.diaries`, last 30 days)
+with mood, coins spent and PhD progress, readable from his phone, the calendar or MENU. Shops are in `SHOPS`/`ITEMS`,
+friends in `FRIENDS` (names only: the game invents nothing about real people), workshop projects in `BUILDS`.
+New achievements are hidden (5th field of a `BADGES` entry) until unlocked. While catching up on time away, `simNow`
+holds the simulated clock so each day's spending and diary land on the right date.

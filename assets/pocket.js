@@ -32,7 +32,13 @@
              fuel: 100, mileage: 0, carClean:100, serviceKm:0, visits: [], lastTrip:'', collections: [], stockDay:'', stock:[],
              devices:[], lamp:0, heater:false, plugOn:false, temperature:18, powerCost:0, heaterHours:0, autoLight:true,
              hamsterFood:100, hamsterWater:100, hamsterClean:100, hamsterCareDays:0, hamsterDay:'', hamsterStreak:0,
-             scene:'home', eventDay:'', events:[], weatherDay:'', weather:'clear', nightStudy:0, plantDay:'' };
+             scene:'home', eventDay:'', events:[], weatherDay:'', weather:'clear', nightStudy:0, plantDay:'',
+             log:[], diaries:{}, today:null, wasAsleep:false, nextLife:0, evDone:[], socialN:0, sale:null, ebayDay:'', ebay:[],
+             parcels:[], priceDrops:[], pantry:{beef:0}, parts:4, filament:6, nozzle:false, oil:0, freshUntil:0, extras:[], builds:[], buildCount:0,
+             gadgetUsed:[], gadgetBuys:0, costco:0, bargains:0, overpaid:0, rmDelays:0, friends:{}, chat:[], autoShopDay:'',
+             audiMiss:0, popla:0, tickets:0, dayRefuseStreak:0, winAfter5:false, noHeat:0, meatStreak:0, vegRefused:0, whatever:0, cabin:0, cabinDay:'',
+             lastOut:t, lastDrive:0, netDownUntil:0, sunnyUntil:0, deadlineUntil:0, insuranceAt:t, haDown:false, haRestarts:0, mail:0, webDay:'',
+             car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true} };
   }
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { var defaults = fresh(); Object.keys(defaults).forEach(function(k) { if (s[k] == null) s[k] = defaults[k]; }); return s; } } catch (e) {}
@@ -45,13 +51,13 @@
   if (!Array.isArray(S.owned)) S.owned = [0, 1, 2];
   if (!Array.isArray(S.furniture)) S.furniture = [];
   if (!Array.isArray(S.badges)) S.badges = [];
-  if (!S.owned.includes(S.outfit) || S.outfit < 0 || S.outfit > 7) S.outfit = 0;
+  if (!S.owned.includes(S.outfit) || S.outfit < 0 || S.outfit > 8) S.outfit = 0;
   // Recover a graduation saved by the original version before its animation finished.
   if (S.phd >= 100) { S.phd = 0; S.grads++; S.mood = clamp(S.mood + 30); }
-  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
+  function dayKey(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
   function daily() { if (!S.daily || S.daily.day !== dayKey()) S.daily = {day: dayKey(), feed: 0, study: 0, play: 0, claimed: false}; return S.daily; }
   function earn(n) { S.coins += n; }
-  function catchUp(ms) { var end=Date.now(), gap=Math.min(Math.max(ms,0),2*DAY), time=end-gap; for(var left=gap;left>0;left-=600e3){var step=Math.min(left,600e3);advance(step);time+=step;checks(true);autoStep(time,true);} }
+  function catchUp(ms) { var end=Date.now(), gap=Math.min(Math.max(ms,0),2*DAY), time=end-gap; if(S.nextAuto>time+20*60000)S.nextAuto=time; if(S.nextLife>time+10*60000)S.nextLife=time; for(var left=gap;left>0;left-=600e3){var step=Math.min(left,600e3);time+=step;simNow=time;advance(step);checks(true);lifeTick(time,true);autoStep(time,true);}simNow=0; }
 
 
   // stat changes per real hour
@@ -59,7 +65,7 @@
     var h = ms / HOUR;
     if(S.furniture.includes('hamster')) { S.hamsterFood=clamp(S.hamsterFood-4*h); S.hamsterWater=clamp(S.hamsterWater-5*h); S.hamsterClean=clamp(S.hamsterClean-2*h); }
     var target=S.heater?22:16; S.temperature=target+(S.temperature-target)*Math.exp(-h/2);
-    if(S.heater){S.heaterHours+=h;S.powerCost+=h*2;var charge=Math.floor(S.powerCost);if(charge){var paid=Math.min(S.coins,charge);S.coins-=paid;S.powerCost-=charge;if(paid<charge||S.coins===0)S.heater=false;}}
+    if(S.heater){S.heaterHours+=h;S.powerCost+=h*2;var charge=Math.floor(S.powerCost);if(charge){var paid=Math.min(S.coins,charge);spend(paid);S.powerCost-=charge;if(paid<charge||S.coins===0)S.heater=false;}}
     if(S.temperature<17&&!S.asleep)S.mood=clamp(S.mood-h);
     if (S.asleep) {
       S.energy = clamp(S.energy + 20 * h);
@@ -69,24 +75,8 @@
       S.hunger = clamp(S.hunger - 8 * h);
       S.energy = clamp(S.energy - 5 * h);
       S.mood = clamp(S.mood - (S.sick ? 10 : 5) * h - (S.hunger < 20 ? 4 * h : 0));
-      S.clean = clamp(S.clean - (3 + 3 * S.dishes) * h);
+      S.clean = clamp(S.clean - (3 + 3 * S.dishes) * h * (S.furniture.includes('box') ? 0.7 : 1));
     }
-  }
-  function autoStep(time,quiet){
-    if(!S.autoLife||time<S.nextAuto)return;
-    S.nextAuto=time+20*60000;
-    if(S.asleep||(!quiet&&(document.hidden||busy()||!menu.hidden||simon)))return;
-    var h=new Date(time).getHours(), night=h<7||h>=18, msg, anim;
-    if(S.sick){S.sick=false;S.hunger=Math.max(25,S.hunger);S.clean=Math.max(25,S.clean);S.dishes=Math.min(3,S.dishes);msg=['I took my medicine.','我自己吃药啦。'];anim='pill';}
-    else if(S.energy<25||(night&&h>=3&&h<7&&S.energy<85)){S.asleep=true;S.scene='bedroom';msg=['Time for bed.','困了，睡觉去。'];}
-    else if(S.hunger<40){S.hunger=clamp(S.hunger+25);S.mood=clamp(S.mood+4);S.meals++;msg=['I made myself lunch.','我自己弄了点吃的。'];anim='eat';}
-    else if(S.dishes>=3||S.clean<35){S.dishes=0;S.clean=100;msg=['Time to tidy up.','收拾一下房间。'];anim='clean';}
-    else if(S.furniture.includes('hamster')&&(S.hamsterFood<40||S.hamsterWater<40||S.hamsterClean<40)){S.hamsterFood=100;S.hamsterWater=100;S.hamsterClean=100;msg=['Time to look after Guyukao.','该照顾谷雨靠啦。'];anim='pat';}
-    else if(night&&S.hunger>=45&&S.energy>=40&&S.mood>=45&&S.phd<95){S.phd=Math.min(99,S.phd+4);S.research=clamp(S.research+4);S.projects[S.project]=clamp((S.projects[S.project]||0)+4);S.energy=clamp(S.energy-6);S.hunger=clamp(S.hunger-4);S.mood=clamp(S.mood-2);msg=['A little late-night research.','深夜搞一点科研。'];anim='study';}
-    else if(S.mood<75&&S.energy>=30){S.mood=clamp(S.mood+10);S.energy=clamp(S.energy-4);S.hunger=clamp(S.hunger-2);msg=['A little music break.','听会儿音乐。'];anim='music';}
-    else return;
-    S.autoCount++;S.lastAuto=time;
-    if(!quiet){if(anim==='study')S.scene='lab';if(anim)start(anim,2200,anim==='eat'?{icon:'rice'}:{});say(msg[0],msg[1]);save();}
   }
   function checks(quiet) {
     if (!S.sick && (S.hunger <= 5 || S.clean <= 5 || S.dishes >= 5)) {
@@ -102,13 +92,6 @@
       if (!quiet) say('…passed out 💤', '……直接睡着了 💤');
     }
   }
-  // catch up on time spent away (capped at two days, he never dies)
-  away = Date.now() - S.last;
-  // step through the gap so he naps when exhausted and wakes up rested, like he would have
-  catchUp(away);
-  S.last = Date.now();
-  checks(true);
-
   /* ------------------------------------------------------------------ pixel helpers */
   function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x | 0, y | 0, w, h); }
   function px(x, y, c) { rect(x, y, 1, 1, c); }
@@ -158,7 +141,8 @@
     { en: 'Cosy pyjamas', zh: '星星睡衣', pal: {j:'#8a78ba', w:'#f6dc80', p:'#8a78ba', b:'#eee2ce'} },
     { en: 'Formal suit', zh: '正式西装', pal: {j:'#2c384c', w:'#f4eee3', p:'#2c384c', b:'#17171b'} },
     { en:'Maid outfit',zh:'女仆装',pal:{j:'#24242b',w:'#f5f1ea',p:'#34313b',b:'#19191f'},rows:{14:'..jjjwwwwwjjjj..',16:'.jjjwwwwwwjjjjj.',17:'.jjjwwwwwwjjjjj.',18:'.jjjwwwwwwjjjjj.'}},
-    { en:'Christmas jumper',zh:'圣诞毛衣',pal:{j:'#a43e49',w:'#e8e4cf',p:'#354f43',b:'#312a26'}}
+    { en:'Christmas jumper',zh:'圣诞毛衣',pal:{j:'#a43e49',w:'#e8e4cf',p:'#354f43',b:'#312a26'}},
+    { en:"Arc'teryx shell",zh:'始祖鸟冲锋衣',pal:{j:'#2f3b35',w:'#19201c',p:'#3a3c44',b:'#22232a'},rows:{12:'.....jjjjjj.....',13:'...jjjjwwjjjj...',14:'..jjjjjwwjjjjj..'}}
   ];
   var HEAD = [
     '...........kkkkkkkkkk...........',
@@ -308,14 +292,15 @@
     { id: 'bedroom', icon: '🛏️', en: 'Bedroom', zh: '卧室' },
     { id: 'kitchen', icon: '🍳', en: 'Kitchen', zh: '厨房' },
     { id: 'lab', icon: '🔬', en: 'Study', zh: '书房' },
+    { id: 'workshop', icon: '🔧', en: 'Workshop', zh: '工作间' },
     { id: 'garage', icon: '🚗', en: 'Garage', zh: '车库' },
     { id: 'shop', icon: '🛍️', en: 'Shop', zh: '商店' }
   ];
   var TRAVEL_ROOM = { id: 'travel', icon: '📮', en: 'Road trip', zh: '自驾游' };
   if (S.scene !== 'travel' && !ROOMS.some(function (r) { return r.id === S.scene; })) S.scene = 'home';
   if (S.asleep) S.scene = 'bedroom';
-  var WANDER = { home: [34, 46], bedroom: [24, 32], kitchen: [51, 55], lab: [4, 16], garage: [42, 46], shop: [30, 36], travel: [8, 30] };
-  var ACTX = { home: 40, bedroom: 28, kitchen: 53, lab: 44, garage: 44, shop: 33, travel: 22 };
+  var WANDER = { home: [34, 46], bedroom: [8, 16], workshop: [44, 56], kitchen: [51, 55], lab: [4, 16], garage: [42, 46], shop: [30, 36], travel: [8, 30] };
+  var ACTX = { home: 40, bedroom: 20, workshop: 46, kitchen: 53, lab: 44, garage: 44, shop: 33, travel: 22 };
   function actX() { return ACTX[S.scene] != null ? ACTX[S.scene] : 39; }
 
   function floorWall(wall, base, floor, line) {
@@ -339,7 +324,38 @@
     rect(x + 2, y + 8, 32, 1, '#86b4d2'); rect(x + 15, y + 9, 2, 1, '#5d7f99');
     if (dirty) { rect(x + 5, y + 10, 3, 1, '#8a7a5a'); rect(x + 20, y + 9, 2, 2, '#8a7a5a'); rect(x + 28, y + 11, 3, 1, '#8a7a5a'); }
   }
-  var GADGET_COL = { walkman: '#c0392b', thinkpad: '#222', garmin: '#3a3f47', esp32: '#2b6cb0', epaper: '#e7e5dc', nokia: '#3b6ea5', camera: '#444', ps5: '#f3f3f3', printer: '#e98a2b', radio: '#b38a52', ipod: '#dcdcdc', minidisc: '#7a5fb0' };
+  var GADGET_COL = { discman: '#b9bec6', gameboy: '#c9c6bb', kindle: '#2b2d34', rpi: '#3f9b4b', keyboard: '#5d6570', scope: '#2f86c4', cassette: '#8a6240', polaroid: '#f3f3f3', flipper: '#ff8a3d', espscreen: '#63bbaa',  walkman: '#c0392b', thinkpad: '#222', garmin: '#3a3f47', esp32: '#2b6cb0', epaper: '#e7e5dc', nokia: '#3b6ea5', camera: '#444', ps5: '#f3f3f3', printer: '#e98a2b', radio: '#b38a52', ipod: '#dcdcdc', minidisc: '#7a5fb0' };
+  var AUDI = ['....AAAAAAAA......', '...AGGGGAGGGGA....', '.AAAAAAAAAAAAAAAA.', 'AAAAAAAAAAAAAAAAAh', 'AArAAAAAAAAAAAArAA', 'AAAAAAAAAAAAAAAAAA', '..kkk.......kkk...', '..kkk.......kkk...'];
+  var AP = { A: '#8d939b', G: '#2d3a48', h: '#fff3b0', k: '#1d1e24', r: '#c8ccd2' };
+  function audi(x, y, dirty) { // a silver Audi A4, drawn at 2x like the Jazz
+    for (var r = 0; r < AUDI.length; r++) for (var c = 0; c < AUDI[r].length; c++) { var col = AP[AUDI[r][c]]; if (col) rect(x + c * 2, y + r * 2, 2, 2, col); }
+    [0, 3, 6, 9].forEach(function (k) { rect(x + 14 + k, y + 9, 2, 2, '#e7e9ec'); });
+    if (dirty) for (var i = 0; i < 6; i++) rect(x + 3 + i * 5, y + 9 + (i % 2) * 2, 2, 1, '#8b7a5e');
+  }
+  function workshop(t) {
+    var frame = Math.floor(t / 125), i, BC = { clock: '#e7e5dc', weather: '#57c7ff', ledstrip: '#ff6fae', feeder: '#c58b53', waterer: '#6dbb5c', doorbell: '#ffd23f', carmon: '#e0453a', deskbot: '#b8bfc8' };
+    floorWall('#c7c2b6', '#aea898', '#6f6a62', '#5e5952');
+    // pegboard with tools
+    rect(4, 6, 30, 18, '#c8a26b'); for (i = 0; i < 7; i++) for (var j = 0; j < 4; j++) px(6 + i * 4, 8 + j * 4, '#a8834f');
+    rect(7, 9, 2, 9, '#7d838d'); rect(6, 8, 4, 2, '#7d838d'); rect(13, 10, 1, 10, '#e0453a'); rect(12, 9, 3, 2, '#2b2d34');
+    rect(18, 9, 5, 5, '#ffd23f'); rect(20, 14, 1, 4, '#2b2d34'); rect(26, 9, 6, 3, '#3a3d42'); rect(28, 12, 2, 6, '#3a3d42');
+    // shelf of finished projects
+    rect(38, 14, 24, 2, '#8a6240'); rect(38, 22, 24, 2, '#8a6240');
+    BUILDS.forEach(function (b, n) { if (S.builds.includes(b[0])) rect(40 + (n % 4) * 6, n < 4 ? 10 : 18, 4, 4, BC[b[0]]); });
+    // parts drawers
+    rect(4, 38, 22, 24, '#5f86ba'); for (i = 0; i < 3; i++) for (var k = 0; k < 4; k++) { rect(5 + i * 7, 39 + k * 6, 6, 5, k * 3 + i < Math.min(12, S.parts) ? '#8aa9d6' : '#4a6a96'); px(7 + i * 7, 41 + k * 6, '#dfe7f5'); }
+    // workbench: soldering iron, an ESP32, a multimeter
+    rect(28, 44, 40, 3, '#8a6240'); rect(30, 47, 2, 15, '#6b4a33'); rect(64, 47, 2, 15, '#6b4a33');
+    rect(44, 39, 8, 5, '#2b6cb0'); rect(45, 40, 3, 2, '#c9ccd2'); px(50, 40, frame % 8 < 4 ? '#4ef08a' : '#204a3c');
+    rect(34, 40, 6, 4, '#ffd23f'); rect(35, 41, 4, 1, '#2b2d34');
+    rect(56, 42, 9, 2, '#3a3d42'); rect(60, 37, 1, 5, '#7d838d'); if (acting('study')) { px(60, 36, '#ff6a3d'); ctx.globalAlpha = 0.6; px(61 - frame % 2, 34 - frame % 3, '#ffffff'); ctx.globalAlpha = 1; }
+    // server rack: Home Assistant lives here
+    rect(70, 12, 16, 50, '#2b2d34'); rect(71, 13, 14, 48, '#1b1c21');
+    if (S.devices.includes('ha')) for (i = 0; i < 6; i++) { rect(72, 15 + i * 7, 12, 5, '#3a3d42'); px(82, 17 + i * 7, S.haDown ? (frame % 4 < 2 ? '#e0453a' : '#5a1f1f') : ((frame + i) % 6 < 3 ? '#4ef08a' : '#1f5a3a')); }
+    else { ctx.globalAlpha = 0.4; for (i = 0; i < 6; i++) rect(72, 15 + i * 7, 12, 1, '#5d6570'); ctx.globalAlpha = 1; }
+    // a bin of failed attempts
+    rect(88, 52, 6, 10, '#7d838d'); rect(87, 51, 8, 1, '#5d6570');
+  }
   function acting(type) { return busy() && act.type === type; }
 
   function home(t) {
@@ -404,6 +420,8 @@
     rect(13, 40, 1, 4, '#e2c28d'); rect(16, 40, 1, 4, '#e2c28d');
     rect(36, 46, 3, 16, '#6a4e36'); rect(91, 50, 3, 12, '#6a4e36'); rect(36, 54, 58, 6, '#6a4e36'); rect(39, 51, 52, 3, '#eef0f5');
     rect(40, 46, 12, 6, '#dfe3ee');
+    rect(28, 50, 7, 12, '#8a6240'); rect(28, 50, 7, 1, '#a8774d'); px(31, 55, '#e2c28d');
+    rect(29, 48, 5, 2, '#1d1f24'); if (phoneNews() && Math.floor(t / 400) % 2) rect(30, 48, 3, 1, '#57c7ff');
     if (!S.asleep) { rect(56, 47, 35, 7, '#5468a6'); rect(56, 47, 35, 2, '#6f84c4'); for (var i = 60; i < 90; i += 8) rect(i, 50, 3, 3, '#4a5c94'); }
   }
   function sleeper(t) {
@@ -440,6 +458,7 @@
     for (var d = 0; d < Math.min(S.dishes, 5); d++) grid(ICON.dish, IP, 26, 41 - d * 3);
     if (S.dishes >= 2) for (var f = 0; f < S.dishes - 1; f++) px(29 + Math.round(6 * Math.sin(t / 300 + f * 2)), 36 - S.dishes * 3 + Math.round(3 * Math.cos(t / 210 + f)), '#222');
     if (acting('clean')) for (i = 0; i < 4; i++) grid(ICON.spark, IP, 22 + ((i * 7 + frame) % 14), 30 + ((i * 5 + frame * 2) % 12));
+    if (S.furniture.includes('dishwasher')) { rect(28, 48, 10, 13, '#d4d9dc'); rect(28, 48, 10, 2, '#9aa0aa'); px(36, 49, '#3f9b4b'); }
     rect(39, 38, 7, 6, '#e0453a'); rect(40, 36, 5, 2, '#e0453a'); rect(46, 39, 2, 2, '#e0453a'); rect(41, 35, 3, 1, '#2b2d34');
     // fridge with a magnet for every road trip
     rect(74, 14, 20, 48, '#dfe2e6'); rect(74, 14, 20, 1, '#f4f5f7'); rect(74, 30, 20, 1, '#a9adb3'); rect(76, 19, 1, 7, '#8a8f96'); rect(76, 34, 1, 10, '#8a8f96');
@@ -459,7 +478,9 @@
     rect(26, 9, 5, 1, '#5f86ba'); rect(26, 12, 4, 1, '#5f86ba'); rect(27, 15, 4, 1, '#e0453a'); rect(26, 18, 5, 1, '#5f86ba');
     // gadget shelf
     rect(38, 13, 24, 2, '#8a6240'); rect(38, 23, 24, 2, '#8a6240');
-    COLLECT.forEach(function (c, n) { if (S.collections.includes(c[0])) rect(39 + (n % 6) * 4, n < 6 ? 9 : 19, 3, 4, GADGET_COL[c[0]] || '#888'); });
+    COLLECT.forEach(function (c, n) { if (S.collections.includes(c[0])) rect(39 + (n % 11) * 2, n < 11 ? 9 : 19, 2, 4, GADGET_COL[c[0]] || '#888'); });
+    if (S.furniture.includes('desklamp')) { rect(36, 42, 4, 2, '#3a3d42'); rect(37, 35, 1, 7, '#3a3d42'); rect(36, 34, 5, 2, '#e0453a'); if (hourKind() !== 'day') { ctx.globalAlpha = 0.25; rect(35, 36, 8, 8, '#ffe9a8'); ctx.globalAlpha = 1; } }
+    if (S.mail && Math.floor(t / 400) % 2) rect(58, 29, 3, 2, '#e0453a');
     // drone on its charging dock
     rect(66, 19, 12, 2, '#5d6570'); px(71, 18, frame % 8 < 4 ? '#4ef08a' : '#204a3c');
     if (!acting('drone')) grid(frame % 2 ? ICON.drone : ICON.drone2, IP, 67, 14);
@@ -493,7 +514,7 @@
     if (S.serviceKm >= 800 && frame % 8 < 4) rect(81, 35, 2, 2, '#ffd23f');
     rect(70, 53, 6, 9, '#e0453a'); rect(71, 51, 3, 2, '#b8322a'); rect(72, 55, 2, 4, '#f6f5ef');
     rect(80, 56, 7, 6, '#5f86ba'); rect(79, 55, 9, 1, '#8aa9d6'); rect(81, 54, 4, 2, '#ffd23f');
-    if (!acting('drive')) jazz(4, 46, S.carClean < 50);
+    if (!acting('drive')) (S.car === 'audi' ? audi : jazz)(4, 46, S.carClean < 50);
   }
 
   function shop(t) {
@@ -506,7 +527,7 @@
     [3, 4, 5, 6, 7].forEach(function (id, k) { var x = 7 + k * 4; px(x + 1, 20, '#555'); rect(x, 21, 3, 12, OUTFITS[id].pal.j); if (S.owned.includes(id)) rect(x, 33, 3, 1, '#3f9b4b'); });
     // smart home shelf
     rect(32, 19, 24, 2, '#8a6240'); rect(32, 8, 24, 3, '#ffd23f');
-    var DC = { light: '#f7d77f', heater: '#dfaa88', echo: '#353940', screen: '#63bbaa', air: '#d4d9dc', plug: '#e3e5e6' };
+    var DC = { ha: '#3a3f47', light: '#f7d77f', heater: '#dfaa88', echo: '#353940', screen: '#63bbaa', air: '#d4d9dc', plug: '#e3e5e6' };
     DEVICES.forEach(function (d, k) { if (!S.devices.includes(d[0])) rect(33 + k * 4, 14, 3, 5, DC[d[0]]); else rect(33 + k * 4, 18, 3, 1, '#c9ccd2'); });
     // furniture shelf
     rect(60, 19, 18, 2, '#8a6240');
@@ -530,7 +551,7 @@
     if (!acting('drive')) jazz(56, 46, S.carClean < 50);
   }
 
-  var DRAW = { home: home, bedroom: bedroom, kitchen: kitchen, lab: lab, garage: garage, shop: shop, travel: travel };
+  var DRAW = { workshop: workshop, home: home, bedroom: bedroom, kitchen: kitchen, lab: lab, garage: garage, shop: shop, travel: travel };
   function tint(sc) {
     var tod = hourKind();
     if (tod === 'day' || sc === 'shop' || sc === 'travel' || (sc === 'bedroom' && S.asleep) || (sc === 'home' && lampLit())) return;
@@ -563,29 +584,39 @@
       add('window', [40, 6, 22, 16], '🪟', 'Window', '窗户', 'Look outside', '看看外面', lookOutside);
       add('photo', [69, 8, 14, 12], '🖼️', 'Photo with friends', '和朋友的合照', 'Look', '看看', function () { say('Friends > compositions', '朋友比构图重要'); });
       add('wardrobe', [3, 17, 24, 45], '👔', 'Wardrobe', '衣柜', 'Change clothes', '换衣服', function () { M.wardrobe(); });
+      add('phone', [27, 46, 9, 16], '📱', 'Phone', '手机', 'Shopping, chats, parcels, diary', '购物、聊天、快递、日记', function () { M.phone(); }, phoneNews());
       add('bed', [36, 44, 58, 18], '🛏️', 'Bed', '床', S.asleep ? 'Wake him up' : 'Go to sleep', S.asleep ? '叫醒他' : '睡觉', doSleep, !S.asleep && S.energy < 20);
     } else if (sc === 'kitchen') {
       add('medicine', [39, 8, 14, 12], '💊', 'Medicine box', '药箱', S.sick ? 'See the doctor' : 'Have a look', S.sick ? '吃药看病' : '看看', need(medicine), S.sick);
       add('clock', [57, 7, 11, 11], '🕒', 'Clock', '挂钟', 'What time is it?', '几点了？', tellTime);
       add('cupboard', [4, 6, 30, 14], '🫙', 'Cupboard', '橱柜', 'Open', '打开', function () { say('White vinegar with Master Kong beef noodles. Unbeatable.', '白醋配康师傅红烧牛肉面，太必了'); });
       add('stove', [5, 32, 17, 13], '🍳', 'Stove', '灶台', 'Cook a meal', '做饭', function () { M.stove(); }, S.hunger < 25);
-      add('sink', [22, 34, 15, 12], '🚰', 'Sink', '水槽', S.dishes ? 'Wash ' + S.dishes + (S.dishes > 1 ? ' dishes' : ' dish') : 'Tidy up', S.dishes ? '洗 ' + S.dishes + ' 个碗' : '收拾一下', need(doClean), S.dishes >= 3 || S.clean < 25);
+      add('sink', [22, 34, 15, 12], '🚰', 'Sink', '水槽', S.dishes ? (S.furniture.includes('dishwasher') ? 'Run the dishwasher: ' : 'Wash ') + S.dishes + (S.dishes > 1 ? ' dishes' : ' dish') : 'Tidy up', S.dishes ? (S.furniture.includes('dishwasher') ? '开洗碗机：' : '洗 ') + S.dishes + ' 个碗' : '收拾一下', need(doClean), S.dishes >= 3 || S.clean < 25);
       add('kettle', [37, 33, 12, 12], '☕', 'Kettle', '水壶', 'Coffee or tea', '咖啡还是茶', function () { M.kettle(); });
       add('fridge', [74, 14, 20, 48], '🧊', 'Fridge', '冰箱', 'Grab a snack', '拿点吃的', function () { M.fridge(); });
     } else if (sc === 'lab') {
       add('tray', [60, 33, 12, 11], '📮', 'Paper tray', '论文', 'Write & submit', '写论文投稿', function () { M.paper(); }, S.research >= 100 && !S.reviewAt);
-      add('monitor', [41, 26, 22, 18], '💻', 'Computer', '电脑', 'Do research', '做科研', need(doStudy));
+      add('monitor', [41, 26, 22, 18], '💻', 'Computer', '电脑', 'Research, shopping, email', '科研、网购、邮件', function () { M.computer(); }, !!S.mail);
       add('board', [4, 6, 30, 19], '📋', 'Whiteboard', '白板', 'Pick a project', '选课题', function () { M.projects(); });
       add('gadgets', [37, 6, 26, 19], '🎧', 'Gadget shelf', '收藏架', 'Play with gadgets', '玩收藏', function () { M.gadgets(); });
       add('drone', [64, 9, 16, 13], '🚁', 'Drone', '无人机', 'Fly it', '飞一圈', need(function () { doPlay(GAMES_BY.drone); }));
       add('printer', [76, 29, 18, 20], '🖨️', '3D printer', '3D 打印机', 'Print something', '打印点东西', need(function () { doPlay(GAMES_BY.print); }));
+    } else if (sc === 'workshop') {
+      add('pegboard', [4, 6, 30, 18], '🧰', 'Pegboard', '洞洞板', 'Look', '看看', function () { say("I've got a brilliant idea.", '我有一个绝妙的想法'); });
+      add('projects', [38, 8, 24, 14], '🗃️', 'Finished projects', '做好的项目', S.builds.length + ' built', '已做 ' + S.builds.length + ' 个', function () { M.shelf(); });
+      add('esp', [44, 36, 8, 5], '🧩', 'ESP32', 'ESP32', 'Look', '看看', function () { say('Such a tiny thing can do so much.', '这么小个东西能干这么多事儿'); });
+      add('bench', [30, 34, 36, 12], '🔧', 'Workbench', '工作台', 'Build something · ' + S.parts + ' parts', '做点东西 · ' + S.parts + ' 个元件', function () { M.workbench(); });
+      add('drawers', [4, 38, 22, 24], '🗄️', 'Parts drawers', '元件抽屉', S.parts + ' parts · restock', '元件 ' + S.parts + ' 个 · 进货', function () { M.store('taobao'); }, S.parts < 2);
+      add('rack', [70, 12, 16, 50], '🗄️', S.devices.includes('ha') ? 'Home Assistant server' : 'Empty server rack', S.devices.includes('ha') ? 'HA 服务器' : '空机柜',
+        S.devices.includes('ha') ? 'Automations' : 'Buy an HA server in the shop', S.devices.includes('ha') ? '自动化' : '去商店买 HA 服务器',
+        function () { if (S.devices.includes('ha')) { if (!S.haDown) say('My Home Assistant must stay alive.', '我的HA可不能死机'); M.ha(); } else say('This rack needs a Home Assistant server.', '这机柜得装个 HA 服务器。'); }, S.haDown);
     } else if (sc === 'garage') {
       add('camera', [82, 9, 12, 13], '📷', 'Camera', '相机', 'Photo walk', '扫街拍照', need(function () { doPlay(GAMES_BY.photo); }));
       add('toolbox', [67, 32, 14, 11], '🧰', 'Toolbox', '工具箱', 'Service the car · 30 🪙', '保养汽车 · 30 🪙', soft(serviceCar), S.serviceKm >= 1000);
       add('board', [48, 6, 16, 14], '📌', 'Postcards', '明信片墙', 'Look', '看看', function () { M.postcards(); });
       add('fuel', [69, 49, 9, 13], '⛽', 'Fuel can', '油桶', 'Refuel · 20 🪙', '加油 · 20 🪙', soft(refuel), S.fuel < 15);
       add('bucket', [79, 53, 10, 9], '🧽', 'Bucket', '水桶', 'Wash the car · 5 🪙', '洗车 · 5 🪙', soft(washCar), S.carClean < 50);
-      add('car', [3, 44, 38, 18], '🚗', 'Honda Jazz', '本田 Jazz', 'Drive somewhere', '开车出去', function () { M.car(); });
+      add('car', [3, 44, 38, 18], '🚗', S.car === 'audi' ? 'Audi A4' : 'Honda Jazz', S.car === 'audi' ? '奥迪 A4' : '本田 Jazz', 'Drive somewhere', '开车出去', function () { M.car(); }, S.tickets > 0 || S.tyres < 60);
     } else if (sc === 'shop') {
       add('devices', [31, 8, 26, 14], '💡', 'Smart home shelf', '智能家居货架', 'Buy devices', '买设备', function () { M.devices(); });
       add('furniture', [59, 8, 20, 14], '🛋️', 'Furniture', '家具', 'Buy furniture', '买家具', function () { M.furniture(); });
@@ -757,8 +788,10 @@
     {id:'beer',icon:'beer',emoji:'🍺',en:'Beer',zh:'啤酒',d:{energy:-8,mood:-8},say:[["Really don't like it. Don't give me that. No.", '真不爱喝，别给我，不要']]},
     {id:'milktea',icon:'milktea',emoji:'🧋',en:'Bubble tea',zh:'奶茶',d:{hunger:10,mood:10},say:[["Interning at a bubble tea shop wouldn't be bad.", '去奶茶店实习还是不错的']]},
     {id:'stew',icon:'stew',emoji:'🥘',en:'Green beans & potato stew',zh:'豆角炖土豆',d:{hunger:40,mood:18},dish:true,say:[['Makes me miss home.', '想家里了']]},
-    {id:'veg',icon:'apple',emoji:'🥦',en:'Vegetables',zh:'蔬菜',d:{},say:[["Keep it away. I'm a pure carnivore.", '别给我，我是纯食肉动物']]}
+    {id:'veg',icon:'apple',emoji:'🥦',en:'Vegetables',zh:'蔬菜',d:{},say:[["Keep it away. I'm a pure carnivore.", '别给我，我是纯食肉动物']]},
+    {id:'steak',icon:'pork',emoji:'🥩',en:'Costco beef',zh:'Costco 牛肉',pantry:'beef',d:{hunger:45,mood:20},dish:true,say:[['Costco beef. The membership pays for itself.', 'Costco 的牛肉，会员费没白交。']]}
   ];
+  var FOODS_BY = {}; FOODS.forEach(function (f) { FOODS_BY[f.id] = f; });
   var DOCTOR = { id: 'pill', emoji: '💊', en: 'See the doctor', zh: '看医生' };
   var GAMES = [
     { id: 'photo', emoji: '📷', en: 'Photo walk', zh: '扫街拍照', d: { mood: 20, energy: -8, hunger: -4 },
@@ -780,7 +813,14 @@
               ['Anything worth buying on eBay?', 'eBay 最近有啥可以买的没'], ['Time to change the car air freshener?', '我车上的香薰是不是该换了'],
               ['Should I head to Reading?', '我是不是该去雷丁了'], ['Did I forget something?', '我是不是忘了啥'], ['Who was I going to see?', '我要去找谁来着'],
               ["Whatever, anything's fine, you decide.", '随便，都行，你定'], ["Ooh, Arc'teryx sale!", '诶，始祖鸟打折！'],
-              ['Let me check the new cars at the dealer.', '去 4S 店看看有啥新车'], ['Brazil Sis is out again.', '巴西姐又出门了']];
+              ['Let me check the new cars at the dealer.', '去 4S 店看看有啥新车'], ['Brazil Sis is out again.', '巴西姐又出门了'],
+              ['Why did I open my phone again?', '我打开手机要干啥来着'], ['No more shopping. Seriously.', '不买了，真不买了'], ["Oh, it's on sale!", '诶，这个东西打折了'],
+              ['What am I even going to do with this?', '这玩意儿买回来能干啥呢'], ['Buy it first, figure it out later.', '先买回来再研究'], ['Any tiny, interesting gadgets out there?', '有没有什么又小又好玩的电子产品'],
+              ['Staying home. Saving fuel.', '今天不出门了，省点油'], ["Never mind, let's go for a drive.", '算了，开车出去转一圈'], ['Am I expecting another parcel?', '我是不是又有快递了'],
+              ['I miss proper Northeastern Chinese food.', '想吃顿正经东北菜'], ['Why is it dark already in the UK?', '英国怎么天又黑了'], ['Should give Mum a call.', '给我妈打个电话吧'],
+              ['Did nothing today. Still exhausted.', '今天啥也没干，怎么还这么累'], ["I've got a brilliant idea.", '我有一个绝妙的想法'], ['Never mind. Too much effort.', '算了，太麻烦了'],
+              ['I should update my website.', '有空得把我网站更新一下'], ['Maybe I should go on a trip.', '要不出去旅游吧'], ['Where did all my money go?', '我钱都花哪去了'],
+              ['I swear I barely bought anything.', '我寻思我也没买啥啊'], ['How much does this cost in China?', '这玩意儿国内卖多少钱']];
   var PATS = [['Dandruff incoming.', '头皮屑掉下来了'], ['My stamen tickles.', '雄蕊痒痒的'], ['Ahh, that hit the spot.', '摸爽了'], ['Wait, what was I doing?', '我要干什么来着'],
               ['Did MJ have a fight today?', 'MJ 有没有吵架'], ['Milan makes bank fixing lifts.', '米兰修电梯真挣钱啊'], ["What's Sloth up to these days?", '树懒最近在干嘛'],
               ["Haven't seen Wang Xiaofeng in ages.", '好久没找王晓风了'], ['Has Lao Gu lost weight yet?', '老谷瘦了没有'], ["How's Elephant's master's going?", '大象研究生咋样了'],
@@ -792,32 +832,42 @@
     if (o.id === 'pill') {
       S.sick = false; start('pill', 1800); apply({ mood: 5, hunger: Math.max(0, Math.ceil(25-S.hunger)), clean: Math.max(0, Math.ceil(25-S.clean)) }); if(S.dishes>=5) S.dishes=4; say('Feeling better already 💊', '感觉好多了 💊'); return;
     }
-    if (o.id === 'veg') return refuse(o.say[0][0], o.say[0][1]);
+    if (o.id === 'veg') { S.vegRefused++; return refuse(o.say[0][0], o.say[0][1]); }
+    if (o.pantry && !(S.pantry[o.pantry] > 0)) return refuse('All gone. Time for a Costco run.', '吃完了，得去趟 Costco');
     if (o.id === 'tea' && S.energy >= 95) return refuse('Already buzzing ⚡', '已经很精神了 ⚡');
     if (['coffee', 'beer', 'tea'].indexOf(o.id) < 0 && S.hunger >= 95) return refuse("I'm full, really", '真的吃不下了');
-    S.scene='kitchen'; S.meals++; daily().feed++; start('eat', 2200, { icon: o.icon }); apply(o.d);
+    S.scene='kitchen'; S.meals++; S.meatStreak++; daily().feed++; start('eat', 2200, { icon: o.icon }); apply(o.d); note('eat', o.en, o.zh);
+    if (o.pantry) S.pantry[o.pantry]--;
     var line = pick(o.say); say(line[0], line[1]);
     if (o.dish) S.dishes = Math.min(5, S.dishes + (o.id==='hotpot'?2:1)); checks();
   }
   function doPlay(o) {
     if (S.sick) return refuse("Feeling off. I'm dying.", '不得劲了，要死了');
     if (S.energy < 15) return refuse('Too tired to play', '累了，玩不动');
+    if(o.id==='print'&&S.filament<=0)return refuse('Out of filament. Bambu Lab time.', '没耗材了，得上 Bambu Lab 买');
     if(o.id==='drive'&&!driveCar(12))return; if(o.room)S.scene=o.room; S.plays++; daily().play++; earn(3); start(o.animation || o.id, o.id === 'drone' ? 3200 : 2600); apply(o.d);
-    var line = pick(o.say); say(line[0], line[1]);
+    var line = o.id === 'drive' ? carLine(12) : pick(o.say);
+    if (o.id === 'print') { S.filament--; if (chance(0.25)) line = ['Six hours of printing. Wrong dimensions.', '打印了六个小时，发现尺寸错了']; }
+    if (o.id === 'drive' || o.id === 'photo') { S.lastOut = Date.now(); if (o.id === 'drive') S.lastDrive = S.lastOut; note('out', o.id === 'drive' ? 'went for a drive' : 'went on a photo walk', o.id === 'drive' ? '开车出去转了一圈' : '出门扫街拍了照'); }
+    say(line[0], line[1]);
   }
   function doStudy() {
-    // Study only in the evening and at night (local time, 18:00–07:00).
-    if (hourKind() === 'day') { S.refusals++; return refuse("It's too nice outside! I don't want to study, I want to play!", '白天这么好，我不学，我要玩'); }
+    // He studies in the evening and at night (18:00–07:00). In daylight he almost always refuses.
+    if (hourKind() === 'day') {
+      var sunny = Date.now() < S.sunnyUntil;
+      if (sunny || !chance(P.day)) {
+        S.refusals++; S.dayRefuseStreak++; note('refuse', 'refused to study in daylight', '白天拒绝学习');
+        return sunny ? refuse('Stop working. Go play.', '别干活了，出去玩') : refuse("It's too nice outside! I don't want to study, I want to play!", '白天这么好，我不学，我要玩');
+      }
+    }
     if (S.sick) return refuse('Not feeling well…', '不太舒服……');
     if (S.hunger < 25) return refuse("Can't think on an empty stomach", '饿着肚子学不进去');
     if (S.energy < 20) return refuse('Brain.exe not responding', '大脑停止响应');
-    var gain = 8 + Math.floor(Math.random() * 5);
-    S.studies++; daily().study++; S.research = clamp(S.research + gain); earn(8);
-    if(new Date().getHours()===2)S.nightStudy++;
-    var failed=Math.random()<0.16; if(failed){S.failures++;S.failStreak++;}else{S.failStreak=0;S.projects[S.project]=clamp((S.projects[S.project]||0)+gain);}
-    S.scene='lab';
-    start('study', 2600); apply({ phd: gain, energy: -10, hunger: -6, mood: -3 });
-    var project=PROJECTS.find(function(p){return p.id===S.project;})||PROJECTS[0]; var line = failed?project.fail:pick(project.lines.concat(STUDY)); say(line[0], line[1]);
+    if (hourKind() === 'day') S.dayRefuseStreak = 0;
+    var r = studyCore(Date.now(), false);
+    daily().study++; earn(8); S.scene = 'lab';
+    start('study', 2600); apply({ phd: r.gain, energy: -10, hunger: -6, mood: -3 });
+    if (Date.now() < S.deadlineUntil && chance(0.3)) say('Oh no oh no oh no.', '坏了坏了坏了'); else say(r.line[0], r.line[1]);
     if (S.phd >= 100) graduate();
   }
   function graduate() {
@@ -832,7 +882,7 @@
       if (S.energy < 80) { S.mood = clamp(S.mood - 8); say("Damn, I'm dead tired. What's all this crap?", '妈的困死了，整着逼事儿'); }
       else say('F**k, survived another day.', '操，又活了一天');
     } else {
-      closeMenu(); act = null; S.asleep = true; S.scene = 'bedroom'; say('Night night, babe.', '晚安宝贝儿');
+      closeMenu(); act = null; S.asleep = true; S.scene = 'bedroom'; note('sleep', 'went to bed', '睡觉'); say('Night night, babe.', '晚安宝贝儿');
     }
     render(); save();
   }
@@ -856,18 +906,18 @@
   }
   /* ------------------------------------------------------------------ research, trips, shop data */
   var PROJECTS=[
-    {id:'morph',icon:'🚁',en:'Morphing quadrotor',zh:'可变形四旋翼',fail:['Simulation crashed again.','仿真又崩了。'],lines:[['Running simulations.','在跑仿真。'],['Testing on the real drone.','在真机上测试。']]},
-    {id:'ear',icon:'👂',en:'Obstacle-avoidance ear',zh:'避障耳朵',fail:['The data did not record.','数据没录上。'],lines:[['Collecting data.','在采集数据。'],['Running experiments.','在做实验。']]},
-    {id:'swarm',icon:'🤖',en:'Swarm robots',zh:'集群机器人',fail:['A robot wandered off.','有个机器人跑丢了。'],lines:[['Evolving new behaviours.','在进化新行为。']]},
-    {id:'writing',icon:'✍️',en:'Paper writing',zh:'论文写作',fail:['LaTeX compilation failed.','LaTeX 又编译失败了。'],lines:[['Revising the introduction.','修改论文引言。']]}
+    {id:'morph',icon:'🚁',en:'Morphing quadrotor',zh:'可变形四旋翼',fails:[['Simulation crashed again.','仿真又崩了。'],['Time to print more spare parts.','又得打印零件了']],lines:[['Running simulations.','在跑仿真。'],['Testing on the real drone.','在真机上测试。'],['Holy sh*t, it actually flies!','卧槽，真能飞啊']]},
+    {id:'ear',icon:'👂',en:'Obstacle-avoidance ear',zh:'避障耳朵',fails:[['The data did not record.','数据没录上。'],['Why is the data different today?','这数据怎么跟昨天不一样']],lines:[['Collecting data.','在采集数据。'],['Running experiments.','在做实验。']]},
+    {id:'swarm',icon:'🤖',en:'Swarm robots',zh:'集群机器人',fails:[['A robot wandered off.','有个机器人跑丢了。'],['Trained all night. Achieved nothing.','训了一晚上，训了个寂寞']],lines:[['Evolving new behaviours.','在进化新行为。'],["Let's see how training goes overnight.",'睡一觉起来看看训成啥样']]},
+    {id:'writing',icon:'✍️',en:'Paper writing',zh:'论文写作',fails:[['LaTeX compilation failed.','LaTeX 又编译失败了。']],lines:[['Revising the introduction.','修改论文引言。'],['This figure needs to be redrawn.','这个图得重新画一下'],["This paragraph just doesn't look right.",'这段话怎么看都不顺眼']]}
   ];
   if (S.projects && S.projects.bird != null) { S.projects.swarm = Math.max(S.projects.swarm || 0, S.projects.bird); delete S.projects.bird; }
   if (S.project === 'bird') S.project = 'swarm';
   var JOURNALS=[{id:'basic',en:'Practice paper',zh:'练习投稿',prob:.75,minutes:2,reward:80},{id:'icra',en:'ICRA',zh:'ICRA',prob:.60,minutes:4,reward:110},{id:'iros',en:'IROS',zh:'IROS',prob:.65,minutes:3,reward:100},{id:'ral',en:'RA-L',zh:'RA-L',prob:.50,minutes:6,reward:150},{id:'tmech',en:'T-MECH',zh:'T-MECH',prob:.40,minutes:8,reward:220}];
   var TRIPS=[{id:'bristol',en:'Bristol',zh:'布里斯托',km:12},{id:'bath',en:'Bath',zh:'巴斯',km:45},{id:'cornwall',en:'Cornwall',zh:'康沃尔',km:320},{id:'london',en:'London',zh:'伦敦',km:360},{id:'stonehenge',en:'Stonehenge',zh:'巨石阵',km:130},{id:'costco',en:'Costco',zh:'Costco',km:18},{id:'ikea',en:'IKEA',zh:'宜家',km:15}];
-  var COLLECT=[['walkman','Walkman','随身听',45],['thinkpad','ThinkPad','ThinkPad 笔记本',120],['garmin','Garmin','Garmin 手表',85],['esp32','ESP32','ESP32 开发板',12],['epaper','E-paper','墨水屏',30],['nokia','Retro Nokia','复古诺基亚',35],['camera','Camera','相机',100],['ps5','PS5','PS5',140],['printer','3D printer','3D 打印机',130],['radio','Pocket radio','迷你收音机',25],['ipod','iPod','iPod',65],['minidisc','MiniDisc','MD 随身听',90]];
-  var DEVICES=[['light','Smart lamp','智能灯',25],['heater','Panel heater','电暖气',45],['echo','Echo Dot','Echo Dot',35],['screen','ESP32 display','ESP32 小屏幕',30],['air','Air monitor','空气质量传感器',40],['plug','Smart plug','智能插座',20]];
-  function driveCar(km){var fuel=km*.12;if(S.fuel<fuel){refuse('Need to refuel!','油量不足，先加油吧！');return false;}if(S.serviceKm>=1000){refuse('Is my timing chain loose?','我正时链条是不是松了');return false;}S.fuel=Math.max(0,S.fuel-fuel);S.mileage+=km;S.serviceKm+=km;S.carClean=clamp(S.carClean-km*.04);return true;}
+  var COLLECT=[['walkman','Walkman','随身听',45],['thinkpad','ThinkPad','ThinkPad 笔记本',120],['garmin','Garmin','Garmin 手表',85],['esp32','ESP32','ESP32 开发板',12],['epaper','E-paper','墨水屏',30],['nokia','Retro Nokia','复古诺基亚',35],['camera','Camera','相机',100],['ps5','PS5','PS5',140],['printer','3D printer','3D 打印机',130],['radio','Pocket radio','迷你收音机',25],['ipod','iPod','iPod',65],['minidisc','MiniDisc','MD 随身听',90],['discman','Discman','CD 随身听',55],['gameboy','Game Boy','Game Boy',60],['kindle','Kindle','Kindle',50],['rpi','Raspberry Pi','树莓派',35],['keyboard','Mechanical keyboard','机械键盘',70],['scope','Oscilloscope','示波器',110],['cassette','Cassette deck','磁带机',75],['polaroid','Instant camera','拍立得',60],['flipper','Flipper Zero','Flipper Zero',95],['espscreen','ESP32 screen','ESP32 屏幕',9]];
+  var DEVICES=[['light','Smart lamp','智能灯',25],['heater','Panel heater','电暖气',45],['echo','Echo Dot','Echo Dot',35],['screen','ESP32 display','ESP32 小屏幕',30],['air','Air monitor','空气质量传感器',40],['plug','Smart plug','智能插座',20],['ha','Home Assistant server','HA 服务器',60]];
+  function driveCar(km,quiet){var fuel=km*.12;if(S.fuel<fuel){if(!quiet)refuse('Need to refuel!','油量不足，先加油吧！');return false;}if(S.serviceKm>=1000){if(!quiet)refuse('Is my timing chain loose?','我正时链条是不是松了');return false;}S.fuel=Math.max(0,S.fuel-fuel);S.mileage+=km;S.serviceKm+=km;S.tyreKm+=km;S.tyres=Math.max(40,S.tyres-km*.02);S.carClean=clamp(S.carClean-km*.04);return true;}
   function weather(){if(S.weatherDay!==dayKey()){S.weatherDay=dayKey();S.weather=pick(['clear','rain','cloud']);}return S.weather;}
   function stock(){if(S.stockDay!==dayKey()){S.stockDay=dayKey();var a=COLLECT.filter(function(c){return !S.collections.includes(c[0]);});S.stock=[];while(a.length&&S.stock.length<5)S.stock.push(a.splice(Math.floor(Math.random()*a.length),1)[0][0]);}return S.stock;}
   function ready(){if(S.asleep){say(ASLEEP[0],ASLEEP[1]);return false;}if(busy())return false;if(S.sick){refuse('Not feeling well…','不太舒服……');return false;}return true;}
@@ -881,14 +931,24 @@
     ['friend','Best friends','最佳伙伴',function(){return S.pats>=20;}],
     ['home','Home decorator','家居达人',function(){return S.furniture.length>=3;}],
     ['week','One week together','相伴一周',function(){return Date.now()-S.born>=7*DAY;}],
-    ['nightowl','Night researcher','深夜科研人',function(){return S.nightStudy>0;}],['refuse','No daytime study','拒绝内卷',function(){return S.refusals>=10;}],['crash','Simulation disaster','科研事故',function(){return S.failStreak>=3;}],['reviewer','Reviewer two','审稿人二号',function(){return S.rejectStreak>=3;}],['driver','Jazz driver','日本车车主',function(){return S.mileage>=1000;}],['traveller','Road tripper','自驾达人',function(){return S.visits.length>=5;}],['gadgets','Gadget collector','电子产品收藏家',function(){return S.collections.length>=10;}],['smart','Smart home','智能家居达人',function(){return S.devices.length>=6;}],['hamcare','Hamster servant','仓鼠的仆人',function(){return S.hamsterStreak>=30;}],['electric','Electricity bill','电费刺客',function(){return S.heaterHours>=24;}],['eternal','Eternal PhD','永远的博士生',function(){return S.grads>=10;}],['autonomous','Independent Jelly','独立生活',function(){return S.autoCount>=20;}]
+    ['nightowl','Night researcher','深夜科研人',function(){return S.nightStudy>0;}],['refuse','No daytime study','拒绝内卷',function(){return S.refusals>=10;}],['crash','Simulation disaster','科研事故',function(){return S.failStreak>=3;}],['reviewer','Reviewer two','审稿人二号',function(){return S.rejectStreak>=3;}],['driver','Jazz driver','日本车车主',function(){return S.mileage>=1000;}],['traveller','Road tripper','自驾达人',function(){return S.visits.length>=5;}],['gadgets','Gadget collector','电子产品收藏家',function(){return S.collections.length>=10;}],['smart','Smart home','智能家居达人',function(){return S.devices.length>=6;}],['hamcare','Hamster servant','仓鼠的仆人',function(){return S.hamsterStreak>=30;}],['electric','Electricity bill','电费刺客',function(){return S.heaterHours>=24;}],['eternal','Eternal PhD','永远的博士生',function(){return S.grads>=10;}],['autonomous','Independent Jelly','独立生活',function(){return S.autoCount>=20;}],
+    ['ewaste','E-waste collector','电子垃圾收藏家',function(){return S.gadgetBuys>=20;},1],['esp32all','Everything can be an ESP32','万物皆可ESP32',function(){return S.buildCount>=10;},1],
+    ['nightsci','Midnight scientist','深夜科学家',function(){return S.nightStudy>=50;},1],['nodaystudy','Never study in daylight','白天绝不学习',function(){return S.dayRefuseStreak>=10;},1],
+    ['schrodinger',"Schrödinger's result",'薛定谔的实验结果',function(){return S.winAfter5;},1],['r2nightmare',"Reviewer 2's nightmare",'审稿人二号的噩梦',function(){return S.rejected>=10;},1],
+    ['eardone','Ear project wrapped','耳朵课题结题',function(){return (S.projects.ear||0)>=100;},1],['audi','Audi old-timer','奥迪遗老',function(){return S.audiMiss>=20;},1],
+    ['costco','Costco resident','Costco常驻人口',function(){return S.costco>=30;},1],['popla','POPLA pro','POPLA专业选手',function(){return S.popla>=5;},1],
+    ['carnivore','Northeastern carnivore','东北纯食肉动物',function(){return S.meatStreak>=10;},1],['saver','UK power saver','英国省电大师',function(){return S.noHeat>=7;},1],
+    ['dust','Bought it, never used it','买完就吃灰',function(){return unusedGadgets()>=10;},1],['fullauto','Fully automated life','全自动生活',function(){return DEVICES.every(function(d){return S.devices.includes(d[0]);});},1],
+    ['whatever','Whatever, you decide','随便，都行，你定',function(){return S.whatever>=5;},1]
   ];
+  function unusedGadgets() { return S.collections.filter(function (id) { return !S.gadgetUsed.includes(id); }).length; }
   function checkBadges() { BADGES.forEach(function(b){if (!S.badges.includes(b[0]) && b[3]()) S.badges.push(b[0]);}); }
   function processReview() {
     if (!S.reviewAt || Date.now()<S.reviewAt) return;
     S.reviewAt=0; var j=JOURNALS.find(function(j){return j.id===S.reviewJournal;})||JOURNALS[0]; S.lastJournal=j.id;
-    if (Math.random()<j.prob) { S.papers++; S.published[j.id]=(S.published[j.id]||0)+1; earn(j.reward); S.reviewNotice=1; S.rejectStreak=0; say('Paper accepted at '+j.en+'! 🎉','论文被 '+j.zh+' 接收了！🎉',4000); }
-    else { S.rejected++; S.rejectStreak++; S.research=Math.max(S.research,60); S.reviewNotice=2; say('Reviewer 2 wants revisions…','审稿人二号要求返修……',4000); }
+    if (Math.random()<j.prob) { S.papers++; S.published[j.id]=(S.published[j.id]||0)+1; earn(j.reward); S.reviewNotice=1; S.rejectStreak=0; note('event','a paper was accepted at '+j.en,'论文被 '+j.zh+' 接收了'); say('Paper accepted at '+j.en+'! 🎉','论文被 '+j.zh+' 接收了！🎉',4000); }
+    else if (Math.random()<.4) { S.rejectStreak++; S.research=Math.max(S.research,30); S.reviewNotice=3; note('event','a paper got rejected by '+j.en,'论文被 '+j.zh+' 拒了'); say('Fine. Another journal it is.','没事儿，换一家',4000); }
+    else { S.rejected++; S.rejectStreak++; S.research=Math.max(S.research,60); S.reviewNotice=2; note('event','reviewer 2 asked for revisions','审稿人二号要求返修'); say('Reviewer 2 wants revisions…','审稿人二号要求返修……',4000); }
     save();
   }
   var SHOP = [
@@ -901,6 +961,415 @@
     {id:'rug',kind:'furniture',price:35,en:'Rug',zh:'地毯'},
     {id:'hamster',kind:'furniture',price:80,en:'Hamster home',zh:'仓鼠小窝'}
   ];
+
+  /* ------------------------------------------------------------------ life: personality, diary, shopping, friends, events
+     He keeps living while nobody is playing: these numbers steer what he picks on his own,
+     everything he does goes into a log, and every night the log becomes a diary entry. */
+  var PERSONA = [['curious', 'Curiosity', '好奇心', 98], ['gadget', 'Gadget lust', '电子产品购买欲', 96], ['hands', 'Hands-on skills', '动手能力', 93],
+    ['value', 'Bargain hunting', '性价比追求', 92], ['nostalgia', 'Nostalgia', '念旧程度', 88], ['social', 'Social needs', '社交需求', 82],
+    ['night', 'Late-night research drive', '深夜科研动力', 90], ['day', 'Daytime research drive', '白天科研动力', 15],
+    ['dishes', 'Dish-washing enthusiasm', '洗碗积极性', 8], ['coffee', 'Love of coffee', '咖啡喜爱程度', 0]];
+  var P = {}; PERSONA.forEach(function (p) { P[p[0]] = p[3] / 100; });
+  function chance(p) { return Math.random() < p; }
+  function hm(t) { var d = new Date(t); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function hourAt(t) { return new Date(t).getHours(); }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function enList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
+
+  // the log feeds the side panel and the diary
+  var simNow = 0; // the clock while catching up on time away
+  function nowT() { return simNow || Date.now(); }
+  function note(k, en, zh, t, x) { S.log.push({ t: t || nowT(), k: k, en: en, zh: zh, x: x }); if (S.log.length > 700) S.log.splice(0, S.log.length - 700); }
+  // per-day numbers for the diary: mood (averaged), coins spent, PhD progress
+  function dayStat(t) {
+    t = t || nowT(); var k = dayKey(t);
+    if (S.today && S.today.day && dayTime(k) < dayTime(S.today.day)) return S.today;
+    if (!S.today || S.today.day !== k) { if (S.today && S.today.day) finishDay(S.today); S.today = { day: k, spent: 0, phd: 0, mood: 0, n: 0, heated: false }; newDay(t); }
+    return S.today;
+  }
+  function spend(n, t) { n = Math.max(0, Math.round(n)); S.coins -= n; dayStat(t).spent += n; }
+  function finishDay(td) {
+    var d = compose(td.day, td);
+    S.diaries[td.day] = { en: d.en, zh: d.zh, mood: td.n ? Math.round(td.mood / td.n) : Math.round(S.mood), spent: td.spent, phd: td.phd };
+    var keys = Object.keys(S.diaries).sort(function (a, b) { return dayTime(b) - dayTime(a); });
+    keys.slice(30).forEach(function (k) { delete S.diaries[k]; });
+    S.noHeat = td.heated ? 0 : S.noHeat + 1;
+    FRIENDS.forEach(function (f) { var o = friend(f[0]); if (Date.now() - o.last > 3 * DAY) o.close = Math.max(5, o.close - 2); });
+  }
+  function dayTime(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); }
+  function newDay(t) {
+    S.socialN = 0; S.evDone = [];
+    S.sale = chance(0.45) ? { day: dayKey(t), shop: pick(['ebay', 'costco', 'ikea', 'bambu', 'halfords', 'arcteryx', 'taobao']) } : null;
+  }
+
+  /* ---- the diary: written from what actually happened that day */
+  function compose(day, td) {
+    var es = S.log.filter(function (e) { return dayKey(e.t) === day; }), zh = [], en = [];
+    function of(k) { return es.filter(function (e) { return e.k === k; }); }
+    var w = of('wake')[0];
+    if (w) { var late = hourAt(w.t) >= 11; zh.push(late ? '今天睡到 ' + hm(w.t) + ' 才起来' : '今天 ' + hm(w.t) + ' 起床'); en.push(late ? 'Slept in until ' + hm(w.t) : 'Got up at ' + hm(w.t)); }
+    var eat = of('eat');
+    if (eat.length) { zh.push('吃了' + uniq(eat.map(function (e) { return e.zh; })).join('、')); en.push('ate ' + enList(uniq(eat.map(function (e) { return lc(e.en); })))); }
+    var p1 = [zh.splice(0), en.splice(0)];
+    if (of('refuse').length) { zh.push('外面天气不错，本来想去实验室，后来觉得白天这么好，搞什么科研'); en.push('the weather was nice, so I decided daylight is not for research'); }
+    of('out').forEach(function (e) { zh.push(e.zh); en.push(e.en); });
+    var buy = of('buy');
+    if (buy.length) { var bz = uniq(buy.map(function (e) { return e.zh; })), be = uniq(buy.map(function (e) { return e.en; }));
+      zh.push(bz.slice(0, 5).join('，') + (bz.length > 5 ? '，还有另外 ' + (bz.length - 5) + ' 样' : '')); en.push(enList(be.slice(0, 5).concat(be.length > 5 ? [(be.length - 5) + ' more things'] : []))); }
+    var got = of('parcel');
+    if (got.length) { zh.push('签收了' + uniq(got.map(function (e) { return e.zh; })).join('、')); en.push('signed for ' + enList(uniq(got.map(function (e) { return lc(e.en); })))); }
+    var p2 = [zh.splice(0), en.splice(0)];
+    var st = of('study'), fl = of('fail');
+    if (st.length || fl.length) {
+      var all = st.concat(fl), names = uniq(all.map(function (e) { var p = PROJECTS.find(function (x) { return x.id === e.x; }); return p ? [p.en, p.zh] : null; }).filter(Boolean).map(JSON.stringify)).map(JSON.parse);
+      var night = all.some(function (e) { var hh = hourAt(e.t); return hh >= 18 || hh < 7; });
+      zh.push((night ? '晚上' : '白天破例') + '搞了 ' + all.length + ' 次科研（' + names.map(function (n) { return n[1]; }).join('、') + '）' + (fl.length ? '，' + fl[fl.length - 1].zh.replace(/[。.！!]+$/, '') : '，还算顺利'));
+      en.push((night ? 'at night I did ' : 'for once I worked in daylight: ') + all.length + ' research session' + (all.length > 1 ? 's' : '') + ' (' + names.map(function (n) { return n[0]; }).join(', ') + ')' + (fl.length ? '. ' + fl[fl.length - 1].en.replace(/[.!]+$/, '') : ', and it went fine'));
+    }
+    of('build').forEach(function (e) { zh.push(e.zh); en.push(e.en); });
+    var fr = of('friend');
+    if (fr.length) { zh.push(uniq(fr.map(function (e) { return e.zh; })).join('，')); en.push(enList(uniq(fr.map(function (e) { return e.en; })))); }
+    if (of('hamster').length) { zh.push('顺便照顾了一下谷雨靠'); en.push('looked after Guyukao too'); }
+    var evs = of('event'), ez = uniq(evs.map(function (e) { return e.zh; })), ee = uniq(evs.map(function (e) { return e.en; }));
+    if (ez.length) { zh.push(ez.slice(0, 5).join('，')); en.push(ee.slice(0, 5).join('; ')); }
+    var p3 = [zh.splice(0), en.splice(0)];
+    var mood = td && td.n ? td.mood / td.n : S.mood, did = st.length + fl.length + of('build').length;
+    var end = !did ? ['Overall not bad. Just nothing useful got done.', '今天总体来说还行，就是没干啥正事儿。'] : mood >= 70 ? ['A pretty good day.', '今天过得还挺充实。'] :
+      mood < 40 ? ['Rough day. Early night.', '今天有点丧，早点睡吧。'] : ["Not finished. Tomorrow's problem.", '今天又没干完，明天再说。'];
+    var paras = [p1, p2, p3].filter(function (p) { return p[0].length; });
+    if (!paras.length) return { en: ['A quiet day. Nothing much happened.'], zh: ['安安静静的一天，没发生什么事。'] };
+    return {
+      zh: paras.map(function (p) { return p[0].join('，') + '。'; }).concat(end[1]),
+      en: paras.map(function (p) { return cap(p[1].join('; ')) + '.'; }).concat(end[0])
+    };
+  }
+  function diaryFor(day) {
+    if (day === dayKey()) { var td = dayStat(), d = compose(day, td); return { en: d.en, zh: d.zh, mood: td.n ? Math.round(td.mood / td.n) : Math.round(S.mood), spent: td.spent, phd: td.phd, live: true }; }
+    return S.diaries[day];
+  }
+
+  /* ---- friends: names only. What they are like is up to the real people, so the game invents nothing about them */
+  var FRIENDS = [['mum', 'Mum', '妈'], ['hengheng', 'Hengheng', '恒恒'], ['mj', 'MJ', 'MJ'], ['milan', 'Milan', '米兰'], ['sloth', 'Sloth', '树懒'],
+    ['wxf', 'Wang Xiaofeng', '王晓风'], ['laogu', 'Lao Gu', '老谷'], ['elephant', 'Elephant', '大象'], ['gaoqi', 'Gao Qi', '高琪'],
+    ['happydog', 'Happy Dog', '快乐狗'], ['john', 'John', 'John'], ['xiaobo', 'Xiaobo', '小博'], ['brazil', 'Brazil Sis', '巴西姐']];
+  function friend(id) { if (!S.friends[id]) S.friends[id] = { close: 50, last: 0 }; return S.friends[id]; }
+  function fname(id) { return FRIENDS.find(function (f) { return f[0] === id; }) || FRIENDS[0]; }
+  function contact(id, kind, t, quiet) {
+    t = t || Date.now(); var f = fname(id), o = friend(id), n = f[1], z = f[2], mins = 5 + Math.floor(Math.random() * 40), line;
+    if (kind === 'msg') { o.close = Math.min(100, o.close + 4); S.mood = clamp(S.mood + 5); line = ['messaged ' + n, '给' + z + '发了消息']; }
+    else if (kind === 'in') { o.close = Math.min(100, o.close + 3); S.mood = clamp(S.mood + 15); line = [n + ' messaged me', z + '发来了消息']; }
+    else if (kind === 'call') { o.close = Math.min(100, o.close + 8); S.mood = clamp(S.mood + (id === 'mum' ? 20 : 10)); S.energy = clamp(S.energy - 3); line = ['had ' + an(mins + '-minute') + ' call with ' + n, '和' + z + '打了 ' + mins + ' 分钟电话']; }
+    else { o.close = Math.min(100, o.close + 12); S.mood = clamp(S.mood + 15); S.hunger = clamp(S.hunger + 35); spend(15, t); S.lastOut = t; line = ['went out for dinner with ' + n, '和' + z + '出去吃了顿饭']; }
+    o.last = t; S.socialN++;
+    S.chat.unshift({ t: t, f: id, en: cap(line[0]), zh: line[1] }); S.chat = S.chat.slice(0, 80);
+    note('friend', line[0], line[1], t, id);
+    if (!quiet && kind === 'in') say("Well, if it isn't Mr Busy.", '哟，这不是大忙人吗');
+  }
+  function lonelyFriend() { return FRIENDS.slice().sort(function (a, b) { return friend(a[0]).last - friend(b[0]).last; })[0][0]; }
+
+  /* ---- shopping: eight shops on his computer and phone, parcels arrive in real time */
+  var SHOPS = [
+    { id: 'ebay', icon: '🛒', en: 'eBay', zh: 'eBay', post: true, eta: [20, 60], about: ['Second-hand gadgets and odd things', '二手电子产品和稀奇古怪的东西'] },
+    { id: 'costco', icon: '🏬', en: 'Costco', zh: 'Costco', eta: [10, 30], about: ['Soy milk, beef, cake, supplies', '豆奶、牛肉、蛋糕、生活用品'] },
+    { id: 'ikea', icon: '🪑', en: 'IKEA', zh: '宜家', eta: [20, 50], about: ['Furniture, boxes, lamps', '家具、收纳盒、台灯'] },
+    { id: 'bambu', icon: '🧵', en: 'Bambu Lab', zh: 'Bambu Lab', post: true, eta: [20, 60], about: ['Filament and printer parts', '耗材、打印机配件'] },
+    { id: 'halfords', icon: '🔧', en: 'Halfords', zh: 'Halfords', eta: [10, 30], about: ['Oil, wipers, air fresheners', '机油、雨刷、汽车香薰'] },
+    { id: 'arcteryx', icon: '🧥', en: "Arc'teryx", zh: '始祖鸟', post: true, eta: [20, 60], about: ['Shell jackets and backpacks', '冲锋衣、背包'] },
+    { id: 'taobao', icon: '🧧', en: 'Taobao', zh: '淘宝', post: true, eta: [120, 240], about: ['Cheap components, slow shipping', '便宜的电子元件，发货慢'] },
+    { id: 'dealer', icon: '🚘', en: 'Car dealer', zh: '汽车经销商', eta: [5, 15], about: ['New and used cars', '新车、二手车'] }
+  ];
+  function shopOf(id) { return SHOPS.find(function (s) { return s.id === id; }); }
+  // [shop, id, kind, en, zh, price, icon]
+  var ITEMS = [
+    ['costco', 'beef', 'pantry', 'Beef (3 meals)', '牛肉（3 顿）', 18, '🥩'], ['costco', 'soybox', 'soy', 'A box of soy milk', '一箱豆奶', 8, '🥛'],
+    ['costco', 'cake', 'cake', 'Costco cake', 'Costco 大蛋糕', 12, '🍰'], ['costco', 'supplies', 'supplies', 'Household supplies', '生活用品', 10, '🧻'],
+    ['costco', 'dishwasher', 'furn', 'Dishwasher', '洗碗机', 150, '🫧'],
+    ['ikea', 'shelf', 'furn', 'Bookshelf', '书架', 45, '📚'], ['ikea', 'rug', 'furn', 'Rug', '地毯', 35, '🧶'], ['ikea', 'box', 'furn', 'Storage boxes', '收纳盒', 15, '📦'], ['ikea', 'desklamp', 'furn', 'Desk lamp', '台灯', 20, '🪔'],
+    ['bambu', 'filament', 'filament', 'PLA filament (6 prints)', 'PLA 耗材（6 次）', 12, '🧵'], ['bambu', 'nozzle', 'nozzle', 'Hardened nozzle', '硬化钢喷嘴', 15, '🔩'],
+    ['halfords', 'oil', 'oil', 'Engine oil', '机油', 15, '🛢️'], ['halfords', 'wipers', 'wipers', 'Wiper blades', '雨刷', 12, '🌧️'], ['halfords', 'fresh', 'fresh', 'Car air freshener', '汽车香薰', 6, '🌸'],
+    ['arcteryx', 8, 'outfit', "Arc'teryx shell", '始祖鸟冲锋衣', 90, '🧥'], ['arcteryx', 'backpack', 'extra', "Arc'teryx backpack", '始祖鸟背包', 55, '🎒'],
+    ['taobao', 'parts', 'parts', 'Component pack (6)', '电子元件包（6 个）', 6, '🔌'], ['taobao', 'espscreen', 'gadget', 'ESP32 screen', 'ESP32 屏幕', 9, '🖥️'],
+    ['dealer', 'audi', 'car', 'Used Audi A4', '二手奥迪 A4', 400, '🚘'], ['dealer', 'look', 'look', 'Just looking', '进去看看', 0, '👀']
+  ].map(function (a) { return { shop: a[0], id: a[1], kind: a[2], en: a[3], zh: a[4], price: a[5], icon: a[6] }; });
+  function lc(n) { return /^(Costco|Kindle|Discman|Walkman|Garmin|Flipper|Raspberry|Game|MiniDisc|Arc'teryx|ESP32|PLA|PS5|iPod|ThinkPad)\b/.test(n) || !/^[A-Z][a-z]/.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1); }
+  function an(n) { return (/^[aeiouAEIOU8]|^1[18]\b|^11-|^18-/.test(n) ? 'an ' : 'a ') + n; }
+  function zhName(n) { return /^[\x00-\x7f]/.test(n) ? ' ' + n + ' ' : n; }
+  function onSale(shop) { return S.sale && S.sale.day === dayKey() && S.sale.shop === shop; }
+  function priceOf(shop, base) { return onSale(shop) ? Math.round(base * 0.7) : base; }
+  function pending(it) { return S.parcels.some(function (p) { return p.kind === it.kind && p.id === it.id; }); }
+  function owns(it) {
+    if (it.kind === 'furn') return S.furniture.includes(it.id);
+    if (it.kind === 'outfit') return S.owned.includes(it.id);
+    if (it.kind === 'extra') return S.extras.includes(it.id);
+    if (it.kind === 'gadget') return S.collections.includes(it.id);
+    if (it.kind === 'car') return S.car === 'audi';
+    if (it.kind === 'nozzle') return S.nozzle;
+    return false;
+  }
+  function unique(it) { return ['furn', 'outfit', 'extra', 'gadget', 'car', 'nozzle'].indexOf(it.kind) >= 0; }
+  function gadgetItem(id, price) { var c = COLLECT.find(function (x) { return x[0] === id; }); return { shop: 'ebay', id: id, kind: 'gadget', en: c[1], zh: c[2], price: price, icon: GADGET_ICON[id] || '📦' }; }
+  function ebay() {
+    if (S.ebayDay !== dayKey()) {
+      S.ebayDay = dayKey();
+      var pool = COLLECT.filter(function (c) { return c[0] !== 'espscreen' && !S.collections.includes(c[0]); });
+      S.ebay = [];
+      while (pool.length && S.ebay.length < 4) { var c = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; S.ebay.push({ id: c[0], price: Math.round(c[3] * (0.6 + Math.random() * 0.25)), haggled: false }); }
+    }
+    return S.ebay.filter(function (l) { return !S.collections.includes(l.id) && !pending({ kind: 'gadget', id: l.id }); });
+  }
+  function buy(it, price, t, quiet, how) {
+    t = t || Date.now(); var sh = shopOf(it.shop);
+    if (t < S.netDownUntil) { if (!quiet) say("No internet. What's even the point?", '没网我还活啥'); return false; }
+    if (unique(it) && (owns(it) || pending(it))) return false;
+    if (S.coins < price) { if (!quiet) say("Looking is free.", '看看又不花钱'); note('event', 'window-shopped at ' + sh.en, '在' + zhName(sh.zh) + '上逛了逛，没钱', t); return false; }
+    if (it.kind === 'look') { S.mood = clamp(S.mood + 5); S.lastOut = t; note('out', 'popped into the car dealer, just looking', '去 4S 店看了看，不买', t); if (!quiet) say('Just looking. Not buying.', '进去看看，不买'); return true; }
+    spend(price, t);
+    var due = t + (sh.eta[0] + Math.random() * (sh.eta[1] - sh.eta[0])) * 60000;
+    S.parcels.push({ kind: it.kind, id: it.id, en: it.en, zh: it.zh, icon: it.icon, due: due, post: !!sh.post, shop: it.shop });
+    if (it.shop === 'costco') S.costco++;
+    if (it.kind === 'gadget') S.gadgetBuys++;
+    note('buy', 'bought ' + lc(it.en) + ' from ' + sh.en, '在' + zhName(sh.zh) + '买了' + it.zh, t);
+    if (quiet) return true;
+    var sale = onSale(it.shop) || how === 'haggle';
+    if (how === 'haggle') say('Heh, saved some money.', '嘿嘿，省钱了');
+    else if (it.id === 'espscreen') say('Bought it. No idea what for yet.', '买是买了，还没想好干啥');
+    else if (sale) say("At this price it'd be rude not to.", '这不买都对不起自己');
+    else if (it.kind === 'gadget') say('This will definitely be useful someday.', '这个以后肯定能用上');
+    else if (price >= 10 && chance(0.4)) {
+      say('Oh no, paid full price.', '完了，买贵了');
+      if (chance(0.5)) S.priceDrops.push({ at: t + (18 + Math.random() * 10) * HOUR, en: it.en, zh: it.zh });
+    } else toast('Ordered: ' + it.en, '已下单：' + it.zh);
+    return true;
+  }
+  function receive(p, t) {
+    if (p.kind === 'gadget') { if (!S.collections.includes(p.id)) S.collections.push(p.id); }
+    else if (p.kind === 'furn') { if (!S.furniture.includes(p.id)) S.furniture.push(p.id); }
+    else if (p.kind === 'outfit') { if (!S.owned.includes(p.id)) S.owned.push(p.id); }
+    else if (p.kind === 'extra') { if (!S.extras.includes(p.id)) S.extras.push(p.id); }
+    else if (p.kind === 'pantry') S.pantry.beef = (S.pantry.beef || 0) + 3;
+    else if (p.kind === 'soy') S.pantry.soy = (S.pantry.soy || 0) + 6;
+    else if (p.kind === 'cake') S.pantry.cake = (S.pantry.cake || 0) + 4;
+    else if (p.kind === 'supplies') { S.clean = 100; }
+    else if (p.kind === 'filament') S.filament += 6;
+    else if (p.kind === 'nozzle') S.nozzle = true;
+    else if (p.kind === 'oil') S.oil++;
+    else if (p.kind === 'fresh') S.freshUntil = t + 14 * DAY;
+    else if (p.kind === 'parts') S.parts += 6;
+    else if (p.kind === 'car') S.car = 'audi';
+  }
+  function deliver(t, quiet) {
+    S.parcels.slice().forEach(function (p) {
+      if (t < p.due) return;
+      if (p.post && !p.delayed && chance(0.18)) {
+        p.delayed = true; p.due = t + (60 + Math.random() * 120) * 60000; S.rmDelays++;
+        note('event', 'Royal Mail delayed my ' + p.en, 'Royal Mail 把我的' + p.zh + '延误了', t);
+        if (!quiet && !S.asleep) say('Royal Mail, are you even trying?', 'Royal Mail你到底行不行');
+        return;
+      }
+      S.parcels.splice(S.parcels.indexOf(p), 1); receive(p, t); S.mood = clamp(S.mood + 15);
+      note('parcel', p.en, p.zh, t);
+      if (!quiet && !S.asleep) { var l = pick([['My baby has arrived!', '我的宝贝儿到了'], ['Best moment of the day.', '今天最快乐的时候']]); say(l[0], l[1]); toast('📦 ' + p.en + ' · mood +15', '📦 ' + p.zh + ' · 心情 +15'); }
+    });
+    S.priceDrops = S.priceDrops.filter(function (d) {
+      if (t < d.at) return true;
+      S.mood = clamp(S.mood - 5); S.overpaid++;
+      note('event', 'the ' + d.en + ' I just bought went on sale', '昨天买的' + d.zh + '今天降价了', t);
+      if (!quiet && !S.asleep) say("F**k. It's cheaper today.", '我操了');
+      return false;
+    });
+  }
+  // what he buys on his own: a bit of value hunting, a lot of gadget lust
+  function autoShop(t) {
+    if (S.parts < 2 && S.coins >= 6) return buy(ITEMS.find(function (i) { return i.id === 'parts'; }), priceOf('taobao', 6), t, true);
+    if (S.filament <= 0 && S.collections.includes('printer')) return buy(ITEMS.find(function (i) { return i.id === 'filament'; }), priceOf('bambu', 12), t, true);
+    if (!(S.pantry.beef > 0) && chance(0.5)) return buy(ITEMS[0], priceOf('costco', 18), t, true);
+    var list = ebay().filter(function (l) { return l.price <= S.coins - 40; });
+    if (list.length && chance(P.gadget)) { var l = pick(list); return buy(gadgetItem(l.id, l.price), l.price, t, true); }
+    return false;
+  }
+
+  /* ---- the workshop: electronics projects out of cheap parts */
+  var BUILDS = [['clock', 'E-ink clock', '墨水屏时钟', 2, '🕰️'], ['weather', 'Weather station', '气象站', 3, '🌦️'], ['ledstrip', 'LED strip controller', '灯带控制器', 2, '🌈'],
+    ['feeder', 'Hamster feeder', '仓鼠自动喂食器', 3, '🐹'], ['waterer', 'Plant waterer', '自动浇花器', 2, '🌱'], ['doorbell', 'Parcel doorbell', '快递门铃', 2, '🔔'],
+    ['carmon', 'Car battery monitor', '汽车电瓶监测', 2, '🔋'], ['deskbot', 'Desk robot', '桌面小机器人', 4, '🤖']];
+  function build(b, t, quiet) {
+    t = t || Date.now();
+    if (S.parts < b[3]) { if (!quiet) say('Out of parts. Taobao time.', '元件不够了，得上淘宝进货'); return false; }
+    S.parts -= b[3]; S.energy = clamp(S.energy - 8); S.hunger = clamp(S.hunger - 3);
+    var ok = chance(0.7 + 0.1 * P.hands), again = S.builds.includes(b[0]);
+    if (ok) {
+      if (!again) S.builds.push(b[0]); S.buildCount++; S.mood = clamp(S.mood + 10);
+      note('build', 'built ' + an(lc(b[1])) + (again ? ' (v2)' : '') + ' at the workbench', '在工作台做了一个' + b[2] + (again ? '（v2）' : ''), t);
+    } else { S.mood = clamp(S.mood - 4); note('build', 'tried to build ' + an(lc(b[1])) + ', it died', '想做个' + b[2] + '，结果没成', t); }
+    if (!quiet) {
+      S.scene = 'workshop'; start('study', 2600);
+      var l = ok ? pick([['Such a tiny thing can do so much.', '这么小个东西能干这么多事儿'], ['Never do manually what can be automated.', '能自动的事情绝对不手动']]) : ['It was working a minute ago!', '不是，刚才还好使呢'];
+      say(l[0], l[1]); toast(ok ? '🔧 ' + b[1] + ' done' : '💥 ' + b[1] + ' failed', ok ? '🔧 ' + b[2] + ' 做好了' : '💥 ' + b[2] + ' 失败了');
+    }
+    return ok;
+  }
+  function haOn() { return S.devices.includes('ha') && !S.haDown; }
+  // Home Assistant automations, checked every ten minutes
+  function automations(t, quiet) {
+    var awake = !S.asleep;
+    if (haOn()) {
+      if (S.autos.heat && S.devices.includes('heater')) {
+        if (awake && !S.heater && S.temperature < 17 && S.coins > 10) { S.heater = true; note('auto', 'HA switched the heater on', 'HA 自动开了暖气', t); if (!quiet) toast('🤖 HA: heater on', '🤖 HA：暖气开了'); }
+        else if (S.heater && (S.asleep || S.temperature >= 21.5)) { S.heater = false; note('auto', 'HA switched the heater off', 'HA 自动关了暖气', t); }
+      }
+      if (S.autos.sleep && S.asleep) { S.lamp = 0; S.plugOn = false; }
+    }
+    if (S.builds.includes('feeder') && S.autos.feeder && S.furniture.includes('hamster') && S.hamsterFood < 40) { S.hamsterFood = 100; note('auto', 'the feeder fed Guyukao', '自动喂食器喂了谷雨靠', t); }
+    if (S.builds.includes('waterer') && S.autos.water && S.plantDay !== dayKey(t) && hourAt(t) >= 8) { S.plantDay = dayKey(t); note('auto', 'the waterer watered the plant', '自动浇花器浇了花', t); }
+  }
+
+  /* ---- life events: one in a while, a few a day at most */
+  var CNY = { 2026: '2-17', 2027: '2-6', 2028: '1-26', 2029: '2-13', 2030: '2-3', 2031: '1-23', 2032: '2-11' };
+  function awakeOnly() { return !S.asleep; }
+  var EVENTS = [
+    { id: 'idea', when: function (t) { var h = hourAt(t); return !S.asleep && h >= 1 && h < 4; }, say: ['Wait. I think I just figured it out.', '等会儿，我好像想明白了'],
+      fx: function (t) { S.research = clamp(S.research + 5); S.phd = Math.min(99, S.phd + 5); dayStat(t).phd += 5; return ['had a sudden idea at 2am (+5 research)', '凌晨突然来了科研灵感（科研 +5）']; } },
+    { id: 'msg', when: awakeOnly, fx: function (t, quiet) { var f = pick(FRIENDS.slice(1))[0]; contact(f, 'in', t, true); return null; }, say: ["Well, if it isn't Mr Busy.", '哟，这不是大忙人吗'] },
+    { id: 'family', when: function (t) { var h = hourAt(t); return !S.asleep && h >= 8 && h < 23; }, say: ["As long as everyone at home is fine.", '家里都挺好的就行'],
+      fx: function (t) { contact('mum', 'call', t, true); return null; } },
+    { id: 'deal', when: function () { return true; }, say: ['Ooh, this price is interesting.', '这价格有点意思啊'],
+      fx: function (t, quiet) { S.sale = { day: dayKey(t), shop: 'ebay' }; if (S.autoLife && S.coins >= 60 && chance(P.gadget * 0.6)) autoShop(t); return ['spotted a gadget sale on eBay', '发现 eBay 上电子产品打折']; } },
+    { id: 'sunny', when: function (t) { var h = hourAt(t); return !S.asleep && h >= 9 && h < 16; }, say: ['Stop working. Go play.', '别干活了，出去玩'],
+      fx: function (t) { S.weather = 'clear'; S.weatherDay = dayKey(t); S.sunnyUntil = t + 6 * HOUR; return ['the UK suddenly turned sunny', '英国突然放晴了']; } },
+    { id: 'wheel', when: function (t) { var h = hourAt(t); return !S.asleep && S.furniture.includes('hamster') && (h >= 21 || h < 3); }, say: ["You've really got some energy, huh.", '你是真有精力啊'],
+      fx: function () { S.mood = clamp(S.mood + 5); return ['Guyukao ran on his wheel all night', '谷雨靠晚上一直在跑轮']; } },
+    { id: 'deadline', when: function (t) { return t > S.deadlineUntil + 3 * DAY; }, say: ['Oh no oh no oh no.', '坏了坏了坏了'],
+      fx: function (t) { S.deadlineUntil = t + 2 * DAY; return ['a paper deadline is coming up', '论文截止日期快到了']; } },
+    { id: 'net', when: function () { return true; }, say: ["No internet. What's even the point?", '没网我还活啥'],
+      fx: function (t) { S.netDownUntil = t + HOUR; S.mood = clamp(S.mood - 15); return ['the internet went down for an hour', '断网了一个小时']; } },
+    { id: 'bill', when: function (t) { var m = new Date(t).getMonth(); return m >= 9 || m <= 2 || S.heaterHours > 5; }, say: ['UK electricity is bloody expensive.', '英国电费真他妈贵'],
+      fx: function () { S.mood = clamp(S.mood - 10); return ['the heating bill arrived', '暖气账单到了']; } },
+    { id: 'mail', when: function () { return !S.mail; }, say: ['Oh no, an email from my supervisor.', '完了，我导找我了'],
+      fx: function () { S.mail = 1; return ['got an email from my supervisor', '收到了导师的邮件']; } },
+    { id: 'haCrash', when: function () { return haOn(); }, say: ['It was working a minute ago!', '不是，刚才还好使呢'],
+      fx: function () { S.haDown = true; return ['Home Assistant crashed, the automations stopped', 'HA 死机了，自动化全停了']; } },
+    { id: 'offline', when: function () { return S.devices.length >= 3; }, say: ['Which damn device went offline?', '妈的，哪个设备又掉线了'],
+      fx: function () { S.mood = clamp(S.mood - 3); return ['a smart home device dropped offline', '有个智能家居设备掉线了']; } },
+    { id: 'insurance', when: function (t) { return t > S.insuranceAt + 20 * DAY; }, say: ['Is this daylight robbery?', '抢钱呢？'],
+      fx: function (t) { S.insuranceAt = t; S.mood = clamp(S.mood - 6); return ['the car insurance quote came in', '收到了车险报价']; } },
+    { id: 'ticket', when: function (t) { return t - S.lastDrive < 12 * HOUR; }, say: ['POPLA, we meet again.', 'POPLA，咱们又见面了'],
+      fx: function () { S.tickets++; S.mood = clamp(S.mood - 5); return ['got a parking ticket', '收到一张停车罚单']; } }
+  ];
+  function fireEvent(e, t, quiet) {
+    S.evDone.push(e.id);
+    var d = e.fx ? e.fx(t, quiet) : null;
+    if (d) note('event', d[0], d[1], t);
+    if (!quiet && !S.asleep) say(e.say[0], e.say[1], 3200);
+  }
+  function holidays(t, quiet) {
+    var d = new Date(t), y = d.getFullYear(), md = (d.getMonth() + 1) + '-' + d.getDate(), ev = null;
+    if (d.getMonth() === 11 && d.getDate() === 25 && S.holiday !== 'x' + y) { S.holiday = 'x' + y; ev = [["The UK's everything-is-closed season again.", '英国又到了啥都不开门的时候'], ['Christmas: everything was closed', '圣诞节，啥都不开门']]; if (S.owned.includes(7)) S.outfit = 7; }
+    else if (CNY[y] === md && S.holiday !== 'c' + y) { S.holiday = 'c' + y; ev = [['I want to go home for dumplings.', '想回家吃饺子了'], ['Chinese New Year, missed home dumplings', '春节，想回家吃饺子']]; contact('mum', 'call', t, true); }
+    if (!ev) return;
+    S.mood = clamp(S.mood + 10); earn(25); note('event', ev[1][0], ev[1][1], t);
+    if (!quiet && !S.asleep) { say(ev[0][0], ev[0][1], 4000); toast('🎁 +25 🪙', '🎁 +25 🪙'); }
+  }
+  function lifeTick(t, quiet) {
+    var td = dayStat(t);
+    deliver(t, quiet);
+    if (S.wasAsleep && !S.asleep) note('wake', 'got up', '起床', t);
+    S.wasAsleep = S.asleep;
+    if (S.heater) td.heated = true;
+    if (t < S.nextLife) return;
+    S.nextLife = t + 10 * 60000;
+    td.mood += S.mood; td.n++;
+    holidays(t, quiet);
+    automations(t, quiet);
+    if (t - S.lastOut > 2 * DAY && !S.asleep) {
+      S.mood = clamp(S.mood - 0.5);
+      if (S.cabinDay !== td.day) { S.cabinDay = td.day; S.cabin++; note('event', "hadn't left the house in days", '好几天没出门了', t); if (!quiet) say("I'm about to grow mushrooms.", '我快长蘑菇了', 3200); }
+    }
+    if (S.evDone.length < 4 && chance(0.05)) {
+      var pool = EVENTS.filter(function (e) { return S.evDone.indexOf(e.id) < 0 && (!e.when || e.when(t)); });
+      if (pool.length) fireEvent(pick(pool), t, quiet);
+    }
+  }
+
+  /* ---- research, shared by the computer and his own late-night sessions */
+  function curProject() { return PROJECTS.find(function (p) { return p.id === S.project; }) || PROJECTS[0]; }
+  function studyCore(t, auto) {
+    var h = hourAt(t), gain = auto ? 4 + Math.floor(Math.random() * 3) : 8 + Math.floor(Math.random() * 5);
+    if (t < S.deadlineUntil) gain = Math.round(gain * 1.5);
+    if (S.furniture.includes('desklamp')) gain += 1;
+    S.studies++; S.research = clamp(S.research + gain);
+    if (h < 6) S.nightStudy++;
+    var p = curProject(), failed = chance(0.16);
+    if (failed) { S.failures++; S.failStreak++; }
+    else { if (S.failStreak >= 5) S.winAfter5 = true; S.failStreak = 0; S.projects[p.id] = clamp((S.projects[p.id] || 0) + gain); }
+    var line = failed ? pick(p.fails) : pick(p.lines.concat(STUDY));
+    note(failed ? 'fail' : 'study', line[0], line[1], t, p.id);
+    dayStat(t).phd += gain;
+    return { gain: gain, failed: failed, line: line };
+  }
+  var LIKED = ['pork', 'kungpao', 'guobaorou', 'stew', 'hotpot', 'rice', 'soy', 'milktea']; // never coffee, beer or vegetables
+  function eatCore(o, t) {
+    if (o.pantry) S.pantry[o.pantry] = Math.max(0, (S.pantry[o.pantry] || 0) - 1);
+    S.meals++; S.meatStreak++;
+    for (var k in o.d) S[k] = clamp(S[k] + o.d[k]);
+    if (o.dish) S.dishes = Math.min(5, S.dishes + (o.id === 'hotpot' ? 2 : 1));
+    note('eat', o.en, o.zh, t);
+  }
+  function autoMeal() {
+    var ids = LIKED.slice(); if (S.pantry.beef > 0) ids.push('steak', 'steak');
+    return FOODS_BY[pick(ids)];
+  }
+  function goOut(t, quiet) {
+    var drive = (S.fuel > 20 && chance(0.5)), car = S.car === 'audi' ? 'the Audi' : 'the Jazz', carZh = S.car === 'audi' ? '奥迪' : 'Jazz';
+    S.lastOut = t; S.mood = clamp(S.mood + 15); S.energy = clamp(S.energy - 8); S.hunger = clamp(S.hunger - 5);
+    if (drive) { var trip = pick(TRIPS.filter(function (x) { return x.km < 60; })); driveCar(trip.km, true); S.lastDrive = t; if (trip.id === 'costco') S.costco++; note('out', 'drove ' + car + ' to ' + trip.en, '开' + carZh + '去了趟' + trip.zh, t); return drive; }
+    note('out', 'went for a photo walk', '出门扫街拍了照', t);
+    return drive;
+  }
+  // the autonomous part: every twenty minutes he picks something to do, the way the personality says
+  function autoStep(time, quiet) {
+    if (!S.autoLife || time < S.nextAuto) return;
+    S.nextAuto = time + 20 * 60000;
+    if (S.asleep || (!quiet && (document.hidden || busy() || !menu.hidden || simon))) return;
+    var h = hourAt(time), night = h < 7 || h >= 18, td = dayStat(time), msg, anim, room;
+    if (S.sick) { S.sick = false; S.hunger = Math.max(25, S.hunger); S.clean = Math.max(25, S.clean); S.dishes = Math.min(3, S.dishes); msg = ['I took my medicine.', '我自己吃药啦。']; anim = 'pill'; }
+    else if (S.energy < 25 || (h >= 3 && h < 7 && S.energy < 85)) {
+      var worked = S.log.some(function (e) { return (e.k === 'study' || e.k === 'fail') && time - e.t < 8 * HOUR; });
+      S.asleep = true; S.scene = 'bedroom'; note('sleep', 'went to bed', '睡觉', time);
+      msg = worked ? ["Not finished. Tomorrow's problem.", '今天又没干完，明天再说'] : ['Time for bed.', '困了，睡觉去。'];
+    }
+    else if (S.hunger < 40) { var f = autoMeal(); eatCore(f, time); room = 'kitchen'; anim = 'eat'; msg = ['Made myself some ' + f.en + '.', '自己弄了点' + f.zh + '。']; }
+    else if (S.clean < 25 || S.dishes >= (S.furniture.includes('dishwasher') ? 2 : 4) || (S.dishes >= 2 && chance(P.dishes))) {
+      S.dishes = 0; S.clean = 100; room = 'kitchen'; anim = 'clean';
+      msg = S.furniture.includes('dishwasher') ? ['Dishwasher on. Best thing I ever bought.', '洗碗机开起来，买过最值的东西。'] : ['Fine. FINE. Washing up.', '行行行，洗碗。'];
+    }
+    else if (S.furniture.includes('hamster') && (S.hamsterFood < 40 || S.hamsterWater < 40 || S.hamsterClean < 40)) { S.hamsterFood = 100; S.hamsterWater = 100; S.hamsterClean = 100; note('hamster', 'looked after Guyukao', '照顾谷雨靠', time); room = 'home'; msg = ['Time to look after Guyukao.', '该照顾谷雨靠啦。']; anim = 'pat'; }
+    else if (night && S.hunger >= 45 && S.energy >= 40 && S.mood >= 35 && S.phd < 95 && chance(P.night)) {
+      var r = studyCore(time, true); S.phd = Math.min(99, S.phd + r.gain); S.energy = clamp(S.energy - 6); S.hunger = clamp(S.hunger - 4); S.mood = clamp(S.mood - 2);
+      room = 'lab'; anim = 'study'; msg = r.line;
+    }
+    else if (!night && time >= S.sunnyUntil && S.energy >= 50 && S.phd < 95 && chance(P.day * 0.4)) {
+      var r2 = studyCore(time, true); S.phd = Math.min(99, S.phd + r2.gain); S.energy = clamp(S.energy - 6); room = 'lab'; anim = 'study'; msg = ['Fine, a little work in daylight. Just this once.', '行吧，白天破例学一会儿。'];
+    }
+    else if (S.coins >= 120 && S.autoShopDay !== td.day && time >= S.netDownUntil && chance(P.gadget * 0.5) && autoShop(time)) { S.autoShopDay = td.day; msg = ['Oh, this is on sale!', '诶，这个东西打折了']; }
+    else if (S.socialN < 3 && chance(P.social * 0.3)) {
+      var fid = chance(0.6) ? lonelyFriend() : pick(FRIENDS)[0], kind = night && h < 7 ? 'msg' : (h >= 11 && h < 21 && fid !== 'mum' && S.coins >= 30 && S.hunger < 80 && chance(0.3)) ? 'dinner' : chance(0.4) ? 'call' : 'msg';
+      contact(fid, kind, time, true); msg = fid === 'mum' && kind === 'call' ? ['Should give Mum a call.', '给我妈打个电话吧'] : [cap(S.chat[0].en) + '.', S.chat[0].zh + '。'];
+    }
+    else if (S.parts >= 2 && S.energy >= 35 && chance(P.hands * 0.2)) {
+      var b = pick(BUILDS.filter(function (x) { return x[3] <= S.parts; })); if (!b) return;
+      var ok = build(b, time, true); room = 'workshop'; anim = 'study'; msg = ok ? ['Such a tiny thing can do so much.', '这么小个东西能干这么多事儿'] : ['It was working a minute ago!', '不是，刚才还好使呢'];
+    }
+    else if (!night && h >= 10 && S.energy >= 45 && (S.weather === 'clear' || time < S.sunnyUntil || time - S.lastOut > DAY) && time - S.lastOut > 4 * HOUR && chance(0.4)) {
+      var drove = goOut(time, quiet); room = drove ? 'garage' : 'home'; anim = drove ? null : 'photo';
+      msg = drove ? ["Never mind, let's go for a drive.", '算了，开车出去转一圈'] : ['Nice day. Going out.', '天气不错，出去转转。'];
+    }
+    else if (S.mood < 75 && S.energy >= 30) { S.mood = clamp(S.mood + 10); S.energy = clamp(S.energy - 4); S.hunger = clamp(S.hunger - 2); msg = ['A little music break.', '听会儿音乐。']; anim = 'music'; }
+    else return;
+    S.autoCount++; S.lastAuto = time;
+    if (!quiet) { if (room) S.scene = room; if (anim) start(anim, 2200, anim === 'eat' ? { icon: 'rice' } : {}); if (msg) say(msg[0], msg[1]); save(); }
+  }
+
   /* ------------------------------------------------------------------ little canvases: avatars and postcards */
   function mk(w, hh) { var c = document.createElement('canvas'); c.width = w; c.height = hh; return c; }
   function R(g, x, y, w, hh, c) { g.fillStyle = c; g.fillRect(x | 0, y | 0, w, hh); }
@@ -943,6 +1412,7 @@
   function toggleHeater() {
     if (!S.heater && S.coins <= 0) return say('No coins left for the electricity…', '没钱交电费了……');
     S.heater = !S.heater; toast(S.heater ? 'Heater on · 2 🪙 an hour' : 'Heater off', S.heater ? '暖气开了 · 每小时 2 🪙' : '暖气关了');
+    if (S.heater) say("I'm warm, and my electricity meter is happy.", '暖和是暖和，电表也挺开心'); else say("I'll just put another layer on.", '穿个衣服得了');
   }
   function togglePlug() { S.plugOn = !S.plugOn; toast(S.plugOn ? 'Plug on' : 'Plug off', S.plugOn ? '插座打开' : '插座关闭'); }
   function lookOutside() {
@@ -952,7 +1422,7 @@
     say(l[0], l[1]);
   }
   function tellTime() { var s = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); say("It's " + s, '现在 ' + s); }
-  function airCheck() { var l = S.clean >= 50 ? ['Air quality: good.', '空气质量：良好。'] : ['Stuffy… time to tidy up.', '有点闷……该收拾了。']; say(l[0], l[1]); }
+  function airCheck() { var l = S.clean >= 50 ? ['Air quality: good.', '空气质量：良好。'] : ['Why is the TVOC so high again?', 'TVOC咋又这么高']; say(l[0], l[1]); }
   function waterPlant() {
     var age = Math.floor((Date.now() - S.born) / DAY) + 1;
     if (S.plantDay === dayKey()) return say('Already watered today.', '今天已经浇过水了。');
@@ -966,23 +1436,24 @@
   function refuel() {
     if (S.fuel >= 100) return say('The tank is full.', '油是满的。');
     if (S.coins < 20) return say('Need 20 coins to refuel.', '加油要 20 金币。');
-    S.coins -= 20; S.fuel = 100; toast('⛽ Fuel 100%', '⛽ 油量 100%');
+    spend(20); S.fuel = 100; toast('⛽ Fuel 100%', '⛽ 油量 100%');
   }
   function washCar() {
     if (S.carClean >= 100) return say('Already shiny.', '已经很干净了。');
     if (S.coins < 5) return say('Need 5 coins.', '洗车要 5 金币。');
-    S.coins -= 5; S.carClean = 100; toast('🧽 Shiny!', '🧽 洗干净了！');
+    spend(5); S.carClean = 100; toast('🧽 Shiny!', '🧽 洗干净了！'); say('Dirty outside is fine. Clean inside is a must.', '外面可以脏，里面必须干净');
   }
   function serviceCar() {
     if (!S.serviceKm) return say('Just had a service.', '刚保养过。');
-    if (S.coins < 30) return say('A service costs 30 coins.', '保养要 30 金币。');
-    S.coins -= 30; S.serviceKm = 0; toast('🔧 Serviced', '🔧 保养完成');
+    var cost = S.oil > 0 ? 10 : 30;
+    if (S.coins < cost) return say('A service costs ' + cost + ' coins.', '保养要 ' + cost + ' 金币。');
+    if (S.oil > 0) S.oil--; spend(cost); S.serviceKm = 0; toast('🔧 Serviced · ' + cost + ' 🪙', '🔧 保养完成 · ' + cost + ' 🪙');
   }
   function hamsterCare(k) {
     S[k] = 100;
     if (S.hamsterFood >= 90 && S.hamsterWater >= 90 && S.hamsterClean >= 90 && S.hamsterDay !== dayKey()) {
       var y = new Date(Date.now() - DAY), yesterday = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
-      S.hamsterStreak = S.hamsterDay === yesterday ? S.hamsterStreak + 1 : 1; S.hamsterDay = dayKey(); S.hamsterCareDays++;
+      S.hamsterStreak = S.hamsterDay === yesterday ? S.hamsterStreak + 1 : 1; S.hamsterDay = dayKey(); S.hamsterCareDays++; note('hamster', 'looked after Guyukao', '照顾谷雨靠');
     }
   }
   function wear(i) { S.outfit = i; if (!S.asleep) { start('spin', 800); say(OUTFITS[i].en, OUTFITS[i].zh); } }
@@ -991,25 +1462,29 @@
     if (S.energy < 20 || S.hunger < 20) return refuse('Too tired for a road trip', '太累了，不想开远途');
     if (!driveCar(t.km)) return;
     S.scene = 'travel'; S.lastTrip = t.id; hov = sel = null; if (!S.visits.includes(t.id)) { S.visits.push(t.id); earn(10); }
-    apply({ mood: 20, energy: -15, hunger: -10 }); start('drive', 3200); say('Postcard from ' + t.en + '!', '来自' + t.zh + '的明信片！');
+    S.lastOut = S.lastDrive = Date.now(); if (t.id === 'costco') S.costco++;
+    var car = S.car === 'audi' ? ['the Audi', '奥迪'] : ['the Jazz', 'Jazz']; note('out', 'drove ' + car[0] + ' to ' + t.en, '开' + car[1] + '去了趟' + t.zh);
+    apply({ mood: 20, energy: -15, hunger: -10 }); start('drive', 3200);
+    if (t.km >= 100 && chance(0.5)) { var cl = carLine(t.km); say(cl[0], cl[1]); } else say('Postcard from ' + t.en + '!', '来自' + t.zh + '的明信片！');
   }
   function journal() { return JOURNALS.find(function (j) { return j.id === S.journal; }) || JOURNALS[0]; }
   function submitPaper() {
     var j = journal();
-    if (S.research >= 100 && !S.reviewAt) { S.research = 0; S.reviewAt = Date.now() + j.minutes * 60000; S.reviewJournal = j.id; S.reviewNotice = 0; say('Fingers crossed 🤞', '祈祷一下 🤞'); }
+    if (S.research >= 100 && !S.reviewAt) { S.research = 0; S.reviewAt = Date.now() + j.minutes * 60000; S.reviewJournal = j.id; S.reviewNotice = 0; note('event', 'submitted a paper to ' + j.en, '投了一篇论文到 ' + j.zh); if (j.id === 'tmech') say('TMECH, please take my paper.', 'TMECH能不能收留一下我'); else say('Fingers crossed 🤞', '祈祷一下 🤞'); }
   }
   function reviewText() {
     var n = Math.max(0, Math.ceil((S.reviewAt - Date.now()) / 1000)), lj = JOURNALS.find(function (j) { return j.id === S.lastJournal; }) || JOURNALS[0], mm = Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2);
     return S.reviewAt ? '⏳ ' + L('Under review · ' + mm, '审稿中 · ' + mm)
       : S.reviewNotice === 1 ? '🎉 ' + L('Accepted at ' + lj.en + '! +' + lj.reward + ' coins', '被 ' + lj.zh + ' 接收！+' + lj.reward + ' 金币')
+      : S.reviewNotice === 3 ? '📭 ' + L('Rejected. Fine, another journal it is.', '被拒稿了。没事儿，换一家。')
       : S.reviewNotice === 2 ? '✍️ ' + L('Revisions requested. Research kept at 60+.', '需要返修，研究成果保留在 60 以上。')
       : '📭 ' + L('No paper under review.', '暂无审稿中的论文。');
   }
 
   /* ------------------------------------------------------------------ on-screen menus */
-  var DEV_ICON = { light: '💡', heater: '🔥', echo: '🔊', screen: '🖥️', air: '🌬️', plug: '🔌' };
-  var GADGET_ICON = { walkman: '📼', thinkpad: '💻', garmin: '⌚', esp32: '🧩', epaper: '📟', nokia: '📱', camera: '📷', ps5: '🎮', printer: '🖨️', radio: '📻', ipod: '🎵', minidisc: '💿' };
-  var BADGE_ICON = { firstmeal: '🍚', scholar: '📚', doctor: '🎓', paper: '📄', rich: '💰', friend: '🤝', home: '🛋️', week: '📆', nightowl: '🦉', refuse: '🏖️', crash: '💥', reviewer: '🧐', driver: '🚗', traveller: '🗺️', gadgets: '🎧', smart: '💡', hamcare: '🐹', electric: '⚡', eternal: '♾️', autonomous: '🤖' };
+  var DEV_ICON = { ha: '🗄️', light: '💡', heater: '🔥', echo: '🔊', screen: '🖥️', air: '🌬️', plug: '🔌' };
+  var GADGET_ICON = { walkman: '📼', thinkpad: '💻', garmin: '⌚', esp32: '🧩', epaper: '📟', nokia: '📱', camera: '📷', ps5: '🎮', printer: '🖨️', radio: '📻', ipod: '🎵', minidisc: '💿', discman: '📀', gameboy: '👾', kindle: '📖', rpi: '🍓', keyboard: '⌨️', scope: '📈', cassette: '📼', polaroid: '📸', flipper: '🐬', espscreen: '🖥️' };
+  var BADGE_ICON = { firstmeal: '🍚', scholar: '📚', doctor: '🎓', paper: '📄', rich: '💰', friend: '🤝', home: '🛋️', week: '📆', nightowl: '🦉', refuse: '🏖️', crash: '💥', reviewer: '🧐', driver: '🚗', traveller: '🗺️', gadgets: '🎧', smart: '💡', hamcare: '🐹', electric: '⚡', eternal: '♾️', autonomous: '🤖', ewaste: '🗑️', esp32all: '🧩', nightsci: '🌌', nodaystudy: '😎', schrodinger: '🐈', r2nightmare: '👹', eardone: '👂', audi: '🚘', costco: '🛒', popla: '⚖️', carnivore: '🥩', saver: '🧣', dust: '🕸️', fullauto: '🏠', whatever: '🤷' };
   function h(tag, cls, html, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function chips(d) { return Object.keys(d).map(function (k) { return '<em class="' + (d[k] > 0 ? 'up' : 'down') + '">' + { hunger: '🍜', mood: '💛', energy: '⚡', clean: '🫧', phd: '🎓' }[k] + (d[k] > 0 ? '+' : '') + d[k] + '</em>'; }).join(''); }
   var curMenu = null, menuBack = null, menuGen = 0;
@@ -1076,7 +1551,16 @@
 
   var M = {};
   M.fridge = function () { showMenu({ fn: M.fridge, icon: '🧊', en: 'Fridge', zh: '冰箱', info: [L('Snacks and cold things.', '零食和冷饮。')], items: foodTiles(['apple', 'cake', 'soy', 'milktea', 'beer', 'veg']) }); };
-  M.stove = function () { showMenu({ fn: M.stove, icon: '🍳', en: 'Stove', zh: '灶台', info: [L('A proper meal. Every one leaves dirty dishes in the sink.', '做顿正经饭。每顿饭都会在水槽里留下脏碗。')], items: foodTiles(['pork', 'stew', 'rice', 'kungpao', 'guobaorou', 'hotpot']) }); };
+  M.stove = function () {
+    var items = foodTiles(['pork', 'stew', 'rice', 'kungpao', 'guobaorou', 'hotpot']);
+    var beef = S.pantry.beef || 0, st = foodTiles(['steak'])[0]; st.sub = [beef + ' left · Costco', '还剩 ' + beef + ' 顿 · Costco']; st.disabled = !beef; items.push(st);
+    items.push({ icon: '🤔', en: 'What do you fancy?', zh: '问他想吃啥', act: askFood });
+    showMenu({ fn: M.stove, icon: '🍳', en: 'Stove', zh: '灶台', info: [L('A proper meal. Every one leaves dirty dishes in the sink.', '做顿正经饭。每顿饭都会在水槽里留下脏碗。')], items: items });
+  };
+  function askFood() {
+    if (chance(0.7)) { S.whatever++; return say("Whatever, anything's fine, you decide.", '随便，都行，你定'); }
+    S.whatever = 0; var o = FOODS_BY[pick(['pork', 'stew', 'guobaorou', 'hotpot', 'kungpao'])]; say('Hmm… ' + o.en + '. I miss proper Northeastern food.', '嗯……' + o.zh + '。想吃顿正经东北菜');
+  }
   M.kettle = function () { showMenu({ fn: M.kettle, icon: '☕', en: 'Kettle', zh: '水壶', items: foodTiles(['coffee', 'tea']) }); };
   M.tv = function () { showMenu({ fn: M.tv, icon: '📺', en: 'TV & PS5', zh: '电视和 PS5', items: ['game', 'music'].map(playTile) }); };
   M.daily = function (back) {
@@ -1086,12 +1570,13 @@
       items: [task('🍜', 'Eat twice', '吃两顿饭', d.feed, 2), task('💻', 'Study twice', '学习两次', d.study, 2), task('🎮', 'Play once', '玩一次', d.play, 1),
         { icon: '🎁', en: d.claimed ? 'Claimed' : 'Claim 25 🪙', zh: d.claimed ? '已领取' : '领取 25 🪙', on: d.claimed, disabled: !canClaim(), awake: false,
           act: function () { if (canClaim()) { daily().claimed = true; earn(25); toast('+25 🪙', '+25 🪙'); } } },
+        { icon: '📔', en: "Jelly's diary", zh: '金桔日记', awake: false, act: function () { M.diary(self); } },
         { icon: '✅', en: got ? 'Checked in' : 'Check in +15 🪙', zh: got ? '已签到' : '签到 +15 🪙', on: got, disabled: got, awake: false,
           act: function () { if (S.giftDay !== dayKey()) { S.giftDay = dayKey(); earn(15); toast('+15 🪙', '+15 🪙'); } } }] });
   };
   M.badges = function (back) {
     showMenu({ fn: function () { M.badges(back); }, back: back, icon: '🏆', en: 'Achievements · ' + S.badges.length + '/' + BADGES.length, zh: '成就 · ' + S.badges.length + '/' + BADGES.length, cols: 5, cls: 'small',
-      items: BADGES.map(function (b) { var got = S.badges.includes(b[0]); return { icon: got ? BADGE_ICON[b[0]] || '🏅' : '🔒', en: b[1], zh: b[2], on: got, dim: !got }; }) });
+      items: BADGES.map(function (b) { var got = S.badges.includes(b[0]); if (!got && b[4]) return { icon: '❔', en: '??? hidden', zh: '？？？隐藏成就', dim: true }; return { icon: got ? BADGE_ICON[b[0]] || '🏅' : '🔒', en: b[1], zh: b[2], on: got, dim: !got }; }) });
   };
   M.hamster = function () {
     showMenu({ fn: M.hamster, icon: '🐹', en: 'Hamster', zh: '仓鼠', info: [L('Care streak: ' + S.hamsterStreak + ' days. Hamsters here never die.', '连续照顾 ' + S.hamsterStreak + ' 天。这里的仓鼠不会死。')],
@@ -1107,7 +1592,8 @@
       else if (id === 'heater') items.push({ icon: '🔥', en: d[1], zh: d[2], sub: S.heater ? ['On', '开'] : ['Off', '关'], on: S.heater, awake: false, act: toggleHeater });
       else if (id === 'plug') items.push({ icon: '🔌', en: d[1], zh: d[2], sub: S.plugOn ? ['On', '开'] : ['Off', '关'], on: S.plugOn, awake: false, act: togglePlug });
       else if (id === 'echo') items.push({ icon: '🔊', en: 'Play music', zh: '放音乐', sub: ['Echo Dot', 'Echo Dot'], close: true, act: function () { doPlay(GAMES_BY.music); } });
-      else if (id === 'air') items.push({ icon: '🌬️', en: d[1], zh: d[2], sub: S.clean >= 50 ? ['Air: good', '空气良好'] : ['Stuffy', '有点闷'] });
+      else if (id === 'air') items.push({ icon: '🌬️', en: d[1], zh: d[2], sub: S.clean >= 50 ? ['Air: good', '空气良好'] : ['TVOC high', 'TVOC 偏高'] });
+      else if (id === 'ha') items.push({ icon: '🗄️', en: 'Home Assistant', zh: 'Home Assistant', sub: S.haDown ? ['Crashed!', '死机了！'] : ['Automations', '自动化'], on: !S.haDown, awake: false, act: function () { M.ha(); } });
     });
     if (S.devices.includes('light')) items.push({ icon: '🌗', en: 'Auto light', zh: '自动灯光', sub: S.autoLight ? ['On after dark', '天黑自动开'] : ['Off', '关'], on: S.autoLight, awake: false, act: function () { S.autoLight = !S.autoLight; } });
     items.push({ icon: '🌙', en: 'Sleep routine', zh: '睡眠模式', sub: ['Everything off, bedtime', '全部关掉，睡觉'], close: true, awake: false, act: function () { S.lamp = 0; S.autoLight = false; S.heater = false; S.plugOn = false; if (!S.asleep) doSleep(); } });
@@ -1141,19 +1627,24 @@
   M.gadgets = function () {
     var items = COLLECT.filter(function (c) { return S.collections.includes(c[0]); }).map(function (c) {
       return { icon: GADGET_ICON[c[0]] || '📦', en: c[1], zh: c[2], d: { mood: 8, energy: -2 }, close: true,
-        act: function () { start(c[0] === 'printer' ? 'print' : c[0] === 'ps5' ? 'game' : c[0] === 'camera' ? 'photo' : 'music', 2200); apply({ mood: 8, energy: -2 }); } };
+        act: function () { if (!S.gadgetUsed.includes(c[0])) S.gadgetUsed.push(c[0]); start(c[0] === 'printer' ? 'print' : c[0] === 'ps5' ? 'game' : c[0] === 'camera' ? 'photo' : 'music', 2200); apply({ mood: 8, energy: -2 });
+          if (c[0] === 'esp32' || c[0] === 'espscreen') say('Such a tiny thing can do so much.', '这么小个东西能干这么多事儿'); } };
     });
     items.push(goShop());
     showMenu({ fn: M.gadgets, icon: '🎧', en: 'My shelf · ' + S.collections.length + '/' + COLLECT.length, zh: '我的收藏 · ' + S.collections.length + '/' + COLLECT.length, items: items,
       info: S.collections.length ? [] : [L('Nothing yet. The gadget counter in the shop gets new stock every day.', '还没有收藏。商店的电子产品柜台每天上新。')] });
   };
   M.car = function () {
-    var items = [playTile('drive')];
+    var items = [playTile('drive'),
+      { icon: '🔊', en: 'Car stereo', zh: '车载音响', awake: false, act: function () { if (S.car === 'audi') say('Now that is some bass.', '这低音还行'); else say("Where's the bass?", '这低音怎么一点劲儿都没有'); } },
+      { icon: '🛞', en: 'Tyre pressure', zh: '检查胎压', sub: [Math.round(S.tyres) + '%', Math.round(S.tyres) + '%'], bar: S.tyres, act: function () { if (S.tyres < 85) { say('Is the tyre pressure a bit low?', '这胎压是不是有点低'); S.tyres = 100; toast('🛞 Pumped up', '🛞 打好气了'); } else say('Pressure looks fine.', '胎压正常。'); } },
+      { icon: '🛞', en: 'New tyres', zh: '换轮胎', sub: [Math.round(S.tyreKm) + ' km on these', '这套跑了 ' + Math.round(S.tyreKm) + ' 公里'], awake: false, act: function () { M.tyres(); } },
+      { icon: '⚖️', en: 'Appeal a ticket', zh: '申诉罚单', sub: [S.tickets + ' ticket' + (S.tickets === 1 ? '' : 's') + ' · POPLA', S.tickets + ' 张罚单 · POPLA'], disabled: !S.tickets, act: appeal }];
     TRIPS.forEach(function (t) {
       var seen = S.visits.includes(t.id);
       items.push({ canvas: postcard(t), en: t.en, zh: t.zh, sub: [t.km + ' km' + (seen ? ' · visited' : ' · +10 🪙'), t.km + ' 公里' + (seen ? ' · 去过' : ' · +10 🪙')], on: seen, close: true, act: function () { roadTrip(t); } });
     });
-    showMenu({ fn: M.car, icon: '🚗', en: 'Honda Jazz e:HEV', zh: '本田 Jazz e:HEV', cls: 'cards', items: items,
+    showMenu({ fn: M.car, icon: '🚗', en: S.car === 'audi' ? 'Audi A4' : 'Honda Jazz e:HEV', zh: S.car === 'audi' ? '奥迪 A4' : '本田 Jazz e:HEV', cls: 'cards', items: items,
       info: ['⛽ ' + Math.round(S.fuel) + '% · 🧽 ' + Math.round(S.carClean) + '% · 🔧 ' + Math.max(0, Math.round(100 - S.serviceKm / 10)) + '% · ' + L(S.mileage.toLocaleString() + ' km', S.mileage.toLocaleString() + ' 公里')] });
   };
   M.postcards = function () {
@@ -1166,22 +1657,22 @@
       var owned = S.owned.includes(s.id);
       return { canvas: avatar(s.id), en: s.en, zh: s.zh, sub: owned ? (S.outfit === s.id ? ['Wearing', '穿着中'] : ['Owned · wear', '已拥有 · 换上']) : [s.price + ' 🪙', s.price + ' 🪙'],
         on: S.outfit === s.id, dim: !owned, disabled: !owned && S.coins < s.price, awake: false,
-        act: function () { if (!S.owned.includes(s.id)) { if (S.coins < s.price) return; S.coins -= s.price; S.owned.push(s.id); toast('-' + s.price + ' 🪙', '-' + s.price + ' 🪙'); } wear(s.id); } };
+        act: function () { if (!S.owned.includes(s.id)) { if (S.coins < s.price) return; spend(s.price); S.owned.push(s.id); toast('-' + s.price + ' 🪙', '-' + s.price + ' 🪙'); } wear(s.id); } };
     }) });
   };
   M.devices = function () {
-    showMenu({ fn: M.devices, icon: '💡', en: 'Smart home', zh: '智能家居', info: [L('They get installed in the living room. The ESP32 display is the control panel.', '买了会装在客厅。ESP32 小屏幕是控制面板。')],
+    showMenu({ fn: M.devices, icon: '💡', en: 'Smart home', zh: '智能家居', info: [L('They get installed in the living room, the HA server in the workshop. The ESP32 display is the control panel.', '买了会装在客厅，HA 服务器装在工作间。ESP32 小屏幕是控制面板。')],
       items: DEVICES.map(function (d) {
         var owned = S.devices.includes(d[0]);
         return { icon: DEV_ICON[d[0]], en: d[1], zh: d[2], sub: owned ? ['Installed', '已安装'] : [d[3] + ' 🪙', d[3] + ' 🪙'], on: owned, disabled: owned || S.coins < d[3], awake: false,
-          act: function () { if (!S.devices.includes(d[0]) && S.coins >= d[3]) { S.coins -= d[3]; S.devices.push(d[0]); toast('Installed: ' + d[1], '装好了：' + d[2]); } } };
+          act: function () { if (!S.devices.includes(d[0]) && S.coins >= d[3]) { spend(d[3]); S.devices.push(d[0]); toast('Installed: ' + d[1], '装好了：' + d[2]); if (d[0] === 'screen') say('Bought it. No idea what for yet.', '买是买了，还没想好干啥'); if (d[0] === 'ha') say('My Home Assistant must stay alive.', '我的HA可不能死机'); } } };
       }) });
   };
   M.furniture = function () {
     showMenu({ fn: M.furniture, icon: '🛋️', en: 'Furniture', zh: '家具', items: SHOP.filter(function (s) { return s.kind === 'furniture'; }).map(function (s) {
       var owned = S.furniture.includes(s.id);
       return { icon: { shelf: '📚', rug: '🧶', hamster: '🐹' }[s.id] || '🛋️', en: s.en, zh: s.zh, sub: owned ? ['In the living room', '已摆进客厅'] : [s.price + ' 🪙', s.price + ' 🪙'], on: owned, disabled: owned || S.coins < s.price, awake: false,
-        act: function () { if (!S.furniture.includes(s.id) && S.coins >= s.price) { S.coins -= s.price; S.furniture.push(s.id); if (s.id === 'hamster') say('Guyukao moved into the living room 🐹', '有只谷雨靠搬进客厅啦 🐹'); else toast('Delivered: ' + s.en, '送到了：' + s.zh); } } };
+        act: function () { if (!S.furniture.includes(s.id) && S.coins >= s.price) { spend(s.price); S.furniture.push(s.id); if (s.id === 'hamster') say('Guyukao moved into the living room 🐹', '有只谷雨靠搬进客厅啦 🐹'); else toast('Delivered: ' + s.en, '送到了：' + s.zh); } } };
     }) });
   };
   M.counter = function () {
@@ -1190,7 +1681,7 @@
       items: st.map(function (id) {
         var c = COLLECT.find(function (x) { return x[0] === id; });
         return { icon: GADGET_ICON[id] || '📦', en: c[1], zh: c[2], sub: [c[3] + ' 🪙', c[3] + ' 🪙'], disabled: S.coins < c[3], awake: false,
-          act: function () { if (S.coins >= c[3] && !S.collections.includes(id)) { S.coins -= c[3]; S.collections.push(id); S.mood = clamp(S.mood + 8); say('Another useless but fun gadget!', '又买了一个没什么用但很好玩的东西。'); } } };
+          act: function () { if (S.coins >= c[3] && !S.collections.includes(id)) { spend(c[3]); S.collections.push(id); S.gadgetBuys++; S.mood = clamp(S.mood + 8); note('buy', 'bought ' + c[1] + ' at the gadget counter', '在电子产品柜台买了' + c[2]); var gl = pick([['This will definitely be useful someday.', '这个以后肯定能用上'], ['What am I even going to do with this?', '这玩意儿买回来能干啥呢'], ['Buy it first, figure it out later.', '先买回来再研究']]); say(gl[0], gl[1]); } } };
       }) });
   };
   M.map = function (back) {
@@ -1203,12 +1694,189 @@
       L('B goes back, or pats his head. MAP jumps to any room, MENU has today\'s tasks and achievements.', 'B 返回，或者摸摸头。「地图」直接去任意房间，「菜单」里有每日任务和成就。'),
       L('A yellow ! means something needs you: dirty dishes, an empty stomach, a finished paper…', '黄色的 ! 表示有事要做：脏碗、肚子饿、论文写完了……'),
       L('Kitchen: food and the sink. Study: research (only at night) and papers. Garage: road trips. Shop: spend your coins.', '厨房吃饭洗碗；书房做科研（只在晚上）和投稿；车库自驾游；商店花金币。'),
+      L('He has a life of his own: he shops, calls friends, builds things in the workshop and keeps a diary. Check his phone (bedroom, or MENU) to see what he got up to.', '他有自己的生活：会网购、联系朋友、在工作间捣鼓电子项目，每天写日记。看看他的手机（卧室床头或「菜单」）就知道他都干了啥。'),
       L('Keyboard: arrow keys, Z or Enter = A, X or Esc = B.', '键盘：方向键，Z 或回车 = A，X 或 Esc = B。')] });
   };
+  
+  /* ---- the computer in the study, and his phone */
+  M.computer = function () {
+    var n = S.parcels.length;
+    showMenu({ fn: M.computer, icon: '💻', en: 'Computer', zh: '电脑', cols: 2, items: [
+      { icon: '🔬', en: 'Do research', zh: '做科研', sub: [curProject().en, curProject().zh], close: true, act: function () { doStudy(); } },
+      { icon: '🛒', en: 'Shop online', zh: '网购', sub: n ? [n + ' on the way', n + ' 个快递在路上'] : ['8 shops', '8 家店'], awake: false, act: function () { M.shops(M.computer); } },
+      { icon: '✉️', en: 'Email', zh: '邮件', sub: S.mail ? ['1 unread', '1 封未读'] : ['Inbox zero', '没有新邮件'], on: !!S.mail, act: function () { M.mail(M.computer); } },
+      { icon: '🌐', en: 'Update my website', zh: '更新网站', sub: S.webDay === dayKey() ? ['Updated today', '今天更新过了'] : ['jellyjinzheliu.com', 'jellyjinzheliu.com'], disabled: S.webDay === dayKey(), close: true, act: updateSite }
+    ] });
+  };
+  function updateSite() {
+    if (chance(0.5)) return say('Never mind. Too much effort.', '算了，太麻烦了');
+    S.webDay = dayKey(); S.scene = 'lab'; start('study', 2200); S.mood = clamp(S.mood + 6); earn(5);
+    note('study', 'updated my website', '更新了一下网站', Date.now(), 'web'); say('I should update my website more often.', '有空得把我网站更新一下');
+  }
+  M.mail = function (back) {
+    var self = function () { M.mail(back); };
+    if (!S.mail) return showMenu({ fn: self, back: back, icon: '✉️', en: 'Email', zh: '邮件', items: [], info: [L('Inbox zero. Suspiciously quiet.', '收件箱空空的，安静得有点可疑。')] });
+    showMenu({ fn: self, back: back, icon: '✉️', en: 'Email', zh: '邮件', cols: 1, info: [L('From: Supervisor · "Can we catch up on progress this week?"', '发件人：导师 ·「这周聊一下进展？」')], items: [
+      { icon: '📊', en: 'Make slides for the meeting', zh: '赶紧做个 PPT', sub: ['Research boost for 12 h', '12 小时内科研效率提升'], close: true, act: function () {
+        S.mail = 0; S.deadlineUntil = Math.max(S.deadlineUntil, Date.now() + 12 * HOUR); S.mood = clamp(S.mood - 5); S.energy = clamp(S.energy - 5);
+        note('event', 'made slides for a supervisor meeting', '给组会赶了个 PPT'); S.scene = 'lab'; start('study', 2200); say('Better make some slides. Quickly.', '我得赶紧弄个PPT'); } }] });
+  };
+  M.phone = function (back) {
+    var self = function () { M.phone(back); }, n = S.parcels.length;
+    if (chance(0.15)) say('Why did I open my phone again?', '我打开手机要干啥来着');
+    showMenu({ fn: self, back: back, icon: '📱', en: 'Phone', zh: '手机', cols: 2, items: [
+      { icon: '🛒', en: 'Shopping', zh: '购物', sub: onSaleAny() ? ['Sale on today!', '今天有打折！'] : ['8 shops', '8 家店'], awake: false, act: function () { M.shops(self); } },
+      { icon: '💬', en: 'Chats', zh: '聊天', sub: [FRIENDS.length + ' contacts', FRIENDS.length + ' 个联系人'], awake: false, act: function () { M.friends(self); } },
+      { icon: '📦', en: 'Parcels', zh: '快递', sub: n ? [n + ' on the way', n + ' 个在路上'] : ['None', '没有快递'], awake: false, act: function () { M.parcels(self); } },
+      { icon: '📔', en: "Jelly's diary", zh: '金桔日记', sub: [Object.keys(S.diaries).length + 1 + ' days', Object.keys(S.diaries).length + 1 + ' 天'], awake: false, act: function () { M.diary(self); } }
+    ] });
+  };
+  function onSaleAny() { return S.sale && S.sale.day === dayKey(); }
+
+  /* ---- shops */
+  M.shops = function (back) {
+    var self = function () { M.shops(back); }, net = Date.now() < S.netDownUntil;
+    showMenu({ fn: self, back: back, icon: '🛒', en: 'Shopping', zh: '购物', cols: 2,
+      info: [net ? L("No internet. What's even the point?", '没网我还活啥') : onSaleAny() ? '🔥 ' + L(shopOf(S.sale.shop).en + ' is 30% off today', shopOf(S.sale.shop).zh + ' 今天打七折') : L('Parcels arrive in real time. Royal Mail permitting.', '快递按真实时间送达。看 Royal Mail 心情。')],
+      items: SHOPS.map(function (s) { return { icon: s.icon, en: s.en, zh: s.zh, sub: onSale(s.id) ? ['30% off today!', '今天七折！'] : s.about, on: onSale(s.id), disabled: net, awake: false, act: function () { M.store(s.id, self); } }; }) });
+  };
+  M.store = function (id, back) {
+    var s = shopOf(id), self = function () { M.store(id, back); }, items;
+    if (id === 'ebay') {
+      items = ebay().map(function (l) {
+        var it = gadgetItem(l.id, priceOf('ebay', l.price));
+        return { icon: it.icon, en: it.en, zh: it.zh, sub: [it.price + ' 🪙 · used', it.price + ' 🪙 · 二手'], awake: false, act: function () { M.listing(l, self); } };
+      });
+      if (!items.length) items.push({ icon: '🔍', en: 'Nothing new today', zh: '今天没有新货', dim: true });
+    } else {
+      items = ITEMS.filter(function (i) { return i.shop === id; }).map(function (it) {
+        var have = unique(it) && owns(it), wait = unique(it) && pending(it), price = priceOf(id, it.price);
+        var extra = it.kind === 'pantry' ? ' · ' + (S.pantry.beef || 0) + ' left' : it.kind === 'parts' ? ' · have ' + S.parts : it.kind === 'filament' ? ' · ' + S.filament + ' left' : '';
+        var extraZh = it.kind === 'pantry' ? ' · 剩 ' + (S.pantry.beef || 0) : it.kind === 'parts' ? ' · 现有 ' + S.parts : it.kind === 'filament' ? ' · 剩 ' + S.filament : '';
+        return { icon: it.icon, en: it.en, zh: it.zh, on: have, dim: have,
+          sub: have ? ['Owned', '已拥有'] : wait ? ['On the way', '在路上'] : it.kind === 'look' ? ['Free', '免费'] : [price + ' 🪙' + (price < it.price ? ' (was ' + it.price + ')' : '') + extra, price + ' 🪙' + (price < it.price ? '（原价 ' + it.price + '）' : '') + extraZh],
+          disabled: have || wait, act: function () { buy(it, price); } };
+      });
+    }
+    showMenu({ fn: self, back: back, icon: s.icon, en: s.en + (onSale(id) ? ' · SALE' : ''), zh: s.zh + (onSale(id) ? ' · 打折' : ''), cols: 2, items: items, info: [L(s.about[0], s.about[1])] });
+  };
+  M.listing = function (l, back) {
+    var it = gadgetItem(l.id, priceOf('ebay', l.price)), self = function () { M.listing(l, back); };
+    showMenu({ fn: self, back: back, icon: it.icon, en: it.en, zh: it.zh, cols: 2, info: [L('Used, good condition. Seller accepts offers.', '二手，成色不错。卖家接受议价。')], items: [
+      { icon: '💷', en: 'Buy it now', zh: '直接买', sub: [it.price + ' 🪙', it.price + ' 🪙'], act: function () { if (buy(it, it.price)) back(); } },
+      { icon: '🤝', en: 'Make an offer', zh: '砍价', sub: l.haggled ? ['Seller said no', '卖家拒绝了'] : [Math.round(it.price * 0.8) + ' 🪙?', Math.round(it.price * 0.8) + ' 🪙？'], disabled: l.haggled, act: function () {
+        l.haggled = true;
+        if (chance(0.4 + 0.2 * P.value)) { S.bargains++; if (buy(it, Math.round(it.price * 0.8), null, false, 'haggle')) back(); }
+        else say('Offer declined. Hmph.', '卖家不同意，哼。');
+      } }] });
+  };
+  M.parcels = function (back) {
+    var self = function () { M.parcels(back); };
+    showMenu({ fn: self, back: back, icon: '📦', en: 'Parcels', zh: '快递', cols: 1,
+      info: S.parcels.length ? [] : [L('Nothing on the way. Am I expecting another parcel?', '没有快递。我是不是又有快递了？')],
+      items: S.parcels.map(function (p) {
+        var m = Math.max(1, Math.round((p.due - Date.now()) / 60000)), when = m >= 90 ? Math.round(m / 60) + ' h' : m + ' min';
+        return { icon: p.icon || '📦', en: p.en, zh: p.zh, sub: [(p.delayed ? 'Delayed by Royal Mail · ' : '') + 'about ' + when, (p.delayed ? 'Royal Mail 延误 · ' : '') + '大约 ' + when.replace('h', '小时').replace('min', '分钟')] };
+      }) });
+  };
+
+  /* ---- friends */
+  function ago(t) { if (!t) return ['Never', '还没联系过']; var d = Math.floor((Date.now() - t) / DAY); return d < 1 ? ['Today', '今天'] : [d + (d > 1 ? ' days ago' : ' day ago'), d + ' 天前']; }
+  M.friends = function (back) {
+    var self = function () { M.friends(back); };
+    showMenu({ fn: self, back: back, icon: '💬', en: 'Chats', zh: '聊天', cols: 3,
+      info: [L('He keeps in touch on his own. Tap someone to message, call or meet up.', '他自己也会联系朋友。点一个人发消息、打电话或者约饭。')].concat(S.chat.slice(0, 4).map(function (c) { return '<span class="pj-chatline">' + hm(c.t) + ' · ' + L(c.en, c.zh) + '</span>'; })),
+      items: FRIENDS.map(function (f) { var o = friend(f[0]), a = ago(o.last); return { icon: f[0] === 'mum' ? '👩' : '🙂', en: f[1], zh: f[2], sub: a, bar: o.close, awake: false, act: function () { M.friend(f[0], self); } }; }) });
+  };
+  M.friend = function (id, back) {
+    var f = fname(id), o = friend(id), self = function () { M.friend(id, back); }, h = new Date().getHours();
+    var log = S.chat.filter(function (c) { return c.f === id; }).slice(0, 5);
+    showMenu({ fn: self, back: back, icon: '💬', en: f[1], zh: f[2], cols: 3,
+      info: [L('Closeness ' + Math.round(o.close) + ' · last contact: ' + ago(o.last)[0], '亲密度 ' + Math.round(o.close) + ' · 上次联系：' + ago(o.last)[1])].concat(log.map(function (c) { return '<span class="pj-chatline">' + new Date(c.t).toLocaleDateString() + ' ' + hm(c.t) + ' · ' + L(c.en, c.zh) + '</span>'; })),
+      items: [
+        { icon: '💬', en: 'Message', zh: '发消息', d: { mood: 5 }, act: function () { contact(id, 'msg'); say('Sent.', '发过去了。'); } },
+        { icon: '📞', en: 'Call', zh: '打电话', d: { mood: id === 'mum' ? 20 : 10 }, act: function () { contact(id, 'call'); if (id === 'mum') say("As long as everyone at home is fine.", '家里都挺好的就行'); else say('Good chat.', '聊得挺开心。'); } },
+        { icon: '🍲', en: 'Dinner · 15 🪙', zh: '约饭 · 15 🪙', sub: id === 'mum' ? ['She is in China', '在国内呢'] : h < 11 || h >= 22 ? ['Too early/late', '这个点不合适'] : null, d: { hunger: 35, mood: 15 },
+          disabled: id === 'mum' || h < 11 || h >= 22 || S.coins < 15, act: function () { contact(id, 'dinner'); start('eat', 2200, { icon: 'pork' }); say('Good food, good company.', '吃饱了，开心。'); } }
+      ] });
+  };
+
+  /* ---- the diary */
+  M.diary = function (back) {
+    var self = function () { M.diary(back); }, days = [dayKey()].concat(Object.keys(S.diaries).sort(function (a, b) { return dayTime(b) - dayTime(a); }));
+    showMenu({ fn: self, back: back, icon: '📔', en: "Jelly's diary", zh: '金桔日记', cols: 2,
+      info: [L('He writes one every day from what really happened, even when you are away.', '他每天根据真实发生的事写一篇，你不在的时候也写。')],
+      items: days.slice(0, 15).map(function (k, i) {
+        var d = diaryFor(k);
+        return { icon: i ? '📔' : '✏️', en: i ? niceDay(k, 'en') : 'Today (so far)', zh: i ? niceDay(k, 'zh') : '今天（写到一半）', sub: ['Mood ' + d.mood + ' · spent ' + d.spent + ' 🪙', '心情 ' + d.mood + ' · 花了 ' + d.spent + ' 🪙'], awake: false, act: function () { M.diaryDay(k, self); } };
+      }) });
+  };
+  function niceDay(k, lang) { var p = k.split('-'); return lang === 'zh' ? p[0] + '年' + p[1] + '月' + p[2] + '日' : new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  M.diaryDay = function (k, back) {
+    var d = diaryFor(k) || { en: [], zh: [], mood: 0, spent: 0, phd: 0 }, self = function () { M.diaryDay(k, back); };
+    var body = d.zh.map(function (z, i) { return '<span class="pj-diary-p">' + L(d.en[i] || '', z) + '</span>'; }).join('');
+    var stats = '<span class="pj-diary-stats"><span>' + L('Mood', '心情') + '<b>' + d.mood + '</b></span><span>' + L('Spent', '今日消费') + '<b>' + d.spent + ' 🪙</b></span><span>' + L('PhD', '科研进度') + '<b>+' + d.phd + '%</b></span></span>';
+    showMenu({ fn: self, back: back, icon: '📔', en: niceDay(k, 'en'), zh: niceDay(k, 'zh'), cls: 'diary', items: [], info: ['<span class="pj-diary-h">' + L("Jelly's diary", '金桔的日记') + '</span>' + body, stats] });
+  };
+
+  /* ---- the workshop */
+  M.workbench = function () {
+    var items = BUILDS.map(function (b) {
+      var done = S.builds.includes(b[0]);
+      return { icon: b[4], en: b[1] + (done ? ' v2' : ''), zh: b[2] + (done ? ' v2' : ''), sub: [b[3] + ' parts' + (done ? ' · built' : ''), b[3] + ' 个元件' + (done ? ' · 做过' : '')], on: done, disabled: S.parts < b[3],
+        close: true, act: function () { if (S.energy < 15) return refuse('Too tired to solder.', '累了，焊不动'); if (chance(0.3)) say('Can I just remove this capacitor?', '这电容能不能直接给它拆了'); build(b); } };
+    });
+    items.push({ icon: '🧧', en: 'Restock on Taobao', zh: '上淘宝进货', awake: false, act: function () { M.store('taobao', M.workbench); } });
+    showMenu({ fn: M.workbench, icon: '🔧', en: 'Workbench · ' + S.parts + ' parts', zh: '工作台 · ' + S.parts + ' 个元件', cols: 3, items: items,
+      info: [L('Projects use parts and work most of the time. Built: ' + S.buildCount, '做项目要用元件，大部分时候能成功。已完成：' + S.buildCount)] });
+  };
+  M.ha = function () {
+    var items = [];
+    if (S.haDown) items.push({ icon: '🔄', en: 'Restart HA', zh: '重启 HA', sub: ['It crashed', '死机了'], awake: false, act: function () { S.haDown = false; S.haRestarts++; say('My Home Assistant must stay alive.', '我的HA可不能死机'); } });
+    [['heat', '🔥', 'Heater below 17°C', '低于 17°C 开暖气', S.devices.includes('heater')], ['sleep', '🌙', 'Everything off at bedtime', '睡觉时全部关掉', true],
+      ['feeder', '🐹', 'Hamster feeder', '仓鼠自动喂食', S.builds.includes('feeder')], ['water', '🌱', 'Water the plant', '自动浇花', S.builds.includes('waterer')]].forEach(function (a) {
+      items.push({ icon: a[1], en: a[2], zh: a[3], sub: !a[4] ? ['Needs the device', '需要先有设备'] : S.autos[a[0]] ? ['On', '开'] : ['Off', '关'], on: a[4] && S.autos[a[0]], disabled: !a[4], awake: false,
+        act: function () { S.autos[a[0]] = !S.autos[a[0]]; if (S.autos[a[0]]) say('Never do manually what can be automated.', '能自动的事情绝对不手动'); } });
+    });
+    showMenu({ fn: M.ha, icon: '🗄️', en: 'Home Assistant', zh: 'Home Assistant', cols: 2, items: items,
+      info: [S.haDown ? '🔴 ' + L('Crashed. Automations are paused.', '死机了，自动化全停了。') : '🟢 ' + L('Running · ' + S.devices.length + ' devices', '运行中 · ' + S.devices.length + ' 个设备')] });
+  };
+  M.shelf = function () {
+    showMenu({ fn: M.shelf, icon: '🗃️', en: 'Finished projects', zh: '做好的项目', cols: 4, cls: 'small',
+      items: BUILDS.map(function (b) { var got = S.builds.includes(b[0]); return { icon: got ? b[4] : '❔', en: got ? b[1] : '???', zh: got ? b[2] : '？？？', on: got, dim: !got }; }) });
+  };
+  M.tyres = function () {
+    say('Michelin or Yokohama?', '米其林还是横滨呢');
+    showMenu({ fn: M.tyres, back: M.car, icon: '🛞', en: 'New tyres', zh: '换轮胎', cols: 2, items: [['michelin', 'Michelin', '米其林', 80], ['yokohama', 'Yokohama', '横滨', 60]].map(function (t) {
+      return { icon: '🛞', en: t[1], zh: t[2], sub: [t[3] + ' 🪙', t[3] + ' 🪙'], disabled: S.coins < t[3], close: true, act: function () { spend(t[3]); S.tyreKm = 0; S.tyres = 100; S.tyreBrand = t[0]; toast('🛞 ' + t[1], '🛞 ' + t[2]); } };
+    }) });
+  };
+  function appeal() {
+    if (!S.tickets) return say('No tickets right now.', '现在没有罚单。');
+    S.tickets--;
+    if (chance(0.6)) { S.popla++; earn(10); say('Appeal won. POPLA, we meet again.', '申诉成功。POPLA，咱们又见面了'); note('event', 'won a parking ticket appeal at POPLA', '在 POPLA 申诉停车罚单成功'); }
+    else { spend(20); say('Lost the appeal. Paying up.', '申诉失败，交钱吧。'); note('event', 'lost a parking ticket appeal', '停车罚单申诉失败'); }
+  }
+  function carLine(km) {
+    var audi = S.car === 'audi', h = new Date().getHours(), m = new Date().getMonth(), ls = [];
+    if (audi) return pick([['The Audi felt more planted.', '还是奥迪开着稳'], ['My old friend.', '我的老伙计啊']]);
+    if ((m >= 10 || m <= 2) && h < 11) ls.push(['Why is it shaking again?', '怎么又抖了呢']);
+    ls.push(['Finally, the engine stopped.', '诶，发动机终于停了'], ['This thing really is fuel-efficient.', '这破车倒是真省油'], ['Crappy car. Damn, I miss the Audi.', '破车，妈的，想念奥迪']);
+    if (km >= 60) ls.push(['The Audi felt more planted.', '还是奥迪开着稳']);
+    if (chance(0.25)) ls = [['My old friend.', '我的老伙计啊']];
+    if (chance(0.12)) ls = [['Just looking. Not buying.', '进去看看，不买']];
+    if (chance(0.12)) ls = [["Should've stayed home.", '早知道在家待着了']];
+    var l = pick(ls);
+    if (/奥迪|老伙计/.test(l[1])) S.audiMiss++;
+    if (l[1] === '早知道在家待着了') S.mood = clamp(S.mood - 5);
+    return l;
+  }
   M.start = function () {
     showMenu({ fn: M.start, icon: '⏸️', en: 'Menu', zh: '菜单', cols: 3, items: [
       { icon: '🗺️', en: 'Map', zh: '地图', awake: false, act: function () { M.map(M.start); } },
       { icon: '📅', en: 'Today', zh: '今天', sub: canClaim() ? ['Reward ready!', '可以领奖励！'] : null, awake: false, act: function () { M.daily(M.start); } },
+      { icon: '📱', en: 'Phone', zh: '手机', sub: phoneNews() ? ['Something new', '有新消息'] : null, awake: false, act: function () { M.phone(M.start); } },
+      { icon: '📔', en: "Jelly's diary", zh: '金桔日记', awake: false, act: function () { M.diary(M.start); } },
       { icon: '🏆', en: 'Achievements', zh: '成就', sub: [S.badges.length + '/' + BADGES.length, S.badges.length + '/' + BADGES.length], awake: false, act: function () { M.badges(M.start); } },
       { icon: '🤖', en: 'Auto life', zh: '自主生活', sub: S.autoLife ? ['On: he looks after himself', '开：会自己照顾自己'] : ['Off', '关'], on: S.autoLife, awake: false, act: function () { S.autoLife = !S.autoLife; S.nextAuto = Date.now() + 60000; } },
       { icon: '❓', en: 'How to play', zh: '怎么玩', awake: false, act: function () { M.help(M.start); } }] });
@@ -1220,7 +1888,9 @@
     if (id === 'kitchen') return S.sick || S.hunger < 25 || S.dishes >= 3;
     if (id === 'bedroom') return !S.asleep && S.energy < 20;
     if (id === 'home') return hamsterLow() || canClaim();
-    if (id === 'lab') return S.research >= 100 && !S.reviewAt;
+    if (id === 'lab') return (S.research >= 100 && !S.reviewAt) || !!S.mail;
+    if (id === 'workshop') return S.haDown;
+    if (id === 'bedroom' && phoneNews()) return true;
     if (id === 'garage') return S.fuel < 15 || S.serviceKm >= 1000;
     return false;
   }
@@ -1364,6 +2034,19 @@
   }
 
 
+  /* ---- side panel: his personality (fixed, a game setting) and what he has been up to */
+  function phoneNews() { return S.parcels.length > 0 || S.chat.some(function (c) { return Date.now() - c.t < 6 * HOUR; }); }
+  function personaUI() {
+    var el = root.querySelector('.pj-persona-list'); if (!el) return;
+    el.innerHTML = PERSONA.map(function (p) { return '<li><span>' + L(p[1], p[2]) + '</span><span class="pj-bar"><i style="width:' + p[3] + '%"></i></span><b>' + p[3] + '</b></li>'; }).join('');
+  }
+  var LOG_ICON = { eat: '🍜', study: '💻', fail: '💥', buy: '🛒', parcel: '📦', out: '🚗', friend: '💬', build: '🔧', event: '✨', refuse: '😎', sleep: '💤', wake: '☀️', hamster: '🐹', auto: '🤖' };
+  function logUI() {
+    var el = root.querySelector('.pj-log-list'); if (!el) return;
+    var rows = S.log.slice(-7).reverse().map(function (e) { return '<li><time>' + hm(e.t) + '</time><span>' + (LOG_ICON[e.k] || '•') + ' ' + L(cap(e.en), e.zh) + '</span></li>'; }).join('') || '<li><span>' + L('Nothing yet.', '还没有动态。') + '</span></li>';
+    if (el._h !== rows) { el.innerHTML = rows; el._h = rows; }
+  }
+
   /* ---- header: avatar, coins, papers, weather */
   var hudCoins = root.querySelector('[data-hud="coins"]'), hudPapers = root.querySelector('[data-hud="papers"]'), hudWeather = root.querySelector('[data-hud="weather"]');
   var coinPill = root.querySelector('.pj-coins'), avCv = root.querySelector('.pj-avatar'), lastCoins = null, lastAv = -1;
@@ -1391,7 +2074,7 @@
   setInterval(function () {
     var now = Date.now(), gap = now - S.last;
     if (gap > 600e3) catchUp(gap); else advance(Math.max(0, gap));
-    S.last = now; checks(); autoStep(now, false); weather(); processReview(); render();
+    S.last = now; checks(); lifeTick(now, false); autoStep(now, false); weather(); processReview(); render(); if (menu.hidden || !menu.contains(document.activeElement)) logUI();
     if (!menu.hidden && curMenu === M.paper) { var el = menu.querySelector('.pj-review'); if (el) { var t = reviewText(); if (el.innerHTML !== t) el.innerHTML = t; } }
     if (++ticks % 5 === 0 || gap > 600e3) save();
     if (ticks % 28 === 0 && !S.asleep && !busy() && bubble.hidden && menu.hidden && !simon) {
@@ -1399,16 +2082,28 @@
               S.hunger < 30 ? ["Hungry… what's to eat? Time to mooch a meal.", '饿了……今天吃啥，该去蹭饭了'] :
               S.energy < 25 ? ["Can't. Need sleep.", '不行了，得睡了'] :
               (S.dishes >= 2 || S.clean < 30) ? ["Can't be bothered with the dishes. Anyone got a dishwasher?", '懒得洗碗，有没有洗碗机'] :
-              S.mood < 30 ? ['So bored. Missing Hengheng.', '好无聊，想恒恒了'] : pick(IDLE);
+              S.mood < 30 ? ['So bored. Missing Hengheng.', '好无聊，想恒恒了'] :
+              (S.parcels.length && chance(0.3)) ? ['Am I expecting another parcel?', '我是不是又有快递了'] :
+              (dayStat().spent >= 40 && chance(0.4)) ? pick([['Where did all my money go?', '我钱都花哪去了'], ['I swear I barely bought anything.', '我寻思我也没买啥啊']]) :
+              (Date.now() - friend('mum').last > 3 * DAY && chance(0.3)) ? ['Should give Mum a call.', '给我妈打个电话吧'] : pick(IDLE);
       say(l[0], l[1]);
     }
   }, 1000);
   document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
   window.addEventListener('pagehide', save);
 
+  // catch up on time spent away (capped at two days, he never dies): he keeps living, shopping and writing his diary
+  away = Date.now() - S.last;
+  catchUp(away);
+  S.last = Date.now();
+  checks(true); lifeTick(S.last, true);
+  if (S.asleep) S.scene = 'bedroom';
+  personaUI(); logUI();
   render(); save();
   if (firstVisit) say("Hi! I'm Pocket Jelly 👋 Tap things in my home!", '你好！我是口袋金桔 👋 点点我家里的东西吧！', 4000);
   else if (S.asleep) say(ASLEEP[0], ASLEEP[1]);
+  else if (away > 2 * DAY) say('Hello? Did you forget about me?', '人呢？把我忘了？', 3600);
   else if (away > HOUR) say("Yo babe, you're back!", '哟宝贝儿，你回来啦！', 3200);
+  if (!firstVisit && away > 6 * HOUR) setTimeout(function () { toast('📔 He wrote in his diary. Check his phone.', '📔 他写了日记，去手机里看看'); }, 3800);
   requestAnimationFrame(loop);
 })();
