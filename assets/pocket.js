@@ -560,7 +560,8 @@
 
   function travel(t) {
     rect(0, 0, W, H, '#a5d2e6'); rect(0, 40, W, 32, '#7ca770'); rect(0, 61, W, 11, '#818690'); rect(0, 66, W, 1, '#efdfaa'); rect(72, 9, 6, 6, '#f7da7c');
-    if (S.lastTrip === 'cornwall') { rect(0, 41, 96, 16, '#65a6cf'); rect(0, 48, 29, 13, '#d0bd8f'); }
+    if (paintTrip(ctx, W, 61, S.lastTrip)) { rect(0, 61, W, 11, '#818690'); rect(0, 66, W, 1, '#efdfaa'); }
+    else if (S.lastTrip === 'cornwall') { rect(0, 41, 96, 16, '#65a6cf'); rect(0, 48, 29, 13, '#d0bd8f'); }
     else if (S.lastTrip === 'stonehenge') { [[10, 30], [22, 28], [34, 30], [46, 28]].forEach(function (s) { rect(s[0], s[1], 6, 44 - s[1], '#9a9a92'); }); rect(8, 27, 18, 3, '#8b8b84'); rect(32, 27, 18, 3, '#8b8b84'); }
     else if (S.lastTrip === 'reading') { rect(0, 50, 96, 9, '#5b8bb8'); for (var r = 0; r < 4; r++) { rect(3 + r * 24, 24, 18, 20, '#a9553f'); rect(3 + r * 24, 22, 18, 2, '#5d4037'); rect(6 + r * 24, 28, 3, 4, '#f6efc6'); rect(14 + r * 24, 28, 3, 4, '#f6efc6'); rect(10 + r * 24, 37, 3, 7, '#3b2b25'); } }
     else for (var i = 0; i < 4; i++) { rect(5 + i * 24, 27, 14, 17, '#b7846f'); rect(7 + i * 24, 25, 10, 2, '#6a5152'); rect(9 + i * 24, 31, 3, 3, '#f6efc6'); }
@@ -931,7 +932,7 @@
   if (S.projects && S.projects.bird != null) { S.projects.swarm = Math.max(S.projects.swarm || 0, S.projects.bird); delete S.projects.bird; }
   if (S.project === 'bird') S.project = 'swarm';
   var JOURNALS=[{id:'basic',en:'Practice paper',zh:'练习投稿',prob:.75,minutes:2,reward:80},{id:'icra',en:'ICRA',zh:'ICRA',prob:.60,minutes:4,reward:110},{id:'iros',en:'IROS',zh:'IROS',prob:.65,minutes:3,reward:100},{id:'ral',en:'RA-L',zh:'RA-L',prob:.50,minutes:6,reward:150},{id:'tmech',en:'T-MECH',zh:'T-MECH',prob:.40,minutes:8,reward:220}];
-  var TRIPS=[{id:'bristol',en:'Bristol',zh:'布里斯托',km:12},{id:'bath',en:'Bath',zh:'巴斯',km:45},{id:'cornwall',en:'Cornwall',zh:'康沃尔',km:320},{id:'london',en:'London',zh:'伦敦',km:360},{id:'stonehenge',en:'Stonehenge',zh:'巨石阵',km:130},{id:'costco',en:'Costco',zh:'Costco',km:18},{id:'ikea',en:'IKEA',zh:'宜家',km:15},{id:'reading',en:'Reading · see Liam',zh:'雷丁 · 找李阿母',km:120}];
+  var TRIPS=[{id:'bristol',en:'Bristol',zh:'布里斯托',km:12,rg:'near'},{id:'costco',en:'Costco',zh:'Costco',km:18,rg:'near'},{id:'ikea',en:'IKEA',zh:'宜家',km:15,rg:'near'},{id:'bath',en:'Bath',zh:'巴斯',km:45,rg:'near'},{id:'weston',en:'Weston-super-Mare',zh:'滨海韦斯顿',km:35,rg:'near'},{id:'glastonbury',en:'Glastonbury Tor',zh:'格拉斯顿伯里',km:45,rg:'near'},{id:'cheltenham',en:'Cheltenham',zh:'切尔滕纳姆',km:70,rg:'near'},{id:'swindon',en:'Swindon',zh:'斯温顿',km:65,rg:'near'},{id:'cotswolds',en:'Cotswolds',zh:'科茨沃尔德',km:110,rg:'near'},{id:'stonehenge',en:'Stonehenge',zh:'巨石阵',km:130,rg:'sw'},{id:'jurassic',en:'Jurassic Coast',zh:'侏罗纪海岸',km:160,rg:'sw'},{id:'dartmoor',en:'Dartmoor',zh:'达特穆尔',km:190,rg:'sw'},{id:'newquay',en:'Newquay',zh:'纽基',km:290,rg:'sw'},{id:'cornwall',en:'Cornwall',zh:'康沃尔',km:320,rg:'sw'},{id:'reading',en:'Reading · see Liam',zh:'雷丁 · 找李阿母',km:120,rg:'se'},{id:'windsor',en:'Windsor',zh:'温莎',km:170,rg:'se'},{id:'london',en:'London',zh:'伦敦',km:360,rg:'se'},{id:'southend',en:'Southend-on-Sea',zh:'滨海绍森德',km:290,rg:'se'},{id:'canterbury',en:'Canterbury',zh:'坎特伯雷',km:310,rg:'se'},{id:'birmingham',en:'Birmingham',zh:'伯明翰',km:140,rg:'mid'},{id:'leicester',en:'Leicester',zh:'莱斯特',km:190,rg:'mid'},{id:'shrewsbury',en:'Shrewsbury',zh:'什鲁斯伯里',km:190,rg:'mid'},{id:'chester',en:'Chester',zh:'切斯特',km:230,rg:'mid'},{id:'peak',en:'Peak District',zh:'峰区',km:250,rg:'mid'},{id:'manchester',en:'Manchester',zh:'曼彻斯特',km:270,rg:'mid'},{id:'yorkshire',en:'Yorkshire',zh:'约克郡',km:330,rg:'mid'},{id:'lakes',en:'Lake District',zh:'湖区',km:380,rg:'mid'},{id:'cardiff',en:'Cardiff',zh:'加的夫',km:70,rg:'wales'},{id:'brecon',en:'Brecon Beacons',zh:'布雷肯比肯斯',km:90,rg:'wales'},{id:'swansea',en:'Swansea',zh:'斯旺西',km:135,rg:'wales'},{id:'elan',en:'Elan Valley',zh:'伊兰谷',km:150,rg:'wales'},{id:'gower',en:'Gower',zh:'高尔半岛',km:160,rg:'wales'},{id:'aberystwyth',en:'Aberystwyth',zh:'阿伯里斯特威斯',km:200,rg:'wales'},{id:'pembrokeshire',en:'Pembrokeshire Coast',zh:'彭布罗克郡海岸',km:230,rg:'wales'},{id:'eryri',en:'Eryri (Snowdonia)',zh:'史诺多尼亚',km:320,rg:'wales'},{id:'causeway',en:"Giant's Causeway",zh:'巨人堤道',km:750,rg:'scot'},{id:'glencoe',en:'Glencoe',zh:'格伦科',km:770,rg:'scot'},{id:'fortwilliam',en:'Fort William · Ben Nevis',zh:'威廉堡 · 本尼维斯山',km:800,rg:'scot'},{id:'inverness',en:'Inverness · Loch Ness',zh:'因弗尼斯 · 尼斯湖',km:880,rg:'scot'},{id:'skye',en:'Isle of Skye · The Storr',zh:'斯凯岛 · 斯托尔老人峰',km:920,rg:'scot'}];
   var COLLECT=[['walkman','Walkman','随身听',45],['thinkpad','ThinkPad','ThinkPad 笔记本',120],['garmin','Garmin','Garmin 手表',85],['esp32','ESP32','ESP32 开发板',12],['epaper','E-paper','墨水屏',30],['nokia','Retro Nokia','复古诺基亚',35],['camera','Camera','相机',100],['ps5','PS5','PS5',140],['printer','3D printer','3D 打印机',130],['radio','Pocket radio','迷你收音机',25],['ipod','iPod','iPod',65],['minidisc','MiniDisc','MD 随身听',90],['discman','Discman','CD 随身听',55],['gameboy','Game Boy','Game Boy',60],['kindle','Kindle','Kindle',50],['rpi','Raspberry Pi','树莓派',35],['keyboard','Mechanical keyboard','机械键盘',70],['scope','Oscilloscope','示波器',110],['cassette','Cassette deck','磁带机',75],['polaroid','Instant camera','拍立得',60],['flipper','Flipper Zero','Flipper Zero',95],['espscreen','ESP32 screen','ESP32 屏幕',9]];
   var DEVICES=[['light','Smart lamp','智能灯',25],['heater','Panel heater','电暖气',45],['echo','Echo Dot','Echo Dot',35],['screen','ESP32 display','ESP32 小屏幕',30],['air','Air monitor','空气质量传感器',40],['plug','Smart plug','智能插座',20],['ha','Home Assistant server','HA 服务器',60]];
   function driveCar(km,quiet){var fuel=km*.12;if(S.fuel<fuel){if(!quiet)refuse('Need to refuel!','油量不足，先加油吧！');return false;}if(S.serviceKm>=1000){if(!quiet)refuse('Is my timing chain loose?','我正时链条是不是松了');return false;}S.fuel=Math.max(0,S.fuel-fuel);S.mileage+=km;S.serviceKm+=km;S.tyreKm+=km;S.tyres=Math.max(40,S.tyres-km*.02);S.carClean=clamp(S.carClean-km*.04);return true;}
@@ -1535,10 +1536,100 @@
   }
 
   /* ---- postcards: a tiny pixel picture of every road-trip destination */
+  /* ---- road-trip scenes for places from Jelly's saved map: drawn in a 64x40 grid, scaled to the postcard or the travel view */
+  var TRIP_REGIONS = [['near', 'Around Bristol', '布里斯托周边', 'cotswolds'], ['sw', 'South West', '英格兰西南', 'jurassic'], ['se', 'London & South East', '伦敦和东南', 'windsor'],
+    ['mid', 'Midlands & North', '中部和北部', 'lakes'], ['wales', 'Wales', '威尔士', 'eryri'], ['scot', 'Scotland & N. Ireland', '苏格兰和北爱', 'skye']];
+  var PAINT = {
+    weston: function (d, r) { d.sky('#8fd0f5', '#bfe5f8'); d.sun(50, 3); d.sea(20, '#5c9cc4'); d.ground(31, '#e6d3a0'); r(18, 21, 46, 1.5, '#7a5c43'); for (var x = 20; x < 62; x += 5) r(x, 22.5, 1, 8, '#5d4632');
+      r(50, 15, 12, 6, '#f3efe6'); r(49, 13, 14, 2, '#2f6f9e'); r(55, 10, 2, 3, '#2f6f9e'); r(6, 26, 7, 1, '#e0453a'); r(9, 27, 1, 4, '#555'); r(30, 34, 4, 2, '#d9b97a'); },
+    glastonbury: function (d, r) { d.sky('#b6d7ec', '#dbeaf2'); d.hill(30, 2, 9, 0, '#7fae5f'); d.peak(32, 14, 34, 22, '#6d9a4f'); r(30, 7, 4, 8, '#9b917f'); r(29.5, 6, 5, 1, '#7d7466'); r(31, 11, 2, 4, '#4a4038');
+      r(0, 34, 64, 1, '#4f7a3a'); d.tree(5, 26); d.tree(55, 27); },
+    cheltenham: function (d, r) { d.sky('#a8d4ee', '#d0e7f3'); d.ground(32, '#7aa65a'); for (var i = 0; i < 4; i++) { var x = 2 + i * 16; r(x, 12, 14, 20, '#f2eee4'); r(x, 11, 14, 1, '#c9c2b2');
+      for (var w = 0; w < 3; w++) for (var k = 0; k < 3; k++) r(x + 2 + w * 4, 15 + k * 5, 2, 3, '#6f7f8f'); r(x, 29, 14, 1, '#2d2d2d'); } },
+    cotswolds: function (d, r) { d.sky('#a9d6ef', '#d3e9f4'); d.ground(27, '#86b062'); for (var i = 0; i < 3; i++) d.house(4 + i * 20, 17, 14, 10, '#e2c27a', '#7d7f86');
+      r(0, 32, 64, 5, '#5f9bc4'); r(25, 30, 14, 2, '#d9bd7a'); r(26, 32, 2, 2, '#c9ad6a'); r(36, 32, 2, 2, '#c9ad6a'); r(10, 34, 2, 1, '#fff'); r(48, 35, 2, 1, '#fff'); },
+    swindon: function (d, r) { d.sky('#b3d3e6', '#d6e6ef'); d.ground(22, '#7da45a'); r(4, 24, 56, 15, '#6b6f75'); r(24, 27, 16, 9, '#7da45a'); r(26, 26, 12, 11, '#7da45a');
+      [[8, 26], [49, 26], [12, 34], [45, 34], [30, 23.5]].forEach(function (p) { r(p[0], p[1], 6, 3, '#f4f4f4'); r(p[0] + 1, p[1] + 1, 4, 1, '#7da45a'); }); r(56, 12, 7, 6, '#2f5fb3'); r(59, 18, 1, 5, '#555'); },
+    jurassic: function (d, r) { d.sky('#86c9ef', '#b5def4'); d.sea(19, '#2f86c4'); r(12, 12, 34, 22, '#ece6d2'); r(12, 11, 34, 2, '#6f9a4f'); r(22, 21, 12, 13, '#2f86c4'); r(24, 19, 8, 2, '#2f86c4');
+      r(48, 8, 16, 26, '#e3dcc6'); r(48, 7, 16, 2, '#6f9a4f'); d.ground(34, '#d8c38f'); },
+    dartmoor: function (d, r) { d.sky('#a7c3d6', '#cddbe5'); d.hill(24, 3, 10, 1, '#8a9a5a'); r(20, 15, 5, 12, '#9a978f'); r(24, 11, 6, 16, '#8e8b84'); r(30, 14, 7, 13, '#7f7c75');
+      r(24, 15, 6, 1, '#6e6b66'); r(30, 18, 7, 1, '#6e6b66'); d.hill(29, 2, 7, 2, '#7a8a4c'); r(3, 30, 6, 3, '#6b4a33'); r(8, 28, 2, 3, '#6b4a33'); r(4, 33, 1, 2, '#4a3322'); r(7, 33, 1, 2, '#4a3322'); },
+    newquay: function (d, r) { d.sky('#7cc7ef', '#a9dcf3'); d.sun(6, 3); d.sea(16, '#2f86c4'); for (var k = 0; k < 5; k++) r(k * 13, 23 + (k % 2) * 3, 8, 1, '#ffffff'); d.ground(32, '#ecd9a6');
+      r(48, 10, 16, 22, '#6f8f53'); r(46, 15, 4, 17, '#7d6a52'); r(26, 26, 8, 1, '#ff6fae'); r(29, 23, 2, 3, '#222'); },
+    windsor: function (d, r) { d.sky('#9fcfee', '#cfe6f4'); d.ground(30, '#6f9f55'); d.castle(4, 19, 56, 11, '#cfc6b2'); r(23, 9, 16, 10, '#c4baa4'); for (var i = 0; i < 16; i += 2) r(23 + i, 8, 1, 1, '#c4baa4');
+      r(31, 1, 1, 8, '#555'); r(32, 1, 5, 3, '#c8102e'); r(26, 12, 2, 3, '#5a5248'); r(34, 12, 2, 3, '#5a5248'); r(30, 30, 4, 10, '#d8c9a0'); },
+    southend: function (d, r) { d.sky('#c5d6e2', '#dce6ee'); d.sea(18, '#7d8f8a', '#a9b9b4'); d.ground(34, '#d6c79a'); r(8, 26, 56, 1.5, '#6b5a4e'); for (var x = 10; x < 62; x += 6) r(x, 27.5, 1, 7, '#5d4632');
+      r(55, 21, 9, 5, '#efe9dc'); r(28, 24.5, 6, 1.5, '#2f6f9e'); r(2, 20, 4, 14, '#c94b3c'); r(0, 22, 8, 1, '#c94b3c'); },
+    canterbury: function (d, r) { d.sky('#b8d6ea', '#dce9f2'); d.ground(32, '#7aa65a'); r(8, 20, 48, 12, '#d8ccb0'); r(8, 18, 48, 2, '#7a7366'); r(26, 4, 12, 16, '#d2c4a4');
+      r(26, 2, 2, 2, '#d2c4a4'); r(36, 2, 2, 2, '#d2c4a4'); r(28, 8, 2, 5, '#5a6a7a'); r(34, 8, 2, 5, '#5a6a7a'); r(8, 11, 6, 9, '#d2c4a4'); r(50, 11, 6, 9, '#d2c4a4'); for (var i = 0; i < 5; i++) r(16 + i * 8, 24, 2, 4, '#5a6a7a'); },
+    birmingham: function (d, r) { d.sky('#b5c9d8', '#d3dee7'); for (var i = 0; i < 4; i++) { r(1 + i * 16, 10 + (i % 2) * 3, 15, 20 - (i % 2) * 3, '#a5543c'); for (var w = 0; w < 3; w++) for (var k = 0; k < 2; k++) r(3 + i * 16 + w * 4, 14 + (i % 2) * 3 + k * 6, 2, 3, '#e9d9a6'); }
+      r(0, 30, 64, 6, '#3f6b6a'); r(0, 36, 64, 4, '#8a7d6b'); r(12, 28, 22, 3, '#1f5f3f'); r(14, 26, 10, 2, '#b33a2e'); r(12, 31, 22, 1, '#d9b23a'); },
+    shrewsbury: function (d, r) { d.sky('#a9d4ee', '#d0e7f3'); for (var i = 0; i < 4; i++) { var x = 3 + i * 15; r(x + 3, 7, 7, 2, '#5b4a44'); r(x + 1, 9, 11, 2, '#5b4a44'); r(x, 11, 13, 21, '#f3eee2');
+      [0, 6, 12].forEach(function (b) { r(x + b, 11, 1, 21, '#2b2523'); }); r(x, 18, 13, 1, '#2b2523'); r(x, 25, 13, 1, '#2b2523'); r(x + 2, 13, 2, 3, '#6f7f8f'); r(x + 8, 20, 2, 3, '#6f7f8f'); } d.sea(32, '#4f86b0'); },
+    leicester: function (d, r) { d.sky('#b6d3e6', '#d8e7f0'); d.ground(32, '#8c8c88'); r(0, 16, 20, 16, '#b9a58a'); r(44, 14, 20, 18, '#a88f73'); r(27, 10, 10, 22, '#d9cdb6');
+      r(29, 6, 6, 4, '#7a8a6e'); r(31, 3, 2, 3, '#7a8a6e'); r(29, 12, 6, 6, '#f8f4e8'); r(31.5, 13, 1, 3, '#222'); r(32, 15, 2, 1, '#222'); },
+    chester: function (d, r) { d.sky('#a9d2ec', '#d2e7f3'); r(0, 9, 18, 14, '#f3eee2'); r(0, 15, 18, 1, '#2b2523'); r(8, 9, 1, 14, '#2b2523'); r(46, 9, 18, 14, '#f3eee2'); r(54, 9, 1, 14, '#2b2523');
+      r(0, 22, 64, 18, '#b3624a'); for (var i = 0; i < 64; i += 3) r(i, 21, 2, 1, '#b3624a'); r(25, 27, 14, 13, '#5d4a40'); r(27, 25, 10, 2, '#5d4a40');
+      r(31, 11, 2, 10, '#2c3e50'); r(27, 6, 10, 7, '#f2efe4'); r(27, 6, 10, 1, '#c9a227'); r(31.5, 7, 1, 3, '#222'); r(29, 3, 6, 3, '#3a6f6a'); },
+    manchester: function (d, r) { d.sky('#9aa8b4', '#b9c4cc'); r(2, 14, 30, 18, '#9b4a35'); r(38, 4, 4, 28, '#8a4030'); r(44, 18, 20, 14, '#a8533b');
+      for (var w = 0; w < 6; w++) for (var k = 0; k < 3; k++) r(4 + w * 5, 16 + k * 5, 2, 3, '#e9d9a6'); for (var q = 0; q < 12; q++) r((q * 11) % 64, (q * 7) % 12, 1, 2, '#dfe6eb'); d.sea(32, '#4a5f63', '#7a8f93'); },
+    peak: function (d, r) { d.sky('#adc9db', '#d3e2eb'); d.hill(24, 3, 9, 0, '#8aa05f'); for (var x = 0; x < 64; x += 4) r(x, 17 + (x / 4) % 3, 4, 3, '#7e735f'); d.hill(29, 2, 6, 1.5, '#77924f');
+      d.wall(33, '#9a907e'); d.sheep(20, 35); d.sheep(42, 36); },
+    yorkshire: function (d, r) { d.sky('#b0d0e6', '#d4e5f0'); d.hill(20, 3, 11, 0, '#86ab5e'); d.wall(25, '#a39a88'); d.wall(31, '#a39a88'); d.wall(37, '#a39a88'); r(16, 22, 1, 18, '#a39a88'); r(46, 23, 1, 17, '#a39a88');
+      r(28, 26, 9, 5, '#a39a88'); r(27, 24, 11, 2, '#5e5a52'); r(31, 28, 2, 3, '#4a4038'); d.sheep(8, 33); d.sheep(52, 28); d.sheep(22, 38); },
+    lakes: function (d, r) { d.sky('#a5cde6', '#cfe3ef'); d.peak(14, 8, 26, 16, '#5f7f6a'); d.peak(40, 5, 26, 20, '#4f6f5d'); d.peak(62, 12, 26, 12, '#6a8a72'); d.sea(25, '#4b86b4', '#cfe8f6');
+      r(29, 27, 12, 3, '#f2f2f2'); r(29, 30, 12, 1, '#2b2b2b'); r(32, 25, 6, 2, '#c94b3c'); r(35, 22, 1, 3, '#333'); d.ground(35, '#5f8f4f'); d.tree(3, 30); d.tree(55, 30); },
+    cardiff: function (d, r) { d.sky('#a9d3ef', '#d3e8f4'); d.ground(30, '#6fa35a'); d.peak(20, 16, 30, 12, '#5f9450'); d.castle(15, 10, 10, 7, '#bdb6a6'); r(0, 24, 64, 6, '#b8b0a0');
+      r(42, 4, 8, 26, '#c9bda6'); r(41, 2, 10, 2, '#5f6b6a'); r(43, 8, 6, 6, '#f2efe4'); r(45.5, 9, 1, 3, '#222'); r(4, 5, 1, 12, '#555'); r(5, 5, 7, 2, '#fff'); r(5, 7, 7, 2, '#2e8b3f'); r(7, 6, 2, 2, '#c8102e'); },
+    swansea: function (d, r) { d.sky('#93cdef', '#c0e3f6'); d.sea(18, '#3d8bc2'); r(0, 13, 16, 13, '#c9c2b2'); for (var i = 0; i < 3; i++) r(2 + i * 5, 16, 2, 3, '#6f7f8f'); r(0, 26, 22, 4, '#e6d3a0'); d.ground(30, '#e6d3a0');
+      r(56, 17, 8, 13, '#5f8a4c'); r(46, 22, 12, 6, '#6b6458'); r(51, 12, 4, 10, '#f4f4f4'); r(50, 10, 6, 2, '#2f2f2f'); r(51, 9, 4, 1, '#ffd46b'); },
+    gower: function (d, r) { d.sky('#88c9ef', '#b7dff5'); d.sea(18, '#2d84c0'); r(0, 8, 16, 22, '#5f8a4c'); r(28, 18, 30, 3, '#6a6253'); r(30, 15, 8, 4, '#6f8f53'); r(38, 17, 10, 2, '#6f8f53'); r(48, 13, 7, 6, '#6f8f53');
+      d.ground(28, '#e8d5a3'); r(24, 31, 1, 4, '#3b2b25'); r(27, 30, 1, 5, '#3b2b25'); r(30, 31, 1, 4, '#3b2b25'); },
+    brecon: function (d, r) { d.sky('#b2d0e3', '#d6e5ee'); for (var y = 12; y < 30; y++) { var w = 3 + (y - 12) * 0.9; r(16 - w, y, w * 2, 1, '#8a7656'); } for (var z = 7; z < 30; z++) { var v = 4 + (z - 7) * 1.1; r(40 - v, z, v * 2, 1, '#7c6a4f'); }
+      r(36, 7, 8, 1, '#5d4f3a'); d.hill(27, 2, 8, 0, '#7a9a52'); r(34, 8, 1, 22, '#a99a7a'); d.sheep(10, 34); d.sheep(50, 35); },
+    elan: function (d, r) { d.sky('#a9d1ea', '#d1e6f2'); d.hill(14, 3, 8, 0, '#6f9452'); r(0, 14, 64, 5, '#4b86b4'); r(6, 18, 52, 2, '#8e8472'); r(8, 20, 48, 12, '#a59b88');
+      for (var x = 8; x < 56; x += 2) r(x, 20, 1.2, 12, '#e6f3fa'); r(4, 14, 4, 6, '#8e8472'); r(56, 14, 4, 6, '#8e8472'); r(0, 32, 64, 8, '#5f8a4c'); r(20, 32, 24, 8, '#5f9bc4'); },
+    pembrokeshire: function (d, r) { d.sky('#83c8ef', '#b3dff5'); d.sea(16, '#2a7fbe'); r(0, 14, 22, 26, '#6f8f53'); r(18, 18, 5, 22, '#7d6a52'); r(40, 22, 14, 6, '#6a6253'); r(46, 12, 3, 10, '#f4f4f4');
+      r(45, 11, 5, 1, '#c8102e'); r(30, 30, 2, 3, '#222'); r(30, 32, 2, 1, '#f4f4f4'); r(32, 31, 1, 1, '#ff7a2f'); },
+    aberystwyth: function (d, r) { d.sky('#9fd2f0', '#c9e6f6'); r(50, 6, 14, 24, '#5f8a4c'); ['#f3d6d6', '#d6e6f3', '#f3efc6', '#d6f3e0', '#e6d6f3'].forEach(function (c, i) { r(1 + i * 10, 14 + (i % 2), 9, 15 - (i % 2), c); r(1 + i * 10, 13 + (i % 2), 9, 1, '#5b5a63'); r(3 + i * 10, 17 + (i % 2), 2, 3, '#6f7f8f'); });
+      r(0, 29, 64, 1, '#e8e8e8'); d.sea(30, '#3d8bc2'); r(30, 32, 34, 1.5, '#7a5c43'); },
+    eryri: function (d, r) { d.sky('#a8cce6', '#d0e3ef'); d.peak(22, 5, 30, 18, '#5d6f63', '#f4f4f4'); d.peak(44, 9, 30, 16, '#6b7d6f', '#f4f4f4'); d.peak(62, 14, 30, 10, '#748676'); d.sea(30, '#3f7fae');
+      r(0, 32, 24, 8, '#7a9a52'); d.castle(3, 25, 18, 7, '#b7ae9c'); r(2, 21, 5, 11, '#ada490'); r(16, 21, 5, 11, '#ada490'); r(4, 18, 1, 3, '#555'); r(5, 18, 3, 2, '#c8102e'); },
+    causeway: function (d, r) { d.sky('#9fbcd2', '#c3d6e4'); d.sea(16, '#3a6f95', '#b5d1e3'); r(44, 6, 20, 26, '#4f6b48'); r(44, 12, 20, 20, '#5b5249');
+      for (var i = 0; i < 11; i++) { var x = 2 + i * 4, top = 20 + (i * 7) % 5 + i * 0.7; r(x, top, 4, 40 - top, '#3c3a3d'); r(x, top, 4, 1, '#77747a'); r(x + 3, top + 1, 1, 40 - top, '#2a282b'); } },
+    glencoe: function (d, r) { d.sky('#a9c4d8', '#cfdde8'); d.peak(16, 9, 30, 16, '#5e5f4f'); d.peak(42, 3, 30, 18, '#4a4f45'); d.ground(28, '#8a8f55'); r(36, 28, 5, 4, '#5f8fb0'); r(32, 32, 6, 4, '#5f8fb0'); r(27, 36, 7, 4, '#5f8fb0');
+      r(9, 26, 9, 4, '#f4f4f4'); r(8, 24, 11, 2, '#3c3c3c'); r(12, 28, 2, 2, '#3c3c3c'); },
+    fortwilliam: function (d, r) { d.sky('#a8c8de', '#d0e2ee'); d.peak(32, 3, 28, 30, '#5a6b5a', '#f6f6f6'); d.hill(26, 2, 8, 1, '#5f7f55'); d.sea(29, '#3f6f8f');
+      for (var i = 0; i < 4; i++) { r(3 + i * 6, 25, 5, 4, '#efe9dc'); r(3 + i * 6, 24, 5, 1, '#4a4a4a'); } },
+    skye: function (d, r) { d.sky('#9bbfd6', '#c8dbe7'); d.sea(22, '#3f7fa8'); d.peak(52, 6, 30, 16, '#6f8f53'); r(44, 10, 14, 6, '#5b5a52'); r(30, 6, 4, 22, '#4e4c46'); r(31, 3, 2, 3, '#4e4c46');
+      r(23, 14, 3, 14, '#57554e'); d.hill(28, 2, 6, 0, '#6f9452'); },
+    inverness: function (d, r) { d.sky('#a6c3d8', '#cbdce7'); d.hill(16, 3, 9, 0, '#4f6b48'); d.sea(22, '#2f4f6b', '#7f9fb5'); r(0, 27, 24, 13, '#6f8f53'); r(8, 12, 8, 16, '#8e8577');
+      r(8, 11, 3, 1, '#8e8577'); r(13, 10, 3, 2, '#8e8577'); r(11, 16, 2, 3, '#3b342f'); r(15, 22, 9, 6, '#8e8577'); r(24, 26, 3, 2, '#2f5f3f'); r(29, 25, 4, 3, '#2f5f3f'); r(35, 22, 2, 6, '#2f5f3f'); r(35, 21, 4, 2, '#2f5f3f'); }
+  };
+  function paintTrip(g, w, hgt, id) {
+    var P = PAINT[id]; if (!P) return false;
+    var sx = w / 64, sy = hgt / 40;
+    function r(x, y, ww, hh, c) { var X = Math.round(x * sx), Y = Math.round(y * sy); g.fillStyle = c; g.fillRect(X, Y, Math.max(1, Math.round((x + ww) * sx) - X), Math.max(1, Math.round((y + hh) * sy) - Y)); }
+    var d = {
+      sky: function (a, b) { r(0, 0, 64, 40, a); r(0, 14, 64, 26, b || a); },
+      sun: function (x, y) { r(x, y, 5, 5, '#ffd46b'); },
+      sea: function (y, c, hl) { r(0, y, 64, 40 - y, c); for (var k = 0; k < 7; k++) r(3 + k * 9, y + 2 + (k % 3) * 3, 4, 1, hl || '#d5eef9'); },
+      ground: function (y, c) { r(0, y, 64, 40 - y, c); },
+      peak: function (cx, top, base, half, c, snow) { for (var y = top; y < base; y++) { var ww = (y - top + 1) / (base - top) * half; r(cx - ww, y, ww * 2, 1, snow && y < top + (base - top) * 0.25 ? snow : c); } },
+      hill: function (y, amp, per, ph, c) { for (var x = 0; x < 64; x += 2) { var t = y - Math.round(amp * Math.sin(x / per + ph)); r(x, t, 2, 40 - t, c); } },
+      house: function (x, y, ww, hh, wall, roof) { r(x + 1, y - 4, ww - 2, 2, roof); r(x - 1, y - 2, ww + 2, 2, roof); r(x, y, ww, hh, wall); r(x + 2, y + 2, 2, 2, '#6f7f8f'); r(x + ww - 4, y + 2, 2, 2, '#6f7f8f'); r(x + ww / 2 - 1, y + hh - 4, 2, 4, '#5d4037'); },
+      castle: function (x, y, ww, hh, c) { r(x, y, ww, hh, c); for (var i = 0; i < ww; i += 2) r(x + i, y - 1, 1, 1, c); r(x + ww / 2 - 1.5, y + hh - 4, 3, 4, '#3b342f'); },
+      tree: function (x, y) { r(x, y, 4, 4, '#3f7a3f'); r(x + 1.5, y + 4, 1, 2, '#5d4037'); },
+      sheep: function (x, y) { r(x, y, 3, 2, '#f4f1ea'); r(x + 3, y, 1, 1, '#333'); },
+      wall: function (y, c) { for (var x = 0; x < 64; x += 3) r(x, y, 2, 1, c); }
+    };
+    P(d, r); return true;
+  }
   function postcard(t) {
     var c = mk(64, 40), g = c.getContext('2d');
     var sky = function (a, b) { R(g, 0, 0, 64, 40, a); R(g, 0, 14, 64, 26, b); };
-    if (t.id === 'bristol') { sky('#8fd0f5', '#b9e3f7'); R(g, 0, 24, 18, 16, '#4f8a4f'); R(g, 46, 24, 18, 16, '#4f8a4f'); R(g, 18, 32, 28, 8, '#3d6f9e');
+    if (paintTrip(g, 64, 40, t.id)) { /* drawn */ }
+    else if (t.id === 'bristol') { sky('#8fd0f5', '#b9e3f7'); R(g, 0, 24, 18, 16, '#4f8a4f'); R(g, 46, 24, 18, 16, '#4f8a4f'); R(g, 18, 32, 28, 8, '#3d6f9e');
       R(g, 14, 10, 3, 16, '#d8cfc0'); R(g, 47, 10, 3, 16, '#d8cfc0'); R(g, 14, 21, 36, 2, '#6b5a4e');
       for (var x = 17; x < 47; x++) { var y = 11 + Math.round(Math.pow((x - 32) / 15, 2) * 9); R(g, x, y, 1, 1, '#6b5a4e'); if (x % 3 === 0) R(g, x, y, 1, 21 - y, '#9a8b7e'); } }
     else if (t.id === 'bath') { sky('#a8d8f0', '#cfe9f5'); for (var i = 0; i < 4; i++) { R(g, 2 + i * 16, 12 + (i % 2) * 3, 14, 28, '#e4c68b'); for (var w = 0; w < 3; w++) for (var r = 0; r < 3; r++) R(g, 4 + i * 16 + w * 4, 16 + (i % 2) * 3 + r * 7, 2, 4, '#7b6a52'); } R(g, 0, 36, 64, 4, '#8c7a5a'); }
@@ -1614,8 +1705,11 @@
   function wear(i) { S.outfit = i; if (!S.asleep) { start('spin', 800); say(OUTFITS[i].en, OUTFITS[i].zh); } }
   function roadTrip(t) {
     if (S.sick) return refuse('Not feeling well…', '不太舒服……');
-    if (S.energy < 20 || S.hunger < 20) return refuse('Too tired for a road trip', '太累了，不想开远途');
-    if (!driveCar(t.km)) return;
+    var far = t.km >= 600;
+    if (S.energy < (far ? 40 : 20) || S.hunger < 20) return refuse(far ? 'That is a whole day of driving. Need more energy.' : 'Too tired for a road trip', far ? '要开一整天呢，精力不够' : '太累了，不想开远途');
+    var need = t.km * .12, stops = need > S.fuel && t.km >= 300 ? Math.ceil((need - S.fuel) / 90) : 0, f0 = S.fuel;
+    if (stops && !S.cheat && S.coins < stops * 20) return refuse('Need ' + stops * 20 + ' coins for fuel stops', '路上要加油，得 ' + stops * 20 + ' 金币');
+    S.fuel += stops * 90; if (!driveCar(t.km)) { S.fuel = f0; return; } S.fuel = Math.min(100, S.fuel); if (stops) spend(stops * 20);
     S.scene = 'travel'; S.lastTrip = t.id; hov = sel = null; if (!S.visits.includes(t.id)) { S.visits.push(t.id); earn(10); }
     S.lastOut = S.lastDrive = Date.now(); if (t.id === 'costco') S.costco++;
     if (t.id === 'reading') {
@@ -1625,8 +1719,10 @@
       apply({ mood: 30, energy: -20, hunger: -12 }); start('drive', 3200); say('Reading! Off to find Liam.', '到雷丁了，找李阿母去！', 3200); return;
     }
     var car = S.car === 'audi' ? ['the Audi', '奥迪'] : ['the Jazz', 'Jazz']; note('out', 'drove ' + car[0] + ' to ' + t.en, '开' + car[1] + '去了趟' + t.zh);
-    apply({ mood: 20, energy: -15, hunger: -10 }); start('drive', 3200);
-    if (t.km >= 100 && chance(0.5)) { var cl = carLine(t.km); say(cl[0], cl[1]); } else say('Postcard from ' + t.en + '!', '来自' + t.zh + '的明信片！');
+    apply(far ? { mood: 30, energy: -35, hunger: -20 } : { mood: 20, energy: -15, hunger: -10 }); start('drive', 3200);
+    if (t.id === 'causeway') say('Drove up to Cairnryan and took the ferry over.', '开到凯恩莱恩，坐渡轮过去的');
+    else if (stops) say('Stopped for fuel ' + stops + (stops > 1 ? ' times' : ' time') + ' on the way.', '路上加了 ' + stops + ' 次油');
+    else if (t.km >= 100 && chance(0.5)) { var cl = carLine(t.km); say(cl[0], cl[1]); } else say('Postcard from ' + t.en + '!', '来自' + t.zh + '的明信片！');
   }
   function journal() { return JOURNALS.find(function (j) { return j.id === S.journal; }) || JOURNALS[0]; }
   function submitPaper() {
@@ -1801,12 +1897,23 @@
       { icon: '🛞', en: 'Tyre pressure', zh: '检查胎压', sub: [Math.round(S.tyres) + '%', Math.round(S.tyres) + '%'], bar: S.tyres, act: function () { if (S.tyres < 85) { say('Is the tyre pressure a bit low?', '这胎压是不是有点低'); S.tyres = 100; toast('🛞 Pumped up', '🛞 打好气了'); } else say('Pressure looks fine.', '胎压正常。'); } },
       { icon: '🛞', en: 'New tyres', zh: '换轮胎', sub: [Math.round(S.tyreKm) + ' km on these', '这套跑了 ' + Math.round(S.tyreKm) + ' 公里'], awake: false, act: function () { M.tyres(); } },
       { icon: '⚖️', en: 'Appeal a ticket', zh: '申诉罚单', sub: [S.tickets + ' ticket' + (S.tickets === 1 ? '' : 's') + ' · POPLA', S.tickets + ' 张罚单 · POPLA'], disabled: !S.tickets, act: appeal }];
-    TRIPS.forEach(function (t) {
-      var seen = S.visits.includes(t.id);
-      items.push({ canvas: postcard(t), en: t.en, zh: t.zh, sub: [t.km + ' km' + (seen ? ' · visited' : ' · +10 🪙'), t.km + ' 公里' + (seen ? ' · 去过' : ' · +10 🪙')], on: seen, close: true, act: function () { roadTrip(t); } });
-    });
+    items.push({ icon: '🗺️', en: 'Road trip', zh: '自驾游', sub: [S.visits.length + '/' + TRIPS.length + ' places', '去过 ' + S.visits.length + '/' + TRIPS.length], awake: false, act: function () { M.regions(M.car); } });
     showMenu({ fn: M.car, icon: '🚗', en: S.car === 'audi' ? 'Audi A4' : 'Honda Jazz e:HEV', zh: S.car === 'audi' ? '奥迪 A4' : '本田 Jazz e:HEV', cls: 'cards', items: items,
       info: ['⛽ ' + Math.round(S.fuel) + '% · 🧽 ' + Math.round(S.carClean) + '% · 🔧 ' + Math.max(0, Math.round(100 - S.serviceKm / 10)) + '% · ' + L(S.mileage.toLocaleString() + ' km', S.mileage.toLocaleString() + ' 公里')] });
+  };
+  M.regions = function (back) {
+    var self = function () { M.regions(back); };
+    showMenu({ fn: self, back: back, icon: '🗺️', en: 'Road trip', zh: '自驾游', cls: 'cards', info: ['⛽ ' + Math.round(S.fuel) + '%'], items: TRIP_REGIONS.map(function (rg) {
+      var ts = TRIPS.filter(function (t) { return t.rg === rg[0]; }), n = ts.filter(function (t) { return S.visits.includes(t.id); }).length;
+      return { canvas: postcard({ id: rg[3] }), en: rg[1], zh: rg[2], sub: [n + '/' + ts.length + ' visited', '去过 ' + n + '/' + ts.length], on: n === ts.length, awake: false, act: function () { M.region(rg, self); } };
+    }) });
+  };
+  M.region = function (rg, back) {
+    var self = function () { M.region(rg, back); };
+    showMenu({ fn: self, back: back, icon: '📍', en: rg[1], zh: rg[2], cls: 'cards', info: ['⛽ ' + Math.round(S.fuel) + '%'], items: TRIPS.filter(function (t) { return t.rg === rg[0]; }).map(function (t) {
+      var seen = S.visits.includes(t.id);
+      return { canvas: postcard(t), en: t.en, zh: t.zh, sub: [t.km + ' km' + (seen ? ' · visited' : ' · +10 🪙'), t.km + ' 公里' + (seen ? ' · 去过' : ' · +10 🪙')], on: seen, close: true, act: function () { roadTrip(t); } };
+    }) });
   };
   M.postcards = function () {
     showMenu({ fn: M.postcards, icon: '📌', en: 'Postcards · ' + S.visits.length + '/' + TRIPS.length, zh: '明信片 · ' + S.visits.length + '/' + TRIPS.length, cls: 'cards',
