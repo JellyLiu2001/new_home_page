@@ -810,7 +810,7 @@ blockquote.note p:last-child { margin-bottom: 0; }
 .wip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffb35c; box-shadow: 0 0 0 4px #ffb35c26; flex: none; }
 
 /* FRIENDS — what friends say (about page) */
-.friends { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.friends { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
 .friend-q {
   position: relative; margin: 0; padding: 30px 28px 24px; border-radius: 22px; overflow: hidden;
   background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px;
