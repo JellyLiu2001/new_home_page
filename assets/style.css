@@ -1852,3 +1852,4 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 [data-site="life"] .hero-photo .badge-ring { left: auto; right: -48px; bottom: auto; top: 46%; }
 @media (max-width: 960px) { [data-site="life"] .hero-photo { max-width: 330px; } }
 @media (max-width: 960px) { [data-site="life"] .hero-photo .badge-ring { right: -20px; } }
+.friends .fq-wide { grid-column: 1 / -1; }
