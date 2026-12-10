@@ -9,6 +9,20 @@
   var T = function (en, cn) { return zh() ? cn : en; };
   var txt = function (el, sel, l) { var n = el.querySelector(sel + ' [lang="' + l + '"]'); return n ? n.textContent.trim() : ''; };
 
+  // Turn every cubby into a 3D walnut box (CSS in style.css, "SHOE CABINET, realistic")
+  shoes.forEach(function (f, i) {
+    var cut = f.querySelector('.ex-cut'), img = cut && cut.querySelector('img');
+    if (!img || cut.classList.contains('cub3d')) return;
+    var box = document.createElement('span'); box.className = 'cb-in';
+    box.innerHTML = '<i class="cb-back"></i><i class="cb-ceil"></i><i class="cb-l"></i><i class="cb-r"></i><i class="cb-floor"></i><i class="cb-ao"></i><i class="cb-shadow"></i>';
+    box.appendChild(img);
+    box.insertAdjacentHTML('beforeend', '<i class="cb-light"></i><i class="cb-glass"></i>');
+    cut.appendChild(box);
+    var tag = document.createElement('span'); tag.className = 'cb-tag'; tag.setAttribute('aria-hidden', 'true'); tag.textContent = (i < 9 ? '0' : '') + (i + 1);
+    cut.appendChild(tag);
+    cut.classList.add('cub3d');
+  });
+
   var BRANDS = [['Jordan', /^air jordan/i], ['Nike', /^nike/i], ['New Balance', /^new balance/i], ['adidas', /^adidas/i], ['Salomon', /^salomon/i]];
   var items = shoes.map(function (f) {
     var en = txt(f, 'h3', 'en'), b = 'Other';
