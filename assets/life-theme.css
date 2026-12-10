@@ -1,0 +1,137 @@
+/* =========================================================
+   LIFE — "Midnight sticker book": deep ink, cream text and candy stickers
+   (kumquat, mint, sunny, cherry, sky) with chunky offset shadows.
+   Loaded after style.css on the life pages only.
+   ========================================================= */
+body[data-site="life"] {
+  --paper: #15131c; --paper-2: #221f2c; --card: #1d1a26;
+  --ink: #fbf3e4; --ink-2: #d2c8b6; --muted: #968c9f;
+  --line: #2f2a3b; --line-2: #4a4459;
+  --accent: #ff9f1c; --dark: #0e0c13;
+  --kq: #ff9f1c; --mint: #3ddc97; --sun: #ffd23f; --cherry: #ff5964; --sky: #4cc9f0;
+  --vc-pink: var(--cherry); --vc-orange: var(--kq); --vc-gold: var(--sun); --vc-purple: var(--sky); --vc-teal: var(--mint);
+  background-color: var(--paper);
+  background-image: radial-gradient(#ffffff0d 1.2px, transparent 1.3px);
+  background-size: 26px 26px;
+}
+body[data-site="life"] ::selection { background: #ff9f1c55; }
+
+/* nav */
+[data-site="life"] .nav nav a::after { background: var(--kq); height: 3px; border-radius: 3px; }
+[data-site="life"] .site-tag { color: #15131c; background: var(--mint); border-color: var(--mint); }
+[data-site="life"] .brand::before { background: var(--kq); color: #15131c; box-shadow: 3px 3px 0 var(--mint); }
+[data-site="life"] .brand:hover::before { background: var(--sun); }
+
+/* hero */
+[data-site="life"] .hero-wrap { background: transparent; }
+[data-site="life"] .hero-wrap::before, [data-site="life"] .hero-wrap::after, [data-site="life"] .aurora { display: none; }
+.page-life .live-dot { background: var(--mint); }
+body.page-life[data-site="life"] .hero h1 em { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--kq); animation: none; text-shadow: .045em .045em 0 var(--cherry); }
+.page-life .hero h1 { color: var(--ink); }
+.page-life .hero-cn { color: var(--muted); }
+.page-life .rotator { color: var(--mint); border-color: var(--mint); }
+.page-life .motto b { background: linear-gradient(transparent 58%, #ff9f1c66 0); }
+.page-life .btn { border: 2px solid var(--ink); color: var(--ink); transition: transform .15s, box-shadow .15s, background .15s; }
+.page-life .btn:hover { background: transparent; transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--sky); }
+.page-life .btn.primary { background: var(--kq); color: #15131c; border-color: var(--kq); box-shadow: 4px 4px 0 var(--ink); }
+.page-life .btn.primary:hover { background: var(--sun); border-color: var(--sun); color: #15131c; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.page-life .hero .socials a:hover { color: var(--sun); border-color: var(--sun); }
+/* the photo is a print taped to the page */
+.page-life .hero-photo { transform: rotate(2deg); }
+.page-life .hero-photo img { border-radius: 4px; border: 12px solid #fbf3e4; border-bottom-width: 52px; box-shadow: 10px 10px 0 var(--kq); }
+.page-life .hero-photo::before { display: block; content: "Bristol · Wills Memorial Building"; position: absolute; left: 12px; right: 12px; bottom: 14px; top: auto; height: auto; width: auto; border: 0; border-radius: 0; transform: none; text-align: center; font: italic 400 17px/1.2 var(--serif); color: #5c4b3d; background: none; z-index: 1; }
+html[data-lang="zh"] .page-life .hero-photo::before { content: "布里斯托 · 威尔斯纪念楼"; }
+.page-life .hero-photo::after { content: ""; position: absolute; left: 50%; top: -14px; width: 130px; height: 34px; transform: translateX(-50%) rotate(-3deg); background: #ffd23fb8; z-index: 2; }
+/* the 🍜 badge is a postmark sticker */
+[data-site="life"] .badge-ring { background: var(--cherry); box-shadow: 0 0 0 5px var(--paper), 0 0 0 8px var(--cherry), 6px 8px 0 8px #0006; backdrop-filter: none; }
+[data-site="life"] .badge-ring text { fill: #fff; }
+/* hobby strip: a yellow sticker tape */
+[data-site="life"] .marquee { background: var(--sun); color: #15131c; border-block: 3px solid #15131c; box-shadow: 0 6px 0 var(--kq); }
+[data-site="life"] .marquee-track span::after { content: "★"; color: var(--cherry); opacity: 1; }
+
+/* section heads: a colour dot sticker in front of each title */
+[data-site="life"] .section-head { border-top: 2px dashed var(--line-2); }
+[data-site="life"] .section-head h2::before { content: ""; display: inline-block; width: .42em; height: .42em; margin-right: .35em; border-radius: 50%; background: var(--kq); vertical-align: .12em; box-shadow: 3px 3px 0 var(--cherry); }
+[data-site="life"] section:nth-of-type(2n) .section-head h2::before { background: var(--mint); box-shadow: 3px 3px 0 var(--sky); }
+[data-site="life"] section:nth-of-type(3n) .section-head h2::before { background: var(--sun); box-shadow: 3px 3px 0 var(--kq); }
+[data-site="life"] .section-head .aside a { color: var(--kq); }
+
+/* numbers: one candy colour each */
+[data-site="life"] .stat b small, [data-site="life"] .stat a { color: var(--kq); }
+[data-site="life"] .stat:nth-child(2) b small, [data-site="life"] .stat:nth-child(2) a { color: var(--cherry); }
+[data-site="life"] .stat:nth-child(3) b small, [data-site="life"] .stat:nth-child(3) a { color: var(--mint); }
+[data-site="life"] .stat:nth-child(4) b small, [data-site="life"] .stat:nth-child(4) a { color: var(--sky); }
+[data-site="life"] .stat .count { text-shadow: 3px 3px 0 #ffffff14; }
+
+/* sticker cards: chunky border, offset shadow, pop on hover */
+[data-site="life"] .ni-card, [data-site="life"] .b-card, [data-site="life"] .gb-form {
+  border: 2px solid #3a3448; box-shadow: 6px 6px 0 #0008; transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+[data-site="life"] .ni-card:hover, [data-site="life"] .ni-card:focus-visible { transform: translate(-3px, -3px) rotate(-.6deg); border-color: var(--kq); box-shadow: 9px 9px 0 var(--kq); }
+[data-site="life"] .ni-card:nth-child(2):hover, [data-site="life"] .ni-card:nth-child(2):focus-visible { border-color: var(--mint); box-shadow: 9px 9px 0 var(--mint); transform: translate(-3px, -3px) rotate(.6deg); }
+[data-site="life"] .ni-card:nth-child(3):hover, [data-site="life"] .ni-card:nth-child(3):focus-visible { border-color: var(--sky); box-shadow: 9px 9px 0 var(--sky); }
+[data-site="life"] .ni-card::after { background: var(--cherry); transform: rotate(-6deg); box-shadow: 2px 2px 0 #0008; }
+[data-site="life"] .ni-img { background: #2a2536; }
+[data-site="life"] .ni-cut .ni-img { background: radial-gradient(circle at 50% 60%, #3a3448, #221f2c 70%); }
+[data-site="life"] .ni-tag { color: var(--kq); }
+[data-site="life"] .b-card:hover { transform: translate(-3px, -3px); border-color: var(--kq); box-shadow: 9px 9px 0 var(--kq); }
+[data-site="life"] .b-card:hover::after { opacity: 0; }
+[data-site="life"] .b-life:hover { border-color: var(--sky); box-shadow: 9px 9px 0 var(--sky); }
+[data-site="life"] .b-car:hover { border-color: var(--cherry); box-shadow: 9px 9px 0 var(--cherry); }
+[data-site="life"] .b-mbti:hover { border-color: var(--sky); box-shadow: 9px 9px 0 var(--sky); }
+[data-site="life"] .b-fp:hover { border-color: var(--sun); box-shadow: 9px 9px 0 var(--sun); }
+[data-site="life"] .b-life .b-kicker, [data-site="life"] .b-life blockquote::before, [data-site="life"] .b-pork .b-kicker, [data-site="life"] .b-car .b-kicker { color: var(--sun); }
+[data-site="life"] .b-mbti { background: #1c2333; border-color: #2d3a52; }
+[data-site="life"] .b-mbti .type, [data-site="life"] .b-mbti .b-kicker { color: var(--sky); }
+[data-site="life"] .bars i { background: #4cc9f026; }
+[data-site="life"] .bars i::before { background: var(--sky); }
+[data-site="life"] .b-radio { background: #2a2118; border-color: #4a3a22; }
+[data-site="life"] .b-radio .b-kicker { color: var(--sun); }
+[data-site="life"] .b-radio .dial i { background: var(--sun); }
+[data-site="life"] .b-devices { background: var(--card); }
+[data-site="life"] .b-devices .b-kicker { color: var(--mint); }
+[data-site="life"] .gear span { background: #ffffff0d; border-color: #ffffff24; }
+[data-site="life"] .b-devices:hover .gear span:nth-child(3n+1) { background: #3ddc9733; }
+[data-site="life"] .b-fp { background: var(--mint); color: #15131c; border-color: var(--mint); }
+[data-site="life"] .b-fp .b-kicker, [data-site="life"] .b-fp p, [data-site="life"] .b-fp .b-from, [data-site="life"] .b-fp .b-from::after { color: #15131c; }
+
+/* about */
+[data-site="life"] .facts a { color: var(--kq); }
+
+/* envelopes: kraft paper and a red wax seal */
+[data-site="life"] .env-front { background: linear-gradient(160deg, #d9b67c, #c79d5c); border: 2px solid #15131c; box-shadow: 6px 6px 0 #0009; }
+[data-site="life"] .env-front::before, [data-site="life"] .env-front::after { background: #ffffff1c; }
+[data-site="life"] .env-flap { background: linear-gradient(180deg, #e6c68f, #d2ab6c); }
+[data-site="life"] .env-seal { background: radial-gradient(circle at 35% 30%, #ff6b5e, #b82a20 70%); box-shadow: 0 0 0 4px #b82a2033, 0 6px 12px -4px #0008, inset 0 -3px 6px #0003; }
+[data-site="life"] .env-from, [data-site="life"] .env-from figcaption { color: #4a3420; }
+[data-site="life"] .env-from > [lang] { color: #6e5235; }
+[data-site="life"] .env-hint { color: #9c2219; }
+[data-site="life"] .friend-q.env:hover .env-front { box-shadow: 9px 9px 0 var(--cherry); }
+[data-site="life"] .friend-q.env:focus-visible .env-front { box-shadow: 0 0 0 3px var(--kq); }
+[data-site="life"] .env-letter { box-shadow: 8px 8px 0 var(--kq); border: 2px solid #15131c; }
+[data-site="life"] .friends-more, [data-site="life"] .friends-more a { color: var(--kq); }
+
+/* guestbook */
+[data-site="life"] .gb-form { box-shadow: 8px 8px 0 var(--mint); border-color: var(--mint); }
+[data-site="life"] .gb-field input, [data-site="life"] .gb-field textarea { background: #0e0c13; border: 2px solid var(--line-2); }
+[data-site="life"] .gb-field input:focus, [data-site="life"] .gb-field textarea:focus { border-color: var(--kq); box-shadow: 0 0 0 3px #ff9f1c33; }
+[data-site="life"] .gb-row .btn { background: var(--kq); color: #15131c; border-color: var(--kq); box-shadow: 3px 3px 0 var(--ink); }
+[data-site="life"] .gb-item { border: 2px solid var(--line); }
+[data-site="life"] .gb-item.fresh { border-color: var(--kq); }
+[data-site="life"] .gb-status.ok { color: var(--mint); }
+[data-site="life"] .gb-status.err { color: var(--cherry); }
+
+/* footer */
+[data-site="life"] .footer { background: #0e0c13; border-top: 3px solid #15131c; box-shadow: 0 -6px 0 var(--kq); }
+[data-site="life"] .footer .big { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--kq); text-shadow: .05em .05em 0 var(--cherry); }
+[data-site="life"] .footer .mail { color: var(--mint); }
+[data-site="life"] .site-switch:hover { color: var(--sun); border-color: var(--sun); }
+[data-site="life"] .egg-panel li.got { color: var(--sun); }
+
+/* page titles on the other life pages get the same sticker dot */
+[data-site="life"] .section-head h1::before { content: ""; display: inline-block; width: .36em; height: .36em; margin-right: .3em; border-radius: 50%; background: var(--kq); vertical-align: .14em; box-shadow: 3px 3px 0 var(--cherry); }
+
+/* toast */
+[data-site="life"] .egg-toast { background: #1d1a26f5; box-shadow: 0 0 0 2px var(--kq), 6px 6px 0 2px #0008; }
+[data-site="life"] .env-seal { width: 88px; height: 88px; }
+[data-site="life"] .friend-q.env .env-seal .fq-key { font-size: 11.5px; padding: 0 4px; }
