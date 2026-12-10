@@ -31,6 +31,7 @@ assets/img/           site photos (EXIF/GPS removed)
 assets/img/projects/  project screenshots and demo-day slides
 assets/img/writing/   article photos (resized, EXIF/GPS removed)
 assets/files/         CV (EN + 中文) and MSc dissertation PDFs
+cv/                   source of the CV PDFs: en.html, zh.html, cv.css (A4 print layout), build-pdf.js
 ```
 
 ## Editing
@@ -60,6 +61,13 @@ assets/files/         CV (EN + 中文) and MSc dissertation PDFs
 
 - After changing `assets/style.css` or `assets/main.js`, bump the `?v=N` on their links in every `.html`
   file (e.g. `sed -i 's/?v=2"/?v=3"/g' *.html writing/*.html`) so browsers don't keep the old cached copy.
+
+## CV
+The two CV PDFs in `assets/files/` are printed from `cv/en.html` and `cv/zh.html` (styles in `cv/cv.css`).
+Edit the HTML, then rebuild with `node cv/build-pdf.js` (needs Playwright with Chromium), or open the page in
+Chrome and print it to PDF (A4, default margins, background graphics on). Each CV should stay within two pages.
+For the Chinese PDF, set `FONTSOURCE_SC` to an unpacked `@fontsource/noto-sans-sc` package (or have Noto Sans SC
+installed) so it uses Noto Sans SC instead of the system's fallback font.
 
 ## Admin panel (`/admin.html`)
 A browser-only editor at https://jellyjinzheliu.com/admin.html. It has no server: it commits straight to this repo
