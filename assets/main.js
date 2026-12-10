@@ -157,7 +157,7 @@
   }
 
   // ---- Lightbox: photo gallery + project screenshots (arrows stay within one group) ----
-  var links = Array.prototype.slice.call(document.querySelectorAll('.gallery a, .proj-shots a, .article-body a.zoom, .showcase a.ex-photo'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.gallery a, .proj-shots a, .article-body a.zoom'));
   var box = document.querySelector('.lightbox');
   if (!box) return;
   var img = box.querySelector('img');
@@ -167,7 +167,7 @@
     img.src = group[idx].getAttribute('href');
   }
   function open(a) {
-    group = Array.prototype.slice.call(a.closest('.gallery, .proj-shots, .showcase, .article-body > [lang], .article-body').querySelectorAll('.gallery > a, .proj-shots > a, a.zoom, a.ex-photo'));
+    group = Array.prototype.slice.call(a.closest('.gallery, .proj-shots, .article-body > [lang], .article-body').querySelectorAll('.gallery > a, .proj-shots > a, a.zoom'));
     show(group.indexOf(a)); box.hidden = false; document.body.style.overflow = 'hidden';
   }
   function close() { box.hidden = true; img.src = ''; document.body.style.overflow = ''; }

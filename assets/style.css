@@ -232,7 +232,7 @@ html[data-lang="zh"] [lang="en"] { display: none !important; }
   background: radial-gradient(120% 70% at 50% -10%, #ffffff17, transparent 60%), var(--card);
 }
 .exhibit:hover { transform: translateY(-4px); border-color: var(--line-2); box-shadow: 0 24px 40px -28px #000; }
-.ex-photo { display: block; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: var(--dark); }
+.ex-photo { display: block; border-radius: 12px; overflow: hidden; cursor: default; -webkit-touch-callout: none; background: var(--dark); }
 .ex-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .6s; }
 .exhibit:hover .ex-photo img { transform: scale(1.04); }
 .plaque { padding: 16px 6px 6px; }

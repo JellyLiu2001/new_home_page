@@ -1420,7 +1420,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     pickPhotos(false, function (img, id) {
       var d = frameDoc();
       var fig = d.createElement('figure'); fig.className = 'exhibit';
-      fig.innerHTML = '\n        <a class="ex-photo" href="' + img.url + '"><img src="' + img.url + '" alt="" loading="lazy" data-admin-img="' + id + '"></a>' +
+      fig.innerHTML = '\n        <span class="ex-photo"><img src="' + img.url + '" alt="" loading="lazy" data-admin-img="' + id + '"></span>' +
         '\n        <figcaption class="plaque">' +
         '\n          <h3><span lang="en">' + EXHIBIT_PH.en[0] + '</span><span lang="zh">' + EXHIBIT_PH.zh[0] + '</span></h3>' +
         '\n          <p class="ex-meta"><span lang="en">' + EXHIBIT_PH.en[1] + '</span><span lang="zh">' + EXHIBIT_PH.zh[1] + '</span></p>' +
