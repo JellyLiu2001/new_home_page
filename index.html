@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0e0f12">
+<meta name="theme-color" content="#05070d">
 <title>Jelly 刘金哲 Jinzhe Liu</title>
 <meta name="description" content="Jinzhe (Jelly) Liu — PhD student in aerial robotics at the University of Bristol. Work & study, or life.">
 <meta property="og:title" content="Jelly 刘金哲 Jinzhe Liu">
@@ -11,49 +11,41 @@
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2314161a'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f6f4ef' font-family='Georgia,serif' font-style='italic'>J</text></svg>">
 <link rel="stylesheet" href="assets/style.css?v=51">
-<link rel="stylesheet" href="assets/gate.css?v=2">
+<link rel="stylesheet" href="assets/gate.css?v=3">
 </head>
 <body class="page-gate">
 
-<header class="door-nav">
-  <span class="door-brand">J<span>elly</span></span>
+<canvas class="sky" aria-hidden="true"></canvas>
+
+<header class="sky-nav">
+  <span class="sky-brand">Jelly</span>
   <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言">
     <span lang="en">中文</span><span lang="zh">EN</span>
   </button>
 </header>
 
-<main id="top" class="doors">
-  <div class="door-title">
-    <p class="door-eyebrow"><span lang="en">Bristol, UK</span><span lang="zh">英国 · 布里斯托</span></p>
-    <h1>Jelly <em>Jinzhe</em> Liu</h1>
-    <p class="door-cn">刘 金 哲</p>
-  </div>
-
-  <a class="door door-work" href="work.html">
-    <img src="assets/img/portrait.jpg" alt="" width="1199" height="1200">
-    <span class="door-body">
-      <span class="door-no">01 — <span lang="en">Work &amp; study</span><span lang="zh">工作与学习</span></span>
-      <strong><span lang="en">Work</span><span lang="zh">工作</span></strong>
-      <span class="door-sub"><span lang="en">PhD research in aerial robotics, projects, experience and CV.</span><span lang="zh">空中机器人博士研究、项目、经历和简历。</span></span>
-      <span class="door-go"><span lang="en">Enter</span><span lang="zh">进入</span> <i aria-hidden="true">→</i></span>
-    </span>
-  </a>
-
-  <span class="door-or" aria-hidden="true"><span lang="en">or</span><span lang="zh">还是</span></span>
-
-  <a class="door door-life" href="life.html">
-    <img src="assets/img/gate-life.jpg" alt="" width="1400" height="1000">
-    <span class="door-body">
-      <span class="door-no">02 — <span lang="en">Life</span><span lang="zh">生活</span></span>
-      <strong><span lang="en">Life</span><span lang="zh">生活</span></strong>
-      <span class="door-sub"><span lang="en">Food, photos, gadgets, cars, friends, and a tiny pixel me to play with.</span><span lang="zh">做饭、拍照、数码、汽车、朋友，还有一个可以玩的像素小金桔。</span></span>
-      <span class="door-go"><span lang="en">Enter</span><span lang="zh">进入</span> <i aria-hidden="true">→</i></span>
-    </span>
-  </a>
-
-  <p class="door-foot">© 2026 Jelly Jinzhe Liu · <a href="mailto:jinzheliu@outlook.com">jinzheliu@outlook.com</a></p>
+<main id="top" class="sky-main">
+  <p class="sky-eyebrow"><span lang="en">Bristol · Aerial robotics · Life</span><span lang="zh">布里斯托 · 空中机器人 · 生活</span></p>
+  <h1>Jelly <em>Jinzhe</em> Liu</h1>
+  <p class="sky-cn">刘金哲</p>
+  <p class="sky-q"><span lang="en">Which side of me would you like to see?</span><span lang="zh">想看看哪一面的我？</span></p>
+  <nav class="sky-doors" aria-label="Choose a side">
+    <a class="sky-door" href="work.html">
+      <small>01 · <span lang="en">Work &amp; study</span><span lang="zh">工作与学习</span></small>
+      <b><span lang="en">Work</span><span lang="zh">工作</span></b>
+      <span class="sky-sub"><span lang="en">PhD research, projects, experience and CV.</span><span lang="zh">博士研究、项目、经历和简历。</span></span>
+    </a>
+    <a class="sky-door" href="life.html">
+      <small>02 · <span lang="en">Life</span><span lang="zh">生活</span></small>
+      <b><span lang="en">Life</span><span lang="zh">生活</span></b>
+      <span class="sky-sub"><span lang="en">Food, photos, gadgets, cars and friends.</span><span lang="zh">做饭、拍照、数码、汽车和朋友。</span></span>
+    </a>
+  </nav>
 </main>
 
+<p class="sky-foot">© 2026 Jelly Jinzhe Liu · <a href="mailto:jinzheliu@outlook.com">jinzheliu@outlook.com</a></p>
+
 <script src="assets/main.js?v=12"></script>
+<script src="assets/gate.js?v=1"></script>
 </body>
 </html>
