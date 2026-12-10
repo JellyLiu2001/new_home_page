@@ -532,16 +532,24 @@
   var CAR = SITE === 'life';
   var CAR_SVG =
     '<svg viewBox="-60 -40 120 70" aria-hidden="true">' +
-      '<ellipse class="c-shadow" cx="3" cy="27" rx="54" ry="4"/>' +
-      '<path class="c-body" d="M-50 14 L-50 -18 Q-50 -27 -40 -27 L10 -28 Q18 -28 24 -22 L40 -6 L50 -3 Q56 -1 56 6 L56 12 Q56 16 52 16 L-46 16 Q-50 16 -50 14 Z"/>' +
-      '<path class="c-glass" d="M-45 -22 L-45 -9 L33 -9 L20 -22 Q17 -24 11 -24 L-41 -24 Q-45 -24 -45 -22 Z"/>' +
-      '<path class="c-shine" d="M-30 -22 L-36 -11 M-24 -22 L-30 -11"/>' +
-      '<line class="c-pillar" x1="-6" y1="-25" x2="-6" y2="14"/><line class="c-pillar" x1="-30" y1="-25" x2="-30" y2="-9"/>' +
-      '<line class="c-trim" x1="-48" y1="2" x2="54" y2="2"/>' +
-      '<rect class="c-head" x="49" y="-3" width="6" height="4" rx="1.5"/><rect class="c-tail" x="-51" y="-16" width="3" height="9" rx="1"/>' +
-      [-30, 36].map(function (x) {
-        return '<g transform="translate(' + x + ' 16)"><circle class="c-tire" r="10"/><g class="c-wheel"><circle class="c-rim" r="5.5"/>' +
-          '<line x1="-5" y1="0" x2="5" y2="0"/><line x1="0" y1="-5" x2="0" y2="5"/></g></g>';
+      '<ellipse class="c-shadow" cx="2" cy="27" rx="56" ry="4"/>' +
+      // 4th-gen Jazz: tall roof, long sloping windscreen, stubby nose
+      '<path class="c-body" d="M-52 12 L-51 -12 Q-50 -22 -45 -27 Q-42 -29 -36 -29 L0 -29 Q6 -29 10 -25 L30 -9 Q34 -7 42 -5.5 Q53 -3.5 56 1 Q58 5 57.5 10 L57 13 Q56 16 52 16 L-48 16 Q-52 16 -52 12 Z"/>' +
+      '<path class="c-glass" d="M-46 -23 Q-45 -25.5 -41.5 -25.5 L-1 -25.5 Q3 -25.5 6.5 -22.5 L25.5 -9 L-47.5 -12 Z"/>' +
+      '<path class="c-shine" d="M-20 -23 L-25 -11 M-14 -23 L-19 -11"/>' +
+      '<line class="c-pillar" x1="-35" y1="-25.5" x2="-38" y2="-11.5"/><line class="c-pillar" x1="-13" y1="-25.5" x2="-13" y2="-10.5"/>' +
+      '<line class="c-pillar thin" x1="5" y1="-23.5" x2="11" y2="-9"/>' +
+      '<path class="c-line" d="M-13 -10.5 L-13 13 M13 -9 Q15 2 13 13"/><path class="c-line belt" d="M-50 -1 Q0 -3 52 -1"/>' +
+      '<rect class="c-handle" x="-24" y="-5" width="5" height="1.6" rx=".8"/><rect class="c-handle" x="1" y="-5" width="5" height="1.6" rx=".8"/>' +
+      '<path class="c-mirror" d="M10 -11 Q14 -14 17 -11 L15 -8 Q12 -8 10 -11 Z"/>' +
+      '<path class="c-lower" d="M-52 10 L-52 12 Q-52 16 -48 16 L52 16 Q56 16 57 13 L57.5 10 Z"/>' +
+      '<path class="c-head" d="M44 -4.5 Q52 -3.2 55.5 0.5 L49 1 Q46 -1 44 -4.5 Z"/>' +
+      '<path class="c-drl" d="M45.5 -3.5 Q50 1.5 55 0.8"/>' +
+      '<path class="c-tail" d="M-50.2 -21 L-47.6 -21 L-48 -9 L-50.8 -9 Z"/>' +
+      [-31, 35].map(function (x) {
+        return '<g transform="translate(' + x + ' 15)"><circle class="c-arch" r="12"/><circle class="c-tire" r="10"/><g class="c-wheel"><circle class="c-rim" r="6.5"/>' +
+          [0, 72, 144, 216, 288].map(function (a) { return '<line x1="0" y1="0" x2="0" y2="-6" transform="rotate(' + a + ')"/>'; }).join('') +
+          '<circle class="c-hub" r="1.6"/></g></g>';
       }).join('') +
     '</svg>';
   var VEHICLE_SVG = CAR ? CAR_SVG : DRONE_SVG;

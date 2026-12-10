@@ -1208,16 +1208,23 @@ body[data-site="life"] ::selection { background: #ff2e8866; }
 .drone.car { width: 120px; height: 70px; filter: drop-shadow(0 10px 12px #0008); }
 .drone.car.drone-fly { width: 120px; height: 70px; }
 .c-shadow { fill: #00000055; }
-.c-body { fill: #ff2e88; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
-.c-glass { fill: #2a1640; stroke: #ffffffb0; stroke-width: 1; }
-.c-shine { stroke: #ffffff55; stroke-width: 2.2; stroke-linecap: round; }
-.c-pillar { stroke: #ff2e88; stroke-width: 3; }
-.c-trim { stroke: #00000040; stroke-width: 1.2; }
-.c-head { fill: #fff6c8; }
-.c-tail { fill: #ff4d4d; }
-.c-tire { fill: #17121f; stroke: #fff; stroke-width: 1.4; }
-.c-rim { fill: #d9d3e3; }
-.c-wheel line { stroke: #6b5a80; stroke-width: 1.6; }
+.c-body { fill: #f3f4f6; stroke: #b9bcc4; stroke-width: 1; stroke-linejoin: round; }
+.c-glass { fill: #2b3138; stroke: #1c2026; stroke-width: 1; }
+.c-shine { stroke: #b8e3d455; stroke-width: 2.2; stroke-linecap: round; }
+.c-pillar { stroke: #f3f4f6; stroke-width: 3; }
+.c-pillar.thin { stroke-width: 1.6; }
+.c-line { fill: none; stroke: #c4c7ce; stroke-width: .8; }
+.c-handle { fill: #d4d7dd; }
+.c-mirror { fill: #f3f4f6; stroke: #b9bcc4; stroke-width: .8; }
+.c-lower { fill: #2a2c31; }
+.c-arch { fill: #2a2c31; }
+.c-head { fill: #1f2328; stroke: #c4c7ce; stroke-width: .6; }
+.c-drl { fill: none; stroke: #e8f6ff; stroke-width: 1.3; stroke-linecap: round; filter: drop-shadow(0 0 2px #bfe8ff); }
+.c-tail { fill: #d8263a; }
+.c-tire { fill: #141518; }
+.c-rim { fill: #c9ccd2; stroke: #8a8e96; stroke-width: .6; }
+.c-wheel line { stroke: #6e727a; stroke-width: 1.8; stroke-linecap: round; }
+.c-hub { fill: #4a6fb5; }
 
 /* life: no glow — flat night, no aurora / spotlight / halos */
 [data-site="life"] .aurora { display: none; }
@@ -1874,3 +1881,4 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 @keyframes pcHit { 0%, 60% { box-shadow: 0 0 0 3px #ff2e88, 0 0 40px #ff2e8866; } 100% { box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .exhibit.pc-hit { animation: none; outline: 3px solid #ff2e88; } }
 .pc-dot.uk { min-width: 30px; height: 26px; font-size: 12.5px; line-height: 22px; }
+.c-line.belt { stroke: #d6d9de; stroke-width: 1; }
