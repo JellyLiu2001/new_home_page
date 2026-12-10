@@ -1,0 +1,98 @@
+/* Entry page: two full-height doors, Work and Life */
+.page-gate { margin: 0; background: #08090b; color: #f4f1ea; overflow-x: hidden; }
+.doors { position: relative; display: flex; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
+
+.door-nav { position: fixed; z-index: 30; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 26px clamp(22px, 4vw, 56px); pointer-events: none; }
+.door-nav > * { pointer-events: auto; }
+.door-brand { font: italic 400 26px/1 var(--serif); letter-spacing: .02em; color: #fff; }
+.door-brand span { font-size: .8em; opacity: .7; }
+.door-nav .lang-toggle { color: #fff; border-color: #ffffff66; background: #0003; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.door-nav .lang-toggle:hover { background: #fff; color: #08090b; }
+
+/* the name sits across both doors */
+.door-title { position: absolute; z-index: 20; left: 0; right: 0; top: clamp(70px, 11vh, 120px); text-align: center; pointer-events: none; }
+.door-eyebrow { margin: 0 0 14px; font: 600 12px var(--sans); letter-spacing: .34em; text-transform: uppercase; color: #ffffffb0; }
+.door-title h1 { margin: 0; font: 400 clamp(44px, 7.4vw, 116px)/1 var(--serif); letter-spacing: -.015em; color: #fff; text-shadow: 0 6px 40px #0009; }
+.door-title h1 em { font-style: italic; color: #f0c48a; }
+.door-cn { margin: 16px 0 0; font: 400 clamp(15px, 1.4vw, 19px)/1 var(--serif); letter-spacing: .9em; padding-left: .9em; color: #ffffffb8; }
+
+/* doors */
+.door { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; color: #fff; text-decoration: none; isolation: isolate;
+  transition: flex-grow 1s cubic-bezier(.2,.8,.2,1); }
+.door img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;
+  transform: scale(1.08); filter: saturate(.9) brightness(.78);
+  transition: transform 1.6s cubic-bezier(.2,.8,.2,1), filter .9s; }
+.door-work img { object-position: 50% 28%; }
+.door-life img { object-position: 50% 40%; }
+.door::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, #000a 0%, #0000 30%, #0000 52%, #000d 100%); transition: background .9s; }
+.door-work::after, .door-life::after { content: ""; position: absolute; inset: 0; z-index: -1; mix-blend-mode: soft-light; opacity: .55; transition: opacity .9s; }
+.door-work::after { background: linear-gradient(200deg, #0000 40%, #c2603a); }
+.door-life::after { background: linear-gradient(160deg, #0000 40%, #2e8f78); }
+
+.door-body { position: absolute; left: clamp(24px, 4.5vw, 70px); right: clamp(24px, 4.5vw, 70px); bottom: clamp(70px, 10vh, 110px); display: flex; flex-direction: column; align-items: flex-start; }
+.door-no { font: 600 12px var(--sans); letter-spacing: .26em; text-transform: uppercase; color: #ffffffc0; }
+.door-no span { letter-spacing: .26em; }
+.door strong { display: block; margin: 12px 0 14px; font: 400 clamp(64px, 9vw, 150px)/.9 var(--serif); letter-spacing: -.02em; }
+.door-sub { max-width: 34ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.55; color: #ffffffcc; }
+.door-go { margin-top: 26px; display: inline-flex; align-items: center; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid #ffffff80; font: 600 13px var(--sans); letter-spacing: .24em; text-transform: uppercase; }
+.door-go i { font-style: normal; display: inline-block; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+
+/* hover / focus: the chosen door opens, the other fades back */
+@media (hover: hover) {
+  .doors:has(.door:hover) .door:not(:hover) img, .doors:has(.door:focus-visible) .door:not(:focus-visible) img { filter: saturate(0) brightness(.42); }
+  .doors:has(.door:hover) .door:not(:hover)::after { opacity: 0; }
+  .door:hover, .door:focus-visible { flex-grow: 1.55; }
+  .door:hover img, .door:focus-visible img { transform: scale(1.02); filter: saturate(1.05) brightness(.86); }
+  .door:hover .door-go i, .door:focus-visible .door-go i { transform: translateX(8px); }
+  .door:hover .door-go, .door:focus-visible .door-go { border-color: #fff; }
+}
+.door:focus-visible { outline: none; }
+.door:focus-visible .door-go { outline: 2px solid #f0c48a; outline-offset: 6px; }
+
+/* the seam */
+.door-or { position: absolute; z-index: 15; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid #ffffff70; background: #08090b99; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font: italic 400 19px var(--serif); color: #fff; transition: left 1s cubic-bezier(.2,.8,.2,1), opacity .5s; pointer-events: none; }
+.door-or::before, .door-or::after { content: ""; position: absolute; left: 50%; width: 1px; height: 50vh; background: linear-gradient(#ffffff00, #ffffff55); }
+.door-or::before { bottom: 100%; } .door-or::after { top: 100%; transform: scaleY(-1); }
+@media (hover: hover) {
+  .doors:has(.door-work:hover) .door-or { left: calc(100% * 1.55 / 2.55); }
+  .doors:has(.door-life:hover) .door-or { left: calc(100% * 1 / 2.55); }
+}
+
+.door-foot { position: absolute; z-index: 20; left: 0; right: 0; bottom: 22px; margin: 0; text-align: center; font-size: 12.5px; letter-spacing: .04em; color: #ffffff80; pointer-events: none; }
+.door-foot a { color: inherit; pointer-events: auto; text-decoration: none; border-bottom: 1px solid #ffffff40; }
+.door-foot a:hover { color: #fff; }
+
+/* opening: the doors slide open, the title rises */
+@keyframes doorIn { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes doorImg { from { transform: scale(1.25); } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(26px); } }
+@keyframes fadeIn { from { opacity: 0; } }
+.door { animation: doorIn 1.2s cubic-bezier(.7,0,.2,1) both; }
+.door-life { animation-delay: .12s; }
+.door img { animation: doorImg 2.2s cubic-bezier(.2,.8,.2,1) both; }
+.door-title > * { animation: riseIn 1s cubic-bezier(.2,.8,.2,1) both; }
+.door-eyebrow { animation-delay: .7s !important; } .door-title h1 { animation-delay: .85s !important; } .door-cn { animation-delay: 1s !important; }
+.door-body { animation: riseIn 1s 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.door-life .door-body { animation-delay: 1.22s; }
+.door-or, .door-foot, .door-nav { animation: fadeIn 1s 1.3s both; }
+@media (prefers-reduced-motion: reduce) {
+  .door, .door img, .door-title > *, .door-body, .door-or, .door-foot, .door-nav { animation: none !important; }
+  .door, .door img, .door-or { transition: none; }
+}
+
+/* phones: the title gets its own band, then the doors stack */
+@media (max-width: 760px) {
+  .doors { flex-direction: column; height: auto; min-height: 100svh; }
+  .door-title { position: relative; top: auto; padding: 96px 20px 34px; background: radial-gradient(120% 90% at 50% 0%, #1c1a17, #08090b 70%); }
+  .door-title h1 { font-size: clamp(40px, 12vw, 60px); }
+  .door { flex: none; min-height: 56svh; }
+  .door-body { bottom: 34px; }
+  .door strong { font-size: clamp(56px, 17vw, 84px); margin: 8px 0 10px; }
+  .door-go { margin-top: 16px; }
+  .door-or { position: relative; left: auto; top: auto; transform: none; align-self: center; margin: -27px 0; width: 54px; height: 54px; font-size: 17px; }
+  .door-or::before, .door-or::after { display: none; }
+  .door-foot { position: static; padding: 18px 0 22px; background: #08090b; }
+}

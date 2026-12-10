@@ -27,8 +27,9 @@
   var nav = document.querySelector('.nav');
   var bar = document.createElement('span');
   bar.className = 'scroll-progress'; bar.setAttribute('aria-hidden', 'true');
-  nav.appendChild(bar);
+  if (nav) nav.appendChild(bar);
   function onScroll() {
+    if (!nav) return;
     nav.classList.toggle('scrolled', window.scrollY > 8);
     var max = document.documentElement.scrollHeight - window.innerHeight;
     bar.style.setProperty('--p', max > 0 ? Math.min(1, window.scrollY / max) : 0);
