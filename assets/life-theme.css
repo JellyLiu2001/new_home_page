@@ -233,3 +233,21 @@ html[data-lang="zh"] .page-life .hero-photo::before { content: "布里斯托 · 
 @keyframes shoeStick { from { opacity: 0; transform: rotate(var(--rot)) scale(.2); } }
 @keyframes shoePeel { to { opacity: 0; transform: rotate(calc(var(--rot) + 40deg)) scale(.3) translateY(-40px); } }
 @media (prefers-reduced-motion: reduce) { .shoe-bg img, .shoe-bg.off img { animation: none; } }
+
+/* Life home: moving background */
+body.page-life[data-site="life"] { background-image: none; }
+.life-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; --px: 0; --py: 0; --sy: 0; }
+.lb-grid { position: absolute; inset: -60px; background-image: radial-gradient(#ffffff14 1.3px, transparent 1.4px); background-size: 26px 26px; animation: lbGrid 14s linear infinite; }
+@keyframes lbGrid { to { transform: translate(26px, 26px); } }
+.lb-item { position: absolute; transform: translate(calc(var(--px) * var(--d) * -22px), calc(var(--py) * var(--d) * -22px + var(--sy) * var(--d) * -260px)); }
+.lb-item i { display: block; animation: lbFloat var(--dur) ease-in-out infinite alternate; }
+.lb-item svg { display: block; width: 100%; height: auto; }
+.lb-shape { opacity: .6; }
+.lb-emoji { opacity: .45; }
+.lb-emoji b { display: block; line-height: 1; }
+@keyframes lbFloat {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .6)) rotate(calc(var(--spin) * .5)) scale(1.12); }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(.92); }
+}
+@media (prefers-reduced-motion: reduce) { .lb-grid, .lb-item i { animation: none; } }
