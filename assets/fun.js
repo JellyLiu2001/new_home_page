@@ -41,53 +41,53 @@
      ------------------------------------------------------------------ */
   var ITEMS = [
     // pages
-    { k: 'page', en: 'Home', zh: '首页', p: 'work.html', kw: 'home start' },
-    { k: 'page', en: 'Home', zh: '首页', p: 'life.html', kw: 'home start life 生活', s: 'life' },
-    { k: 'page', en: 'About', zh: '关于', p: 'about.html', kw: 'about me bio 关于我 education 教育' },
-    { k: 'page', en: 'Research', zh: '研究', p: 'research.html', kw: 'phd 博士 aerial robotics 空中机器人' },
-    { k: 'page', en: 'Experience', zh: '经历', p: 'experience.html', kw: 'cv resume 简历 teaching assistant 助教 education 教育' },
-    { k: 'page', en: 'Projects', zh: '项目', p: 'projects.html', kw: 'work portfolio 作品' },
-    { k: 'page', en: 'Gallery', zh: '相册', p: 'gallery.html', kw: 'photos photography 照片 摄影', s: 'life' },
-    { k: 'page', en: 'Showcase', zh: '陈列馆', p: 'showcase.html', kw: 'things gadgets car collection toys electronics 展品 收藏 物品 玩具 电子产品 橱窗 书架', s: 'life' },
-    { k: 'page', en: 'Writing', zh: '文章', p: 'writing.html', kw: 'blog posts 博客', s: 'life' },
-    { k: 'page', en: 'Games: Pocket Jelly', zh: '游戏：口袋金桔', p: 'games.html', kw: 'game games pocket jelly virtual pet tamagotchi 游戏 口袋金桔 电子宠物', id: 'games', s: 'life' },
+    { k: 'page', en: 'Home', zh: '首页', p: 'work', kw: 'home start' },
+    { k: 'page', en: 'Home', zh: '首页', p: 'life', kw: 'home start life 生活', s: 'life' },
+    { k: 'page', en: 'About', zh: '关于', p: 'about', kw: 'about me bio 关于我 education 教育' },
+    { k: 'page', en: 'Research', zh: '研究', p: 'research', kw: 'phd 博士 aerial robotics 空中机器人' },
+    { k: 'page', en: 'Experience', zh: '经历', p: 'experience', kw: 'cv resume 简历 teaching assistant 助教 education 教育' },
+    { k: 'page', en: 'Projects', zh: '项目', p: 'projects', kw: 'work portfolio 作品' },
+    { k: 'page', en: 'Gallery', zh: '相册', p: 'gallery', kw: 'photos photography 照片 摄影', s: 'life' },
+    { k: 'page', en: 'Showcase', zh: '陈列馆', p: 'showcase', kw: 'things gadgets car collection toys electronics 展品 收藏 物品 玩具 电子产品 橱窗 书架', s: 'life' },
+    { k: 'page', en: 'Writing', zh: '文章', p: 'writing/', kw: 'blog posts 博客', id: 'writing', s: 'life' },
+    { k: 'page', en: 'Games: Pocket Jelly', zh: '游戏：口袋金桔', p: 'games', kw: 'game games pocket jelly virtual pet tamagotchi 游戏 口袋金桔 电子宠物', id: 'games', s: 'life' },
     // sections
-    { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about.html#press', kw: 'news media article 新闻 报道' },
-    { k: 'section', en: 'What my supervisors say', zh: '导师评语', p: 'about.html#supervisors', kw: 'supervisor phd review feedback 导师 评语 评价' },
-    { k: 'section', en: 'A bit about me', zh: '关于我', p: 'life.html#me', kw: 'about me bio 关于我 生日 mbti', s: 'life' },
-    { k: 'section', en: 'What friends say', zh: '朋友眼中的我', p: 'life.html#friends', kw: 'friends quotes 朋友 评价', s: 'life' },
-    { k: 'section', en: 'Guestbook', zh: '留言板', p: 'life.html#guestbook', kw: 'message comment 留言 guest book', id: 'guestbook', s: 'life' },
-    { k: 'section', en: 'Morphing quadrotor', zh: '可变形四旋翼', p: 'research.html#morphing', kw: 'drone quadrotor morph 无人机 变形' },
-    { k: 'section', en: 'Obstacle-avoidance ear', zh: '避障耳朵', p: 'research.html#ear', kw: 'drone acoustic ear sound 无人机 声学 耳朵' },
-    { k: 'section', en: 'Personal projects', zh: '个人项目', p: 'projects.html#life-projects', kw: 'personal side diy 个人 业余' },
+    { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about#press', kw: 'news media article 新闻 报道' },
+    { k: 'section', en: 'What my supervisors say', zh: '导师评语', p: 'about#supervisors', kw: 'supervisor phd review feedback 导师 评语 评价' },
+    { k: 'section', en: 'A bit about me', zh: '关于我', p: 'life#me', kw: 'about me bio 关于我 生日 mbti', s: 'life' },
+    { k: 'section', en: 'What friends say', zh: '朋友眼中的我', p: 'life#friends', kw: 'friends quotes 朋友 评价', s: 'life' },
+    { k: 'section', en: 'Guestbook', zh: '留言板', p: 'life#guestbook', kw: 'message comment 留言 guest book', id: 'guestbook', s: 'life' },
+    { k: 'section', en: 'Morphing quadrotor', zh: '可变形四旋翼', p: 'research#morphing', kw: 'drone quadrotor morph 无人机 变形' },
+    { k: 'section', en: 'Obstacle-avoidance ear', zh: '避障耳朵', p: 'research#ear', kw: 'drone acoustic ear sound 无人机 声学 耳朵' },
+    { k: 'section', en: 'Personal projects', zh: '个人项目', p: 'projects#life-projects', kw: 'personal side diy 个人 业余' },
     // projects
-    { k: 'project', en: 'Online evolution for adaptive swarm-robot communication', zh: '在线进化自适应集群机器人通信', p: 'projects.html#dissertation', kw: 'msc dissertation thesis swarm 毕设 论文 集群', id: 'swarm' },
-    { k: 'project', en: 'Robotic demo day', zh: '机器人展示日', p: 'projects.html#demo-day', kw: 'slides 幻灯片', id: 'demo-day' },
-    { k: 'project', en: 'PID box-pushing with the Pololu 3pi+', zh: 'PID 控制：让 Pololu 3pi+ 推箱', p: 'projects.html#p-pid', kw: 'pid pololu control 控制', id: 'pid' },
-    { k: 'project', en: 'Counting apples: image processing vs. YOLOv5', zh: '数苹果：图像处理 vs. YOLOv5', p: 'projects.html#p-apples', kw: 'yolo vision opencv 视觉 苹果', id: 'apples' },
-    { k: 'project', en: 'Trust repair in verbal & non-verbal robots', zh: '言语与非言语机器人的信任修复', p: 'projects.html#p-trust', kw: 'hri nao trust 信任', id: 'trust' },
-    { k: 'project', en: 'Robot arm modelling', zh: '机械臂建模', p: 'projects.html#p-arm', kw: 'matlab kinematics 运动学 机械臂', id: 'arm' },
-    { k: 'project', en: 'AI Maze Dungeon', zh: 'AI 迷宫地牢', p: 'projects.html#p-ai-maze', kw: 'machine learning reinforcement 机器学习 强化学习', id: 'ai-maze' },
-    { k: 'project', en: 'Automatic maze-solving platform', zh: '自动迷宫解谜系统', p: 'projects.html#p-maze', kw: 'arduino servo pcb 迷宫', id: 'maze' },
-    { k: 'project', en: 'Embedded real-time system', zh: '嵌入式实时系统', p: 'projects.html#p-rtos', kw: 'freertos arm rslk 嵌入式', id: 'rtos' },
-    { k: 'project', en: 'Peak detector on FPGA', zh: 'FPGA 峰值检测器', p: 'projects.html#p-fpga', kw: 'vhdl fpga', id: 'fpga' },
-    { k: 'project', en: 'Switched-mode power supply', zh: '开关电源设计', p: 'projects.html#p-smps', kw: 'power electronics pwm 电源', id: 'smps' },
-    { k: 'project', en: 'Short-stroke ferromagnetic actuator', zh: '短行程铁磁执行器', p: 'projects.html#p-actuator', kw: 'femm electromagnetic 电磁', id: 'actuator' },
-    { k: 'project', en: 'Parameterised cells (VLSI)', zh: '参数化单元的设计与仿真', p: 'projects.html#p-pcell', kw: 'cadence vlsi', id: 'pcell' },
-    { k: 'project', en: 'Vehicle counting system', zh: '车辆计数系统', p: 'projects.html#p-vehicle', kw: 'circuit comparator 电路', id: 'vehicle' },
-    { k: 'project', en: 'COVID-19 & air travel dashboard', zh: '新冠疫情与航班数据可视化', p: 'projects.html#p-covid', kw: 'python matplotlib covid 疫情 航班', id: 'covid' },
-    { k: 'project', en: 'My browser start page', zh: '我的浏览器主页', p: 'projects.html#front-page', kw: 'front page firebase 主页 书签', id: 'front-page' },
-    { k: 'project', en: 'Smart-home panels', zh: '智能家居屏', p: 'projects.html#smart-home', kw: 'esphome home assistant esp32 智能家居', id: 'smart-home' },
+    { k: 'project', en: 'Online evolution for adaptive swarm-robot communication', zh: '在线进化自适应集群机器人通信', p: 'projects#dissertation', kw: 'msc dissertation thesis swarm 毕设 论文 集群', id: 'swarm' },
+    { k: 'project', en: 'Robotic demo day', zh: '机器人展示日', p: 'projects#demo-day', kw: 'slides 幻灯片', id: 'demo-day' },
+    { k: 'project', en: 'PID box-pushing with the Pololu 3pi+', zh: 'PID 控制：让 Pololu 3pi+ 推箱', p: 'projects#p-pid', kw: 'pid pololu control 控制', id: 'pid' },
+    { k: 'project', en: 'Counting apples: image processing vs. YOLOv5', zh: '数苹果：图像处理 vs. YOLOv5', p: 'projects#p-apples', kw: 'yolo vision opencv 视觉 苹果', id: 'apples' },
+    { k: 'project', en: 'Trust repair in verbal & non-verbal robots', zh: '言语与非言语机器人的信任修复', p: 'projects#p-trust', kw: 'hri nao trust 信任', id: 'trust' },
+    { k: 'project', en: 'Robot arm modelling', zh: '机械臂建模', p: 'projects#p-arm', kw: 'matlab kinematics 运动学 机械臂', id: 'arm' },
+    { k: 'project', en: 'AI Maze Dungeon', zh: 'AI 迷宫地牢', p: 'projects#p-ai-maze', kw: 'machine learning reinforcement 机器学习 强化学习', id: 'ai-maze' },
+    { k: 'project', en: 'Automatic maze-solving platform', zh: '自动迷宫解谜系统', p: 'projects#p-maze', kw: 'arduino servo pcb 迷宫', id: 'maze' },
+    { k: 'project', en: 'Embedded real-time system', zh: '嵌入式实时系统', p: 'projects#p-rtos', kw: 'freertos arm rslk 嵌入式', id: 'rtos' },
+    { k: 'project', en: 'Peak detector on FPGA', zh: 'FPGA 峰值检测器', p: 'projects#p-fpga', kw: 'vhdl fpga', id: 'fpga' },
+    { k: 'project', en: 'Switched-mode power supply', zh: '开关电源设计', p: 'projects#p-smps', kw: 'power electronics pwm 电源', id: 'smps' },
+    { k: 'project', en: 'Short-stroke ferromagnetic actuator', zh: '短行程铁磁执行器', p: 'projects#p-actuator', kw: 'femm electromagnetic 电磁', id: 'actuator' },
+    { k: 'project', en: 'Parameterised cells (VLSI)', zh: '参数化单元的设计与仿真', p: 'projects#p-pcell', kw: 'cadence vlsi', id: 'pcell' },
+    { k: 'project', en: 'Vehicle counting system', zh: '车辆计数系统', p: 'projects#p-vehicle', kw: 'circuit comparator 电路', id: 'vehicle' },
+    { k: 'project', en: 'COVID-19 & air travel dashboard', zh: '新冠疫情与航班数据可视化', p: 'projects#p-covid', kw: 'python matplotlib covid 疫情 航班', id: 'covid' },
+    { k: 'project', en: 'My browser start page', zh: '我的浏览器主页', p: 'projects#front-page', kw: 'front page firebase 主页 书签', id: 'front-page' },
+    { k: 'project', en: 'Smart-home panels', zh: '智能家居屏', p: 'projects#smart-home', kw: 'esphome home assistant esp32 智能家居', id: 'smart-home' },
     // writing
-    { k: 'writing', en: 'Chinese birthday cake', zh: '葡萄牙版本的戚风蛋糕菜谱', p: 'writing/chinese-birthday-cake.html', kw: '菜谱', id: 'chinese-birthday-cake' },
-    { k: 'writing', en: 'Spice Pork', zh: '水煮肉片', p: 'writing/spice-pork.html', kw: 'recipe cooking sichuan 菜谱 川菜 做饭', id: 'spice-pork' },
-    { k: 'writing', en: 'My car', zh: '我的车', p: 'writing/my-car.html', kw: 'audi a4 car 奥迪 汽车', id: 'my-car' },
-    { k: 'writing', en: 'Robotic demo day!', zh: '机器人展示日！', p: 'writing/demo-day.html', kw: 'demo slides', id: 'demo', s: 'pro' },
-    { k: 'writing', en: 'MBTI: ENTJ', zh: 'MBTI 性格', p: 'writing/mbti.html', kw: 'entj personality 性格', id: 'mbti' },
-    { k: 'writing', en: 'CV in Chinese', zh: '标准格式简历', p: 'writing/resume-cn.html', kw: 'resume cv 简历', id: 'resume-cn', s: 'pro' },
-    { k: 'writing', en: 'Career', zh: '职业', p: 'writing/career.html', kw: 'career job 工作', id: 'career', s: 'pro' },
-    { k: 'writing', en: 'Devices', zh: '设备', p: 'writing/devices.html', kw: 'gadgets camera sony gear 数码 相机', id: 'devices' },
-    { k: 'writing', en: 'Life', zh: '生活', p: 'writing/life.html', kw: 'hobbies photography flowers 爱好 摄影 养花', id: 'life' },
+    { k: 'writing', en: 'Chinese birthday cake', zh: '葡萄牙版本的戚风蛋糕菜谱', p: 'writing/chinese-birthday-cake', kw: '菜谱', id: 'chinese-birthday-cake' },
+    { k: 'writing', en: 'Spice Pork', zh: '水煮肉片', p: 'writing/spice-pork', kw: 'recipe cooking sichuan 菜谱 川菜 做饭', id: 'spice-pork' },
+    { k: 'writing', en: 'My car', zh: '我的车', p: 'writing/my-car', kw: 'audi a4 car 奥迪 汽车', id: 'my-car' },
+    { k: 'writing', en: 'Robotic demo day!', zh: '机器人展示日！', p: 'writing/demo-day', kw: 'demo slides', id: 'demo', s: 'pro' },
+    { k: 'writing', en: 'MBTI: ENTJ', zh: 'MBTI 性格', p: 'writing/mbti', kw: 'entj personality 性格', id: 'mbti' },
+    { k: 'writing', en: 'CV in Chinese', zh: '标准格式简历', p: 'writing/resume-cn', kw: 'resume cv 简历', id: 'resume-cn', s: 'pro' },
+    { k: 'writing', en: 'Career', zh: '职业', p: 'writing/career', kw: 'career job 工作', id: 'career', s: 'pro' },
+    { k: 'writing', en: 'Devices', zh: '设备', p: 'writing/devices', kw: 'gadgets camera sony gear 数码 相机', id: 'devices' },
+    { k: 'writing', en: 'Life', zh: '生活', p: 'writing/life', kw: 'hobbies photography flowers 爱好 摄影 养花', id: 'life' },
     // actions
     { k: 'action', en: 'Open the terminal', zh: '打开终端', act: function () { openTerm(); }, kw: 'terminal shell console cli 命令行 ~' },
     { k: 'action', en: 'Launch a drone', zh: '放飞一架无人机', act: function () { flyDrone(); }, kw: 'drone fly 无人机 彩蛋', s: 'pro' },
@@ -264,7 +264,7 @@
     for (var i = 0; i < ITEMS.length; i++) {
       var it = ITEMS[i];
       if (!it.p) continue;
-      if (norm(it.id) === name || norm(it.en) === name || it.zh === name || it.p.replace(/\.html.*$/, '').replace('writing/', '') === name) return it;
+      if (norm(it.id) === name || norm(it.en) === name || it.zh === name || it.p.replace(/(\.html|[#?]).*$/, '').replace('writing/', '') === name) return it;
     }
     var r = search(name).filter(function (it) { return it.p; });
     return r[0] || null;
@@ -287,14 +287,14 @@
       out(t('2013 Audi A4 · manual', '2013 款 Audi A4 · 手动挡'), 'hi');
       out(t('Mileage   200k+ km, fourth owner', '里程      20 万公里以上，第四任车主'));
       out(t('Economy   4.3 L/100km at 70 mph', '油耗      70 mph 巡航 4.3 L/100km'));
-      outLink(t('my-car.html', '我的车'), u('writing/my-car.html'), t('More      ', '更多      '));
+      outLink(t('my-car', '我的车'), u('writing/my-car'), t('More      ', '更多      '));
     },
     'devices.txt': function () {
       out(t('30+ gadgets. Highlights:', '30 多件设备，挑几件：'), 'hi');
       out('Sony A7R IV · Ricoh GR IIIx · Fuji X70 · DJI Osmo Pocket 2');
       out('Walkman WM1AM2 · TE EP-133 K.O. II · Playdate · Steam Deck OLED · PS5');
       out('Bambu Lab A2L · Marshall Stanmore II · Sony PCM-A10');
-      outLink(t('devices.html', '设备'), u('writing/devices.html'), t('Full list ', '完整清单 '));
+      outLink(t('devices', '设备'), u('writing/devices'), t('Full list ', '完整清单 '));
     },
     'contact.txt': function () { cmds.contact(); }
   };
@@ -352,7 +352,7 @@
       var kinds = DIRS;
       if (!kinds[d]) return out('ls: ' + a[0] + t(': no such directory', '：没有这个目录'), 'err');
       ITEMS.filter(function (it) { return it.k === kinds[d]; }).forEach(function (it) {
-        var key = it.id || it.p.replace(/\.html.*$/, '');
+        var key = it.id || it.p.replace(/(\.html|[#?]).*$/, '');
         out(('  ' + key + '                  ').slice(0, 18) + it[lang()]);
       });
       out(t('Tip: open <name>', '提示：open <名字> 打开'), 'dim');
@@ -382,7 +382,7 @@
       out(t('1. Morphing quadrotor: a drone that changes shape in flight', '1. 可变形四旋翼：飞行中可以改变形状的无人机'));
       out(t('2. Obstacle-avoidance ear: hearing obstacles instead of seeing them', '2. 避障耳朵：靠“听”而不是“看”来避开障碍'));
       out(t('Both are work in progress; details after publication.', '两项都在进行中，细节待发表后公开。'), 'dim');
-      outLink('research.html', u('research.html'), '→ ');
+      outLink('research', u('research'), '→ ');
     },
     search: function (a) { openPalette(a.join(' ')); },
     drone: function () { out(t('🚁 Up, up and away…', '🚁 起飞……'), 'acc'); flyDrone(); },
@@ -420,7 +420,7 @@
     history: function () { hist.forEach(function (h, i) { out(('   ' + (i + 1)).slice(-4) + '  ' + h); }); },
     clear: function () { tOut.textContent = ''; },
     exit: function () { closeTerm(); },
-    pwd: function () { out('/home/jelly' + location.pathname.replace(/^.*\/(writing\/)?([^/]*)$/, function (m, w, f) { return '/' + (w || '') + (f || 'index.html'); })); },
+    pwd: function () { out('/home/jelly' + location.pathname.replace(/^.*\/(writing\/)?([^/]*)$/, function (m, w, f) { return '/' + (w || '') + (f || ''); })); },
     sudo: function () { out(t('jelly is not in the sudoers file. This incident will be reported. 😉', 'jelly 不在 sudoers 文件中，此事将被报告。😉'), 'err'); },
     rm: function () { out(t('Nice try.', '想得美。'), 'err'); },
     vim: function () { out(t('You are now stuck in vim. Just kidding: type exit.', '你被困在 vim 里了。开玩笑的，输入 exit 就能出去。'), 'dim'); },
@@ -472,7 +472,7 @@
       var pool = sp < 0 ? Object.keys(cmds).filter(function (c) { return c !== 'ojbk'; })
         : /^(cat)\s/.test(v) ? Object.keys(FILES)
         : /^(ls)\s/.test(v) ? Object.keys(DIRS).map(function (x) { return x + '/'; })
-        : ITEMS.filter(function (it) { return it.p; }).map(function (it) { return it.id || it.p.replace(/\.html.*$/, '').replace('writing/', ''); });
+        : ITEMS.filter(function (it) { return it.p; }).map(function (it) { return it.id || it.p.replace(/(\.html|[#?]).*$/, '').replace('writing/', ''); });
       var hits = pool.filter(function (p) { return p.indexOf(word) === 0; });
       if (hits.length === 1) tIn.value = head + hits[0] + (sp < 0 ? ' ' : '');
       else if (hits.length > 1) { out(hits.join('  '), 'dim'); scrollOut(); }

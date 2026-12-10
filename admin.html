@@ -398,9 +398,10 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     { path: 'gallery.html', name: '相册' },
     { path: 'showcase.html', name: '陈列馆' },
     { path: 'games.html', name: '游戏', note: '口袋金哲电子宠物' },
-    { path: 'writing.html', name: '文章列表', note: '一般不用改，写文章时会自动更新' }
+    { path: 'writing/index.html', name: '文章列表', note: '一般不用改，写文章时会自动更新' }
   ];
   var NEW_ARTICLE_TEMPLATE = 'writing/mbti.html';
+  var LIST_FILE = 'writing/index.html';   // 文章列表页（网址 /writing/）
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -556,7 +557,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   function hidePublishIfSaving() { var p = $('#publish'); if (!p.className.match(/ok|err/) && /正在保存/.test(p.textContent)) p.hidden = true; }
   function watchDeploy(checks, viewPath) {
     var id = ++watchId;
-    var link = viewPath ? ' <a href="' + esc(SITE + viewPath) + '" target="_blank" rel="noopener">查看 ↗</a>' : '';
+    var link = viewPath ? ' <a href="' + esc(SITE + viewPath.replace(/(index)?\.html$/, '')) + '" target="_blank" rel="noopener">查看 ↗</a>' : '';
     if (!CAN_WATCH) { showPublish('ok', '✅ 已保存。GitHub Pages 一般 1～2 分钟后更新。' + link); return; }
     showPublish('', '<span class="spin"></span> 已保存，正在发布到网站…（一般 1～2 分钟）');
     var start = Date.now();
@@ -600,7 +601,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   }
 
   // ===================================================================
-  // 文章列表：解析 writing.html 里的 <a class="post"> 卡片
+  // 文章列表：解析 writing/index.html 里的 <a class="post"> 卡片
   // ===================================================================
   var CARD_RE = /[ \t]*<a class="post"[\s\S]*?<\/a>/g;
   function parseCards(html) {
@@ -608,27 +609,27 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     (html.match(CARD_RE) || []).forEach(function (block) {
       var d = new DOMParser().parseFromString(block, 'text/html');
       var a = d.querySelector('a.post'); if (!a) return;
-      var m = /writing\/([^"\/]+)\.html/.exec(a.getAttribute('href') || '');
+      var m = /^(?:writing\/)?([\w-]+)(?:\.html)?$/.exec(a.getAttribute('href') || '');
       if (!m) return;
       var img = a.querySelector('img'), t = a.querySelector('time');
       var title = readBi(a.querySelector('h3')), sum = readBi(a.querySelector('p'));
-      out.push({ slug: m[1], cover: img ? img.getAttribute('src') : '', date: t ? t.textContent.trim() : '',
+      out.push({ slug: m[1], cover: img ? (img.getAttribute('src') || '').replace(/^\.\.\//, '') : '', date: t ? t.textContent.trim() : '',
         titleEn: title.en, titleZh: title.zh, sumEn: sum.en, sumZh: sum.zh });
     });
     return out;
   }
   function cardHTML(p) {
-    return '    <a class="post" href="writing/' + p.slug + '.html">\n' +
-      '      <img src="' + esc(p.cover) + '" alt="" loading="lazy">\n' +
+    return '    <a class="post" href="' + p.slug + '">\n' +
+      '      <img src="' + esc(p.cover ? '../' + p.cover : '') + '" alt="" loading="lazy">\n' +
       '      <div><time>' + esc(p.date) + '</time><h3>' + bi(p.titleEn, p.titleZh) + '</h3><p>' + bi(p.sumEn, p.sumZh) + '</p></div>\n' +
       '    </a>';
   }
-  // 在 writing.html 里替换 / 新增 / 删除一张卡片，并按日期从新到旧排序
+  // 在 writing/index.html 里替换 / 新增 / 删除一张卡片，并按日期从新到旧排序
   function updateWritingList(html, slug, card) {
     var blocks = [], first = -1, end = -1, m;
     CARD_RE.lastIndex = 0;
     while ((m = CARD_RE.exec(html))) { if (first < 0) first = m.index; end = CARD_RE.lastIndex; blocks.push(m[0]); }
-    blocks = blocks.filter(function (b) { return b.indexOf('href="writing/' + slug + '.html"') < 0; });
+    blocks = blocks.filter(function (b) { return b.indexOf('href="' + slug + '"') < 0 && b.indexOf('href="writing/' + slug + '.html"') < 0; });
     if (card) blocks.push(card);
     var dateOf = function (b) { var x = /<time>([^<]*)<\/time>/.exec(b); return x ? x[1] : ''; };
     blocks = blocks.map(function (b, i) { return { b: b, i: i }; })
@@ -637,7 +638,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     var joined = blocks.join('\n');
     if (first < 0) {
       var anchor = html.indexOf('<div class="posts">');
-      if (anchor < 0) throw new Error('writing.html 里找不到文章列表');
+      if (anchor < 0) throw new Error('writing/index.html 里找不到文章列表');
       anchor += '<div class="posts">'.length;
       return html.slice(0, anchor) + '\n' + joined + html.slice(anchor);
     }
@@ -645,16 +646,16 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   }
   // fun.js 里的搜索索引
   function readSearchEntry(js, slug) {
-    var line = js.split('\n').find(function (l) { return l.indexOf("p: 'writing/" + slug + ".html'") >= 0; });
+    var line = js.split('\n').find(function (l) { return l.indexOf("p: 'writing/" + slug + "'") >= 0 || l.indexOf("p: 'writing/" + slug + ".html'") >= 0; });
     if (!line) return null;
     var kw = /kw: '((?:[^'\\]|\\.)*)'/.exec(line), id = /id: '([^']*)'/.exec(line);
     return { kw: kw ? kw[1].replace(/\\'/g, "'") : '', id: id ? id[1] : slug };
   }
   function updateSearchIndex(js, slug, entry) {
     var lines = js.split('\n');
-    var idx = lines.findIndex(function (l) { return l.indexOf("p: 'writing/" + slug + ".html'") >= 0; });
+    var idx = lines.findIndex(function (l) { return l.indexOf("p: 'writing/" + slug + "'") >= 0 || l.indexOf("p: 'writing/" + slug + ".html'") >= 0; });
     if (!entry) { if (idx >= 0) lines.splice(idx, 1); return lines.join('\n'); }
-    var line = "    { k: 'writing', en: " + jsq(entry.en) + ', zh: ' + jsq(entry.zh) + ", p: 'writing/" + slug + ".html', kw: " + jsq(entry.kw) + ', id: ' + jsq(entry.id || slug) + ' },';
+    var line = "    { k: 'writing', en: " + jsq(entry.en) + ', zh: ' + jsq(entry.zh) + ", p: 'writing/" + slug + "', kw: " + jsq(entry.kw) + ', id: ' + jsq(entry.id || slug) + ' },';
     if (idx >= 0) {
       var site = /s: '(\w+)'/.exec(lines[idx]); // 保留文章属于哪个站（pro = 工作与学习，默认 life）
       if (site) line = line.replace(/ \},$/, ", s: '" + site[1] + "' },");
@@ -671,7 +672,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   function loadPosts() {
     $('#postList').innerHTML = '<p class="muted">加载中…</p>';
     return loadHead().then(function (head) {
-      return readFile(head, 'writing.html').then(function (html) {
+      return readFile(head, LIST_FILE).then(function (html) {
         posts = parseCards(html);
         renderPosts(); renderPageGrid();
       });
@@ -695,7 +696,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
         '<p>' + esc(p.sumZh || p.sumEn) + '</p></div>' +
         '<div class="acts"><button class="btn small" data-a="edit">✏️ 编辑</button>' +
         '<button class="btn small" data-a="page">在页面上改</button>' +
-        '<a class="btn small" target="_blank" rel="noopener" href="' + esc(SITE + 'writing/' + p.slug + '.html') + '">查看 ↗</a></div>';
+        '<a class="btn small" target="_blank" rel="noopener" href="' + esc(SITE + 'writing/' + p.slug) + '">查看 ↗</a></div>';
       $('[data-a=edit]', row).onclick = function () { openEditor(p); };
       $('[data-a=page]', row).onclick = function () { show('pages'); openPage('writing/' + p.slug + '.html', p.titleZh || p.titleEn); };
       list.appendChild(row);
@@ -1134,9 +1135,9 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     var listHTML = '';
     busy(btn, true, '正在保存…');
     commit((ed.isNew ? '后台：新文章《' : '后台：更新文章《') + (f.titleZh || f.titleEn) + '》', function (head) {
-      return Promise.all([readFile(head, 'writing.html'), readFile(head, 'assets/fun.js').catch(function () { return null; })]).then(function (r) {
+      return Promise.all([readFile(head, LIST_FILE), readFile(head, 'assets/fun.js').catch(function () { return null; })]).then(function (r) {
         listHTML = updateWritingList(r[0], f.slug, card);
-        var changes = [{ path: path, text: built.html }, { path: 'writing.html', text: listHTML }];
+        var changes = [{ path: path, text: built.html }, { path: LIST_FILE, text: listHTML }];
         if (r[1] != null) {
           var js = updateSearchIndex(r[1], f.slug, { en: f.titleEn || f.titleZh, zh: f.titleZh || f.titleEn, kw: f.kw, id: ed.searchId || f.slug });
           if (js !== r[1]) changes.push({ path: 'assets/fun.js', text: js });
@@ -1148,7 +1149,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       var mine = ed, stay = !$('#v-editor').hidden;
       clearDraft(); if (mine) mine.dirty = false; pending.clear();
       toast('已保存 🎉');
-      watchDeploy([{ path: path, text: built.html }, { path: 'writing.html', text: listHTML }], path);
+      watchDeploy([{ path: path, text: built.html }, { path: LIST_FILE, text: listHTML }], path);
       return loadPosts().then(function () { if (stay && ed === mine) { ed = null; show('posts'); } });
     }).catch(function (e) { toast(explain(e), true); hidePublishIfSaving(); })
       .then(function () { busy(btn, false); });
@@ -1161,9 +1162,9 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     var listHTML = '';
     busy(btn, true, '正在删除…');
     commit('后台：删除文章《' + title + '》', function (head) {
-      return Promise.all([readFile(head, 'writing.html'), readFile(head, 'assets/fun.js').catch(function () { return null; })]).then(function (r) {
+      return Promise.all([readFile(head, LIST_FILE), readFile(head, 'assets/fun.js').catch(function () { return null; })]).then(function (r) {
         listHTML = updateWritingList(r[0], slug, null);
-        var changes = [{ path: 'writing/' + slug + '.html', remove: true }, { path: 'writing.html', text: listHTML }];
+        var changes = [{ path: 'writing/' + slug + '.html', remove: true }, { path: LIST_FILE, text: listHTML }];
         if (r[1] != null) { var js = updateSearchIndex(r[1], slug, null); if (js !== r[1]) changes.push({ path: 'assets/fun.js', text: js }); }
         return { changes: changes };
       });
@@ -1171,7 +1172,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       var mine = ed, stay = !$('#v-editor').hidden;
       clearDraft(); if (mine) mine.dirty = false;
       toast('已删除');
-      watchDeploy([{ path: 'writing/' + slug + '.html', gone: true }, { path: 'writing.html', text: listHTML }], 'writing.html');
+      watchDeploy([{ path: 'writing/' + slug + '.html', gone: true }, { path: LIST_FILE, text: listHTML }], LIST_FILE);
       return loadPosts().then(function () { if (stay && ed === mine) { ed = null; show('posts'); } });
     }).catch(function (e) { toast(explain(e), true); hidePublishIfSaving(); })
       .then(function () { busy(btn, false); });
