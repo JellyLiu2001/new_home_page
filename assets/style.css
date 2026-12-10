@@ -91,6 +91,7 @@ html[data-lang="zh"] [lang="en"] { display: none !important; }
 .section-head h2 { font: 400 clamp(32px, 4vw, 48px)/1.1 var(--serif); letter-spacing: -.01em; }
 .section-head .more, .section-head .aside { margin-left: auto; font-size: 14px; color: var(--ink-2); }
 .section-head .aside { font-family: var(--serif); font-style: italic; }
+html[data-lang="zh"] .section-head .aside { font-family: var(--sans); font-style: normal; font-size: 15px; letter-spacing: .02em; }
 .tag { font: 600 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
 
 /* BUTTONS */
