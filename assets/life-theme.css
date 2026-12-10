@@ -39,8 +39,8 @@ body.page-life[data-site="life"] .hero h1 em { background: none; -webkit-backgro
 /* the photo is a print taped to the page */
 .page-life .hero-photo { transform: rotate(2deg); }
 .page-life .hero-photo img { border-radius: 4px; border: 12px solid #fbf3e4; border-bottom-width: 52px; box-shadow: 10px 10px 0 var(--kq); }
-.page-life .hero-photo::before { display: block; content: "Bristol · Wills Memorial Building"; position: absolute; left: 12px; right: 12px; bottom: 14px; top: auto; height: auto; width: auto; border: 0; border-radius: 0; transform: none; text-align: center; font: italic 400 17px/1.2 var(--serif); color: #5c4b3d; background: none; z-index: 1; }
-html[data-lang="zh"] .page-life .hero-photo::before { content: "布里斯托 · 威尔斯纪念楼"; }
+.page-life .hero-photo::before { display: block; content: "Bristol · Me & my Audi"; position: absolute; left: 12px; right: 12px; bottom: 14px; top: auto; height: auto; width: auto; border: 0; border-radius: 0; transform: none; text-align: center; font: italic 400 17px/1.2 var(--serif); color: #5c4b3d; background: none; z-index: 1; }
+html[data-lang="zh"] .page-life .hero-photo::before { content: "布里斯托 · 我和我的奥迪"; }
 .page-life .hero-photo::after { content: ""; position: absolute; left: 50%; top: -14px; width: 130px; height: 34px; transform: translateX(-50%) rotate(-3deg); background: #ffd23fb8; z-index: 2; }
 /* the 🍜 badge is a postmark sticker */
 [data-site="life"] .badge-ring { background: var(--cherry); box-shadow: 0 0 0 5px var(--paper), 0 0 0 8px var(--cherry), 6px 8px 0 8px #0006; backdrop-filter: none; }
