@@ -54,6 +54,7 @@
     // sections
     { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about#press', kw: 'news media article 新闻 报道' },
     { k: 'section', en: 'What my supervisors say', zh: '导师评语', p: 'about#supervisors', kw: 'supervisor phd review feedback 导师 评语 评价' },
+    { k: 'section', en: 'Certificates & volunteering', zh: '证书与志愿经历', p: 'experience#certificates', kw: 'certificate certification volunteer fire warden baidu leadership drums 证书 志愿 消防 百度 领导力 架子鼓', s: 'pro' },
     { k: 'section', en: 'A bit about me', zh: '关于我', p: 'life#me', kw: 'about me bio 关于我 生日 mbti', s: 'life' },
     { k: 'section', en: 'What friends say', zh: '朋友眼中的我', p: 'life#friends', kw: 'friends quotes 朋友 评价', s: 'life' },
     { k: 'section', en: 'Guestbook', zh: '留言板', p: 'life#guestbook', kw: 'message comment 留言 guest book', id: 'guestbook', s: 'life' },
@@ -406,7 +407,7 @@
     contact: function () {
       outLink('jinzheliu@outlook.com', 'mailto:jinzheliu@outlook.com', 'email     ');
       outLink('github.com/JellyLiu2001', 'https://github.com/JellyLiu2001', 'github    ');
-      if (SITE === 'pro') return outLink(t('LinkedIn profile', 'LinkedIn 主页'), 'https://www.linkedin.com/in/%E9%87%91%E5%93%B2-%E5%88%98-6a1201337/', 'linkedin  ');
+      if (SITE === 'pro') return outLink(t('LinkedIn profile', 'LinkedIn 主页'), 'https://www.linkedin.com/in/jellyjinzheliu/', 'linkedin  ');
       outLink('instagram.com/jelly_ljz', 'https://www.instagram.com/jelly_ljz', 'instagram ');
       outLink('space.bilibili.com/178037945', 'https://space.bilibili.com/178037945', 'bilibili  ');
     },
