@@ -1882,3 +1882,30 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 @media (prefers-reduced-motion: reduce) { .exhibit.pc-hit { animation: none; outline: 3px solid #ff2e88; } }
 .pc-dot.uk { min-width: 30px; height: 26px; font-size: 12.5px; line-height: 22px; }
 .c-line.belt { stroke: #d6d9de; stroke-width: 1; }
+
+/* What friends say: sealed envelopes */
+.friends .friend-q.env { position: relative; padding: 0; min-height: 210px; background: none; border: 0; box-shadow: none; cursor: pointer; perspective: 900px; transform: rotate(var(--tilt, 0deg)); transition: transform .35s; outline: none; }
+.friend-q.env::before, .friend-q.env::after { display: none; }
+.friend-q.env:hover { transform: rotate(0deg) translateY(-3px); }
+.friend-q.env:focus-visible .env-front { box-shadow: 0 0 0 3px #ff2e88; }
+.env-front { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, #2a1842, #1e1033); border: 1px solid #ffffff1f; box-shadow: 0 18px 36px -18px #000c; transition: transform .6s cubic-bezier(.3,.7,.2,1), opacity .4s .25s; }
+.env-front::before, .env-front::after { content: ""; position: absolute; bottom: 0; width: 60%; height: 70%; background: #ffffff08; }
+.env-front::before { left: 0; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.env-front::after { right: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.env-flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; background: linear-gradient(180deg, #382256, #2c1a46); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .5s cubic-bezier(.3,.7,.2,1); z-index: 1; }
+.env-seal { position: absolute; left: 50%; top: 58%; z-index: 2; transform: translate(-50%, -50%); width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #ff5ca3, #c4126a 70%); box-shadow: 0 0 0 4px #ff2e8833, 0 6px 14px -4px #000a, inset 0 -3px 6px #0004; transition: transform .4s, opacity .3s; }
+.friend-q.env .env-seal .fq-key { margin: 0; padding: 0 6px; border: 0; background: none; color: #fff; font: 700 12.5px/1.2 var(--sans); text-align: center; letter-spacing: .04em; }
+.env-from { position: absolute; left: 18px; bottom: 14px; z-index: 2; display: flex; gap: 6px; align-items: baseline; max-width: calc(100% - 120px); color: var(--ink-2); font: italic 400 13.5px var(--serif); }
+.env-from > [lang] { color: var(--muted); font-style: normal; font-family: var(--sans); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.env-from figcaption { margin: 0; color: var(--ink-2); }
+.env-from figcaption::before { content: none; }
+.env-hint { position: absolute; right: 16px; bottom: 14px; z-index: 2; color: #ff8fc0; font: 600 11.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.env-letter { position: relative; z-index: 0; margin: 0; padding: 30px 30px 26px; min-height: 210px; border-radius: 6px; background: #fbf6ee; color: #3a2f2a; box-shadow: 0 18px 36px -18px #000c; opacity: 0; transform: translateY(18px) scale(.97); transition: opacity .4s .15s, transform .55s .15s cubic-bezier(.3,.7,.2,1); background-image: repeating-linear-gradient(180deg, transparent 0 31px, #e8dccb 31px 32px); }
+.env-letter blockquote { margin: 0; font: 400 17px/32px var(--serif); color: #3a2f2a; }
+.env-letter blockquote::before { display: none; }
+.friend-q.env.open { transform: none; z-index: 3; }
+.friend-q.env.open .env-flap { transform: rotateX(180deg); }
+.friend-q.env.open .env-seal { transform: translate(-50%, -50%) scale(.4); opacity: 0; }
+.friend-q.env.open .env-front { transform: translateY(70%); opacity: 0; pointer-events: none; }
+.friend-q.env.open .env-letter { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .friend-q.env, .env-front, .env-flap, .env-seal, .env-letter { transition: none; } }
