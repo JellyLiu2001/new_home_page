@@ -2563,6 +2563,8 @@
     laogu: [['Shenzhen at night never sleeps.', '深圳的夜晚不睡觉']], elephant: [['Hotpot with the family.', '和家人吃火锅']],
     gaoqi: [['Fixed my bike. Took all day.', '修自行车修了一整天'], ['Reading town centre on a Saturday. Chaos.', '周六的雷丁市中心，乱成一锅粥']],
     happydog: [['20k steps today.', '今天走了两万步']], john: [['Sunday roast done right.', '周日烤肉，完美']], xiaobo: [['New keyboard, who dis.', '新键盘到手']], brazil: [['Beach day! ☀️', '海边一日游！☀️']],
+    dayong: [['Good good, we celebrate this weekend! 🎉', '好好好，这周末一起庆祝！🎉'], ['Saturday trip with Yurui and the roommate.', '周六和雨瑞还有室友出去玩']],
+    jinyu: [["Fried dumplings at John's. Endorphins!", '在 John 家吃煎饺，内啡肽！'], ['Stuck at home and bored. Come and get me.', '在家待得快无聊死了，快来接我']],
     kai: [['Experiments finally working at 2am.', '凌晨两点实验终于跑通了']], nora: [['Reviewer 2 strikes again.', '二审又来了']], ben: [['Printed a whole fleet of test boats.', '打印了一整个测试小船舰队']], yuki: [['First month in the lab done!', '进实验室第一个月结束！']]
   };
   var CMTS_IN = [['Living the dream', '人生赢家'], ['Take me next time!', '下次带我！'], ['Where is this?', '这是哪？'], ['👍', '👍'], ['Jealous', '羡慕了']];
