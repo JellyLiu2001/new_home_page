@@ -199,6 +199,7 @@ html[data-lang="zh"] .page-life .hero-photo::before { content: "布里斯托 · 
 [data-site="life"] .post[href*="mbti"]::after { content: "🧠"; }
 [data-site="life"] .post[href*="devices"]::after { content: "🎧"; }
 [data-site="life"] .post[href$="life"]::after { content: "🌱"; }
+[data-site="life"] .post[href$="friends"]::after { content: "💌"; }
 
 /* =========================================================
    ARTICLES

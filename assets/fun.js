@@ -87,6 +87,7 @@
     { k: 'writing', en: 'CV in Chinese', zh: '标准格式简历', p: 'writing/resume-cn', kw: 'resume cv 简历', id: 'resume-cn', s: 'pro' },
     { k: 'writing', en: 'Career', zh: '职业', p: 'writing/career', kw: 'career job 工作', id: 'career', s: 'pro' },
     { k: 'writing', en: 'Devices', zh: '设备', p: 'writing/devices', kw: 'gadgets camera sony gear 数码 相机', id: 'devices' },
+    { k: 'writing', en: 'What friends say', zh: '朋友们这么评价我', p: 'writing/friends', kw: 'friends letters messages birthday mum 朋友 评价 信 生日 妈妈 家书', id: 'friends-letters' },
     { k: 'writing', en: 'Life', zh: '生活', p: 'writing/life', kw: 'hobbies photography flowers 爱好 摄影 养花', id: 'life' },
     // actions
     { k: 'action', en: 'Open the terminal', zh: '打开终端', act: function () { openTerm(); }, kw: 'terminal shell console cli 命令行 ~' },

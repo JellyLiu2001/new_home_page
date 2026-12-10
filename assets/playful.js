@@ -29,7 +29,7 @@
     };
     addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
 
-    var EMOJI = { 'chinese-birthday-cake': '🎂', 'spice-pork': '🌶️', 'my-car': '🚗', 'mbti': '🧠', 'devices': '🎧', 'life': '🌱' };
+    var EMOJI = { 'chinese-birthday-cake': '🎂', 'spice-pork': '🌶️', 'my-car': '🚗', 'mbti': '🧠', 'devices': '🎧', 'life': '🌱', 'friends': '💌' };
     var page = (location.pathname.split('/').pop() || '').replace('.html', '');
     var head = art.querySelector('.article-head');
     if (head && EMOJI[page]) {
