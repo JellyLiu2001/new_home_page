@@ -15,15 +15,15 @@
 .sky-cn { margin: 20px 0 0; font: 400 clamp(16px, 1.5vw, 20px)/1 var(--serif); letter-spacing: 1em; padding-left: 1em; color: #c9d3e8; }
 .sky-q { margin: 44px 0 0; font: italic 400 clamp(17px, 1.5vw, 21px) var(--serif); color: #b4c0da; }
 
-.sky-doors { margin-top: 26px; display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); gap: 18px; }
-.sky-door { position: relative; display: block; text-align: left; text-decoration: none; color: #fff; padding: 22px 26px 24px; border-radius: 20px;
+.sky-doors { margin-top: 30px; display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); gap: 24px; }
+.sky-door { position: relative; display: block; text-align: left; text-decoration: none; color: #fff; padding: 32px 36px 34px; border-radius: 26px;
   border: 1px solid #ffffff26; background: linear-gradient(160deg, #ffffff14, #ffffff05); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s, background .35s, box-shadow .35s; }
-.sky-door small { display: block; font: 600 11px var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #9fb3d9; }
+.sky-door small { display: block; font: 600 12px var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #9fb3d9; }
 .sky-door small span { letter-spacing: .24em; }
-.sky-door b { display: block; margin: 10px 0 6px; font: 400 36px/1.05 var(--serif); }
+.sky-door b { display: block; margin: 14px 0 10px; font: 400 clamp(40px, 3.6vw, 54px)/1.05 var(--serif); }
 .sky-door b::after { content: "→"; display: inline-block; margin-left: 12px; font-size: .62em; opacity: .7; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-.sky-sub { display: block; font-size: 14px; line-height: 1.5; color: #c3cde3; }
+.sky-sub { display: block; font-size: 16px; line-height: 1.55; color: #c3cde3; }
 .sky-door:hover, .sky-door:focus-visible { transform: translateY(-5px); border-color: #ffd2a1aa; background: linear-gradient(160deg, #ffffff22, #ffffff08); box-shadow: 0 24px 60px -24px #ffb27a66, 0 0 0 1px #ffd2a133 inset; outline: none; }
 .sky-door:hover b::after, .sky-door:focus-visible b::after { transform: translateX(6px); opacity: 1; }
 
@@ -45,7 +45,8 @@
 @media (prefers-reduced-motion: reduce) { .sky, .sky-eyebrow, .sky-main h1, .sky-cn, .sky-q, .sky-door, .sky-nav, .sky-foot { animation: none !important; } }
 
 @media (max-width: 640px) {
-  .sky-doors { grid-template-columns: 1fr; width: 100%; max-width: 360px; gap: 14px; }
+  .sky-doors { grid-template-columns: 1fr; width: 100%; max-width: 400px; gap: 16px; }
+  .sky-door { padding: 26px 28px 28px; }
   .sky-eyebrow { letter-spacing: .26em; font-size: 11px; }
   .sky-q { margin-top: 34px; }
   .sky-foot { margin-top: -40px; }
