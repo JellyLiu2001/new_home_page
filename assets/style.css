@@ -1980,7 +1980,7 @@ html.egg-8bit img { filter: contrast(1.25) saturate(1.3); }
 .sh-row { order: 3; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sh-label { font: 600 12px var(--sans); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; min-width: 44px; }
 .sh-count { order: 4; flex: 1 1 100%; margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-.sh-index { order: 5; flex: 1 1 100%; list-style: none; margin: 4px 0 0; padding: 14px; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(255,255,255,.03); display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 4px 14px; }
+.sh-index { order: 5; flex: 1 1 100%; list-style: none; margin: 4px 0 0; padding: 14px; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(255,255,255,.03); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 4px 14px; }
 .sh-index[hidden] { display: none; }
 .sh-index li.off { opacity: .3; }
 .sh-index button { width: 100%; display: grid; grid-template-columns: 44px 26px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 8px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--ink); text-align: left; cursor: pointer; font: 500 14px var(--sans); }
