@@ -1853,3 +1853,24 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 @media (max-width: 960px) { [data-site="life"] .hero-photo { max-width: 330px; } }
 @media (max-width: 960px) { [data-site="life"] .hero-photo .badge-ring { right: -20px; } }
 .friends .fq-wide { grid-column: 1 / -1; }
+
+/* Postcard wall: pixel map */
+.pc-map { margin: -14px 0 34px; }
+.pc-map-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
+.pc-map-tabs button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); font: 500 13px var(--sans); cursor: pointer; }
+.pc-map-tabs button.on { background: rgba(255,255,255,.08); color: var(--ink); border-color: var(--ink-2); }
+.pc-map-tabs small { margin-left: 6px; color: var(--muted); font-size: 11px; }
+.pc-map-stage { position: relative; width: min(100%, 460px); margin: 0 auto; border-radius: 14px; overflow: visible; box-shadow: 0 0 0 1px var(--line-2), 0 24px 60px -30px #000; }
+.pc-map-stage img { display: block; width: 100%; height: 100%; border-radius: 14px; image-rendering: pixelated; }
+.pc-dot { position: absolute; width: 12px; height: 12px; padding: 0; transform: translate(-50%, -50%); border: 2px solid #1a0b2b; background: #ff2e88; color: #fff; cursor: pointer; box-shadow: 0 0 0 2px #ff2e8855, 0 0 12px #ff2e88aa; transition: transform .15s; z-index: 1; }
+.pc-dot.many { width: auto; min-width: 22px; height: 22px; padding: 0 5px; font: 700 11px/18px var(--mono, ui-monospace, monospace); background: #ffd23f; color: #1a0b2b; box-shadow: 0 0 0 2px #ffd23f55, 0 0 12px #ffd23faa; }
+.pc-dot:hover, .pc-dot:focus-visible { transform: translate(-50%, -50%) scale(1.35); z-index: 3; outline: none; }
+.pc-pop { position: absolute; z-index: 4; transform: translate(14px, -50%); display: flex; flex-direction: column; min-width: 150px; max-height: 260px; overflow: auto; padding: 6px; border-radius: 12px; background: #1b0f2c; border: 1px solid var(--line-2); box-shadow: 0 18px 40px -12px #000c; }
+.pc-pop.left { transform: translate(calc(-100% - 14px), -50%); }
+.pc-pop button { text-align: left; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 500 13.5px var(--sans); cursor: pointer; white-space: nowrap; }
+.pc-pop button:hover, .pc-pop button:focus-visible { background: rgba(255,255,255,.08); outline: none; }
+.pc-map-tip { text-align: center; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.exhibit.pc-hit { animation: pcHit 2.4s ease; }
+@keyframes pcHit { 0%, 60% { box-shadow: 0 0 0 3px #ff2e88, 0 0 40px #ff2e8866; } 100% { box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .exhibit.pc-hit { animation: none; outline: 3px solid #ff2e88; } }
+.pc-dot.uk { min-width: 30px; height: 26px; font-size: 12.5px; line-height: 22px; }
