@@ -1329,7 +1329,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
           var old = img.getAttribute('src');
           var a = img.closest('a');
           if (a && a.getAttribute('href') === old) a.setAttribute('href', p.url);
-          img.setAttribute('src', p.url); img.setAttribute('data-admin-img', id);
+          img.setAttribute('src', p.url); img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.setAttribute('data-admin-img', id);
           if (img.hasAttribute('width') && p.w) { img.setAttribute('width', p.w); img.setAttribute('height', p.h); }
           $('#pgCtx img').src = p.url; pg.dirty = true;
         }).catch(function (e) { toast(e.message, true); });
