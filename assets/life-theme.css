@@ -224,3 +224,12 @@ html[data-lang="zh"] .page-life .hero-photo::before { content: "布里斯托 · 
 [data-site="life"] .article-body hr { border-top: 2px dashed var(--line-2); }
 .the-end { margin: 48px 0 10px !important; text-align: center; }
 .the-end span { display: inline-block; padding: 8px 20px; border: 3px double var(--cherry); border-radius: 10px; color: var(--cherry); font: 700 15px var(--sans); letter-spacing: .3em; transform: rotate(-4deg); opacity: .9; }
+
+/* Showcase easter egg: shoe stickers all over the background */
+.shoe-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.shoe-bg img { position: absolute; height: auto; opacity: .3; transform: rotate(var(--rot)); animation: shoeStick .45s cubic-bezier(.2,1.6,.4,1) both;
+  filter: drop-shadow(2px 0 0 #fbf3e4) drop-shadow(-2px 0 0 #fbf3e4) drop-shadow(0 2px 0 #fbf3e4) drop-shadow(0 -2px 0 #fbf3e4) drop-shadow(3px 4px 0 #0009); }
+.shoe-bg.off img { animation: shoePeel .4s ease-in forwards; }
+@keyframes shoeStick { from { opacity: 0; transform: rotate(var(--rot)) scale(.2); } }
+@keyframes shoePeel { to { opacity: 0; transform: rotate(calc(var(--rot) + 40deg)) scale(.3) translateY(-40px); } }
+@media (prefers-reduced-motion: reduce) { .shoe-bg img, .shoe-bg.off img { animation: none; } }

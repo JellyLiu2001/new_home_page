@@ -68,4 +68,43 @@
   clear.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
   new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-lang'] });
   apply();
+
+  // Easter egg: tap "Shoe cabinet" 8 times quickly and the shoes become stickers all over the background.
+  var KEY = 'jelly-shoe-bg', layer = null, toast = null, tt;
+  function say(msg) {
+    if (!toast) { toast = document.createElement('div'); toast.className = 'egg-toast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast); }
+    toast.textContent = msg; toast.classList.add('on');
+    clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('on'); }, 3200);
+  }
+  function stick(animate) {
+    var srcs = items.map(function (it) { var i = it.f.querySelector('img'); return i && i.getAttribute('src'); }).filter(Boolean);
+    layer = document.createElement('div'); layer.className = 'shoe-bg'; layer.setAttribute('aria-hidden', 'true');
+    var cell = innerWidth < 700 ? 150 : 230, cols = Math.ceil(innerWidth / cell) + 1, rows = Math.ceil(innerHeight / cell) + 1, n = 0;
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
+      im.src = srcs[(r * 7 + c * 3 + Math.floor(Math.random() * 3)) % srcs.length];
+      var w = cell * (0.62 + Math.random() * 0.3);
+      im.style.width = w + 'px';
+      im.style.left = (c * cell + (r % 2 ? cell / 2 : 0) - cell / 2 + (Math.random() - .5) * cell * .35) + 'px';
+      im.style.top = (r * cell - cell / 3 + (Math.random() - .5) * cell * .35) + 'px';
+      im.style.setProperty('--rot', (Math.random() * 60 - 30).toFixed(1) + 'deg');
+      im.style.animationDelay = animate ? (n * 28) + 'ms' : '0ms';
+      if (!animate) im.style.animation = 'none';
+      layer.appendChild(im); n++;
+    }
+    document.body.insertBefore(layer, document.body.firstChild);
+  }
+  function peel() { if (!layer) return; var l = layer; layer = null; l.classList.add('off'); setTimeout(function () { l.remove(); }, 500); }
+  function toggle() {
+    if (layer) { peel(); try { localStorage.removeItem(KEY); } catch (e) {} say(T('Stickers peeled off. Back to normal.', '贴纸撕掉啦，恢复原样。')); }
+    else { stick(true); try { localStorage.setItem(KEY, '1'); } catch (e) {} say(T('👟 Shoe stickers everywhere! Tap “Shoe cabinet” 8 times again to peel them off.', '👟 鞋鞋贴纸贴满啦！再连点 8 下「鞋柜」就撕掉。')); }
+  }
+  var hits = 0, last = 0;
+  function tap() { var now = Date.now(); hits = now - last < 700 ? hits + 1 : 1; last = now; if (hits >= 8) { hits = 0; toggle(); } }
+  var tabBtn = document.querySelector('.g-tabs button[data-cat="shoes"]');
+  if (tabBtn) tabBtn.addEventListener('click', tap);
+  var title = group.querySelector('.g-title h2');
+  if (title) { title.style.cursor = 'pointer'; title.addEventListener('click', tap); }
+  var redo; addEventListener('resize', function () { if (!layer) return; clearTimeout(redo); redo = setTimeout(function () { layer.remove(); layer = null; stick(false); }, 300); });
+  try { if (localStorage.getItem(KEY)) stick(false); } catch (e) {}
 })();
