@@ -251,3 +251,80 @@ body.page-life[data-site="life"] { background-image: none; }
   100% { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(.92); }
 }
 @media (prefers-reduced-motion: reduce) { .lb-grid, .lb-item i { animation: none; } }
+
+/* =====================================================================
+   JELLYFISH — "Jelly" is short for jellyfish (海蜇), not jello
+   ===================================================================== */
+.jf { display: block; width: 100%; height: auto; overflow: visible; }
+.jf .jf-bell { transform-box: fill-box; transform-origin: 50% 100%; animation: jfPulse 1.8s ease-in-out infinite; }
+.jf .jf-tent path { transform-box: fill-box; transform-origin: 50% 0; animation: jfSway 2.4s ease-in-out infinite alternate; }
+.jf .jf-tent path:nth-child(2n) { animation-delay: -1.1s; }
+.jf .jf-tent path:nth-child(3) { animation-duration: 2.9s; }
+@keyframes jfPulse { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.06, .86); } }
+@keyframes jfSway { from { transform: skewX(-9deg); } to { transform: skewX(9deg); } }
+
+/* the pet in the corner */
+.jf-pet { position: fixed; left: 14px; bottom: 18px; z-index: 50; width: 54px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.jf-pet .jf-body { display: block; animation: jfBob 5s ease-in-out infinite; filter: drop-shadow(0 6px 10px #0008); }
+.jf-pet:hover .jf-body { filter: drop-shadow(0 0 12px #ffb35caa); }
+.jf-pet:focus-visible { outline: 2px dashed var(--kq); outline-offset: 4px; border-radius: 12px; }
+.jf-pet.boop .jf-body .jf { animation: jfBoop .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes jfBob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
+@keyframes jfBoop { 0% { transform: scale(1); } 40% { transform: scale(1.25, .8); } 100% { transform: scale(1); } }
+.jf-say { position: absolute; left: 50px; bottom: 46px; width: max-content; max-width: min(250px, calc(100vw - 90px)); padding: 9px 13px; border-radius: 14px 14px 14px 4px; background: var(--ink); color: #15131c; font: 600 13.5px/1.4 var(--sans); text-align: left; box-shadow: 3px 3px 0 var(--kq); opacity: 0; transform: translateY(6px) scale(.9); transform-origin: 0 100%; transition: opacity .2s, transform .25s cubic-bezier(.2,1.4,.4,1); pointer-events: none; }
+.jf-pet.talk .jf-say { opacity: 1; transform: none; }
+@media (max-width: 640px) { .jf-pet { width: 40px; left: 8px; bottom: 12px; } .jf-say { left: 38px; bottom: 34px; } }
+
+/* bubbles */
+.jf-bubble { position: fixed; z-index: 9990; border-radius: 50%; border: 1.5px solid #c9f4ffcc; background: radial-gradient(circle at 30% 30%, #ffffff99, #ffffff10 60%); pointer-events: none; animation: jfBubble 2.2s ease-out forwards; }
+@keyframes jfBubble { to { transform: translate(var(--bx, 10px), -140px); opacity: 0; } }
+
+/* the bloom egg: jellyfish rising up the screen */
+.jf-bloom { position: fixed; inset: 0; z-index: 9990; pointer-events: none; overflow: hidden; }
+.jf-bloom span { position: absolute; top: 100%; animation: jfRise 7s cubic-bezier(.4,.1,.6,.9) forwards; filter: drop-shadow(0 0 10px #ffffff55); }
+@keyframes jfRise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(var(--sway), -60vh); } 90% { opacity: 1; } 100% { transform: translate(0, calc(-100vh - 140px)); opacity: 0; } }
+
+/* jellyfish in the moving background */
+.lb-jelly { opacity: .5; }
+.lb-jelly i { animation-name: jfDrift !important; }
+@keyframes jfDrift { from { transform: translate(0, 0) rotate(-6deg); } to { transform: translate(var(--dx), var(--dy)) rotate(6deg); } }
+
+/* a jellyfish hanging off the hero polaroid */
+.jf-hang { position: absolute; left: -26px; bottom: 34px; z-index: 3; width: 62px; cursor: pointer; animation: jfBob 4.4s ease-in-out infinite; filter: drop-shadow(3px 5px 0 #0006); }
+@media (max-width: 640px) { .jf-hang { width: 46px; left: -12px; } }
+
+/* nav brand: the J grows tentacles on the Life side */
+[data-site="life"] .brand { position: relative; }
+[data-site="life"] .brand::after { content: ""; position: absolute; left: 10px; top: calc(50% + 20px); width: 25px; height: 12px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--kq) 0 3px, transparent 3px 7.3px); border-radius: 0 0 3px 3px; transform-origin: 50% 0; animation: jfBrand 2.2s ease-in-out infinite alternate; }
+@keyframes jfBrand { from { transform: skewX(-14deg) scaleY(.85); } to { transform: skewX(14deg) scaleY(1.1); } }
+@media (max-width: 640px) { [data-site="life"] .brand::after { left: 8px; top: calc(50% + 17px); width: 23px; } }
+
+/* the "Why Jelly?" card */
+.jf-card { position: fixed; inset: 0; z-index: 9996; display: grid; place-items: center; padding: 20px; background: #020b16cc; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: eggFade .25s ease; }
+.jf-card > div { position: relative; width: min(420px, 100%); padding: 30px 28px 26px; border-radius: 22px; background: linear-gradient(170deg, #0c2a45, #071827); color: #e9f6ff; text-align: center; box-shadow: 0 0 0 2px #4cc9f055, 0 0 60px -10px #4cc9f077; }
+.jf-card .jf { width: 92px; margin: -78px auto 6px; filter: drop-shadow(0 0 18px #4cc9f0aa); }
+.jf-card h3 { margin: 0 0 10px; font: italic 400 30px/1.1 var(--serif); color: #fff; }
+.jf-card h3 em { color: var(--kq); }
+.jf-card p { margin: 0 0 8px; font-size: 15.5px; line-height: 1.6; color: #cfe7f7; }
+.jf-card .eq { margin: 14px 0 0; font: 700 15px/1.4 var(--sans); letter-spacing: .02em; color: #a5f3ff; }
+.jf-card .egg-x { position: absolute; right: 12px; top: 10px; }
+@keyframes eggFade { from { opacity: 0; } }
+
+/* deep-sea mode */
+.jf-sea { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(120% 70% at 50% -10%, #0f4a6e 0%, #072238 45%, #020b16 100%); animation: eggFade 1s ease; }
+.jf-sea i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #bff6ff; box-shadow: 0 0 6px #7fe7ff; animation: jfSnow linear infinite; }
+@keyframes jfSnow { from { transform: translateY(-20px); } to { transform: translateY(60px) translateX(14px); } }
+.jf-glow { position: absolute; top: 100%; opacity: .75; filter: drop-shadow(0 0 14px #7fe7ff) drop-shadow(0 0 30px #4cc9f0); animation: jfGlowRise linear infinite; }
+@keyframes jfGlowRise { from { transform: translateY(0); } to { transform: translateY(calc(-100vh - 160px)); } }
+html.jf-deep .lb-grid { opacity: .25; }
+html.jf-deep .lb-shape, html.jf-deep .lb-emoji { opacity: .18; }
+html.jf-deep .lb-jelly { opacity: .9; filter: drop-shadow(0 0 10px #7fe7ff); }
+html.jf-deep .jf-pet .jf-body { filter: drop-shadow(0 0 14px #7fe7ff) drop-shadow(0 0 30px #4cc9f0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jf .jf-bell, .jf .jf-tent path, .jf-pet .jf-body, .jf-hang, [data-site="life"] .brand::after, .jf-sea i, .jf-glow { animation: none !important; }
+  .jf-glow { top: auto; bottom: 10%; }
+}
+@media print { .jf-pet, .jf-sea, .jf-hang { display: none !important; } }
+.egg-haizhe { cursor: pointer; text-decoration: underline dotted #4cc9f0aa; text-underline-offset: 3px; }
+.egg-haizhe:hover { color: #7fe7ff; }

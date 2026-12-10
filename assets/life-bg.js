@@ -39,6 +39,8 @@
     add(SHAPES[Math.floor(Math.random() * SHAPES.length)].replace(/C/g, c), 'lb-shape', Math.round(rnd(14, 42)), rnd(.3, 1.2));
   }
   for (var j = 0; j < nEmoji; j++) add('<b>' + EMOJI[j % EMOJI.length] + '</b>', 'lb-emoji', Math.round(rnd(26, 40)), rnd(.8, 1.8));
+  // jellyfish — Jelly is short for jellyfish (海蜇)
+  if (window.Jellyfish) for (var k = 0; k < (narrow ? 3 : 6); k++) add(Jellyfish.svg(k, false), 'lb-jelly', Math.round(rnd(30, 62)), rnd(.5, 1.4));
   document.body.insertBefore(bg, document.body.firstChild);
   if (reduce) return;
 

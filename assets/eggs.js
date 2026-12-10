@@ -7,7 +7,9 @@
   var KEY = 'jelly-eggs';
 
   var EGGS = [
-    { id: 'jelly',  en: 'Jelly wobble',      zh: '果冻抖抖',     hint: ['Type my name, or tap it five times.', '打出我的名字，或者连点它五下。'] },
+    { id: 'jelly',  en: 'Jellyfish bloom',   zh: '海蜇出没',     hint: ['Type my name, or tap it five times.', '打出我的名字，或者连点它五下。'] },
+    { id: 'haizhe', en: 'Why “Jelly”?',      zh: '为什么叫 Jelly', hint: ['Type my nickname in pinyin, or find the letter that uses it.', '用拼音打出我的外号，或者找到用这个外号叫我的那封信。'] },
+    { id: 'glow',   en: 'Deep-sea mode',      zh: '深海模式',     hint: ['The little jellyfish in the corner likes being poked. A lot.', '角落里的小海蜇喜欢被戳，多戳几下。'] },
     { id: 'lazy',   en: 'The laziest person', zh: '全世界最懒的人', hint: ['Somebody up top looks sleepy.', '上面有个表情看起来很困。'] },
     { id: 'spicy',  en: 'Spice pork',         zh: '水煮肉片出锅',  hint: ['Something in the badge smells good.', '徽章里有个东西很香。'] },
     { id: 'audi',   en: '200k km and going',  zh: '20 万公里',     hint: ['Type the make of my old car.', '打出我那台老车的牌子。'] },
@@ -35,7 +37,7 @@
     if (first) { found[id] = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(found)); } catch (er) {} }
     say((first ? '🥚 ' + count() + '/' + EGGS.length + ' · ' : '') + (line || T(e.en, e.zh)), first ? 4200 : 3000);
     paintCounter();
-    if (first && count() === EGGS.length) setTimeout(function () { rain(['🥚', '🍊', '🎉'], 46); say(T('All 9 found. You know me too well.', '9 个全找到了，你太懂我了。'), 5000); }, 4300);
+    if (first && count() === EGGS.length) setTimeout(function () { rain(['🥚', '🍊', '🎉'], 40); if (window.Jellyfish) Jellyfish.bloom(14); say(T('All ' + EGGS.length + ' found. You know me too well.', EGGS.length + ' 个全找到了，你太懂我了。'), 5000); }, 4300);
   }
 
   // ---- emoji rain ----
@@ -65,11 +67,44 @@
     });
   }
 
-  // 1. Jelly wobble
+  // 1. Jellyfish bloom: Jelly as in jellyfish, not jello
   function wobble() {
-    if (!reduce) { document.body.classList.remove('egg-wobble'); void document.body.offsetWidth; document.body.classList.add('egg-wobble'); setTimeout(function () { document.body.classList.remove('egg-wobble'); }, 1300); }
-    hit('jelly', T('Boing. That is how jelly behaves.', 'Duang～果冻就是这么抖的。'));
+    if (window.Jellyfish) Jellyfish.bloom(innerWidth < 700 ? 10 : 18);
+    hit('jelly', T('Jelly as in jellyfish — not jello.', 'Jelly 是海蜇（jellyfish）的 Jelly，不是果冻！'));
   }
+
+  // 1b. Why "Jelly"? A card about the nickname 海蜇
+  function why() {
+    if (document.querySelector('.jf-card')) return;
+    var o = document.createElement('div'); o.className = 'jf-card'; o.setAttribute('role', 'dialog');
+    var d = document.createElement('div');
+    d.innerHTML = (window.Jellyfish ? Jellyfish.svg(1) : '') + '<h3></h3><p></p><p></p><p class="eq">海蜇 = jellyfish → Jelly</p>';
+    d.querySelector('h3').innerHTML = T('Why <em>“Jelly”</em>?', '为什么叫 <em>Jelly</em>？');
+    var ps = d.querySelectorAll('p');
+    ps[0].textContent = T('My friends call me 海蜇 (hǎizhé). It means jellyfish.', '朋友们都叫我“海蜇”，英文就是 jellyfish。');
+    ps[1].textContent = T('So Jelly is short for jellyfish. Nothing to do with jello.', '所以 Jelly 是 jellyfish 的 Jelly，跟果冻一点关系都没有。');
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'egg-x'; x.textContent = '×'; x.setAttribute('aria-label', T('Close', '关闭'));
+    d.appendChild(x); o.appendChild(d); document.body.appendChild(o);
+    var close = function () { o.remove(); document.removeEventListener('keydown', esc); };
+    var esc = function (e) { if (e.key === 'Escape') close(); };
+    x.addEventListener('click', close); o.addEventListener('click', function (e) { if (e.target === o) close(); });
+    document.addEventListener('keydown', esc); x.focus();
+    hit('haizhe', T('海蜇 → jellyfish → Jelly.', '海蜇 → jellyfish → Jelly。'));
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.friend-q figcaption'), function (fc) {
+    if (!/海蜇|Haizhe/.test(fc.textContent)) return;
+    fc.classList.add('egg-haizhe'); fc.setAttribute('role', 'button'); fc.tabIndex = 0;
+    fc.addEventListener('click', function (e) { e.stopPropagation(); why(); });
+    fc.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); why(); } });
+  });
+
+  // 1c. Deep-sea mode: the pet jellyfish (jelly.js) tells us when it is poked five times
+  document.addEventListener('jelly-egg', function (e) {
+    if (e.detail && e.detail.id === 'glow') {
+      if (e.detail.on) hit('glow', T('Deep-sea mode. Poke the jellyfish five times again to surface.', '深海模式已开启。再戳海蜇五下就浮上水面。'));
+      else say(T('Back to the surface.', '浮上水面啦。'));
+    }
+  });
   taps(document.querySelector('.hero h1'), 5, wobble);
 
   // 2. The laziest person
@@ -123,7 +158,8 @@
     }
     if (k.length === 1) {
       buf = (buf + k).slice(-8);
-      if (/jelly$/.test(buf)) { buf = ''; wobble(); }
+      if (/haizhe$/.test(buf)) { buf = ''; why(); }
+      else if (/jelly$/.test(buf)) { buf = ''; wobble(); }
       else if (/audi$/.test(buf)) { buf = ''; audi(); }
       else if (/spicy$/.test(buf)) { buf = ''; spicy(); }
     }
@@ -178,6 +214,7 @@
     ['Cooking — Jelly, and a lot of chillies', '掌勺 —— Jelly，以及很多辣椒'],
     ['Transport — a 2013 Audi A4 and a white Honda Jazz', '交通 —— 2013 款 Audi A4 和一台白色飞度'],
     ['Soundtrack — a stack of Walkmans', '配乐 —— 一摞随身听'],
+    ['Marine consultant — one small jellyfish', '海洋顾问 —— 一只小海蜇'],
     ['Special thanks — Mum', '特别鸣谢 —— 妈妈'],
     ['— every friend who wrote me a letter', '—— 每一位给我写过信的朋友'],
     ['— the friend with the white BMW', '—— 开白色宝马的朋友'],

@@ -11,7 +11,7 @@
   }
   size(); addEventListener('resize', size);
   addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
-  var shoot = null;
+  var shoot = null, jf = null;
   function frame() {
     t += .004; px += (mx - px) * .05; py += (my - py) * .05;
     x.clearRect(0, 0, W, H);
@@ -30,6 +30,24 @@
       x.globalAlpha = 1 - shoot.k; x.strokeStyle = g; x.lineWidth = 1.4 * dpr;
       x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + len, sy - len * .43); x.stroke();
       if (shoot.k >= 1) shoot = null;
+    }
+    // a glowing jellyfish drifts up now and then (Jelly is short for jellyfish)
+    if (!jf && t > .25 && Math.random() < .004) jf = { x: (Math.random() * .7 + .15) * W, y: H + 90 * dpr, s: (Math.random() * .5 + .8) * dpr, k: Math.random() * 6 };
+    if (jf) {
+      jf.y -= H / 1500; jf.k += .06;
+      var bw = 17 * jf.s, bh = 15 * jf.s / (1 + .14 * Math.sin(jf.k)), jx = jf.x + Math.sin(jf.k * .25) * 14 * dpr - px * 18 * dpr, jy = jf.y - py * 12 * dpr;
+      x.save(); x.translate(jx, jy); x.globalAlpha = .62; x.shadowColor = '#7fe7ff'; x.shadowBlur = 22 * dpr;
+      x.strokeStyle = '#7fe7ffaa'; x.lineWidth = 1.5 * dpr;
+      for (var q = 0; q < 4; q++) {
+        var ox = -bw * .72 + q * bw * .48; x.beginPath(); x.moveTo(ox, 0);
+        for (var m = 1; m <= 9; m++) x.lineTo(ox + Math.sin(jf.k * .8 + m * .7 + q) * 3.2 * dpr, m * 5 * jf.s);
+        x.stroke();
+      }
+      var jg = x.createRadialGradient(-bw * .25, -bh * .6, 1, 0, -bh * .3, bw * 1.2);
+      jg.addColorStop(0, '#e6fbff'); jg.addColorStop(1, '#4cc9f0');
+      x.fillStyle = jg; x.beginPath(); x.ellipse(0, 0, bw, bh, 0, Math.PI, 0); x.closePath(); x.fill();
+      x.restore();
+      if (jf.y < -120 * dpr) jf = null;
     }
     // the flight path
     x.globalAlpha = 1;
