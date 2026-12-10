@@ -598,7 +598,7 @@
     hd.innerHTML = VEHICLE_SVG;
     var face = 1, roll = 0;
     heroWrap.appendChild(hd);
-    var pos = { x: 0, y: 0 }, tgt = { x: 0, y: 0 }, vx = 0, follow = false, running = false, visible = true, flipT = 0;
+    var pos = { x: 0, y: 0 }, tgt = { x: 0, y: 0 }, vx = 0, follow = false, running = false, visible = true, flipT = 0, lastTs = 0;
     function rest() {
       // park above-left of the portrait, or top-right on narrow screens
       var r = heroWrap.getBoundingClientRect(), ph = heroWrap.querySelector('.hero-photo');
@@ -615,11 +615,16 @@
     }
     var start = rest(); pos.x = tgt.x = start.x; pos.y = tgt.y = start.y;
     function loop(ts) {
-      if (!visible) { running = false; return; }
+      if (!visible) { running = false; lastTs = 0; return; }
       if (!follow) { var rp = rest(); tgt.x = rp.x; tgt.y = rp.y + (CAR ? 0 : Math.sin(ts / 600) * 8); }
       if (CAR) tgt.y = rest().y; // the car stays on the road and only follows the pointer sideways
-      var nx = pos.x + (tgt.x - pos.x) * 0.055, ny = pos.y + (tgt.y - pos.y) * 0.055;
-      vx = vx * 0.8 + (nx - pos.x) * 0.2;
+      // slow, frame-rate independent easing with a top speed, so it drifts after the pointer instead of darting
+      var dt = Math.max(1, Math.min(50, lastTs ? ts - lastTs : 16.7)); lastTs = ts;
+      var ease = 1 - Math.pow(1 - 0.03, dt / 16.7), cap = (CAR ? 6.5 : 8) * dt / 16.7;
+      var sx = (tgt.x - pos.x) * ease, sy = (tgt.y - pos.y) * ease, sl = Math.sqrt(sx * sx + sy * sy);
+      if (sl > cap) { sx *= cap / sl; sy *= cap / sl; }
+      var nx = pos.x + sx, ny = pos.y + sy;
+      vx = vx * 0.8 + (nx - pos.x) * 16.7 / dt * 0.2 * 1.6;
       pos.x = nx; pos.y = ny;
       var tilt = Math.max(-28, Math.min(28, vx * 2.2));
       var flip = 0;
