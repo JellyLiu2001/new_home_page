@@ -135,3 +135,92 @@ html[data-lang="zh"] .page-life .hero-photo::before { content: "布里斯托 · 
 [data-site="life"] .egg-toast { background: #1d1a26f5; box-shadow: 0 0 0 2px var(--kq), 6px 6px 0 2px #0008; }
 [data-site="life"] .env-seal { width: 88px; height: 88px; }
 [data-site="life"] .friend-q.env .env-seal .fq-key { font-size: 11.5px; padding: 0 4px; }
+
+/* =========================================================
+   GALLERY — a wall of crooked prints
+   ========================================================= */
+[data-site="life"] .g-tabs { padding: 6px 8px 10px; gap: 10px; }
+[data-site="life"] .g-tabs button { border: 2px solid var(--line-2); font-weight: 600; transition: transform .15s, box-shadow .15s, background .15s, color .15s, border-color .15s; }
+[data-site="life"] .g-tabs button:hover { transform: translate(-2px, -2px) rotate(-1deg); border-color: var(--ink); color: var(--ink); box-shadow: 3px 3px 0 var(--sky); }
+[data-site="life"] .g-tabs button.on { background: var(--kq); border-color: var(--kq); color: #15131c; box-shadow: 3px 3px 0 var(--ink); }
+[data-site="life"] .g-tabs button.on small { color: #15131c99; }
+[data-site="life"] .g-tabs .g-dice { border-style: dashed; color: var(--sun); border-color: var(--sun); }
+[data-site="life"] .g-tabs .g-dice:hover { box-shadow: 3px 3px 0 var(--sun); color: var(--sun); border-color: var(--sun); }
+[data-site="life"] .g-tabs .g-dice.roll { animation: diceRoll .5s ease; }
+@keyframes diceRoll { 50% { transform: rotate(200deg) scale(1.15); } }
+[data-site="life"] .g-title h2::before { content: ""; display: inline-block; width: .42em; height: .42em; margin-right: .35em; border-radius: 50%; vertical-align: .1em; background: var(--sky); box-shadow: 3px 3px 0 var(--mint); }
+[data-site="life"] .g-group[data-cat="inventions"] .g-title h2::before { background: var(--mint); box-shadow: 3px 3px 0 var(--sun); }
+[data-site="life"] .g-group[data-cat="friends"] .g-title h2::before { background: var(--cherry); box-shadow: 3px 3px 0 var(--kq); }
+[data-site="life"] .gallery { column-gap: 22px; padding: 10px 4px 0; }
+[data-site="life"] .gallery a {
+  position: relative; overflow: visible; border-radius: 3px; margin-bottom: 26px;
+  padding: 8px 8px 26px; background: #fbf3e4; box-shadow: 4px 5px 0 #0007;
+  transform: rotate(var(--r, -1.6deg)); transition: transform .25s cubic-bezier(.2,1.4,.4,1), box-shadow .25s;
+}
+[data-site="life"] .gallery a img { border-radius: 2px; }
+[data-site="life"] .gallery a:nth-child(4n+2) { --r: 1.4deg; --c: var(--mint); }
+[data-site="life"] .gallery a:nth-child(4n+3) { --r: -.7deg; --c: var(--sky); }
+[data-site="life"] .gallery a:nth-child(4n) { --r: 2.2deg; --c: var(--cherry); }
+[data-site="life"] .gallery a:hover, [data-site="life"] .gallery a:focus-visible { transform: rotate(0) scale(1.04); z-index: 2; box-shadow: 8px 9px 0 var(--c, var(--kq)); }
+[data-site="life"] .gallery a:hover img { transform: none; }
+[data-site="life"] .gallery a:nth-child(3n+1)::before { /* tape */
+  content: ""; position: absolute; left: 50%; top: -11px; width: 74px; height: 22px; transform: translateX(-50%) rotate(-4deg);
+  background: #ffd23fb0; z-index: 1;
+}
+[data-site="life"] .gallery a:nth-child(6n+4)::before { background: #3ddc97a0; transform: translateX(-50%) rotate(3deg); }
+@media (max-width: 700px) { [data-site="life"] .gallery { columns: 2; column-gap: 14px; } [data-site="life"] .gallery a { padding: 5px 5px 16px; margin-bottom: 18px; } }
+
+/* =========================================================
+   WRITING LIST — sticker cards
+   ========================================================= */
+[data-site="life"] .posts { gap: 34px 26px; padding-top: 8px; }
+[data-site="life"] .post {
+  position: relative; padding: 12px 12px 18px; border-radius: 16px; background: var(--card);
+  border: 2px solid #3a3448; box-shadow: 6px 6px 0 #0008;
+  transform: rotate(var(--r, -.8deg)); transition: transform .22s cubic-bezier(.2,1.4,.4,1), box-shadow .22s, border-color .22s;
+}
+[data-site="life"] .post:nth-child(4n+2) { --r: .9deg; --c: var(--mint); }
+[data-site="life"] .post:nth-child(4n+3) { --r: -.4deg; --c: var(--sky); }
+[data-site="life"] .post:nth-child(4n) { --r: 1.2deg; --c: var(--cherry); }
+[data-site="life"] .post:hover, [data-site="life"] .post:focus-visible { transform: translate(-3px, -3px) rotate(0); border-color: var(--c, var(--kq)); box-shadow: 9px 9px 0 var(--c, var(--kq)); }
+[data-site="life"] .post:hover img { opacity: 1; }
+[data-site="life"] .post img { border-radius: 10px; margin-bottom: 14px; }
+[data-site="life"] .post:hover h3 { color: var(--c, var(--kq)); }
+[data-site="life"] .post time { display: inline-block; padding: 2px 9px; border: 1.5px dashed var(--line-2); border-radius: 6px; font: 600 11.5px var(--sans); letter-spacing: .06em; color: var(--ink-2); transform: rotate(-2deg); }
+[data-site="life"] .post::after { /* emoji sticker */
+  position: absolute; top: -16px; right: -12px; width: 46px; height: 46px; display: grid; place-items: center;
+  font-size: 24px; border-radius: 50%; background: var(--paper-2); border: 2px solid var(--line-2); box-shadow: 3px 3px 0 #0008;
+  transform: rotate(10deg); transition: transform .3s cubic-bezier(.2,1.6,.4,1);
+}
+[data-site="life"] .post:hover::after { transform: rotate(-12deg) scale(1.18); }
+[data-site="life"] .post[href*="cake"]::after { content: "🎂"; }
+[data-site="life"] .post[href*="spice-pork"]::after { content: "🌶️"; }
+[data-site="life"] .post[href*="my-car"]::after { content: "🚗"; }
+[data-site="life"] .post[href*="mbti"]::after { content: "🧠"; }
+[data-site="life"] .post[href*="devices"]::after { content: "🎧"; }
+[data-site="life"] .post[href*="life.html"]::after { content: "🌱"; }
+
+/* =========================================================
+   ARTICLES
+   ========================================================= */
+.read-bar { position: fixed; left: 0; top: 0; z-index: 60; height: 4px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--kq), var(--cherry) 50%, var(--sky)); pointer-events: none; }
+[data-site="life"] .back { padding: 6px 14px; border: 2px solid var(--line-2); border-radius: 999px; font-weight: 600; transition: transform .15s, box-shadow .15s, border-color .15s; }
+[data-site="life"] .back:hover { color: var(--ink); border-color: var(--ink); transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--kq); }
+[data-site="life"] .article-head { position: relative; border-top: 2px dashed var(--line-2); }
+[data-site="life"] .article-head time { display: inline-block; padding: 3px 10px; border: 1.5px dashed var(--kq); border-radius: 6px; color: var(--kq); font-weight: 600; transform: rotate(-2deg); }
+[data-site="life"] .article-head h1 { padding-right: 70px; }
+.art-sticker { position: absolute; right: 0; top: 14px; width: 64px; height: 64px; display: grid; place-items: center; font-size: 34px; border-radius: 50%; background: var(--paper-2); border: 2px solid var(--line-2); box-shadow: 4px 4px 0 var(--kq); transform: rotate(12deg); cursor: pointer; transition: transform .35s cubic-bezier(.2,1.6,.4,1); user-select: none; }
+.art-sticker:hover { transform: rotate(-14deg) scale(1.12); }
+.art-sticker.spin { animation: artSpin .7s cubic-bezier(.2,.8,.2,1); }
+@keyframes artSpin { to { transform: rotate(372deg) scale(1); } }
+[data-site="life"] .article-body h2 { display: table; background: linear-gradient(transparent 60%, #ff9f1c55 0); padding: 0 4px; }
+[data-site="life"] .article-body h3::before { content: "▸ "; color: var(--mint); }
+[data-site="life"] .article-body strong { background: linear-gradient(transparent 64%, #4cc9f040 0); }
+[data-site="life"] .article-body figure img, [data-site="life"] .article-body a.zoom img { border-radius: 3px; border: 8px solid #fbf3e4; box-shadow: 6px 6px 0 #0008; transition: transform .25s, box-shadow .25s; }
+[data-site="life"] .article-body figure:nth-of-type(odd) img { transform: rotate(-.8deg); }
+[data-site="life"] .article-body figure:nth-of-type(even) img { transform: rotate(.8deg); }
+[data-site="life"] .article-body figure img:hover, [data-site="life"] .article-body a.zoom:hover img { transform: rotate(0) scale(1.01); box-shadow: 9px 9px 0 var(--kq); }
+[data-site="life"] .article-body blockquote { margin: 22px 0; padding: 16px 20px; border-left: 0; border-radius: 12px; background: var(--card); border: 2px solid var(--line-2); box-shadow: 5px 5px 0 var(--sky); }
+[data-site="life"] .article-body hr { border-top: 2px dashed var(--line-2); }
+.the-end { margin: 48px 0 10px !important; text-align: center; }
+.the-end span { display: inline-block; padding: 8px 20px; border: 3px double var(--cherry); border-radius: 10px; color: var(--cherry); font: 700 15px var(--sans); letter-spacing: .3em; transform: rotate(-4deg); opacity: .9; }
