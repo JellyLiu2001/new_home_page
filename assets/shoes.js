@@ -30,13 +30,13 @@
     '<input type="search" autocomplete="off" spellcheck="false"><button type="button" class="pc-clear" hidden>×</button></label>' +
     '<button type="button" class="pc-all sh-idx-btn" aria-expanded="false"></button>' +
     '<div class="sh-row sh-brands"></div><div class="sh-row sh-types"></div>' +
-    '<p class="sh-count"></p>' +
-    '<ol class="sh-index" hidden></ol>';
+    '<ol class="sh-index" hidden></ol>' +
+    '<p class="sh-count"></p>';
   shelf.parentNode.insertBefore(bar, shelf);
   var input = bar.querySelector('input'), clear = bar.querySelector('.pc-clear');
   var brandRow = bar.querySelector('.sh-brands'), typeRow = bar.querySelector('.sh-types');
   var idxBtn = bar.querySelector('.sh-idx-btn'), idx = bar.querySelector('.sh-index'), countEl = bar.querySelector('.sh-count');
-  var brand = '', type = '';
+  var brand = '', type = '', picked = [];
 
   function uniq(key) {
     var m = {}; items.forEach(function (it) { m[it[key]] = (m[it[key]] || 0) + 1; });
@@ -55,43 +55,50 @@
       row.appendChild(b);
     });
   }
-  function flash(f) {
-    f.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    f.classList.remove('pc-hit'); void f.offsetWidth; f.classList.add('pc-hit');
-    setTimeout(function () { f.classList.remove('pc-hit'); }, 2600);
-  }
   function apply() {
     var q = input.value.trim().toLowerCase(), n = 0;
     clear.hidden = !q;
     items.forEach(function (it) {
       var ok = (!brand || it.brand === brand) && (!type || it.typeEn === type) && (!q || q.split(/\s+/).every(function (w) { return it.hay.indexOf(w) >= 0; }));
-      it.f.hidden = !ok; if (ok) n++;
-      if (it.li) it.li.classList.toggle('off', !ok);
+      it.match = ok;
+      var show = picked.length ? picked.indexOf(it) >= 0 : ok;
+      it.f.hidden = !show; if (show) n++;
     });
-    countEl.textContent = n === items.length ? T(items.length + ' pairs on the shelves', '鞋柜里一共 ' + items.length + ' 双')
+    countEl.textContent = picked.length ? T('Showing the ' + n + ' pair' + (n > 1 ? 's' : '') + ' you picked', '只显示你选中的 ' + n + ' 双')
+      : n === items.length ? T(items.length + ' pairs on the shelves', '鞋柜里一共 ' + items.length + ' 双')
       : n ? T('Showing ' + n + ' of ' + items.length + ' pairs', '显示 ' + n + ' / ' + items.length + ' 双')
       : T('No pair matches that.', '没有找到这样的鞋。');
     paint();
+    if (picked.length) {
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'sh-unpick';
+      c.textContent = T('Show all again', '取消选择'); c.addEventListener('click', function () { picked = []; apply(); });
+      var go = document.createElement('button'); go.type = 'button'; go.className = 'sh-unpick';
+      go.textContent = T('See them ↓', '去看看 ↓'); go.addEventListener('click', function () { shelf.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      countEl.appendChild(document.createTextNode(' · ')); countEl.appendChild(go);
+      countEl.appendChild(document.createTextNode(' · ')); countEl.appendChild(c);
+    }
   }
   function paint() {
     input.placeholder = T('Search shoes… (e.g. 2002R, GORE-TEX, running)', '搜鞋子…（如 2002R、GORE-TEX、跑鞋）');
     input.setAttribute('aria-label', T('Search shoes', '搜索鞋子'));
-    idxBtn.textContent = idx.hidden ? T('📇 Show index', '📇 展开索引') : T('📇 Hide index', '📇 收起索引');
+    idxBtn.textContent = idx.hidden ? T('📇 Pick from the index', '📇 从索引里挑') : T('📇 Hide index', '📇 收起索引');
     idxBtn.setAttribute('aria-expanded', !idx.hidden);
     chips(brandRow, uniq('brand'), T('Brand', '品牌'), function () { return brand; }, function (v) { brand = v; });
     chips(typeRow, uniq('typeEn'), T('Type', '类型'), function () { return type; }, function (v) { type = v; });
     idx.innerHTML = '';
     items.forEach(function (it) {
-      var li = document.createElement('li'); it.li = li; li.className = it.f.hidden ? 'off' : '';
-      var b = document.createElement('button'); b.type = 'button';
+      var on = picked.indexOf(it) >= 0;
+      var li = document.createElement('li'); it.li = li; li.className = (on ? 'on' : '') + (it.match ? '' : ' off');
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', on);
       b.innerHTML = '<img alt="" loading="lazy"><b></b><span></span><small></small>';
       b.querySelector('img').src = it.img;
       b.querySelector('b').textContent = it.no;
       b.querySelector('span').textContent = T(it.en, it.zh);
       b.querySelector('small').textContent = T(it.typeEn, it.typeZh);
       b.addEventListener('click', function () {
-        if (it.f.hidden) { brand = ''; type = ''; input.value = ''; apply(); }
-        flash(it.f);
+        var i = picked.indexOf(it);
+        if (i >= 0) picked.splice(i, 1); else picked.push(it);
+        apply();
       });
       li.appendChild(b); idx.appendChild(li);
     });
