@@ -183,6 +183,16 @@
     syncAll();
     if (!empty.hidden) empty.textContent = zh() ? '没有找到这个地方的明信片。' : 'No postcard matches that.';
   }
+  // Deep link from the Life page's "New in": showcase.html?see=<image name>#cat
+  var see = (location.search.match(/[?&]see=([\w-]+)/) || [])[1];
+  if (see) setTimeout(function () {
+    var img = document.querySelector('.showcase img[src*="/' + see + '."]');
+    var f = img && img.closest('.exhibit'); if (!f) return;
+    var c = f.closest('.pc-country'); if (c) { if (input.value) { input.value = ''; filter(); } setOpen(c, true); syncAll(); }
+    f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    f.classList.add('pc-hit'); setTimeout(function () { f.classList.remove('pc-hit'); }, 2600);
+  }, 350);
+
   new MutationObserver(lang).observe(root, { attributes: true, attributeFilter: ['data-lang'] });
   lang();
 })();
