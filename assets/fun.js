@@ -85,7 +85,6 @@
     { k: 'writing', en: 'My car', zh: '我的车', p: 'writing/my-car', kw: 'audi a4 car 奥迪 汽车', id: 'my-car' },
     { k: 'writing', en: 'Robotic demo day!', zh: '机器人展示日！', p: 'writing/demo-day', kw: 'demo slides', id: 'demo', s: 'pro' },
     { k: 'writing', en: 'MBTI: ENTJ', zh: 'MBTI 性格', p: 'writing/mbti', kw: 'entj personality 性格', id: 'mbti' },
-    { k: 'writing', en: 'CV in Chinese', zh: '标准格式简历', p: 'writing/resume-cn', kw: 'resume cv 简历', id: 'resume-cn', s: 'pro' },
     { k: 'writing', en: 'Career', zh: '职业', p: 'writing/career', kw: 'career job 工作', id: 'career', s: 'pro' },
     { k: 'writing', en: 'Devices', zh: '设备', p: 'writing/devices', kw: 'gadgets camera sony gear 数码 相机', id: 'devices' },
     { k: 'writing', en: 'What friends say', zh: '朋友们这么评价我', p: 'writing/friends', kw: 'friends letters messages birthday mum 朋友 评价 信 生日 妈妈 家书', id: 'friends-letters' },
