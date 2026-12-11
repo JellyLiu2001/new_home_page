@@ -381,7 +381,7 @@ html.cmdr-mode .read-bar { background: repeating-linear-gradient(90deg, #ffd23f 
 .pp-stamp { margin: 0 auto 16px; width: 200px; aspect-ratio: 1; border-radius: 50%; border: 5px double #c0262f; color: #c0262f; display: grid; place-content: center; gap: 6px; transform: rotate(-12deg); animation: ppStamp .55s cubic-bezier(.2,1.6,.4,1) .2s both; font-family: var(--sans); }
 .pp-stamp b { font-size: 34px; line-height: 1; }
 .pp-stamp span { font-weight: 800; font-size: 17px; letter-spacing: .12em; }
-.pp-stamp small { font: 600 11px ui-monospace, Menlo, monospace; letter-spacing: .06em; }
+.pp-stamp small { font: 600 10px ui-monospace, Menlo, monospace; letter-spacing: 0; max-width: 150px; margin: 0 auto; }
 @keyframes ppStamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: .9; } }
 .pp-p { margin: 0; padding-left: 10px; font-size: 14.5px; line-height: 1.55; }
 .pp-book .egg-x { position: absolute; right: 10px; top: 8px; color: #3b2a1a; border-color: #3b2a1a55; }
