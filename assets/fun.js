@@ -50,7 +50,8 @@
     { k: 'page', en: 'Gallery', zh: '相册', p: 'gallery', kw: 'photos photography 照片 摄影', s: 'life' },
     { k: 'page', en: 'Showcase', zh: '陈列馆', p: 'showcase', kw: 'things gadgets car collection toys electronics 展品 收藏 物品 玩具 电子产品 橱窗 书架', s: 'life' },
     { k: 'page', en: 'Writing', zh: '文章', p: 'writing/', kw: 'blog posts 博客', id: 'writing', s: 'life' },
-    { k: 'page', en: 'Games: Pocket Jelly', zh: '游戏：口袋金桔', p: 'games', kw: 'game games pocket jelly virtual pet tamagotchi 游戏 口袋金桔 电子宠物', id: 'games', s: 'life' },
+    { k: 'page', en: 'Games', zh: '游戏', p: 'games', kw: 'game games play 游戏 小游戏', id: 'games', s: 'life' },
+    { k: 'page', en: 'Pocket Jelly (game)', zh: '口袋金桔（游戏）', p: 'pocket-jelly', kw: 'pocket jelly virtual pet tamagotchi game 口袋金桔 电子宠物 游戏', id: 'pocket-jelly', s: 'life' },
     // sections
     { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about#press', kw: 'news media article 新闻 报道' },
     { k: 'section', en: 'What my supervisors say', zh: '导师评语', p: 'about#supervisors', kw: 'supervisor phd review feedback 导师 评语 评价' },
@@ -411,7 +412,8 @@
       outLink('space.bilibili.com/178037945', 'https://space.bilibili.com/178037945', 'bilibili  ');
     },
     guestbook: function () { cmds.open(['guestbook']); },
-    game: function () { cmds.open(['games']); },
+    game: function () { cmds.open(['pocket-jelly']); },
+    games: function () { cmds.open(['games']); },
     cv: function () {
       var f = lang() === 'zh' ? 'assets/files/jinzhe-liu-cv-zh.pdf' : 'assets/files/jinzhe-liu-cv.pdf';
       outLink(f.split('/').pop(), u(f), t('→ ', '→ '));
@@ -454,7 +456,7 @@
     coffee: function () { out('☕ ' + t('Brewing… done. Back to work.', '正在冲……好了，继续干活。')); }
   };
   if (SITE === 'pro') { delete cmds.guestbook; delete cmds.game; delete cmds.drive; } else { delete cmds.projects; delete cmds.drone; }
-  var ALIAS = { cd: 'open', go: 'open', hi: 'hello', '你好': 'hello', '?': 'help', man: 'help', email: 'contact', k: 'search', quit: 'exit', cls: 'clear', vi: 'vim', nano: 'vim', resume: 'cv', car: 'drive', jazz: 'drive', play: 'game', games: 'game', pet: 'game' };
+  var ALIAS = { cd: 'open', go: 'open', hi: 'hello', '你好': 'hello', '?': 'help', man: 'help', email: 'contact', k: 'search', quit: 'exit', cls: 'clear', vi: 'vim', nano: 'vim', resume: 'cv', car: 'drive', jazz: 'drive', play: 'game', pocket: 'game', pet: 'game' };
 
   function exec(line) {
     var echo = el('div', 'tl cmd');
