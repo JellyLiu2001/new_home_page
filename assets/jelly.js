@@ -102,7 +102,21 @@
   pet.innerHTML = '<span class="jf-body">' + svg(0) + '</span><span class="jf-say" aria-live="polite"></span>';
   document.body.appendChild(pet);
   var sayEl = pet.querySelector('.jf-say'), li = Math.floor(Math.random() * (LINES.length - 1)), sayT, taps = 0, last = 0;
+  // between midnight and 5 am the jellyfish is asleep; the first poke wakes it up
+  var hr = new Date().getHours();
+  if (hr < 5 || /[?&]night/.test(location.search)) {
+    pet.classList.add('asleep');
+    var z = document.createElement('span'); z.className = 'jf-z'; z.setAttribute('aria-hidden', 'true'); z.innerHTML = '<b>z</b><b>z</b><b>Z</b>';
+    pet.appendChild(z);
+  }
   pet.addEventListener('click', function () {
+    if (pet.classList.contains('asleep')) {
+      pet.classList.remove('asleep');
+      sayEl.textContent = T('Huh? I was asleep… it is ' + (hr < 5 ? hr : 3) + ' am, you should be too.', '嗯？我睡着了……现在都凌晨 ' + (hr < 5 ? hr : 3) + ' 点了，你也该睡了。');
+      pet.classList.add('talk'); clearTimeout(sayT);
+      sayT = setTimeout(function () { pet.classList.remove('talk'); }, 3400);
+      return;
+    }
     var now = Date.now(); taps = now - last < 600 ? taps + 1 : 1; last = now;
     var r = pet.getBoundingClientRect(); bubbles(r.left + r.width / 2, r.top, 5);
     pet.classList.remove('boop'); void pet.offsetWidth; pet.classList.add('boop');

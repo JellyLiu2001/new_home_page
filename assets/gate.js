@@ -29,6 +29,7 @@
       g.addColorStop(0, '#ffffffcc'); g.addColorStop(1, '#ffffff00');
       x.globalAlpha = 1 - shoot.k; x.strokeStyle = g; x.lineWidth = 1.4 * dpr;
       x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + len, sy - len * .43); x.stroke();
+      shoot.hx = sx / dpr; shoot.hy = sy / dpr;
       if (shoot.k >= 1) shoot = null;
     }
     // a glowing jellyfish drifts up now and then (Jelly is short for jellyfish)
@@ -36,7 +37,9 @@
     if (jf) {
       jf.y -= H / 1500; jf.k += .06;
       var bw = 17 * jf.s, bh = 15 * jf.s / (1 + .14 * Math.sin(jf.k)), jx = jf.x + Math.sin(jf.k * .25) * 14 * dpr - px * 18 * dpr, jy = jf.y - py * 12 * dpr;
-      x.save(); x.translate(jx, jy); x.globalAlpha = .62; x.shadowColor = '#7fe7ff'; x.shadowBlur = 22 * dpr;
+      jf.sx = jx / dpr; jf.sy = jy / dpr;
+      var spinA = 0; if (jf.spin) { var sk = (performance.now() - jf.spin) / 900; if (sk >= 1) jf.spin = 0; else spinA = (1 - Math.pow(1 - sk, 3)) * Math.PI * 2; }
+      x.save(); x.translate(jx, jy); if (spinA) x.rotate(spinA); x.globalAlpha = jf.spin ? .9 : .62; x.shadowColor = '#7fe7ff'; x.shadowBlur = 22 * dpr;
       x.strokeStyle = '#7fe7ffaa'; x.lineWidth = 1.5 * dpr;
       for (var q = 0; q < 4; q++) {
         var ox = -bw * .72 + q * bw * .48; x.beginPath(); x.moveTo(ox, 0);
@@ -62,4 +65,35 @@
     if (!reduce) requestAnimationFrame(frame);
   }
   frame();
+
+  // Easter eggs: tap the jellyfish to make it spin, tap a shooting star to make a wish
+  var root = document.documentElement, T = function (en, zh) { return root.getAttribute('data-lang') === 'zh' ? zh : en; };
+  var toastEl, toastT;
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'egg-toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 3600);
+  }
+  var WISHES = [
+    ['a free afternoon with nothing to do', '一个什么都不用做的下午'],
+    ['your code compiles first time', '代码一次编译通过'],
+    ['spice pork for dinner tonight', '今晚吃水煮肉片'],
+    ['sunshine in Bristol tomorrow (rare)', '布里斯托明天出太阳（稀有）'],
+    ['every drone lands the right way up', '每架无人机都稳稳落地'],
+    ['someone you miss messages you today', '今天有个你想念的人给你发消息']
+  ];
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a, button')) return;
+    var X = e.clientX, Y = e.clientY;
+    if (jf && jf.sx != null && Math.abs(X - jf.sx) < 46 && Y > jf.sy - 40 && Y < jf.sy + 70) {
+      jf.spin = performance.now();
+      toast(T('🪼 Jelly as in jellyfish. Wheee!', '🪼 Jelly 是海蜇的 Jelly，转个圈！'));
+      return;
+    }
+    if (shoot && shoot.hx != null && Math.hypot(X - shoot.hx, Y - shoot.hy) < 90) {
+      var w = WISHES[Math.floor(Math.random() * WISHES.length)];
+      toast('🌠 ' + T('Wish granted: ' + w[0] + '.', '愿望成真：' + w[1] + '。'));
+      shoot = null;
+    }
+  });
 })();

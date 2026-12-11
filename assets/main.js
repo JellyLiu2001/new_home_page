@@ -186,3 +186,9 @@
     if (e.key === 'ArrowRight') show(idx + 1);
   });
 })();
+
+// A note for anyone who opens the developer console
+try {
+  console.log('%c🪼 Hi, curious one.', 'font: 700 18px/1.6 Georgia, serif; color: #ff9f1c;');
+  console.log('%cLooking at the source? We should talk: jinzheliu@outlook.com\n在看源代码？我们应该聊聊：jinzheliu@outlook.com\n(Or open the terminal with ~ and type: sudo hire jelly)', 'font: 13px/1.6 ui-monospace, Menlo, monospace; color: #3ddc97;');
+} catch (e) {}

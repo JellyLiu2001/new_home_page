@@ -239,6 +239,15 @@
   }
   if (copy) { copy.classList.add('egg-copy'); taps(copy, 5, credits); }
 
+  // Guestbook: a message that mentions 海蜇 / jellyfish brings a bloom of jellyfish
+  var gbForm = document.querySelector('#guestbook .gb-form');
+  if (gbForm) gbForm.addEventListener('submit', function () {
+    var v = Array.prototype.map.call(gbForm.querySelectorAll('textarea, input[type=text]'), function (x) { return x.value; }).join(' ');
+    if (/海蜇|水母|jelly ?fish|haizhe/i.test(v) && window.Jellyfish) {
+      setTimeout(function () { Jellyfish.bloom(innerWidth < 700 ? 10 : 18); say(T('A message from the sea 🪼', '来自大海的留言 🪼')); }, 600);
+    }
+  }, true);
+
   // ---- footer counter + hint list ----
   var counter = document.createElement('button'); counter.type = 'button'; counter.className = 'egg-count';
   var panel = document.createElement('div'); panel.className = 'egg-panel'; panel.hidden = true;

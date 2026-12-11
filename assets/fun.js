@@ -422,7 +422,17 @@
     clear: function () { tOut.textContent = ''; },
     exit: function () { closeTerm(); },
     pwd: function () { out('/home/jelly' + location.pathname.replace(/^.*\/(writing\/)?([^/]*)$/, function (m, w, f) { return '/' + (w || '') + (f || ''); })); },
-    sudo: function () { out(t('jelly is not in the sudoers file. This incident will be reported. 😉', 'jelly 不在 sudoers 文件中，此事将被报告。😉'), 'err'); },
+    sudo: function (a) {
+      if (/^hire\s+(jelly|me|jinzhe)/i.test((a || []).join(' '))) {
+        out('[sudo] password for recruiter: ********', 'dim');
+        out(t('✔ Permission granted. Excellent decision.', '✔ 授权成功。明智的选择。'), 'acc');
+        out(t('Jelly accepts: interesting problems, good coffee, robots that fly.', 'Jelly 接受：有意思的问题、好喝的咖啡、会飞的机器人。'));
+        outLink('jinzheliu@outlook.com', 'mailto:jinzheliu@outlook.com?subject=' + encodeURIComponent('sudo hire jelly'), t('Next step → ', '下一步 → '));
+        return;
+      }
+      out(t('jelly is not in the sudoers file. This incident will be reported. 😉', 'jelly 不在 sudoers 文件中，此事将被报告。😉'), 'err');
+      out(t('(Psst: try “sudo hire jelly”.)', '（小声：试试「sudo hire jelly」。）'), 'dim');
+    },
     rm: function () { out(t('Nice try.', '想得美。'), 'err'); },
     vim: function () { out(t('You are now stuck in vim. Just kidding: type exit.', '你被困在 vim 里了。开玩笑的，输入 exit 就能出去。'), 'dim'); },
     hello: function () { out(t('Hi there 👋 Thanks for stopping by.', '你好呀 👋 谢谢来逛。')); },
