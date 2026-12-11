@@ -63,6 +63,7 @@
 <script>
 (function () {
   var root = document.documentElement;
+  try { var f = JSON.parse(localStorage.getItem('jelly-eggs')) || {}; if (!f.lost) { f.lost = Date.now(); localStorage.setItem('jelly-eggs', JSON.stringify(f)); } } catch (e) {}
   try { var l = localStorage.getItem('lang'); if (l === 'zh' || l === 'en') { root.setAttribute('data-lang', l); root.lang = l === 'zh' ? 'zh-CN' : 'en'; } } catch (e) {}
   document.querySelector('.lang').addEventListener('click', function () {
     var n = root.getAttribute('data-lang') === 'zh' ? 'en' : 'zh';

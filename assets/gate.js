@@ -1,5 +1,6 @@
 // Entry page sky: twinkling stars with a little parallax, and a glowing dot flying along a dashed path.
 (function () {
+  function eggRec(id) { if (window.JellyEggs) return JellyEggs.hit(id); try { var f = JSON.parse(localStorage.getItem('jelly-eggs')) || {}; if (!f[id]) { f[id] = Date.now(); localStorage.setItem('jelly-eggs', JSON.stringify(f)); } } catch (e) {} }
   var c = document.querySelector('.sky'); if (!c) return;
   var x = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W, H, stars = [], t = 0;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,12 +87,12 @@
     if (e.target.closest('a, button')) return;
     var X = e.clientX, Y = e.clientY;
     if (jf && jf.sx != null && Math.abs(X - jf.sx) < 46 && Y > jf.sy - 40 && Y < jf.sy + 70) {
-      jf.spin = performance.now();
+      jf.spin = performance.now(); eggRec('spin');
       toast(T('🪼 Jelly as in jellyfish. Wheee!', '🪼 Jelly 是海蜇的 Jelly，转个圈！'));
       return;
     }
     if (shoot && shoot.hx != null && Math.hypot(X - shoot.hx, Y - shoot.hy) < 90) {
-      var w = WISHES[Math.floor(Math.random() * WISHES.length)];
+      var w = WISHES[Math.floor(Math.random() * WISHES.length)]; eggRec('wish');
       toast('🌠 ' + T('Wish granted: ' + w[0] + '.', '愿望成真：' + w[1] + '。'));
       shoot = null;
     }

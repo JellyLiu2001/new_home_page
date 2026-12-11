@@ -1,6 +1,7 @@
 /* Fun extras: ⌘K search, ~ terminal, hero drone, guestbook.
    Loaded after main.js on every page. No dependencies. */
 (function () {
+  function eggRec(id) { if (window.JellyEggs) return JellyEggs.hit(id); try { var f = JSON.parse(localStorage.getItem('jelly-eggs')) || {}; if (!f[id]) { f[id] = Date.now(); localStorage.setItem('jelly-eggs', JSON.stringify(f)); } } catch (e) {} }
   var root = document.documentElement;
   var BASE = new URL('..', document.currentScript.src).href; // site root (works on file:// too)
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -427,6 +428,7 @@
     sudo: function (a) {
       if (/^hire\s+(jelly|me|jinzhe)/i.test((a || []).join(' '))) {
         out('[sudo] password for recruiter: ********', 'dim');
+        eggRec('sudo');
         out(t('✔ Permission granted. Excellent decision.', '✔ 授权成功。明智的选择。'), 'acc');
         out(t('Jelly accepts: interesting problems, good coffee, robots that fly.', 'Jelly 接受：有意思的问题、好喝的咖啡、会飞的机器人。'));
         outLink('jinzheliu@outlook.com', 'mailto:jinzheliu@outlook.com?subject=' + encodeURIComponent('sudo hire jelly'), t('Next step → ', '下一步 → '));

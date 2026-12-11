@@ -1,6 +1,7 @@
 /* Seasonal easter eggs: snow at Christmas, confetti on Jelly's birthday (16 Oct),
    lanterns at Chinese New Year and the Lantern Festival. Test with ?season=xmas|bday|cny|lantern */
 (function () {
+  function eggRec(id) { if (window.JellyEggs) return JellyEggs.hit(id); try { var f = JSON.parse(localStorage.getItem('jelly-eggs')) || {}; if (!f[id]) { f[id] = Date.now(); localStorage.setItem('jelly-eggs', JSON.stringify(f)); } } catch (e) {} }
   'use strict';
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,7 +51,7 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   function init() {
-    root.classList.add('season-' + season);
+    root.classList.add('season-' + season); eggRec('season');
     if (season === 'xmas') {
       var s = layer('season-snow'), n = reduce ? 0 : (innerWidth < 700 ? 26 : 46);
       for (var i = 0; i < n; i++) {

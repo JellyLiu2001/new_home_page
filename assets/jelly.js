@@ -115,6 +115,7 @@
       sayEl.textContent = T('Huh? I was asleep… it is ' + (hr < 5 ? hr : 3) + ' am, you should be too.', '嗯？我睡着了……现在都凌晨 ' + (hr < 5 ? hr : 3) + ' 点了，你也该睡了。');
       pet.classList.add('talk'); clearTimeout(sayT);
       sayT = setTimeout(function () { pet.classList.remove('talk'); }, 3400);
+      eggHit('sleepy');
       return;
     }
     var now = Date.now(); taps = now - last < 600 ? taps + 1 : 1; last = now;
@@ -126,10 +127,115 @@
       deep(on);
       sayEl.textContent = on ? T('Down we go… 🌊', '我们潜下去吧…… 🌊') : T('Back to the surface!', '浮上水面啦！');
       document.dispatchEvent(new CustomEvent('jelly-egg', { detail: { id: 'glow', on: on } }));
+      if (on) eggHit('glow');
     } else {
       sayEl.textContent = T(LINES[li][0], LINES[li][1]); li = (li + 1) % LINES.length;
     }
     pet.classList.add('talk'); clearTimeout(sayT);
     sayT = setTimeout(function () { pet.classList.remove('talk'); }, 3400);
   });
+
+  // ---- easter-egg registry for the whole site, with a counter next to the pet ----
+  // Every script records a find with JellyEggs.hit(id). Pages without this file (entry page, 404, work pages)
+  // write the same localStorage key directly.
+  var EGG_KEY = 'jelly-eggs';
+  var HOME = ['Life home', '生活首页'], ANY = ['Any Life page', '生活区任意页面'];
+  var EGGS = [
+    { id: 'jelly',   en: 'Jellyfish bloom',       zh: '海蜇出没',       w: HOME, hint: ['Type my name, or tap it five times.', '打出我的名字，或者连点它五下。'] },
+    { id: 'haizhe',  en: 'Why “Jelly”?',          zh: '为什么叫 Jelly', w: HOME, hint: ['Type my nickname in pinyin, or find the letter that uses it.', '用拼音打出我的外号，或者找到用这个外号叫我的那封信。'] },
+    { id: 'lazy',    en: 'The laziest person',    zh: '全世界最懒的人', w: HOME, hint: ['Somebody up top looks sleepy.', '上面有个表情看起来很困。'] },
+    { id: 'spicy',   en: 'Spice pork',            zh: '水煮肉片出锅',   w: HOME, hint: ['Something in the badge smells good.', '徽章里有个东西很香。'] },
+    { id: 'audi',    en: '200k km and going',     zh: '20 万公里',      w: HOME, hint: ['Type the make of my old car.', '打出我那台老车的牌子。'] },
+    { id: 'retro',   en: '8-bit mode',            zh: '8-bit 模式',     w: HOME, hint: ['↑ ↑ ↓ ↓ ← → ← → B A (keyboard)', '↑ ↑ ↓ ↓ ← → ← → B A（键盘）'] },
+    { id: 'night',   en: 'Night owl',             zh: '夜猫子',         w: HOME, hint: ['Visit between midnight and 5 am.', '凌晨 0 点到 5 点之间来一次。'] },
+    { id: 'letters', en: 'Read every letter',     zh: '信都拆完了',     w: HOME, hint: ['Open every envelope.', '把所有信封都拆开。'] },
+    { id: 'kumquat', en: 'A peeking kumquat',     zh: '偷看的金桔',     w: HOME, hint: ['Sit still on the page for a while.', '在页面上安静待一会儿。'] },
+    { id: 'credits', en: 'End credits',           zh: '片尾字幕',       w: HOME, hint: ['Tap the © line at the bottom five times.', '连点最底下的 © 那行五下。'] },
+    { id: 'seamail', en: 'A message from the sea', zh: '来自大海的留言', w: HOME, hint: ['Mention my nickname in the guestbook.', '在留言板里提到我的外号。'] },
+    { id: 'glow',    en: 'Deep-sea mode',         zh: '深海模式',       w: ANY,  hint: ['The little jellyfish in the corner likes being poked. A lot.', '角落里的小海蜇喜欢被戳，多戳几下。'] },
+    { id: 'sleepy',  en: 'Wake the jellyfish',    zh: '叫醒小海蜇',     w: ANY,  hint: ['Between midnight and 5 am the little jellyfish sleeps. Poke it.', '凌晨 0–5 点小海蜇在睡觉，戳醒它。'] },
+    { id: 'sudo',    en: 'sudo hire jelly',       zh: '超级权限',       w: ANY,  hint: ['Open the terminal with the ` key and use root to hire me.', '按 ` 键打开终端，用 root 权限雇我。'] },
+    { id: 'season',  en: 'Festive',               zh: '过节啦',         w: ANY,  hint: ['Come back at Christmas, on 16 October or at Chinese New Year.', '圣诞、10 月 16 日或者春节再来看看。'] },
+    { id: 'film',    en: 'Film mode',             zh: '胶片模式',       w: ['Gallery', '相册'], hint: ['Roll the dice six times in a row.', '连续摇六次骰子。'] },
+    { id: 'honk',    en: 'Flash and honk',        zh: '闪灯鸣笛',       w: ['Showcase', '陈列馆'], hint: ['Tap the Audi three times.', '连点奥迪三下。'] },
+    { id: 'ev',      en: 'EV mode',               zh: '纯电模式',       w: ['Showcase', '陈列馆'], hint: ['Tap the Jazz.', '点一下 Jazz。'] },
+    { id: 'passport',en: 'Around the world',      zh: '环游世界',       w: ['Showcase', '陈列馆'], hint: ['Open every country on the postcard wall yourself.', '亲手打开明信片墙上的每一个国家。'] },
+    { id: 'spicemax',en: 'Spice level: max',      zh: '辣度满格',       w: ['Writing', '文章'], hint: ['Read the spice pork recipe to the very end.', '把水煮肉片的做法读到最后。'] },
+    { id: 'odometer',en: 'Full odometer',         zh: '里程表跑满',     w: ['Writing', '文章'], hint: ['Read the story of my car to the end.', '把我的车那篇读到最后。'] },
+    { id: 'cmdr',    en: 'Commander mode',        zh: '指挥官模式',     w: ['Writing', '文章'], hint: ['On the MBTI article, type my four letters.', '在 MBTI 那篇文章里打出我的四个字母。'] },
+    { id: 'spin',    en: 'Spinning jellyfish',    zh: '转圈的水母',     w: ['Entry page', '入口页'], hint: ['Wait for the glowing jellyfish to rise, then tap it.', '等发光水母升起来，点它。'] },
+    { id: 'wish',    en: 'Make a wish',           zh: '流星许愿',       w: ['Entry page', '入口页'], hint: ['Tap a shooting star.', '点一颗流星。'] },
+    { id: 'lost',    en: 'Lost at sea',           zh: '迷路了',         w: ['Anywhere', '任何地方'], hint: ['Visit a page that does not exist.', '访问一个不存在的页面。'] }
+  ];
+  function eggLoad() { try { return JSON.parse(localStorage.getItem(EGG_KEY)) || {}; } catch (e) { return {}; } }
+  var found = eggLoad();
+  var eggN = function () { return EGGS.filter(function (e) { return found[e.id]; }).length; };
+  var chip = document.createElement('button'); chip.type = 'button'; chip.className = 'egg-chip';
+  chip.setAttribute('aria-haspopup', 'dialog'); chip.setAttribute('aria-expanded', 'false');
+  var sheet = document.createElement('div'); sheet.className = 'egg-sheet'; sheet.hidden = true; sheet.setAttribute('role', 'dialog');
+  document.body.appendChild(chip); document.body.appendChild(sheet);
+  function paintChip() {
+    chip.innerHTML = '🥚 <b>' + eggN() + '</b>/' + EGGS.length;
+    chip.setAttribute('aria-label', T('Easter eggs found: ' + eggN() + ' of ' + EGGS.length, '已找到彩蛋 ' + eggN() + ' / ' + EGGS.length));
+  }
+  function paintSheet() {
+    sheet.innerHTML = '';
+    var h = document.createElement('div'); h.className = 'es-head';
+    h.innerHTML = '<strong></strong><button type="button" class="es-x" aria-label="Close">×</button>';
+    h.querySelector('strong').textContent = T('Easter eggs · ' + eggN() + ' / ' + EGGS.length + ' found', '彩蛋 · 已找到 ' + eggN() + ' / ' + EGGS.length);
+    sheet.appendChild(h);
+    var groups = [];
+    EGGS.forEach(function (e) { var g = groups.filter(function (x) { return x.w === e.w; })[0]; if (!g) groups.push(g = { w: e.w, list: [] }); g.list.push(e); });
+    groups.forEach(function (g) {
+      var t = document.createElement('p'); t.className = 'es-where'; t.textContent = T(g.w[0], g.w[1]); sheet.appendChild(t);
+      var ul = document.createElement('ul');
+      g.list.forEach(function (e) {
+        var li = document.createElement('li'); li.className = found[e.id] ? 'got' : '';
+        li.textContent = found[e.id] ? '✓ ' + T(e.en, e.zh) : '？ ' + T(e.hint[0], e.hint[1]);
+        ul.appendChild(li);
+      });
+      sheet.appendChild(ul);
+    });
+    if (eggN()) {
+      var r = document.createElement('button'); r.type = 'button'; r.className = 'es-reset'; r.textContent = T('Reset progress', '清空进度');
+      r.addEventListener('click', function () { found = {}; try { localStorage.removeItem(EGG_KEY); } catch (e) {} document.dispatchEvent(new CustomEvent('jelly-eggs-reset')); paintChip(); paintSheet(); });
+      sheet.appendChild(r);
+    }
+    sheet.querySelector('.es-x').addEventListener('click', closeSheet);
+  }
+  function closeSheet() { sheet.hidden = true; chip.setAttribute('aria-expanded', 'false'); }
+  chip.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (sheet.hidden) { found = eggLoad(); paintChip(); paintSheet(); sheet.hidden = false; chip.setAttribute('aria-expanded', 'true'); }
+    else closeSheet();
+  });
+  document.addEventListener('click', function (e) { if (!sheet.hidden && !sheet.contains(e.target)) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  new MutationObserver(function () { paintChip(); if (!sheet.hidden) paintSheet(); }).observe(root, { attributes: true, attributeFilter: ['data-lang'] });
+  window.addEventListener('storage', function (e) { if (e.key === EGG_KEY) { found = eggLoad(); paintChip(); } });
+  paintChip();
+
+  var chipT;
+  function eggHit(id) {
+    var egg = EGGS.filter(function (x) { return x.id === id; })[0];
+    if (!egg) return { first: false, n: eggN(), total: EGGS.length };
+    found = eggLoad();
+    var first = !found[id];
+    if (first) {
+      found[id] = Date.now();
+      try { localStorage.setItem(EGG_KEY, JSON.stringify(found)); } catch (e) {}
+      paintChip();
+      chip.setAttribute('data-plus', '+1');
+      chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop');
+      clearTimeout(chipT); chipT = setTimeout(function () { chip.classList.remove('pop'); }, 2600);
+      if (!sheet.hidden) paintSheet();
+      if (eggN() === EGGS.length) setTimeout(function () {
+        bloom(innerWidth < 700 ? 12 : 22);
+        sayEl.textContent = T('All ' + EGGS.length + ' eggs found. You know me too well. 🥚🪼', EGGS.length + ' 个彩蛋全找到了，你太懂我了。🥚🪼');
+        pet.classList.add('talk'); clearTimeout(sayT); sayT = setTimeout(function () { pet.classList.remove('talk'); }, 6000);
+      }, 4400);
+    }
+    return { first: first, n: eggN(), total: EGGS.length, egg: egg };
+  }
+  window.JellyEggs = { hit: eggHit, total: EGGS.length, count: eggN };
 })();

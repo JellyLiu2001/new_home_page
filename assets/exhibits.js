@@ -1,6 +1,7 @@
 // Showcase easter eggs: the Audi flashes its lights and honks, the Jazz slips away in EV mode,
 // and opening every country of the postcard wall yourself earns a passport stamp.
 (function () {
+  function eggRec(id) { if (window.JellyEggs) return JellyEggs.hit(id); try { var f = JSON.parse(localStorage.getItem('jelly-eggs')) || {}; if (!f[id]) { f[id] = Date.now(); localStorage.setItem('jelly-eggs', JSON.stringify(f)); } } catch (e) {} }
   var root = document.documentElement;
   var T = function (en, zh) { return root.getAttribute('data-lang') === 'zh' ? zh : en; };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,7 +37,7 @@
     var aPhoto = audi.querySelector('.ex-photo');
     aPhoto.classList.add('egg-car');
     taps(aPhoto, 3, function () {
-      honk();
+      honk(); eggRec('honk');
       if (!reduce) { aPhoto.classList.remove('flash'); void aPhoto.offsetWidth; aPhoto.classList.add('flash'); }
       toast(T('Beep beep! 200,000 km and still going. 🚗', '嘀嘀！20 万公里了，照样能跑。🚗'));
     });
@@ -49,7 +50,7 @@
     jPhoto.classList.add('egg-car');
     jPhoto.addEventListener('click', function () {
       if (busy) return; busy = true;
-      if (!reduce) jPhoto.classList.add('ev-drive');
+      if (!reduce) jPhoto.classList.add('ev-drive'); eggRec('ev');
       var badge = document.createElement('span'); badge.className = 'ev-badge'; badge.textContent = '⚡ EV'; jPhoto.appendChild(badge);
       toast(T('⚡ EV mode. Shhh… not a sound.', '⚡ 纯电模式，嘘……一点声音都没有。'));
       setTimeout(function () { jPhoto.classList.remove('ev-drive'); badge.remove(); busy = false; }, reduce ? 1500 : 3400);
@@ -68,7 +69,7 @@
       var all = countries.every(function (c) { return seen[name(c)]; });
       if (all && !seen._stamped) {
         seen._stamped = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {}
-        stamp();
+        stamp(); eggRec('passport');
       }
     };
     var mark = function (c) {

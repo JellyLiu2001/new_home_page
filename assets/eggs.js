@@ -4,25 +4,6 @@
   var zh = function () { return root.getAttribute('data-lang') === 'zh'; };
   var T = function (en, cn) { return zh() ? cn : en; };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var KEY = 'jelly-eggs';
-
-  var EGGS = [
-    { id: 'jelly',  en: 'Jellyfish bloom',   zh: '海蜇出没',     hint: ['Type my name, or tap it five times.', '打出我的名字，或者连点它五下。'] },
-    { id: 'haizhe', en: 'Why “Jelly”?',      zh: '为什么叫 Jelly', hint: ['Type my nickname in pinyin, or find the letter that uses it.', '用拼音打出我的外号，或者找到用这个外号叫我的那封信。'] },
-    { id: 'glow',   en: 'Deep-sea mode',      zh: '深海模式',     hint: ['The little jellyfish in the corner likes being poked. A lot.', '角落里的小海蜇喜欢被戳，多戳几下。'] },
-    { id: 'lazy',   en: 'The laziest person', zh: '全世界最懒的人', hint: ['Somebody up top looks sleepy.', '上面有个表情看起来很困。'] },
-    { id: 'spicy',  en: 'Spice pork',         zh: '水煮肉片出锅',  hint: ['Something in the badge smells good.', '徽章里有个东西很香。'] },
-    { id: 'audi',   en: '200k km and going',  zh: '20 万公里',     hint: ['Type the make of my old car.', '打出我那台老车的牌子。'] },
-    { id: 'retro',  en: '8-bit mode',          zh: '8-bit 模式',    hint: ['↑ ↑ ↓ ↓ ← → ← → B A (keyboard)', '↑ ↑ ↓ ↓ ← → ← → B A（键盘）'] },
-    { id: 'night',  en: 'Night owl',           zh: '夜猫子',        hint: ['Visit between midnight and 5 am.', '凌晨 0 点到 5 点之间来一次。'] },
-    { id: 'letters',en: 'Read every letter',   zh: '信都拆完了',    hint: ['Open every envelope.', '把所有信封都拆开。'] },
-    { id: 'kumquat',en: 'A peeking kumquat',   zh: '偷看的金桔',    hint: ['Sit still on this page for a while.', '在这页安静待一会儿。'] },
-    { id: 'credits',en: 'End credits',         zh: '片尾字幕',      hint: ['Tap the © line at the bottom five times.', '连点最底下的 © 那行五下。'] }
-  ];
-  var found = {};
-  try { found = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-  var count = function () { return EGGS.filter(function (e) { return found[e.id]; }).length; };
-
   // ---- toast ----
   var toast = document.createElement('div'); toast.className = 'egg-toast'; toast.setAttribute('role', 'status');
   document.body.appendChild(toast);
@@ -32,12 +13,8 @@
     clearTimeout(tTimer); tTimer = setTimeout(function () { toast.classList.remove('on'); }, ms || 3200);
   }
   function hit(id, line) {
-    var e = EGGS.filter(function (x) { return x.id === id; })[0];
-    var first = !found[id];
-    if (first) { found[id] = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(found)); } catch (er) {} }
-    say((first ? '🥚 ' + count() + '/' + EGGS.length + ' · ' : '') + (line || T(e.en, e.zh)), first ? 4200 : 3000);
-    paintCounter();
-    if (first && count() === EGGS.length) setTimeout(function () { rain(['🥚', '🍊', '🎉'], 40); if (window.Jellyfish) Jellyfish.bloom(14); say(T('All ' + EGGS.length + ' found. You know me too well.', EGGS.length + ' 个全找到了，你太懂我了。'), 5000); }, 4300);
+    var r = window.JellyEggs ? JellyEggs.hit(id) : { first: false };
+    say((r.first ? '🥚 ' + r.n + '/' + r.total + ' · ' : '') + (line || (r.egg ? T(r.egg.en, r.egg.zh) : '')), r.first ? 4200 : 3000);
   }
 
   // ---- emoji rain ----
@@ -244,35 +221,9 @@
   if (gbForm) gbForm.addEventListener('submit', function () {
     var v = Array.prototype.map.call(gbForm.querySelectorAll('textarea, input[type=text]'), function (x) { return x.value; }).join(' ');
     if (/海蜇|水母|jelly ?fish|haizhe/i.test(v) && window.Jellyfish) {
-      setTimeout(function () { Jellyfish.bloom(innerWidth < 700 ? 10 : 18); say(T('A message from the sea 🪼', '来自大海的留言 🪼')); }, 600);
+      setTimeout(function () { Jellyfish.bloom(innerWidth < 700 ? 10 : 18); hit('seamail', T('A message from the sea 🪼', '来自大海的留言 🪼')); }, 600);
     }
   }, true);
 
-  // ---- footer counter + hint list ----
-  var counter = document.createElement('button'); counter.type = 'button'; counter.className = 'egg-count';
-  var panel = document.createElement('div'); panel.className = 'egg-panel'; panel.hidden = true;
-  var eggBox = document.createElement('div'); eggBox.className = 'egg-box'; eggBox.appendChild(counter); eggBox.appendChild(panel);
-  if (copy) copy.parentNode.appendChild(eggBox);
-  function paintCounter() {
-    counter.textContent = '🥚 ' + T('Easter eggs on this page: ' + count() + ' / ' + EGGS.length + ' found', '这页藏了 ' + EGGS.length + ' 个彩蛋 · 已找到 ' + count());
-    counter.setAttribute('aria-expanded', !panel.hidden);
-    panel.innerHTML = '';
-    var ul = document.createElement('ul');
-    EGGS.forEach(function (e) {
-      var li = document.createElement('li'); li.className = found[e.id] ? 'got' : '';
-      li.textContent = found[e.id] ? '✓ ' + T(e.en, e.zh) : '？ ' + T(e.hint[0], e.hint[1]);
-      ul.appendChild(li);
-    });
-    panel.appendChild(ul);
-    if (count()) {
-      var r = document.createElement('button'); r.type = 'button'; r.className = 'egg-reset'; r.textContent = T('Reset', '重新开始');
-      r.addEventListener('click', function () { found = {}; try { localStorage.removeItem(KEY); } catch (e) {} if (env) env._eggDone = false; paintCounter(); });
-      panel.appendChild(r);
-    }
-  }
-  counter.addEventListener('click', function () { panel.hidden = !panel.hidden; paintCounter(); });
-  paintCounter();
-  new MutationObserver(paintCounter).observe(root, { attributes: true, attributeFilter: ['data-lang'] });
-
-  window.lifeEggs = { list: function () { return EGGS.map(function (e) { return { name: T(e.en, e.zh), found: !!found[e.id] }; }); } };
+  document.addEventListener('jelly-eggs-reset', function () { if (env) env._eggDone = false; });
 })();

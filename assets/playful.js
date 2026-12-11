@@ -1,5 +1,6 @@
 // Life pages: small toys for the gallery and the articles.
 (function () {
+  function eggRec(id) { if (window.JellyEggs) return JellyEggs.hit(id); try { var f = JSON.parse(localStorage.getItem('jelly-eggs')) || {}; if (!f[id]) { f[id] = Date.now(); localStorage.setItem('jelly-eggs', JSON.stringify(f)); } } catch (e) {} }
   var root = document.documentElement;
   var T = function (en, zh) { return root.getAttribute('data-lang') === 'zh' ? zh : en; };
   var toastEl, toastT;
@@ -22,7 +23,7 @@
       var now = Date.now(); rolls = now - lastRoll < 45000 ? rolls + 1 : 1; lastRoll = now;
       if (rolls >= 6) {
         rolls = 0;
-        var on = root.classList.toggle('film-mode');
+        var on = root.classList.toggle('film-mode'); if (on) eggRec('film');
         toast(on ? T('🎞️ Film mode: grain, warm tones, Portra vibes. Roll six times again to go digital.', '🎞️ 胶片模式：颗粒感、暖色调。再连摇六次回到数码。')
                  : T('Back to digital.', '回到数码。'), 4200);
         return;
@@ -64,7 +65,7 @@
         var k = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1, n = Math.min(5, Math.floor(k * 5.2));
         meter.style.setProperty('--k', k.toFixed(3));
         if (n !== lvl) { lvl = n; meter.querySelector('span').textContent = '🌶️'.repeat(n) + '·'.repeat(5 - n); meter.querySelector('small').textContent = T(['Mild', 'Mild', 'Medium', 'Hot', 'Very hot', 'SICHUAN'][n], ['微辣', '微辣', '中辣', '特辣', '变态辣', '川味满格'][n]); }
-        if (k >= .98 && !done) { done = true; meter.classList.add('max'); toast(T('🔥 Spice level: maximum. Grab some water.', '🔥 辣度满格！快去喝口水。')); }
+        if (k >= .98 && !done) { done = true; meter.classList.add('max'); eggRec('spicemax'); toast(T('🔥 Spice level: maximum. Grab some water.', '🔥 辣度满格！快去喝口水。')); }
       };
       addEventListener('scroll', heat, { passive: true }); heat();
     }
@@ -79,7 +80,7 @@
         var k = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
         var km = Math.round(Math.pow(k, 1.3) * 200000);
         if (km !== shownKm) { shownKm = km; odoN.textContent = ('000000' + km).slice(-6); }
-        if (k >= .98 && !odoDone) { odoDone = true; odo.classList.add('done'); toast(T('200,000 km. Still going. 🚗', '20 万公里，照样能跑。🚗')); }
+        if (k >= .98 && !odoDone) { odoDone = true; odo.classList.add('done'); eggRec('odometer'); toast(T('200,000 km. Still going. 🚗', '20 万公里，照样能跑。🚗')); }
       };
       addEventListener('scroll', tickKm, { passive: true }); tickKm();
     }
@@ -92,7 +93,7 @@
         buf = (buf + e.key.toLowerCase()).slice(-4);
         if (buf === 'entj') {
           buf = '';
-          var on = root.classList.toggle('cmdr-mode');
+          var on = root.classList.toggle('cmdr-mode'); if (on) eggRec('cmdr');
           if (on && !reduce) { var b = document.createElement('div'); b.className = 'cmdr-banner'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('ATTENTION! THE COMMANDER IS READING.', '全体注意！指挥官正在阅读。'); document.body.appendChild(b); setTimeout(function () { b.remove(); }, 3200); }
           toast(on ? T('🎖️ Commander mode. Type ENTJ again to stand down.', '🎖️ 指挥官模式已开启。再打一次 ENTJ 解散。') : T('At ease.', '稍息。'));
         }

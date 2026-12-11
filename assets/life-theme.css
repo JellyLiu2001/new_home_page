@@ -401,3 +401,25 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .gc-soon { aspect-ratio: 16 / 10; display: grid; place-items: center; font-size: 64px; opacity: .55; background: repeating-linear-gradient(45deg, #ffffff06 0 14px, transparent 14px 28px); }
 .back-games { text-decoration: none; }
 .back-games:hover { text-decoration: underline; }
+
+/* ===== EGG COUNTER next to the pet jellyfish (jelly.js) ===== */
+.egg-chip { position: fixed; left: 70px; bottom: 26px; z-index: 50; padding: 5px 11px; border-radius: 999px; border: 1px solid #ffffff26; background: #1b0a2ce6; color: #f3e9ff; font: 600 13px/1.2 var(--sans); font-variant-numeric: tabular-nums; cursor: pointer; box-shadow: 0 6px 18px -8px #000; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform .2s, border-color .2s; -webkit-tap-highlight-color: transparent; }
+.egg-chip b { color: var(--sun, #ffc46b); }
+.egg-chip:hover, .egg-chip[aria-expanded="true"] { border-color: #ffb35c99; transform: translateY(-2px); }
+.egg-chip:focus-visible { outline: 2px dashed var(--kq, #ffb35c); outline-offset: 3px; }
+.egg-chip::after { content: attr(data-plus); position: absolute; left: 50%; top: 0; transform: translate(-50%, 0); opacity: 0; color: var(--sun, #ffc46b); font-weight: 800; pointer-events: none; }
+.egg-chip.pop { animation: eggPop .6s cubic-bezier(.2,1.8,.4,1); border-color: #ffc46b; }
+.egg-chip.pop::after { animation: eggPlus 1.6s ease-out; }
+@keyframes eggPop { 40% { transform: scale(1.25); } }
+@keyframes eggPlus { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -34px); } }
+.egg-sheet { position: fixed; left: 14px; bottom: 70px; z-index: 60; width: min(380px, calc(100vw - 28px)); max-height: min(70vh, 560px); overflow: auto; overscroll-behavior: contain; padding: 14px 16px 16px; border-radius: 16px; background: #1b0a2cf5; color: #f3e9ff; font-size: 13.5px; line-height: 1.45; box-shadow: 0 0 0 1px #ffb35c44, 0 20px 50px -12px #000; }
+.egg-sheet .es-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: -14px; margin: -14px -16px 4px; padding: 12px 16px 8px; background: #1b0a2c; }
+.egg-sheet .es-head strong { font-size: 15px; }
+.egg-sheet .es-x { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #fff4; background: none; color: #fff; font-size: 17px; line-height: 1; cursor: pointer; }
+.egg-sheet .es-where { margin: 12px 0 4px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--kq, #ffb35c); }
+.egg-sheet ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.egg-sheet li { opacity: .62; }
+.egg-sheet li.got { opacity: 1; color: var(--sun, #ffc46b); }
+.egg-sheet .es-reset { margin-top: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid #fff3; background: none; color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .egg-chip.pop, .egg-chip.pop::after { animation: none; } }
+@media print { .egg-chip, .egg-sheet { display: none; } }
