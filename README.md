@@ -120,7 +120,16 @@ Loaded after `main.js` on every page; bump its `?v=N` when you change it.
 }
 ```
 
-  Visitors can only add new messages, never edit or delete. To remove a message, delete it in the Firebase console under `guestbook`.
+  Visitors can only add new messages, never edit or delete. To remove a message, use the **💬 留言** tab in `admin.html`:
+  sign in with Google (the same account as the start page), then delete. The first time, the tab shows the one-time setup:
+  add the site's domain under Firebase → Authentication → Authorized domains, and change the `$id` write rule to
+  `"(!data.exists() && newData.exists()) || (!newData.exists() && auth != null && auth.uid === 'YOUR_UID')"`
+  (the tab fills in your UID).
+
+- **Visit stats** (`assets/stats.js`): GoatCounter, no cookies. Off until `CODE` in that file is set to the GoatCounter
+  account code. Loaded in the `<head>` of every page except `admin.html`; logging in to the admin page sets
+  `localStorage.skipgc = 't'`, so your own devices are not counted.
+- **Home-screen icon**: `apple-touch-icon.png` (root, 180 px), `assets/icons/` (192, 512, maskable) and `site.webmanifest`.
 
 - **Lately / 最近的感悟** (`life.html#lately`): diary entries shared from the Front_page start page. In Front_page's
   diary, ticking "🌐 分享到主页" copies that one entry to `thoughts/<YYYY-MM-DD>` in the same Firebase database

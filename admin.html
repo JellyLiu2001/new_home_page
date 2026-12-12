@@ -7,6 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0e0f12">
 <title>后台 · Jelly</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Jelly">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2314161a'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23ffb35c' font-family='Georgia,serif' font-style='italic'>J</text></svg>">
 <style>
 :root {
@@ -71,6 +74,15 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
 .spacer { flex: 1; }
 .card { background: var(--bg2); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
 .muted { color: var(--muted); }
+.gb-admin-list { display: grid; gap: 10px; }
+.gb-row { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: start; }
+.gb-row .who { font-weight: 600; }
+.gb-row time { color: var(--muted); font-size: 13px; margin-left: 8px; }
+.gb-row p { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; }
+.gb-row.gone { opacity: .4; }
+.gb-setup { margin-bottom: 16px; border-color: var(--accent); }
+.gb-setup pre { overflow: auto; background: var(--bg3); padding: 12px; border-radius: 10px; font-size: 12.5px; user-select: all; }
+.gb-setup ol { padding-left: 20px; }
 
 /* publish banner */
 .publish { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 14px; border-bottom: 1px solid var(--line); background: #ffb35c14; }
@@ -212,6 +224,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     <nav class="tabs" id="tabs">
       <button data-view="posts" class="on">📝 文章</button>
       <button data-view="pages">📄 页面</button>
+      <button data-view="guestbook">💬 留言</button>
       <button data-view="help">❓ 帮助</button>
     </nav>
     <div class="me">
@@ -328,6 +341,22 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       <input type="file" id="pgFile" accept="image/*" hidden>
       <input type="file" id="pgPhotos" accept="image/*" multiple hidden>
     </div>
+  </main>
+
+  <!-- 留言管理 -->
+  <main class="wrap" id="v-guestbook" hidden>
+    <div class="bar">
+      <h2>留言</h2>
+      <span class="muted" id="gbCount"></span>
+      <div class="spacer"></div>
+      <span class="muted" id="gbWho"></span>
+      <button class="btn small" id="gbReload">刷新</button>
+      <button class="btn primary" id="gbSignIn">用 Google 登录</button>
+      <button class="btn small" id="gbSignOut" hidden>退出 Google</button>
+    </div>
+    <p class="muted" style="margin:-4px 0 16px">删除留言要先用 Google 登录，用的是你起始页（my-bookmark）的同一个账号。删掉的留言没法恢复。</p>
+    <div class="card gb-setup" id="gbSetup" hidden></div>
+    <div class="gb-admin-list" id="gbList"><p class="muted">加载中…</p></div>
   </main>
 
   <!-- 帮助 -->
@@ -1562,8 +1591,102 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     }
     return true;
   }
+  // ---- 留言管理: read over REST (public), delete with a Firebase ID token from Google sign-in ----
+  var FB_CONFIG = {
+    apiKey: 'AIzaSyBKlchUsgjdTzaXRzBkpIEFEBTJ_kbQzcM',
+    authDomain: 'my-bookmark-539cc.firebaseapp.com',
+    databaseURL: 'https://my-bookmark-539cc-default-rtdb.firebaseio.com',
+    projectId: 'my-bookmark-539cc',
+    appId: '1:922728791651:web:e080e442608c2f4f8dc256'
+  };
+  var GB_URL = FB_CONFIG.databaseURL + '/guestbook';
+  var FB_SDK = 'https://www.gstatic.com/firebasejs/10.7.1/';
+  var fb = null, fbUser = null, gbLoaded = false;
+  function fbLoad() {
+    if (fb) return fb;
+    fb = Promise.all([import(FB_SDK + 'firebase-app.js'), import(FB_SDK + 'firebase-auth.js')]).then(function (m) {
+      var app = m[0].initializeApp(FB_CONFIG, 'jelly-admin'), A = m[1], auth = A.getAuth(app);
+      A.onAuthStateChanged(auth, function (u) { fbUser = u && !u.isAnonymous ? u : null; gbPaintWho(); });
+      return { auth: auth, A: A };
+    });
+    fb.catch(function () { fb = null; });
+    return fb;
+  }
+  function gbPaintWho() {
+    $('#gbWho').textContent = fbUser ? '已登录：' + (fbUser.email || fbUser.displayName || fbUser.uid) : '';
+    $('#gbSignIn').hidden = !!fbUser; $('#gbSignOut').hidden = !fbUser;
+  }
+  function gbSetup(kind) {
+    var box = $('#gbSetup'); box.hidden = false; box.textContent = '';
+    var h = document.createElement('h3'); h.style.marginTop = '0'; box.appendChild(h);
+    if (kind === 'domain') {
+      h.textContent = '第一次用：要在 Firebase 里允许这个网址登录（只做一次）';
+      box.insertAdjacentHTML('beforeend', '<ol><li>打开 <a href="https://console.firebase.google.com/project/my-bookmark-539cc/authentication/settings" target="_blank" rel="noopener">Firebase 控制台 → Authentication → Settings → Authorized domains</a></li><li>点 <b>Add domain</b>，填 <code></code>，保存。</li><li>回到这里再点「用 Google 登录」。</li></ol>');
+      box.querySelector('code').textContent = location.hostname;
+    } else {
+      h.textContent = '第一次用：要在 Firebase 规则里允许你删除留言（只做一次）';
+      box.insertAdjacentHTML('beforeend', '<ol><li>打开 <a href="https://console.firebase.google.com/project/my-bookmark-539cc/database/my-bookmark-539cc-default-rtdb/rules" target="_blank" rel="noopener">Firebase 控制台 → Realtime Database → Rules</a></li><li>找到 <code>"guestbook"</code> 里面这一行：<pre>".write": "!data.exists() && newData.exists()",</pre>换成下面这一行（已经填好了你的账号 ID），然后点 <b>Publish</b>：<pre id="gbRule"></pre></li><li>回到这里再删一次。访客还是只能新增留言，不能改也不能删。</li></ol>');
+      $('#gbRule').textContent = '".write": "(!data.exists() && newData.exists()) || (!newData.exists() && auth != null && auth.uid === \'' + (fbUser ? fbUser.uid : 'YOUR_UID') + '\')",';
+    }
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function gbSignIn() {
+    var btn = $('#gbSignIn'); busy(btn, true, '登录中…');
+    return fbLoad().then(function (f) { return f.A.signInWithPopup(f.auth, new f.A.GoogleAuthProvider()); })
+      .then(function (r) { fbUser = r.user; gbPaintWho(); $('#gbSetup').hidden = true; })
+      .catch(function (e) {
+        var c = e && e.code || '';
+        if (c === 'auth/unauthorized-domain') gbSetup('domain');
+        else if (c !== 'auth/popup-closed-by-user' && c !== 'auth/cancelled-popup-request') alert('登录失败：' + (c || e.message || e));
+      }).then(function () { busy(btn, false); });
+  }
+  $('#gbSignIn').onclick = gbSignIn;
+  $('#gbSignOut').onclick = function () { fbLoad().then(function (f) { return f.A.signOut(f.auth); }).then(function () { fbUser = null; gbPaintWho(); }); };
+  $('#gbReload').onclick = function () { gbLoad(); };
+  function gbOpen() { fbLoad(); if (!gbLoaded) gbLoad(); }
+  function gbLoad() {
+    gbLoaded = true;
+    var list = $('#gbList'); list.innerHTML = '<p class="muted">加载中…</p>';
+    fetch(GB_URL + '.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        var rows = Object.keys(data || {}).map(function (k) { var m = data[k] || {}; return { key: k, name: String(m.name || '?'), msg: String(m.msg || ''), ts: +m.ts || 0 }; })
+          .sort(function (a, b) { return b.ts - a.ts; });
+        $('#gbCount').textContent = '共 ' + rows.length + ' 条';
+        list.textContent = '';
+        if (!rows.length) { list.innerHTML = '<p class="muted">还没有留言。</p>'; return; }
+        rows.forEach(function (m) {
+          var row = document.createElement('div'); row.className = 'card gb-row';
+          var body = document.createElement('div');
+          var who = document.createElement('span'); who.className = 'who'; who.textContent = m.name; body.appendChild(who);
+          var tm = document.createElement('time'); tm.textContent = m.ts ? new Date(m.ts).toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' }) : ''; body.appendChild(tm);
+          var p = document.createElement('p'); p.textContent = m.msg; body.appendChild(p);
+          var del = document.createElement('button'); del.className = 'btn small danger'; del.textContent = '删除';
+          del.onclick = function () { gbDelete(m, row, del); };
+          row.appendChild(body); row.appendChild(del); list.appendChild(row);
+        });
+      })
+      .catch(function () { list.innerHTML = '<p class="muted">加载失败。检查一下网络（在中国大陆可能需要翻墙才能连上 Firebase）。</p>'; });
+  }
+  function gbDelete(m, row, btn) {
+    var go = function () {
+      if (!confirm('删除「' + m.name + '」的这条留言？删除后没法恢复。\n\n' + m.msg.slice(0, 120))) return;
+      busy(btn, true, '删除中…');
+      fbUser.getIdToken().then(function (tok) {
+        return fetch(GB_URL + '/' + encodeURIComponent(m.key) + '.json?auth=' + encodeURIComponent(tok), { method: 'DELETE' });
+      }).then(function (r) {
+        if (r.status === 401 || r.status === 403) { busy(btn, false); gbSetup('rules'); return; }
+        if (!r.ok) throw new Error(r.status);
+        row.classList.add('gone'); btn.textContent = '已删除'; btn.disabled = true; $('#gbSetup').hidden = true;
+        var n = parseInt(($('#gbCount').textContent.match(/\d+/) || [0])[0], 10); if (n) $('#gbCount').textContent = '共 ' + (n - 1) + ' 条';
+      }).catch(function (e) { busy(btn, false); alert('删除失败：' + (e.message || e)); });
+    };
+    if (fbUser) return go();
+    gbSignIn().then(function () { if (fbUser) go(); });
+  }
+
   function show(view) {
-    ['posts', 'editor', 'pages', 'help'].forEach(function (v) { $('#v-' + v).hidden = v !== view; });
+    if (view === 'guestbook') gbOpen();
+    ['posts', 'editor', 'pages', 'guestbook', 'help'].forEach(function (v) { $('#v-' + v).hidden = v !== view; });
     $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === (view === 'editor' ? 'posts' : view)); });
     window.scrollTo(0, 0);
   }
@@ -1592,6 +1715,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
         (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
         (remember ? sessionStorage : localStorage).removeItem(TOKEN_KEY);
       } catch (e) {}
+      try { localStorage.setItem('skipgc', 't'); } catch (e) {}
       $('#login').hidden = true; $('#app').hidden = false;
       gh('https://api.github.com/user').then(function (u) {
         $('#meName').textContent = u.name || u.login;
