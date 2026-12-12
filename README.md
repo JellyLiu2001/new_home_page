@@ -126,8 +126,8 @@ Loaded after `main.js` on every page; bump its `?v=N` when you change it.
   `"(!data.exists() && newData.exists()) || (!newData.exists() && auth != null && auth.uid === 'YOUR_UID')"`
   (the tab fills in your UID).
 
-- **Visit stats** (`assets/stats.js`): GoatCounter, no cookies. Off until `CODE` in that file is set to the GoatCounter
-  account code. Loaded in the `<head>` of every page except `admin.html`; logging in to the admin page sets
+- **Visit stats** (`assets/stats.js`): Cloudflare Web Analytics (or GoatCounter), no cookies. Off until `CF_TOKEN`
+  (or `GC_CODE`) in that file is filled in. Loaded in the `<head>` of every page except `admin.html`; logging in to the admin page sets
   `localStorage.skipgc = 't'`, so your own devices are not counted.
 - **Home-screen icon**: `apple-touch-icon.png` (root, 180 px), `assets/icons/` (192, 512, maskable) and `site.webmanifest`.
 
