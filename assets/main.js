@@ -139,7 +139,16 @@
     };
     var gHub = document.querySelector('.g-hub');
     if (gHub) Array.prototype.forEach.call(gHub.querySelectorAll('.g-hall'), function (h) {
-      var n = gCount(h.dataset.cat), out = h.querySelector('.gh-n');
+      var n = gCount(h.dataset.cat), out = h.querySelector('.gh-n'), pics = h.querySelector('.gh-pics');
+      var grp = document.querySelector('.g-group[data-cat="' + h.dataset.cat + '"]');
+      var srcs = grp ? Array.prototype.map.call(grp.querySelectorAll('img'), function (im) { return im.getAttribute('src'); }) : [];
+      srcs = srcs.filter(function (v, i) { return srcs.indexOf(v) === i; });
+      for (var i = srcs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = srcs[i]; srcs[i] = srcs[j]; srcs[j] = t; }
+      if (pics) {
+        if (!srcs.length) pics.innerHTML = '<span class="gh-empty"><span lang="en">Shelf being set up</span><span lang="zh">展台布置中</span></span>';
+        srcs.slice(0, 3).forEach(function (src) { var im = document.createElement('img'); im.src = src; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; pics.appendChild(im); });
+        pics.classList.add('n' + Math.min(3, srcs.length));
+      }
       out.innerHTML = n ? '<span lang="en">' + n + ' on show</span><span lang="zh">' + n + ' 件展品</span>' : '<span lang="en">Coming soon</span><span lang="zh">即将上架</span>';
     });
     gButtons.forEach(function (b) {
