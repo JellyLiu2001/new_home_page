@@ -146,8 +146,7 @@
       for (var i = srcs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = srcs[i]; srcs[i] = srcs[j]; srcs[j] = t; }
       if (pics) {
         if (!srcs.length) pics.innerHTML = '<span class="gh-empty"><span lang="en">Shelf being set up</span><span lang="zh">展台布置中</span></span>';
-        srcs.slice(0, 3).forEach(function (src) { var im = document.createElement('img'); im.src = src; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; pics.appendChild(im); });
-        pics.classList.add('n' + Math.min(3, srcs.length));
+        srcs.slice(0, 1).forEach(function (src) { var im = document.createElement('img'); im.src = src; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; pics.appendChild(im); });
       }
       out.innerHTML = n ? '<span lang="en">' + n + ' on show</span><span lang="zh">' + n + ' 件展品</span>' : '<span lang="en">Coming soon</span><span lang="zh">即将上架</span>';
     });
