@@ -15,7 +15,7 @@
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
 <link rel="stylesheet" href="assets/style.css?v=55">
-<link rel="stylesheet" href="assets/life-theme.css?v=19">
+<link rel="stylesheet" href="assets/life-theme.css?v=20">
 </head>
 <body class="page-showcase showcase-page" data-site="life">
 
@@ -49,6 +49,7 @@
     <button type="button" data-cat="shoes"><span lang="en">Shoe cabinet</span><span lang="zh">鞋柜</span></button>
     <button type="button" data-cat="tech"><span lang="en">Electronics window</span><span lang="zh">电子产品橱窗</span></button>
     <button type="button" data-cat="toys"><span lang="en">Toy shelf</span><span lang="zh">玩具书架</span></button>
+    <button type="button" data-cat="museums"><span lang="en">Transport museums</span><span lang="zh">交通博物馆</span></button>
     <button type="button" data-cat="cards"><span lang="en">Postcard wall</span><span lang="zh">明信片墙</span></button>
   </nav>
 
@@ -233,6 +234,112 @@
   <div class="g-group" data-cat="toys">
     <div class="g-title"><h2><span lang="en">Toy shelf</span><span lang="zh">玩具书架</span></h2><p><span lang="en">The bookshelf behind the window, for all my odd little toys.</span><span lang="zh">橱窗后面的一排书架，放我那些奇奇怪怪的玩具。</span></p></div>
     <div class="showcase sc-toys">
+    </div>
+  </div>
+
+  <div class="g-group" data-cat="museums">
+    <div class="g-title"><h2><span lang="en">Transport museums</span><span lang="zh">交通博物馆</span></h2><p><span lang="en">The car, plane and train museums I've been to over the years, one vintage postcard each: the building outside, and the three most famous things inside.</span><span lang="zh">那些年我去过的交通博物馆，一家一张复古明信片：馆外的样子，加上馆里最有名的三件。</span></p></div>
+    <div class="mu-list">
+    <article class="museum" id="museum-audi">
+      <div class="mu-card"><img src="assets/img/showcase/museums/audi.webp" alt="Vintage postcard of the Audi museum mobile" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇩🇪</span><span lang="en">Audi museum mobile</span><span lang="zh">奥迪博物馆</span><small><span lang="en">Ingolstadt, Germany</span><span lang="zh">德国 · 英戈尔施塔特</span></small></h3>
+      <p class="mu-note"><span lang="en">A glass rotunda where the cars ride a paternoster lift up the middle.</span><span lang="zh">玻璃圆楼，中间的升降架把车一辆辆往上送。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">Auto Union Type C</span><span lang="zh">Auto Union C 型赛车</span></b> <i>1936</i> <span lang="en">A V16 behind the driver. The original Silver Arrow.</span><span lang="zh">司机身后一台 V16，最早的银箭。</span></li>
+        <li><b><span lang="en">NSU Ro 80</span><span lang="zh">NSU Ro 80</span></b> <i>1967</i> <span lang="en">Rotary engine and a wedge shape decades early.</span><span lang="zh">转子发动机，楔形车身早了几十年。</span></li>
+        <li><b><span lang="en">Audi quattro</span><span lang="zh">奥迪 quattro</span></b> <i>1980</i> <span lang="en">The car that brought four-wheel drive to rallying.</span><span lang="zh">把四驱带进拉力赛的那台车。</span></li>
+      </ul>
+    </article>
+    <article class="museum" id="museum-bmw">
+      <div class="mu-card"><img src="assets/img/showcase/museums/bmw.webp" alt="Vintage postcard of the BMW Museum" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇩🇪</span><span lang="en">BMW Museum</span><span lang="zh">宝马博物馆</span><small><span lang="en">Munich, Germany</span><span lang="zh">德国 · 慕尼黑</span></small></h3>
+      <p class="mu-note"><span lang="en">A silver bowl next to the four-cylinder tower.</span><span lang="zh">四缸大楼旁边一只银色大碗。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">BMW 328</span><span lang="zh">宝马 328</span></b> <i>1936</i> <span lang="en">A light roadster that won its class on debut.</span><span lang="zh">轻巧的敞篷跑车，首秀就拿了组别冠军。</span></li>
+        <li><b><span lang="en">BMW Isetta</span><span lang="zh">宝马 Isetta</span></b> <i>1955</i> <span lang="en">A bubble car with a door at the front.</span><span lang="zh">门开在车头的泡泡车。</span></li>
+        <li><b><span lang="en">BMW M1</span><span lang="zh">宝马 M1</span></b> <i>1978</i> <span lang="en">The first M car. Only 453 were built.</span><span lang="zh">第一台 M 车，只造了 453 台。</span></li>
+      </ul>
+    </article>
+    <article class="museum" id="museum-mercedes">
+      <div class="mu-card"><img src="assets/img/showcase/museums/mercedes.webp" alt="Vintage postcard of the Mercedes-Benz Museum" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇩🇪</span><span lang="en">Mercedes-Benz Museum</span><span lang="zh">奔驰博物馆</span><small><span lang="en">Stuttgart, Germany</span><span lang="zh">德国 · 斯图加特</span></small></h3>
+      <p class="mu-note"><span lang="en">A double helix: take the lift to the top and walk down through history.</span><span lang="zh">双螺旋结构：坐电梯到顶，一路走下来就是整部历史。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">Benz Patent-Motorwagen</span><span lang="zh">奔驰专利汽车</span></b> <i>1886</i> <span lang="en">The first car: three wheels and 0.75 hp.</span><span lang="zh">世界上第一辆汽车：三个轮子，0.75 马力。</span></li>
+        <li><b><span lang="en">W196 R Stromlinie</span><span lang="zh">W196 R 流线型赛车</span></b> <i>1954</i> <span lang="en">Fangio won on its debut, wheels hidden under the skin.</span><span lang="zh">方吉奥开着它首战就赢了，轮子全藏在车壳里。</span></li>
+        <li><b><span lang="en">300 SL "Gullwing"</span><span lang="zh">300 SL 鸥翼</span></b> <i>1954</i> <span lang="en">Doors in the roof because the frame was too tall.</span><span lang="zh">车架太高装不了普通门，只好把门铰在车顶。</span></li>
+      </ul>
+    </article>
+    <article class="museum" id="museum-porsche">
+      <div class="mu-card"><img src="assets/img/showcase/museums/porsche.webp" alt="Vintage postcard of the Porsche Museum" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇩🇪</span><span lang="en">Porsche Museum</span><span lang="zh">保时捷博物馆</span><small><span lang="en">Stuttgart-Zuffenhausen, Germany</span><span lang="zh">德国 · 斯图加特祖文豪森</span></small></h3>
+      <p class="mu-note"><span lang="en">A white block floating on three legs.</span><span lang="zh">一块白色的大盒子，只靠三根柱子撑着。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">356 "No. 1"</span><span lang="zh">356 一号车</span></b> <i>1948</i> <span lang="en">The first car to carry the Porsche name.</span><span lang="zh">第一台叫保时捷的车。</span></li>
+        <li><b><span lang="en">Porsche 911</span><span lang="zh">保时捷 911</span></b> <i>1964</i> <span lang="en">Sixty years later, still the same silhouette.</span><span lang="zh">六十年过去，轮廓几乎没变。</span></li>
+        <li><b><span lang="en">Porsche 917 K</span><span lang="zh">保时捷 917 K</span></b> <i>1970</i> <span lang="en">Porsche's first overall win at Le Mans.</span><span lang="zh">给保时捷拿下第一个勒芒总冠军。</span></li>
+      </ul>
+    </article>
+    <article class="museum" id="museum-louwman">
+      <div class="mu-card"><img src="assets/img/showcase/museums/louwman.webp" alt="Vintage postcard of the Louwman Museum" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇳🇱</span><span lang="en">Louwman Museum</span><span lang="zh">洛曼汽车博物馆</span><small><span lang="en">The Hague, Netherlands</span><span lang="zh">荷兰 · 海牙</span></small></h3>
+      <p class="mu-note"><span lang="en">Red brick in a park, with one of the oldest car collections in the world.</span><span lang="zh">公园里的红砖房，里面是世界上最老的私人汽车收藏之一。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">Brooke Swan Car</span><span lang="zh">天鹅车</span></b> <i>1910</i> <span lang="en">A swan-shaped car whose beak sprays hot water.</span><span lang="zh">天鹅造型，嘴巴还能喷热水开路。</span></li>
+        <li><b><span lang="en">Spyker 60 HP</span><span lang="zh">Spyker 60 HP</span></b> <i>1903</i> <span lang="en">The first six-cylinder, four-wheel-drive car.</span><span lang="zh">第一台六缸四驱汽车。</span></li>
+        <li><b><span lang="en">Aston Martin DB5</span><span lang="zh">阿斯顿·马丁 DB5</span></b> <i>1963</i> <span lang="en">Silver Birch, of course.</span><span lang="zh">银桦色，不用多说。</span></li>
+      </ul>
+    </article>
+    <article class="museum" id="museum-lakeland">
+      <div class="mu-card"><img src="assets/img/showcase/museums/lakeland.webp" alt="Vintage postcard of the Lakeland Motor Museum" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇬🇧</span><span lang="en">Lakeland Motor Museum</span><span lang="zh">湖区汽车博物馆</span><small><span lang="en">Backbarrow, Cumbria, UK</span><span lang="zh">英国 · 坎布里亚郡湖区</span></small></h3>
+      <p class="mu-note"><span lang="en">Beside the River Leven, home of the Campbell Bluebird exhibition.</span><span lang="zh">在利文河边，有坎贝尔父子的蓝鸟专题展。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">Bluebird K7</span><span lang="zh">蓝鸟 K7 快艇</span></b> <i>1955</i> <span lang="en">A jet hydroplane with seven water speed records.</span><span lang="zh">喷气水上飞机艇，破过七次水上速度纪录。</span></li>
+        <li><b><span lang="en">Campbell-Railton Blue Bird</span><span lang="zh">蓝鸟陆地极速车</span></b> <i>1935</i> <span lang="en">The first car past 300 mph.</span><span lang="zh">第一台跑过每小时 300 英里的车。</span></li>
+        <li><b><span lang="en">Austin Seven</span><span lang="zh">奥斯汀 Seven</span></b> <i>1922</i> <span lang="en">The small car that got Britain driving.</span><span lang="zh">让英国人开上车的小车。</span></li>
+      </ul>
+    </article>
+    <article class="museum" id="museum-gaydon">
+      <div class="mu-card"><img src="assets/img/showcase/museums/gaydon.webp" alt="Vintage postcard of the British Motor Museum" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇬🇧</span><span lang="en">British Motor Museum</span><span lang="zh">英国汽车博物馆</span><small><span lang="en">Gaydon, Warwickshire, UK</span><span lang="zh">英国 · 沃里克郡盖登</span></small></h3>
+      <p class="mu-note"><span lang="en">The largest collection of historic British cars in the world.</span><span lang="zh">世界上最大的英国老车收藏。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">Land Rover "Huey"</span><span lang="zh">路虎 "Huey"</span></b> <i>1948</i> <span lang="en">The first pre-production Land Rover.</span><span lang="zh">第一台预生产路虎。</span></li>
+        <li><b><span lang="en">Morris Mini-Minor 621 AOK</span><span lang="zh">第一台 Mini</span></b> <i>1959</i> <span lang="en">Ten-inch wheels and room for four.</span><span lang="zh">十寸轮子，却坐得下四个人。</span></li>
+        <li><b><span lang="en">Range Rover YVB 151H</span><span lang="zh">第一台揽胜</span></b> <i>1970</i> <span lang="en">Luxury and off-road in one body.</span><span lang="zh">豪华和越野放进同一台车。</span></li>
+      </ul>
+    </article>
+    <article class="museum" id="museum-concorde">
+      <div class="mu-card"><img src="assets/img/showcase/museums/concorde.webp" alt="Vintage postcard of the Aerospace Bristol" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇬🇧</span><span lang="en">Aerospace Bristol</span><span lang="zh">布里斯托航空航天博物馆</span><small><span lang="en">Filton, Bristol, UK</span><span lang="zh">英国 · 布里斯托 菲尔顿</span></small></h3>
+      <p class="mu-note"><span lang="en">Concorde 216 lives here, the last one ever to fly.</span><span lang="zh">协和 216 就停在这里，它是最后一架飞过的协和。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">Concorde 216 · G-BOAF</span><span lang="zh">协和式客机 216</span></b> <i>1979</i> <span lang="en">Last flight 26 Nov 2003, home to Filton.</span><span lang="zh">2003 年 11 月 26 日最后一飞，回到菲尔顿。</span></li>
+        <li><b><span lang="en">Bristol Boxkite</span><span lang="zh">布里斯托 Boxkite</span></b> <i>1910</i> <span lang="en">Bristol's first aeroplane.</span><span lang="zh">布里斯托造的第一架飞机。</span></li>
+        <li><b><span lang="en">Bristol Sycamore</span><span lang="zh">布里斯托 Sycamore</span></b> <i>1947</i> <span lang="en">The first British helicopter to be certified.</span><span lang="zh">英国第一架拿到适航证的直升机。</span></li>
+      </ul>
+    </article>
+    <article class="museum" id="museum-mallard">
+      <div class="mu-card"><img src="assets/img/showcase/museums/mallard.webp" alt="Vintage postcard of the National Railway Museum" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇬🇧</span><span lang="en">National Railway Museum</span><span lang="zh">国家铁路博物馆</span><small><span lang="en">York, UK</span><span lang="zh">英国 · 约克</span></small></h3>
+      <p class="mu-note"><span lang="en">A giant engine shed full of locomotives.</span><span lang="zh">一座巨大的机车库，里面停满了火车头。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">LNER A4 Mallard</span><span lang="zh">野鸭号 Mallard</span></b> <i>1938</i> <span lang="en">126 mph, still the steam speed record.</span><span lang="zh">每小时 126 英里，至今仍是蒸汽机车速度纪录。</span></li>
+        <li><b><span lang="en">Flying Scotsman</span><span lang="zh">飞行的苏格兰人号</span></b> <i>1923</i> <span lang="en">The first steam locomotive officially timed at 100 mph.</span><span lang="zh">第一台官方测到 100 英里时速的蒸汽机车。</span></li>
+        <li><b><span lang="en">Shinkansen 0 Series</span><span lang="zh">0 系新干线</span></b> <i>1964</i> <span lang="en">The only bullet train on show outside Japan.</span><span lang="zh">日本以外唯一展出的新干线。</span></li>
+      </ul>
+    </article>
+    <article class="museum" id="museum-routemaster">
+      <div class="mu-card"><img src="assets/img/showcase/museums/routemaster.webp" alt="Vintage postcard of the London Transport Museum" loading="lazy" width="1200" height="840"></div>
+      <h3 class="mu-h"><span class="pc-flag" aria-hidden="true">🇬🇧</span><span lang="en">London Transport Museum</span><span lang="zh">伦敦交通博物馆</span><small><span lang="en">Covent Garden, London, UK</span><span lang="zh">英国 · 伦敦 科文特花园</span></small></h3>
+      <p class="mu-note"><span lang="en">In the old flower market hall at Covent Garden.</span><span lang="zh">在科文特花园的老花市大厅里。</span></p>
+      <ul class="mu-vs">
+        <li><b><span lang="en">B-type omnibus</span><span lang="zh">B 型公共汽车</span></b> <i>1911</i> <span lang="en">The first mass-produced bus. Some went to war.</span><span lang="zh">第一种量产公交车，有的还上了一战前线。</span></li>
+        <li><b><span lang="en">1938 Tube Stock</span><span lang="zh">1938 年款地铁</span></b> <i>1938</i> <span lang="en">Motors under the floor, room for passengers.</span><span lang="zh">电机藏到地板下，车厢全留给乘客。</span></li>
+        <li><b><span lang="en">AEC Routemaster</span><span lang="zh">Routemaster 双层巴士</span></b> <i>1956</i> <span lang="en">Hop on, hop off at the back.</span><span lang="zh">从后门随上随下。</span></li>
+      </ul>
+    </article>
     </div>
   </div>
 
@@ -1141,8 +1248,8 @@
 
 <script src="assets/jelly.js?v=3"></script>
 <script src="assets/seasons.js?v=2"></script>
-<script src="assets/main.js?v=13"></script>
-<script src="assets/fun.js?v=21"></script>
+<script src="assets/main.js?v=14"></script>
+<script src="assets/fun.js?v=22"></script>
 <script src="assets/postcards.js?v=4"></script>
 <script src="assets/shoes.js?v=6"></script>
 <script src="assets/exhibits.js?v=2"></script>

@@ -135,7 +135,7 @@
     var gButtons = Array.prototype.slice.call(gTabs.querySelectorAll('button[data-cat]'));
     var gCount = function (cat) {
       var gs = cat === 'all' ? gGroups : gGroups.filter(function (g) { return g.dataset.cat === cat; });
-      return gs.reduce(function (n, g) { return n + g.querySelectorAll('.gallery > a, .exhibit').length; }, 0);
+      return gs.reduce(function (n, g) { return n + g.querySelectorAll('.gallery > a, .exhibit, .museum').length; }, 0);
     };
     gButtons.forEach(function (b) {
       var n = document.createElement('small'); n.textContent = gCount(b.dataset.cat); b.appendChild(n);

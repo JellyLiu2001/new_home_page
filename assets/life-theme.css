@@ -423,3 +423,18 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .egg-sheet .es-reset { margin-top: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid #fff3; background: none; color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .egg-chip.pop, .egg-chip.pop::after { animation: none; } }
 @media print { .egg-chip, .egg-sheet { display: none; } }
+
+/* ===== TRANSPORT MUSEUMS (vintage postcards) ===== */
+.g-group[data-cat="museums"] .g-title h2::before { background: #9a3226; box-shadow: 3px 3px 0 var(--kq); }
+.mu-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 34px; }
+.museum { margin: 0; }
+.mu-card { transform: rotate(-.6deg); transition: transform .25s; filter: drop-shadow(4px 8px 12px rgba(0,0,0,.45)); }
+.museum:nth-child(even) .mu-card { transform: rotate(.7deg); }
+.museum:hover .mu-card { transform: rotate(0) translateY(-4px); }
+.mu-card img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.mu-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 1.15rem; margin: 16px 0 4px; }
+.mu-h small { font-size: .8rem; font-weight: 400; opacity: .7; }
+.mu-note { margin: 0 0 8px; color: var(--muted); font-size: .92rem; }
+.mu-vs { margin: 0; padding: 0 0 0 1.1em; font-size: .9rem; line-height: 1.55; }
+.mu-vs i { font-style: normal; color: var(--kq); font-size: .8rem; }
+@media (max-width: 860px) { .mu-list { grid-template-columns: 1fr; } }
