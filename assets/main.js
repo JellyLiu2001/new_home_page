@@ -137,15 +137,26 @@
       var gs = cat === 'all' ? gGroups : gGroups.filter(function (g) { return g.dataset.cat === cat; });
       return gs.reduce(function (n, g) { return n + g.querySelectorAll('.gallery > a, .exhibit, .museum').length; }, 0);
     };
+    var gHub = document.querySelector('.g-hub');
+    if (gHub) Array.prototype.forEach.call(gHub.querySelectorAll('.g-hall'), function (h) {
+      var n = gCount(h.dataset.cat), out = h.querySelector('.gh-n');
+      out.innerHTML = n ? '<span lang="en">' + n + ' on show</span><span lang="zh">' + n + ' 件展品</span>' : '<span lang="en">Coming soon</span><span lang="zh">即将上架</span>';
+    });
     gButtons.forEach(function (b) {
+      if (b.classList.contains('g-back')) { b.addEventListener('click', function () { gPick('all', true); }); return; }
       var n = document.createElement('small'); n.textContent = gCount(b.dataset.cat); b.appendChild(n);
       b.addEventListener('click', function () { gPick(b.dataset.cat, true); });
     });
     var gPick = function (cat, user) {
       if (!gButtons.some(function (b) { return b.dataset.cat === cat; })) cat = 'all';
       gButtons.forEach(function (b) { b.classList.toggle('on', b.dataset.cat === cat); b.setAttribute('aria-pressed', b.dataset.cat === cat); });
+      if (gHub) {
+        var hubMode = cat === 'all';
+        if (hubMode && user && !reduce) { gHub.classList.remove('g-in'); void gHub.offsetWidth; gHub.classList.add('g-in'); }
+        gHub.hidden = !hubMode; gTabs.hidden = hubMode;
+      }
       gGroups.forEach(function (g) {
-        var show = cat === 'all' || g.dataset.cat === cat;
+        var show = (cat === 'all' && !gHub) || g.dataset.cat === cat;
         if (show && user && !reduce) { g.classList.remove('g-in'); void g.offsetWidth; g.classList.add('g-in'); }
         g.hidden = !show;
       });

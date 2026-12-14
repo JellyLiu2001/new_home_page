@@ -15,7 +15,7 @@
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
 <link rel="stylesheet" href="assets/style.css?v=55">
-<link rel="stylesheet" href="assets/life-theme.css?v=20">
+<link rel="stylesheet" href="assets/life-theme.css?v=21">
 </head>
 <body class="page-showcase showcase-page" data-site="life">
 
@@ -44,7 +44,7 @@
   </div>
 
   <nav class="g-tabs" aria-label="Halls">
-    <button type="button" data-cat="all" class="on"><span lang="en">All</span><span lang="zh">全部</span></button>
+    <button type="button" data-cat="all" class="g-back"><span lang="en">← All halls</span><span lang="zh">← 全部展区</span></button>
     <button type="button" data-cat="cars"><span lang="en">Showroom</span><span lang="zh">展厅</span></button>
     <button type="button" data-cat="shoes"><span lang="en">Shoe cabinet</span><span lang="zh">鞋柜</span></button>
     <button type="button" data-cat="tech"><span lang="en">Electronics window</span><span lang="zh">电子产品橱窗</span></button>
@@ -52,6 +52,15 @@
     <button type="button" data-cat="museums"><span lang="en">Transport museums</span><span lang="zh">交通博物馆</span></button>
     <button type="button" data-cat="cards"><span lang="en">Postcard wall</span><span lang="zh">明信片墙</span></button>
   </nav>
+
+  <div class="g-hub" hidden>
+    <a class="g-hall" href="#cars" data-cat="cars"><span class="gh-ico" aria-hidden="true">🚗</span><b><span lang="en">Showroom</span><span lang="zh">展厅</span></b><span class="gh-d"><span lang="en">Cars, on a turntable under the lights.</span><span lang="zh">车，放在灯下的转台上。</span></span><span class="gh-n"></span></a>
+    <a class="g-hall" href="#shoes" data-cat="shoes"><span class="gh-ico" aria-hidden="true">👟</span><b><span lang="en">Shoe cabinet</span><span lang="zh">鞋柜</span></b><span class="gh-d"><span lang="en">Every pair I wear, on glass shelves.</span><span lang="zh">我穿的每一双鞋，摆在玻璃格子里。</span></span><span class="gh-n"></span></a>
+    <a class="g-hall" href="#tech" data-cat="tech"><span class="gh-ico" aria-hidden="true">📱</span><b><span lang="en">Electronics window</span><span lang="zh">电子产品橱窗</span></b><span class="gh-d"><span lang="en">Gadgets behind the glass.</span><span lang="zh">电子产品，摆在玻璃后面。</span></span><span class="gh-n"></span></a>
+    <a class="g-hall" href="#toys" data-cat="toys"><span class="gh-ico" aria-hidden="true">🧸</span><b><span lang="en">Toy shelf</span><span lang="zh">玩具书架</span></b><span class="gh-d"><span lang="en">All my odd little toys.</span><span lang="zh">我那些奇奇怪怪的玩具。</span></span><span class="gh-n"></span></a>
+    <a class="g-hall" href="#museums" data-cat="museums"><span class="gh-ico" aria-hidden="true">🏛️</span><b><span lang="en">Transport museums</span><span lang="zh">交通博物馆</span></b><span class="gh-d"><span lang="en">Car, plane and train museums I have been to.</span><span lang="zh">那些年我去过的交通博物馆。</span></span><span class="gh-n"></span></a>
+    <a class="g-hall" href="#cards" data-cat="cards"><span class="gh-ico" aria-hidden="true">💌</span><b><span lang="en">Postcard wall</span><span lang="zh">明信片墙</span></b><span class="gh-d"><span lang="en">Pixel postcards from everywhere I have been.</span><span lang="zh">去过的地方，画成像素明信片。</span></span><span class="gh-n"></span></a>
+  </div>
 
   <div class="g-group" data-cat="cars">
     <div class="g-title"><h2><span lang="en">Showroom</span><span lang="zh">展厅</span></h2><p><span lang="en">Cars, on a turntable under the lights.</span><span lang="zh">车，放在灯下的转台上。</span></p></div>
@@ -346,7 +355,7 @@
   <div class="g-group" data-cat="cards">
     <div class="g-title"><h2><span lang="en">Postcard wall</span><span lang="zh">明信片墙</span></h2><p><span lang="en">Places I have actually been, sorted by country and region, as pixel postcards (the UK ones come from Pocket Jelly's road trips).</span><span lang="zh">我真的去过的地方，按国家和地区分好，画成像素明信片（英国的来自口袋金桔的自驾游）。</span></p></div>
     <section class="pc-country" data-country="uk">
-      <h3 class="pc-country-h"><span class="pc-flag" aria-hidden="true">🇬🇧</span><span lang="en">United Kingdom</span><span lang="zh">英国</span><small>62</small></h3>
+      <h3 class="pc-country-h"><span class="pc-flag" aria-hidden="true">🇬🇧</span><span lang="en">United Kingdom</span><span lang="zh">英国</span><small>65</small></h3>
       <h4 class="pc-region"><span lang="en">Around Bristol</span><span lang="zh">布里斯托周边</span><small>11</small></h4>
       <div class="showcase sc-cards">
         <figure class="exhibit">
@@ -505,7 +514,7 @@
           </figcaption>
         </figure>
       </div>
-      <h4 class="pc-region"><span lang="en">South East &amp; London</span><span lang="zh">东南和伦敦</span><small>8</small></h4>
+      <h4 class="pc-region"><span lang="en">South East &amp; London</span><span lang="zh">东南和伦敦</span><small>10</small></h4>
       <div class="showcase sc-cards">
         <figure class="exhibit">
           <span class="ex-photo"><img src="assets/img/showcase/postcards/reading.png" alt="Pixel-art postcard of Reading" loading="lazy" width="768" height="480"></span>
@@ -571,8 +580,24 @@
             <p class="ex-note"><span lang="en">Punting past King&#x27;s College. Trying not to fall in.</span><span lang="zh">在国王学院前撑篙，努力别掉下去</span></p>
           </figcaption>
         </figure>
+        <figure class="exhibit">
+          <span class="ex-photo"><img src="assets/img/showcase/postcards/southampton.png" alt="Pixel-art postcard of Southampton" loading="lazy" width="768" height="480"></span>
+          <figcaption class="plaque">
+            <h3><span lang="en">Southampton</span><span lang="zh">南安普顿</span></h3>
+            <p class="ex-meta"><span lang="en">Postcard · South East &amp; London</span><span lang="zh">明信片 · 东南和伦敦</span></p>
+            <p class="ex-note"><span lang="en">Cruise ships as big as buildings, right at the dock.</span><span lang="zh">码头上的邮轮跟楼一样大</span></p>
+          </figcaption>
+        </figure>
+        <figure class="exhibit">
+          <span class="ex-photo"><img src="assets/img/showcase/postcards/whitecliffs.png" alt="Pixel-art postcard of White Cliffs of Dover" loading="lazy" width="768" height="480"></span>
+          <figcaption class="plaque">
+            <h3><span lang="en">White Cliffs of Dover</span><span lang="zh">多佛白崖</span></h3>
+            <p class="ex-meta"><span lang="en">Postcard · South East &amp; London</span><span lang="zh">明信片 · 东南和伦敦</span></p>
+            <p class="ex-note"><span lang="en">The White Cliffs of Dover. France is just over there.</span><span lang="zh">多佛白崖，对面就是法国</span></p>
+          </figcaption>
+        </figure>
       </div>
-      <h4 class="pc-region"><span lang="en">Midlands &amp; North</span><span lang="zh">中部和北部</span><small>15</small></h4>
+      <h4 class="pc-region"><span lang="en">Midlands &amp; North</span><span lang="zh">中部和北部</span><small>16</small></h4>
       <div class="showcase sc-cards">
         <figure class="exhibit">
           <span class="ex-photo"><img src="assets/img/showcase/postcards/birmingham.png" alt="Pixel-art postcard of Birmingham" loading="lazy" width="768" height="480"></span>
@@ -692,6 +717,14 @@
             <h3><span lang="en">Newcastle</span><span lang="zh">纽卡斯尔</span></h3>
             <p class="ex-meta"><span lang="en">Postcard · Midlands &amp; North</span><span lang="zh">明信片 · 中部和北部</span></p>
             <p class="ex-note"><span lang="en">The Tyne Bridge! Like a little Sydney Harbour.</span><span lang="zh">泰恩桥！像个小号悉尼海港大桥</span></p>
+          </figcaption>
+        </figure>
+        <figure class="exhibit">
+          <span class="ex-photo"><img src="assets/img/showcase/postcards/sheffield.png" alt="Pixel-art postcard of Sheffield" loading="lazy" width="768" height="480"></span>
+          <figcaption class="plaque">
+            <h3><span lang="en">Sheffield</span><span lang="zh">谢菲尔德</span></h3>
+            <p class="ex-meta"><span lang="en">Postcard · Midlands &amp; North</span><span lang="zh">明信片 · 中部和北部</span></p>
+            <p class="ex-note"><span lang="en">Sheffield. Steel city, hills everywhere, a blue tram rolling past.</span><span lang="zh">谢菲尔德，钢铁之城，到处是坡，蓝色电车慢慢开过</span></p>
           </figcaption>
         </figure>
       </div>
@@ -1248,7 +1281,7 @@
 
 <script src="assets/jelly.js?v=3"></script>
 <script src="assets/seasons.js?v=2"></script>
-<script src="assets/main.js?v=14"></script>
+<script src="assets/main.js?v=15"></script>
 <script src="assets/fun.js?v=22"></script>
 <script src="assets/postcards.js?v=4"></script>
 <script src="assets/shoes.js?v=6"></script>

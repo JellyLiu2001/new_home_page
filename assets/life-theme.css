@@ -438,3 +438,19 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .mu-vs { margin: 0; padding: 0 0 0 1.1em; font-size: .9rem; line-height: 1.55; }
 .mu-vs i { font-style: normal; color: var(--kq); font-size: .8rem; }
 @media (max-width: 860px) { .mu-list { grid-template-columns: 1fr; } }
+
+/* ===== SHOWCASE HALL PICKER ===== */
+.g-tabs[hidden], .g-hub[hidden] { display: none !important; }
+.g-hub { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 4px 0 30px; }
+.g-hub.g-in { animation: g-in .45s cubic-bezier(.2, .7, .2, 1); }
+.g-hall { display: flex; flex-direction: column; gap: 6px; padding: 22px 22px 18px; border: 2px solid var(--line-2); border-radius: 16px; background: var(--card, rgba(255,255,255,.03)); color: var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.g-hall:hover, .g-hall:focus-visible { transform: translate(-3px, -3px) rotate(-.6deg); border-color: var(--ink); box-shadow: 5px 5px 0 var(--kq); }
+.g-hall:nth-child(3n+2):hover { box-shadow: 5px 5px 0 var(--sky); }
+.g-hall:nth-child(3n):hover { box-shadow: 5px 5px 0 var(--mint); }
+.gh-ico { font-size: 2.4rem; line-height: 1; margin-bottom: 4px; }
+.g-hall b { font-size: 1.2rem; }
+.gh-d { color: var(--muted); font-size: .92rem; line-height: 1.45; flex: 1; }
+.gh-n { color: var(--kq); font-size: .85rem; font-weight: 600; margin-top: 6px; }
+.g-tabs .g-back { border-style: dashed; }
+@media (max-width: 860px) { .g-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .g-hall { padding: 16px 14px 14px; } .gh-ico { font-size: 2rem; } }
+@media (prefers-reduced-motion: reduce) { .g-hub.g-in { animation: none; } }
