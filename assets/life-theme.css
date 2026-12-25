@@ -471,3 +471,20 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
   .gh-empty { inset: 18px 16px 18px 34%; font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .g-hub.g-in { animation: none; } .gh-pics img { transition: none; } }
+
+/* ===== SHOWCASE: sub-category chips inside a hall ===== */
+.sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.sub-tabs button {
+  font: 600 13px var(--sans); color: var(--muted); background: transparent; cursor: pointer;
+  border: 1.5px dashed var(--line-2); border-radius: 999px; padding: 6px 13px;
+  transition: color .15s, border-color .15s, background .15s, transform .15s;
+}
+.sub-tabs button small { font-size: 11px; margin-left: 5px; opacity: .7; font-variant-numeric: tabular-nums; }
+.sub-tabs button:hover { color: var(--ink); border-color: var(--ink); transform: translateY(-1px); }
+.sub-tabs button.on { color: var(--paper); background: var(--ink); border: 1.5px solid var(--ink); }
+.showcase .exhibit[hidden] { display: none; }
+@media (max-width: 640px) {
+  .sub-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -4px 18px; padding: 2px 4px; }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tabs button { flex: none; }
+}

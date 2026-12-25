@@ -176,6 +176,20 @@
     window.addEventListener('hashchange', function () { gPick(location.hash.slice(1), true); });
   }
 
+  // ---- Showcase: sub-category chips inside a hall (e.g. electronics by type) ----
+  Array.prototype.forEach.call(document.querySelectorAll('.sub-tabs'), function (bar) {
+    var box = bar.nextElementSibling, figs = Array.prototype.slice.call(box.querySelectorAll('.exhibit[data-sub]'));
+    var btns = Array.prototype.slice.call(bar.querySelectorAll('button'));
+    btns.forEach(function (b) {
+      var n = b.dataset.sub === 'all' ? figs.length : figs.filter(function (f) { return f.dataset.sub === b.dataset.sub; }).length;
+      b.querySelector('small').textContent = n;
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+        figs.forEach(function (f) { f.hidden = b.dataset.sub !== 'all' && f.dataset.sub !== b.dataset.sub; if (!f.hidden) f.classList.add('in'); });
+      });
+    });
+  });
+
   // ---- Lightbox: photo gallery + project screenshots (arrows stay within one group) ----
   var links = Array.prototype.slice.call(document.querySelectorAll('.gallery a, .proj-shots a, .article-body a.zoom'));
   var box = document.querySelector('.lightbox');

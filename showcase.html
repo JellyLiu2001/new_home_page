@@ -15,7 +15,7 @@
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
 <link rel="stylesheet" href="assets/style.css?v=60">
-<link rel="stylesheet" href="assets/life-theme.css?v=26">
+<link rel="stylesheet" href="assets/life-theme.css?v=27">
 </head>
 <body class="page-showcase showcase-page" data-site="life">
 
@@ -236,8 +236,9 @@
 
   <div class="g-group" data-cat="tech">
     <div class="g-title"><h2><span lang="en">Electronics window</span><span lang="zh">电子产品橱窗</span></h2><p><span lang="en">Gadgets behind the glass, from the list in my Devices post.</span><span lang="zh">电子产品，摆在玻璃后面，来自我《设备》那篇文章里的清单。</span></p></div>
+        <div class="sub-tabs" role="group" aria-label="Filter by type"><button type="button" data-sub="all" class="on" aria-pressed="true"><span lang="en">All</span><span lang="zh">全部</span><small></small></button><button type="button" data-sub="cam" aria-pressed="false"><span lang="en">Cameras &amp; lenses</span><span lang="zh">相机与镜头</span><small></small></button><button type="button" data-sub="audio" aria-pressed="false"><span lang="en">Recording &amp; listening</span><span lang="zh">录音与聆听</span><small></small></button><button type="button" data-sub="game" aria-pressed="false"><span lang="en">Games</span><span lang="zh">游戏机</span><small></small></button><button type="button" data-sub="spk" aria-pressed="false"><span lang="en">Speakers</span><span lang="zh">音箱</span><small></small></button><button type="button" data-sub="desk" aria-pressed="false"><span lang="en">Desk &amp; making</span><span lang="zh">桌面与创作</span><small></small></button></div>
     <div class="showcase sc-window">
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sony-a7r4.webp" alt="Sony α7R IV" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Sony α7R IV</span><span lang="zh">索尼 α7R IV</span></h3>
@@ -245,7 +246,7 @@
           <p class="ex-note"><span lang="en">A 61-megapixel full-frame sensor with 5-axis in-body stabilisation, released in 2019. This is the one for landscapes and for anything I want to crop into later.</span><span lang="zh">6100 万像素全画幅传感器，机身五轴防抖，2019 年发布。拍风景、或者以后想大幅裁切的照片，就用它。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sony-fe2470.webp" alt="Sony FE 24-70mm F4 ZA OSS lens" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Sony FE 24-70mm F4 ZA OSS</span><span lang="zh">索尼 FE 24-70mm F4 ZA OSS</span></h3>
@@ -253,7 +254,7 @@
           <p class="ex-note"><span lang="en">A Zeiss Vario-Tessar standard zoom for Sony full-frame, with optical stabilisation and a constant f/4, light enough to leave on the α7R IV all day.</span><span lang="zh">索尼全画幅的蔡司 Vario-Tessar 标准变焦，恒定 f/4 光圈，带光学防抖，轻到可以一整天挂在 α7R IV 上。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sony-fe35f18.webp" alt="Sony FE 35mm F1.8 lens" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Sony FE 35mm F1.8</span><span lang="zh">索尼 FE 35mm F1.8</span></h3>
@@ -261,7 +262,7 @@
           <p class="ex-note"><span lang="en">A small, light full-frame 35mm prime from 2019: f/1.8, quick and quiet autofocus, a focus-hold button and a manual-focus switch. The everyday focal length, close to how the eye sees a street.</span><span lang="zh">2019 年的全画幅 35mm 定焦，小巧轻便：f/1.8 大光圈，对焦又快又安静，镜身有对焦锁定键和手动对焦开关。最日常的焦段，跟人眼看街道的感觉很接近。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sony-zv1.webp" alt="Sony ZV-1" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Sony ZV-1</span><span lang="zh">索尼 ZV-1</span></h3>
@@ -269,7 +270,7 @@
           <p class="ex-note"><span lang="en">A 1-inch 20.1 MP stacked sensor behind a Zeiss 24-70mm-equivalent f/1.8-2.8 lens, a side flip-out screen, a three-capsule mic on top (it comes with a fluffy windscreen), and a red tally lamp on the front. Sony's 2020 camera made for vlogging.</span><span lang="zh">1 英寸 2010 万像素堆栈式传感器，配蔡司等效 24-70mm f/1.8-2.8 镜头，侧翻屏，机顶三头指向麦克风（附带一个毛茸茸的防风罩），正面还有录制指示灯。索尼 2020 年专门为 vlog 做的相机。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/fuji-x70.webp" alt="Fujifilm X70" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Fujifilm X70</span><span lang="zh">富士 X70</span></h3>
@@ -277,7 +278,7 @@
           <p class="ex-note"><span lang="en">An APS-C 16 MP X-Trans CMOS II sensor with a fixed 18.5mm f/2.8 lens (28mm equivalent), real shutter and exposure dials on top, and a tilting touchscreen. 2016, small enough for a jacket pocket, and it has Fuji colours.</span><span lang="zh">APS-C 1630 万像素 X-Trans CMOS II，定焦 18.5mm f/2.8（等效 28mm），机顶是实体快门和曝光补偿拨盘，屏幕可以翻折触控。2016 年的机器，外套口袋就能装下，还有富士的色彩。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/panasonic-tz90.webp" alt="Panasonic Lumix TZ90" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Panasonic Lumix TZ90</span><span lang="zh">松下 Lumix TZ90</span></h3>
@@ -285,7 +286,7 @@
           <p class="ex-note"><span lang="en">A 20.3 MP 1/2.3-inch sensor behind a 30x Leica DC Vario-Elmar zoom (24-720mm equivalent), plus a small electronic viewfinder and a flip-up selfie screen. Released 2017 (sold as the ZS70 in the US).</span><span lang="zh">2030 万像素 1/2.3 英寸传感器，配徕卡 DC Vario-Elmar 30 倍变焦（等效 24-720mm），有小电子取景器和可上翻的自拍屏。2017 年发布（美国叫 ZS70）。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/canon-7d2.webp" alt="Canon EOS 7D Mark II" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Canon EOS 7D Mark II</span><span lang="zh">佳能 EOS 7D Mark II</span></h3>
@@ -293,7 +294,7 @@
           <p class="ex-note"><span lang="en">Canon's 2014 action DSLR: a 20.2 MP APS-C sensor, 10 frames a second, a 65-point autofocus system and a weather-sealed magnesium body. Shown with the EF-S 15-85mm. Built for sport and wildlife, and heavy enough to prove it.</span><span lang="zh">佳能 2014 年的高速单反：2020 万像素 APS-C 传感器，每秒 10 张连拍，65 点对焦，镁合金机身还防尘防滴。图里配的是 EF-S 15-85mm。为体育和野生动物而生，分量也很对得起这个定位。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/ricoh-gr3x.webp" alt="Ricoh GR IIIx" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Ricoh GR IIIx</span><span lang="zh">理光 GR IIIx</span></h3>
@@ -301,7 +302,7 @@
           <p class="ex-note"><span lang="en">An APS-C 24 MP sensor and a 26.1mm f/2.8 lens (40mm equivalent) in a body that slips into a trouser pocket. Released 2021, and the most "just take it with you" camera here.</span><span lang="zh">APS-C 2424 万像素传感器，26.1mm f/2.8 镜头（等效 40mm），机身小到能塞进裤兜。2021 年发布，是这里最“出门顺手带上”的一台。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/dji-pocket2.webp" alt="DJI Pocket 2" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">DJI Pocket 2</span><span lang="zh">大疆 Pocket 2</span></h3>
@@ -309,7 +310,7 @@
           <p class="ex-note"><span lang="en">A camera on a 3-axis gimbal, on a stick 124.7 mm tall and weighing 117 g: 1/1.7-inch 64 MP sensor, 4K/60fps, a tiny square screen and two buttons under it. 2020.</span><span lang="zh">3 轴云台上的相机，机身高 124.7 毫米、重 117 克：1/1.7 英寸 6400 万像素传感器，4K/60fps，一块小小的方屏，下面两个按键。2020 年发布。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="cam">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/dji-rs3mini.webp" alt="DJI RS 3 Mini" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">DJI RS 3 Mini</span><span lang="zh">大疆 RS 3 Mini</span></h3>
@@ -317,7 +318,7 @@
           <p class="ex-note"><span lang="en">A one-handed stabiliser for mirrorless cameras: aluminium arms, about 795 g, carries up to 2 kg, with a 1.4-inch touchscreen, a joystick and a red record button on the grip. 2022.</span><span lang="zh">给微单用的单手稳定器：铝合金臂，约 795 克，最大承重 2 公斤，握把上有 1.4 英寸触屏、摇杆和红色录制键。2022 年发布。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="audio">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sony-pcm-a10.webp" alt="Sony PCM-A10" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Sony PCM-A10</span><span lang="zh">索尼 PCM-A10</span></h3>
@@ -325,7 +326,7 @@
           <p class="ex-note"><span lang="en">A pocket linear PCM recorder: two microphones on top that turn three ways, 16 GB built in, up to 96 kHz / 24-bit, a USB plug that flips out, and a phone app that runs it over Bluetooth. 2017.</span><span lang="zh">口袋线性 PCM 录音机：顶部两只麦克风可以三种角度调节，内置 16GB，最高 96kHz/24bit，USB 插头可以翻出来直插，还能用手机 App 通过蓝牙遥控。2017 年发布。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="audio">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sony-wm1am2.webp" alt="Sony NW-WM1AM2" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Sony NW-WM1AM2</span><span lang="zh">索尼 NW-WM1AM2</span></h3>
@@ -333,7 +334,7 @@
           <p class="ex-note"><span lang="en">Sony's Signature Series Walkman: a black aluminium body, a 5-inch HD touchscreen, gold-plated 4.4 mm balanced and 3.5 mm outputs on top, and a small gold "W" in the corner. It runs Android, so streaming apps work too. 2022.</span><span lang="zh">索尼 Signature 系列 Walkman：黑色铝合金机身，5 英寸高清触屏，顶部有镀金 4.4mm 平衡口和 3.5mm 口，角落一个小小的金色“W”。系统是安卓，流媒体 App 也能装。2022 年发布。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="audio">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sony-nw-a35.webp" alt="Sony NW-A35" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Sony NW-A35</span><span lang="zh">索尼 NW-A35</span></h3>
@@ -341,7 +342,23 @@
           <p class="ex-note"><span lang="en">A small 16 GB Hi-Res Walkman from 2016 with a 3.1-inch touchscreen, all the buttons down its right side, and a battery that lasts for days of listening.</span><span lang="zh">2016 年的小号 16GB 高解析度 Walkman，3.1 英寸触屏，按键都在右侧，电池能听好几天。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="audio">
+        <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sennheiser-ie600.webp" alt="Sennheiser IE 600" loading="lazy"></span>
+        <figcaption class="plaque">
+          <h3><span lang="en">Sennheiser IE 600</span><span lang="zh">森海塞尔 IE 600</span></h3>
+          <p class="ex-meta"><span lang="en">In-ear monitors</span><span lang="zh">入耳式耳机</span></p>
+          <p class="ex-note"><span lang="en">Sennheiser's 2022 in-ear monitors: one 7 mm TrueResponse dynamic driver per side, shells 3D-printed from amorphous ZR01 metal, and detachable MMCX cables in 3.5 mm and 4.4 mm balanced, a good partner for the WM1AM2.</span><span lang="zh">森海塞尔 2022 年的入耳式耳机：每边一颗 7mm TrueResponse 动圈单元，腔体用非晶态 ZR01 金属 3D 打印，MMCX 可换线，附带 3.5mm 和 4.4mm 平衡线，和 WM1AM2 是绝配。</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="audio">
+        <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/koss-porta-pro.webp" alt="Koss Porta Pro" loading="lazy"></span>
+        <figcaption class="plaque">
+          <h3><span lang="en">Koss Porta Pro</span><span lang="zh">Koss Porta Pro</span></h3>
+          <p class="ex-meta"><span lang="en">Headphones</span><span lang="zh">耳机</span></p>
+          <p class="ex-note"><span lang="en">An on-ear headphone that has barely changed since 1984: a folding steel headband, the little "comfort zone" pad switch on each side, and a warm, bassy sound that people keep buying it for.</span><span lang="zh">1984 年诞生、到现在几乎没变过的贴耳式耳机：可折叠的钢头梁，两侧有调节压力的“comfort zone”小拨杆，声音温暖、低频足，大家一直买它就是为了这个味道。</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="audio">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/te-ep133.webp" alt="Teenage Engineering EP-133 K.O. II" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Teenage Engineering EP-133 K.O. II</span><span lang="zh">Teenage Engineering EP-133 K.O. II</span></h3>
@@ -349,7 +366,7 @@
           <p class="ex-note"><span lang="en">A sampler and composer from 2023 that looks like a calculator: chunky pads, a built-in mic and speaker, and it runs on AAA batteries. The photo at the top of my Devices post is this one.</span><span lang="zh">2023 年的采样作曲机，长得像个计算器：大大的按键，内置麦克风和喇叭，用 AAA 电池就能跑。我那篇《设备》文章最上面的照片就是它。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="game">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/steam-deck-oled.webp" alt="Steam Deck OLED" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Steam Deck OLED</span><span lang="zh">Steam Deck OLED</span></h3>
@@ -357,7 +374,7 @@
           <p class="ex-note"><span lang="en">Valve's handheld PC from November 2023: a 7.4-inch HDR OLED at up to 90 Hz, a 50 Wh battery, a D-pad beside the left stick, ABXY beside the right, and two square trackpads below. My Steam library, in a backpack.</span><span lang="zh">Valve 2023 年 11 月推出的掌上电脑：7.4 英寸 HDR OLED 屏，最高 90Hz，50Wh 电池；十字键在左摇杆旁边，ABXY 在右摇杆旁边，下面两块方形触控板。整个 Steam 库塞进背包里。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="game">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/playdate.webp" alt="Panic Playdate" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Panic Playdate</span><span lang="zh">Panic Playdate</span></h3>
@@ -365,7 +382,7 @@
           <p class="ex-note"><span lang="en">A tiny yellow console from Panic, designed with Teenage Engineering: a 400 × 240 black-and-white screen, a D-pad, A and B, and a crank that folds out of the side. 2022.</span><span lang="zh">Panic 出的小黄掌机，和 Teenage Engineering 一起设计：400×240 黑白屏，十字键加 A、B 两个键，侧面还能掰出一个摇杆曲柄。2022 年发布。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="game">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/ps5.webp" alt="Sony PlayStation 5" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Sony PlayStation 5</span><span lang="zh">索尼 PlayStation 5</span></h3>
@@ -373,7 +390,7 @@
           <p class="ex-note"><span lang="en">Sony's 2020 console, standing upright: two curved white panels around a black core, with a thin blue light along the seams.</span><span lang="zh">索尼 2020 年的主机，竖着放：两片弧形白色面板夹着黑色机身，缝隙里有一道细细的蓝光。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="spk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sony-xb41.webp" alt="Sony SRS-XB41" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Sony SRS-XB41</span><span lang="zh">索尼 SRS-XB41</span></h3>
@@ -381,7 +398,15 @@
           <p class="ex-note"><span lang="en">An Extra Bass party speaker from 2018: IP67 waterproof, around 24 hours of battery, both woofers ringed with lights and a line light running round the front.</span><span lang="zh">2018 年的 Extra Bass 派对音箱：IP67 防水，续航约 24 小时，两个低音单元一圈灯光，正面还有一条环绕的灯带。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="spk">
+        <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/sony-ult-field5.webp" alt="Sony ULT FIELD 5" loading="lazy"></span>
+        <figcaption class="plaque">
+          <h3><span lang="en">Sony ULT FIELD 5</span><span lang="zh">索尼 ULT FIELD 5</span></h3>
+          <p class="ex-meta"><span lang="en">Speaker</span><span lang="zh">音箱</span></p>
+          <p class="ex-note"><span lang="en">Sony's 2025 party speaker in the ULT line: a cylinder with ring lights at both ends, an ULT button for deeper bass, IP67, and up to about 25 hours of play. Big brother of the old XB41.</span><span lang="zh">索尼 2025 年 ULT 系列的派对音箱：圆筒机身，两端是环形灯光，按一下 ULT 键低音更猛，IP67 防水，续航约 25 小时。算是 XB41 的继任大哥。</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="spk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/jbl-go3.webp" alt="JBL Go 3" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">JBL Go 3</span><span lang="zh">JBL Go 3</span></h3>
@@ -389,7 +414,7 @@
           <p class="ex-note"><span lang="en">A palm-sized IP67 speaker from 2020 with a fabric front, a big JBL badge and a loop to hang it off a bag. About five hours a charge.</span><span lang="zh">2020 年的巴掌大小 IP67 音箱，布面正面，一个大大的 JBL 标，侧边有挂环可以挂在包上。充一次电能放 5 小时左右。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="spk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/bose-soundlink-mini.webp" alt="Bose SoundLink Mini" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Bose SoundLink Mini</span><span lang="zh">Bose SoundLink Mini</span></h3>
@@ -397,7 +422,15 @@
           <p class="ex-note"><span lang="en">An aluminium-bodied Bluetooth speaker that sounds much bigger than it looks. It charges sitting in its own cradle.</span><span lang="zh">铝合金机身的蓝牙音箱，声音比个头大得多。放在专用底座上充电。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="spk">
+        <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/bose-soundlink-flex2.webp" alt="Bose SoundLink Flex (2nd Gen)" loading="lazy"></span>
+        <figcaption class="plaque">
+          <h3><span lang="en">Bose SoundLink Flex (2nd Gen)</span><span lang="zh">Bose SoundLink Flex（第二代）</span></h3>
+          <p class="ex-meta"><span lang="en">Speaker</span><span lang="zh">音箱</span></p>
+          <p class="ex-note"><span lang="en">A rugged, flat Bose speaker from 2024: silicone and powder-coated steel, IP67, floats in water, about 12 hours a charge, with a fabric loop to hang it from a bag.</span><span lang="zh">Bose 2024 年的扁平耐摔音箱：硅胶加粉末喷涂钢网，IP67 防水，掉进水里还能浮起来，续航约 12 小时，侧面一条织带可以挂在包上。</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="spk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/marshall-emberton.webp" alt="Marshall Emberton" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Marshall Emberton</span><span lang="zh">Marshall Emberton</span></h3>
@@ -405,7 +438,7 @@
           <p class="ex-note"><span lang="en">Marshall's small portable from 2020: a metal grille front and back with the Marshall script, a silicone body, IP67, 20+ hours, and one brass knob on top that does everything.</span><span lang="zh">Marshall 2020 年的小号便携音箱：前后都是金属网罩，印着 Marshall 字样，硅胶机身，IP67，续航 20 小时以上，顶部一个黄铜色旋钮包办所有操作。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="spk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/marshall-stockwell2.webp" alt="Marshall Stockwell II" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Marshall Stockwell II</span><span lang="zh">Marshall Stockwell II</span></h3>
@@ -413,7 +446,7 @@
           <p class="ex-note"><span lang="en">A portable Marshall styled like a little amp: a steel mesh grille, gold knobs on top and a guitar-strap handle. IPX4 and 20+ hours. 2020.</span><span lang="zh">长得像小音箱头的便携 Marshall：钢网面罩，顶部金色旋钮，提手是吉他背带的样子。IPX4，续航 20 小时以上。2020 年发布。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="spk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/marshall-stanmore2.webp" alt="Marshall Stanmore II" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Marshall Stanmore II</span><span lang="zh">Marshall Stanmore II</span></h3>
@@ -421,7 +454,7 @@
           <p class="ex-note"><span lang="en">The home Marshall: textured vinyl, a fabric grille with the white script, and a brass top panel with real knobs for volume, bass and treble, just like an amp.</span><span lang="zh">放在家里的 Marshall：纹理皮面，布网正面印着白色 Marshall 字样，顶部黄铜面板上有音量、低音、高音三个实体旋钮，跟吉他音箱一模一样。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="desk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/bambu-a2l.webp" alt="Bambu Lab A2L" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Bambu Lab A2L</span><span lang="zh">拓竹 Bambu Lab A2L</span></h3>
@@ -429,7 +462,7 @@
           <p class="ex-note"><span lang="en">Bambu Lab's large open-frame printer, launched in June 2026: a 330 × 320 × 325 mm build volume, a moving bed under a brushed-aluminium gantry, up to 19 colours with four AMS units, and cutter and pen-plotter add-ons.</span><span lang="zh">拓竹 2026 年 6 月发布的大幅面开放式打印机：打印尺寸 330×320×325 毫米，热床前后移动，上面是拉丝铝龙门，接四台 AMS 最多 19 色，还能装切刀和画笔绘图模块。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="desk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/elgato-stream-deck.webp" alt="Elgato Stream Deck" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Elgato Stream Deck</span><span lang="zh">Elgato Stream Deck</span></h3>
@@ -437,7 +470,7 @@
           <p class="ex-note"><span lang="en">Fifteen little LCD keys you can program: one tap opens an app, runs a macro or switches a scene.</span><span lang="zh">15 个可以自定义的小 LCD 按键：按一下就能打开软件、跑一串宏，或者切换场景。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="desk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/magic-trackpad2.webp" alt="Apple Magic Trackpad 2" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Apple Magic Trackpad 2</span><span lang="zh">苹果妙控板 2</span></h3>
@@ -445,7 +478,7 @@
           <p class="ex-note"><span lang="en">A big sheet of white glass with Force Touch: it fakes the click with haptics, so it feels the same wherever you press.</span><span lang="zh">一大块白色玻璃，支持 Force Touch：点击是用震动模拟出来的，所以按哪里手感都一样。</span></p>
         </figcaption>
       </figure>
-      <figure class="exhibit">
+      <figure class="exhibit" data-sub="desk">
         <span class="ex-photo ex-cut"><img src="assets/img/showcase/tech/apple-superdrive.webp" alt="Apple USB SuperDrive" loading="lazy"></span>
         <figcaption class="plaque">
           <h3><span lang="en">Apple USB SuperDrive</span><span lang="zh">苹果 USB SuperDrive</span></h3>
@@ -453,6 +486,7 @@
           <p class="ex-note"><span lang="en">A thin aluminium slot-loading DVD drive on one USB cable, for the discs a modern Mac can't read any more.</span><span lang="zh">一根 USB 线就能用的超薄铝合金吸入式 DVD 光驱，专门对付现在 Mac 读不了的光盘。</span></p>
         </figcaption>
       </figure>
+
     </div>
   </div>
 
@@ -1497,7 +1531,7 @@
 
 <script src="assets/jelly.js?v=3"></script>
 <script src="assets/seasons.js?v=2"></script>
-<script src="assets/main.js?v=17"></script>
+<script src="assets/main.js?v=18"></script>
 <script src="assets/fun.js?v=23"></script>
 <script src="assets/postcards.js?v=6"></script>
 <script src="assets/shoes.js?v=6"></script>
