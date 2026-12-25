@@ -58,6 +58,8 @@ cv/                   source of the CV PDFs: en.html, zh.html, cv.css (A4 print 
   `.plaque` with `h3`, `.ex-meta`, `.ex-note`). The "No. 01" numbers come from CSS, so order = numbering.
   For a cut-out on the lit plinth, give the link `class="ex-photo ex-cut"` and use a transparent PNG/WebP
   (put cut-outs in `assets/img/showcase/`, trimmed tight to the object); the link's `href` can stay the original photo for the lightbox.
+  游戏厅 `data-cat="games"` (`.sc-arcade`): games I've played on an 8-bit background. `data-no` on the `.plaque` is the printed number,
+  `data-sub` the filter; covers are `assets/img/showcase/games/g-*.webp` (460×215), the background sprites `assets/img/showcase/arcade/`.
 
 - After changing `assets/style.css` or `assets/main.js`, bump the `?v=N` on their links in every `.html`
   file (e.g. `sed -i 's/?v=2"/?v=3"/g' *.html writing/*.html`) so browsers don't keep the old cached copy.

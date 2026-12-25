@@ -15,7 +15,7 @@
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
 <link rel="stylesheet" href="assets/style.css?v=62">
-<link rel="stylesheet" href="assets/life-theme.css?v=30">
+<link rel="stylesheet" href="assets/life-theme.css?v=31">
 </head>
 <body class="page-showcase showcase-page" data-site="life">
 
@@ -51,6 +51,7 @@
     <button type="button" data-cat="toys"><span lang="en">Toy shelf</span><span lang="zh">玩具书架</span></button>
     <button type="button" data-cat="museums"><span lang="en">Transport museums</span><span lang="zh">交通博物馆</span></button>
     <button type="button" data-cat="cards"><span lang="en">Postcard wall</span><span lang="zh">明信片墙</span></button>
+    <button type="button" data-cat="games"><span lang="en">Game arcade</span><span lang="zh">游戏厅</span></button>
   </nav>
 
   <div class="g-hub" hidden>
@@ -60,6 +61,7 @@
     <a class="g-hall" href="#toys" data-cat="toys"><span class="gh-txt"><span class="gh-no">04</span><b><span lang="en">Toy shelf</span><span lang="zh">玩具书架</span></b><span class="gh-d"><span lang="en">All my odd little toys.</span><span lang="zh">我那些奇奇怪怪的玩具。</span></span><span class="gh-n"></span></span><span class="gh-pics" aria-hidden="true"></span></a>
     <a class="g-hall" href="#museums" data-cat="museums"><span class="gh-txt"><span class="gh-no">05</span><b><span lang="en">Transport museums</span><span lang="zh">交通博物馆</span></b><span class="gh-d"><span lang="en">Car, plane and train museums I have been to.</span><span lang="zh">那些年我去过的交通博物馆。</span></span><span class="gh-n"></span></span><span class="gh-pics" aria-hidden="true"></span></a>
     <a class="g-hall" href="#cards" data-cat="cards"><span class="gh-txt"><span class="gh-no">06</span><b><span lang="en">Postcard wall</span><span lang="zh">明信片墙</span></b><span class="gh-d"><span lang="en">Illustrated postcards from everywhere I have been.</span><span lang="zh">去过的地方，画成插画明信片。</span></span><span class="gh-n"></span></span><span class="gh-pics" aria-hidden="true"></span></a>
+    <a class="g-hall" href="#games" data-cat="games"><span class="gh-txt"><span class="gh-no">07</span><b><span lang="en">Game arcade</span><span lang="zh">游戏厅</span></b><span class="gh-d"><span lang="en">The games I've played, in an 8-bit world.</span><span lang="zh">我玩过的游戏，摆在 8-bit 的像素世界里。</span></span><span class="gh-n"></span></span><span class="gh-pics" aria-hidden="true"></span></a>
   </div>
 
   <div class="g-group" data-cat="cars">
@@ -1504,6 +1506,954 @@
       </div>
     </section>
   </div>
+  <!-- 游戏厅：data-no 是游戏编号，data-sub 是分类；背景的像素画在 assets/img/showcase/arcade/ -->
+  <div class="g-group" data-cat="games">
+    <div class="arcade">
+    <div class="arcade-bg" aria-hidden="true"><i class="ab-stars"></i><i class="ab-stars ab-s2"></i><i class="ab-moon"></i><i class="ab-clouds"></i><i class="ab-far"></i><i class="ab-city"></i><i class="ab-ground"></i><i class="ab-car"></i></div>
+    <div class="g-title"><h2><span lang="en">Game arcade</span><span lang="zh">游戏厅</span></h2><p><span lang="en">The games I've played, one cover each, in order.</span><span lang="zh">我玩过的游戏，一张封面一格，按编号排好。</span></p></div>
+    <div class="sub-tabs" role="group" aria-label="Filter by type"><button type="button" data-sub="all" class="on" aria-pressed="true"><span lang="en">All</span><span lang="zh">全部</span><small></small></button><button type="button" data-sub="build" aria-pressed="false"><span lang="en">Build &amp; manage</span><span lang="zh">经营建造</span><small></small></button><button type="button" data-sub="drive" aria-pressed="false"><span lang="en">Driving</span><span lang="zh">开车竞速</span><small></small></button><button type="button" data-sub="rail" aria-pressed="false"><span lang="en">Trains &amp; planes</span><span lang="zh">火车飞机</span><small></small></button><button type="button" data-sub="life" aria-pressed="false"><span lang="en">Farm &amp; home</span><span lang="zh">种田过日子</span><small></small></button><button type="button" data-sub="job" aria-pressed="false"><span lang="en">Odd jobs</span><span lang="zh">打工模拟</span><small></small></button><button type="button" data-sub="action" aria-pressed="false"><span lang="en">Action &amp; shooters</span><span lang="zh">动作射击</span><small></small></button><button type="button" data-sub="indie" aria-pressed="false"><span lang="en">Story &amp; puzzle</span><span lang="zh">剧情解谜</span><small></small></button><button type="button" data-sub="party" aria-pressed="false"><span lang="en">With friends</span><span lang="zh">朋友开黑</span><small></small></button><button type="button" data-sub="app" aria-pressed="false"><span lang="en">Not quite games</span><span lang="zh">不算游戏</span><small></small></button></div>
+    <div class="showcase sc-arcade">
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-gta-v-legacy.webp" alt="Grand Theft Auto V Legacy" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="001">
+          <h3><span lang="en">Grand Theft Auto V Legacy</span><span lang="zh">Grand Theft Auto V 传承版</span></h3>
+          <p class="ex-meta"><span lang="en">Open world</span><span lang="zh">开放世界</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-cities-skylines.webp" alt="Cities: Skylines" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="002">
+          <h3><span lang="en">Cities: Skylines</span><span lang="zh">都市：天际线</span></h3>
+          <p class="ex-meta"><span lang="en">City builder</span><span lang="zh">城市建造</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-stardew-valley.webp" alt="Stardew Valley" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="003">
+          <h3><span lang="en">Stardew Valley</span><span lang="zh">星露谷物语</span></h3>
+          <p class="ex-meta"><span lang="en">Farm life</span><span lang="zh">农场生活</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-captain-of-industry.webp" alt="Captain of Industry" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="004">
+          <h3><span lang="en">Captain of Industry</span><span lang="zh">工业巨头</span></h3>
+          <p class="ex-meta"><span lang="en">Factory building</span><span lang="zh">工厂建造</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-transport-fever-2.webp" alt="Transport Fever 2" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="005">
+          <h3><span lang="en">Transport Fever 2</span><span lang="zh">狂热运输 2</span></h3>
+          <p class="ex-meta"><span lang="en">Transport tycoon</span><span lang="zh">运输经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-dyson-sphere-program.webp" alt="Dyson Sphere Program" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="006">
+          <h3><span lang="en">Dyson Sphere Program</span><span lang="zh">戴森球计划</span></h3>
+          <p class="ex-meta"><span lang="en">Factory building</span><span lang="zh">工厂建造</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-satisfactory.webp" alt="Satisfactory" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="007">
+          <h3><span lang="en">Satisfactory</span><span lang="zh">幸福工厂</span></h3>
+          <p class="ex-meta"><span lang="en">Factory building</span><span lang="zh">工厂建造</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-planet-zoo.webp" alt="Planet Zoo" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="008">
+          <h3><span lang="en">Planet Zoo</span><span lang="zh">动物园之星</span></h3>
+          <p class="ex-meta"><span lang="en">Zoo management</span><span lang="zh">动物园经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-euro-truck-simulator-2.webp" alt="Euro Truck Simulator 2" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="009">
+          <h3><span lang="en">Euro Truck Simulator 2</span><span lang="zh">欧洲卡车模拟 2</span></h3>
+          <p class="ex-meta"><span lang="en">Truck driving</span><span lang="zh">卡车驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-oxygen-not-included.webp" alt="Oxygen Not Included" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="010">
+          <h3><span lang="en">Oxygen Not Included</span><span lang="zh">缺氧</span></h3>
+          <p class="ex-meta"><span lang="en">Colony sim</span><span lang="zh">殖民地经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-farming-simulator-22.webp" alt="Farming Simulator 22" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="011">
+          <h3><span lang="en">Farming Simulator 22</span><span lang="zh">模拟农场 22</span></h3>
+          <p class="ex-meta"><span lang="en">Farming sim</span><span lang="zh">农场模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-little-big-workshop.webp" alt="Little Big Workshop" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="012">
+          <h3><span lang="en">Little Big Workshop</span><span lang="zh">Little Big Workshop</span></h3>
+          <p class="ex-meta"><span lang="en">Factory management</span><span lang="zh">工厂经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-project-zomboid.webp" alt="Project Zomboid" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="013">
+          <h3><span lang="en">Project Zomboid</span><span lang="zh">僵尸毁灭工程</span></h3>
+          <p class="ex-meta"><span lang="en">Zombie survival</span><span lang="zh">丧尸生存</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-two-point-hospital.webp" alt="Two Point Hospital" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="014">
+          <h3><span lang="en">Two Point Hospital</span><span lang="zh">双点医院</span></h3>
+          <p class="ex-meta"><span lang="en">Hospital management</span><span lang="zh">医院经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-gta-v-enhanced.webp" alt="Grand Theft Auto V Enhanced" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="015">
+          <h3><span lang="en">Grand Theft Auto V Enhanced</span><span lang="zh">Grand Theft Auto V 增强版</span></h3>
+          <p class="ex-meta"><span lang="en">Open world</span><span lang="zh">开放世界</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-forza-horizon-4.webp" alt="Forza Horizon 4" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="016">
+          <h3><span lang="en">Forza Horizon 4</span><span lang="zh">极限竞速：地平线 4</span></h3>
+          <p class="ex-meta"><span lang="en">Open-world racing</span><span lang="zh">开放世界竞速</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-farming-simulator-17.webp" alt="Farming Simulator 17" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="017">
+          <h3><span lang="en">Farming Simulator 17</span><span lang="zh">模拟农场 17</span></h3>
+          <p class="ex-meta"><span lang="en">Farming sim</span><span lang="zh">农场模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-snowrunner.webp" alt="SnowRunner" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="018">
+          <h3><span lang="en">SnowRunner</span><span lang="zh">雪地奔驰</span></h3>
+          <p class="ex-meta"><span lang="en">Off-road driving</span><span lang="zh">越野驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-airport-ceo.webp" alt="Airport CEO" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="019">
+          <h3><span lang="en">Airport CEO</span><span lang="zh">机场 CEO</span></h3>
+          <p class="ex-meta"><span lang="en">Airport management</span><span lang="zh">机场经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-death-stranding.webp" alt="Death Stranding" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="020">
+          <h3><span lang="en">Death Stranding</span><span lang="zh">死亡搁浅</span></h3>
+          <p class="ex-meta"><span lang="en">Action adventure</span><span lang="zh">动作冒险</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-cyberpunk-2077.webp" alt="Cyberpunk 2077" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="021">
+          <h3><span lang="en">Cyberpunk 2077</span><span lang="zh">赛博朋克 2077</span></h3>
+          <p class="ex-meta"><span lang="en">Open-world RPG</span><span lang="zh">开放世界角色扮演</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-farming-simulator-25.webp" alt="Farming Simulator 25" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="022">
+          <h3><span lang="en">Farming Simulator 25</span><span lang="zh">模拟农场 25</span></h3>
+          <p class="ex-meta"><span lang="en">Farming sim</span><span lang="zh">农场模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-forza-horizon-5.webp" alt="Forza Horizon 5" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="023">
+          <h3><span lang="en">Forza Horizon 5</span><span lang="zh">极限竞速：地平线 5</span></h3>
+          <p class="ex-meta"><span lang="en">Open-world racing</span><span lang="zh">开放世界竞速</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-watch-dogs-2.webp" alt="Watch_Dogs 2" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="024">
+          <h3><span lang="en">Watch_Dogs 2</span><span lang="zh">看门狗 2</span></h3>
+          <p class="ex-meta"><span lang="en">Open world</span><span lang="zh">开放世界</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-hotel-architect.webp" alt="Hotel Architect" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="025">
+          <h3><span lang="en">Hotel Architect</span><span lang="zh">酒店建筑师</span></h3>
+          <p class="ex-meta"><span lang="en">Hotel management</span><span lang="zh">酒店经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-motor-town.webp" alt="Motor Town: Behind The Wheel" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="026">
+          <h3><span lang="en">Motor Town: Behind The Wheel</span><span lang="zh">Motor Town: Behind The Wheel</span></h3>
+          <p class="ex-meta"><span lang="en">Open-world driving</span><span lang="zh">开放世界驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-dave-the-diver.webp" alt="DAVE THE DIVER" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="027">
+          <h3><span lang="en">DAVE THE DIVER</span><span lang="zh">潜水员戴夫</span></h3>
+          <p class="ex-meta"><span lang="en">Diving adventure</span><span lang="zh">潜水冒险</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-it-takes-two.webp" alt="It Takes Two" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="028">
+          <h3><span lang="en">It Takes Two</span><span lang="zh">双人成行</span></h3>
+          <p class="ex-meta"><span lang="en">Co-op adventure</span><span lang="zh">双人合作</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-raft.webp" alt="Raft" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="029">
+          <h3><span lang="en">Raft</span><span lang="zh">木筏求生</span></h3>
+          <p class="ex-meta"><span lang="en">Ocean survival</span><span lang="zh">海上生存</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-cooking-simulator.webp" alt="Cooking Simulator" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="030">
+          <h3><span lang="en">Cooking Simulator</span><span lang="zh">料理模拟器</span></h3>
+          <p class="ex-meta"><span lang="en">Cooking sim</span><span lang="zh">烹饪模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-fall-guys.webp" alt="Fall Guys" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="031">
+          <h3><span lang="en">Fall Guys</span><span lang="zh">糖豆人</span></h3>
+          <p class="ex-meta"><span lang="en">Party game</span><span lang="zh">派对游戏</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-beamng-drive.webp" alt="BeamNG.drive" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="032">
+          <h3><span lang="en">BeamNG.drive</span><span lang="zh">BeamNG.drive</span></h3>
+          <p class="ex-meta"><span lang="en">Driving sim</span><span lang="zh">驾驶模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-powerwash-simulator.webp" alt="PowerWash Simulator" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="033">
+          <h3><span lang="en">PowerWash Simulator</span><span lang="zh">冲就完事模拟器</span></h3>
+          <p class="ex-meta"><span lang="en">Cleaning sim</span><span lang="zh">清洗模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-balatro.webp" alt="Balatro" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="034">
+          <h3><span lang="en">Balatro</span><span lang="zh">小丑牌</span></h3>
+          <p class="ex-meta"><span lang="en">Deck builder</span><span lang="zh">卡牌构筑</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-scrap-mechanic.webp" alt="Scrap Mechanic" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="035">
+          <h3><span lang="en">Scrap Mechanic</span><span lang="zh">废品机械师</span></h3>
+          <p class="ex-meta"><span lang="en">Creative building</span><span lang="zh">创意建造</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-two-point-museum.webp" alt="Two Point Museum" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="036">
+          <h3><span lang="en">Two Point Museum</span><span lang="zh">双点博物馆</span></h3>
+          <p class="ex-meta"><span lang="en">Museum management</span><span lang="zh">博物馆经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-keep-driving.webp" alt="Keep Driving" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="037">
+          <h3><span lang="en">Keep Driving</span><span lang="zh">Keep Driving</span></h3>
+          <p class="ex-meta"><span lang="en">Road-trip RPG</span><span lang="zh">公路旅行角色扮演</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="rail">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-rail-route.webp" alt="Rail Route" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="038">
+          <h3><span lang="en">Rail Route</span><span lang="zh">铁路调度模拟器</span></h3>
+          <p class="ex-meta"><span lang="en">Rail dispatching</span><span lang="zh">铁路调度</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-hitman-2.webp" alt="HITMAN 2" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="039">
+          <h3><span lang="en">HITMAN 2</span><span lang="zh">HITMAN 2</span></h3>
+          <p class="ex-meta"><span lang="en">Stealth</span><span lang="zh">潜行</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-two-point-campus.webp" alt="Two Point Campus" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="040">
+          <h3><span lang="en">Two Point Campus</span><span lang="zh">双点校园</span></h3>
+          <p class="ex-meta"><span lang="en">Campus management</span><span lang="zh">校园经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-american-truck-simulator.webp" alt="American Truck Simulator" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="041">
+          <h3><span lang="en">American Truck Simulator</span><span lang="zh">美国卡车模拟</span></h3>
+          <p class="ex-meta"><span lang="en">Truck driving</span><span lang="zh">卡车驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-xianao-lieche.webp" alt="瞎闹猎车手" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="042">
+          <h3><span lang="en">瞎闹猎车手</span><span lang="zh">瞎闹猎车手</span></h3>
+          <p class="ex-meta"><span lang="en">Chaotic driving</span><span lang="zh">欢乐驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-draw-and-guess.webp" alt="Draw &amp; Guess" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="043">
+          <h3><span lang="en">Draw &amp; Guess</span><span lang="zh">你画我猜</span></h3>
+          <p class="ex-meta"><span lang="en">Drawing party game</span><span lang="zh">画画派对</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-sultans-game.webp" alt="Sultan&#x27;s Game" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="044">
+          <h3><span lang="en">Sultan's Game</span><span lang="zh">苏丹的游戏</span></h3>
+          <p class="ex-meta"><span lang="en">Narrative strategy</span><span lang="zh">叙事策略</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-big-ambitions.webp" alt="Big Ambitions" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="045">
+          <h3><span lang="en">Big Ambitions</span><span lang="zh">Big Ambitions</span></h3>
+          <p class="ex-meta"><span lang="en">Business sim</span><span lang="zh">商业经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-car-mechanic-simulator-2018.webp" alt="Car Mechanic Simulator 2018" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="046">
+          <h3><span lang="en">Car Mechanic Simulator 2018</span><span lang="zh">汽车修理工模拟 2018</span></h3>
+          <p class="ex-meta"><span lang="en">Car repair</span><span lang="zh">修车模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-besiege.webp" alt="Besiege" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="047">
+          <h3><span lang="en">Besiege</span><span lang="zh">围攻</span></h3>
+          <p class="ex-meta"><span lang="en">Physics building</span><span lang="zh">物理建造</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="rail">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-train-sim-world-5.webp" alt="Train Sim World 5" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="048">
+          <h3><span lang="en">Train Sim World 5</span><span lang="zh">模拟火车世界 5</span></h3>
+          <p class="ex-meta"><span lang="en">Train driving</span><span lang="zh">火车驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-forza-horizon-6.webp" alt="Forza Horizon 6" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="049">
+          <h3><span lang="en">Forza Horizon 6</span><span lang="zh">极限竞速：地平线 6</span></h3>
+          <p class="ex-meta"><span lang="en">Open-world racing</span><span lang="zh">开放世界竞速</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-house-flipper.webp" alt="House Flipper" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="050">
+          <h3><span lang="en">House Flipper</span><span lang="zh">房产达人</span></h3>
+          <p class="ex-meta"><span lang="en">Renovation sim</span><span lang="zh">装修模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-pummel-party.webp" alt="Pummel Party" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="051">
+          <h3><span lang="en">Pummel Party</span><span lang="zh">乱揍派对</span></h3>
+          <p class="ex-meta"><span lang="en">Party game</span><span lang="zh">派对游戏</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="rail">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-x-plane-11.webp" alt="X-Plane 11" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="052">
+          <h3><span lang="en">X-Plane 11</span><span lang="zh">X-Plane 11</span></h3>
+          <p class="ex-meta"><span lang="en">Flight sim</span><span lang="zh">飞行模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-car-mechanic-simulator-2021.webp" alt="Car Mechanic Simulator 2021" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="053">
+          <h3><span lang="en">Car Mechanic Simulator 2021</span><span lang="zh">汽车修理工模拟 2021</span></h3>
+          <p class="ex-meta"><span lang="en">Car repair</span><span lang="zh">修车模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-party-animals.webp" alt="Party Animals" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="054">
+          <h3><span lang="en">Party Animals</span><span lang="zh">猛兽派对</span></h3>
+          <p class="ex-meta"><span lang="en">Party game</span><span lang="zh">派对游戏</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-the-invisible-guardian.webp" alt="The Invisible Guardian" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="055">
+          <h3><span lang="en">The Invisible Guardian</span><span lang="zh">隐形守护者</span></h3>
+          <p class="ex-meta"><span lang="en">Interactive film</span><span lang="zh">互动影像</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-mafia-definitive-edition.webp" alt="Mafia: Definitive Edition" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="056">
+          <h3><span lang="en">Mafia: Definitive Edition</span><span lang="zh">四海兄弟：最终版</span></h3>
+          <p class="ex-meta"><span lang="en">Action adventure</span><span lang="zh">动作冒险</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-bus-simulator-18.webp" alt="Bus Simulator 18" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="057">
+          <h3><span lang="en">Bus Simulator 18</span><span lang="zh">模拟巴士 18</span></h3>
+          <p class="ex-meta"><span lang="en">Bus driving</span><span lang="zh">公交驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-war-thunder.webp" alt="War Thunder" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="058">
+          <h3><span lang="en">War Thunder</span><span lang="zh">战争雷霆</span></h3>
+          <p class="ex-meta"><span lang="en">Vehicle combat</span><span lang="zh">载具战斗</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-transport-fever.webp" alt="Transport Fever" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="059">
+          <h3><span lang="en">Transport Fever</span><span lang="zh">狂热运输</span></h3>
+          <p class="ex-meta"><span lang="en">Transport tycoon</span><span lang="zh">运输经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="rail">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-train-simulator-classic.webp" alt="Train Simulator Classic" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="060">
+          <h3><span lang="en">Train Simulator Classic</span><span lang="zh">Train Simulator Classic</span></h3>
+          <p class="ex-meta"><span lang="en">Train driving</span><span lang="zh">火车驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-battlefield-v.webp" alt="Battlefield V" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="061">
+          <h3><span lang="en">Battlefield V</span><span lang="zh">战地风云 5</span></h3>
+          <p class="ex-meta"><span lang="en">Shooter</span><span lang="zh">射击</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="rail">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-mini-airways-prologue.webp" alt="Mini Airways: Prologue" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="062">
+          <h3><span lang="en">Mini Airways: Prologue</span><span lang="zh">迷你空管：序章</span></h3>
+          <p class="ex-meta"><span lang="en">Air traffic control</span><span lang="zh">空中管制</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-far-lone-sails.webp" alt="FAR: Lone Sails" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="063">
+          <h3><span lang="en">FAR: Lone Sails</span><span lang="zh">孤帆远航</span></h3>
+          <p class="ex-meta"><span lang="en">Atmospheric adventure</span><span lang="zh">氛围冒险</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-not-for-broadcast.webp" alt="Not For Broadcast" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="064">
+          <h3><span lang="en">Not For Broadcast</span><span lang="zh">不予播出</span></h3>
+          <p class="ex-meta"><span lang="en">TV broadcast sim</span><span lang="zh">电视导播模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-teardown.webp" alt="Teardown" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="065">
+          <h3><span lang="en">Teardown</span><span lang="zh">Teardown</span></h3>
+          <p class="ex-meta"><span lang="en">Destruction sandbox</span><span lang="zh">破坏沙盒</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-construction-simulator.webp" alt="Construction Simulator" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="066">
+          <h3><span lang="en">Construction Simulator</span><span lang="zh">建筑模拟器</span></h3>
+          <p class="ex-meta"><span lang="en">Construction sim</span><span lang="zh">工程机械模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-anno-1800.webp" alt="Anno 1800" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="067">
+          <h3><span lang="en">Anno 1800</span><span lang="zh">纪元 1800</span></h3>
+          <p class="ex-meta"><span lang="en">City builder</span><span lang="zh">城市建造</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-liars-bar.webp" alt="Liar&#x27;s Bar" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="068">
+          <h3><span lang="en">Liar's Bar</span><span lang="zh">骗子酒馆</span></h3>
+          <p class="ex-meta"><span lang="en">Bluffing party game</span><span lang="zh">吹牛派对</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-overcooked-2.webp" alt="Overcooked! 2" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="069">
+          <h3><span lang="en">Overcooked! 2</span><span lang="zh">胡闹厨房 2</span></h3>
+          <p class="ex-meta"><span lang="en">Co-op cooking</span><span lang="zh">合作做饭</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-border-officer.webp" alt="Border Officer" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="070">
+          <h3><span lang="en">Border Officer</span><span lang="zh">Border Officer</span></h3>
+          <p class="ex-meta"><span lang="en">Border-control sim</span><span lang="zh">边检模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-season-a-letter-to-the-future.webp" alt="SEASON: A letter to the future" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="071">
+          <h3><span lang="en">SEASON: A letter to the future</span><span lang="zh">SEASON: A letter to the future</span></h3>
+          <p class="ex-meta"><span lang="en">Story adventure</span><span lang="zh">剧情冒险</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-hozy.webp" alt="Hozy" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="072">
+          <h3><span lang="en">Hozy</span><span lang="zh">焕家物语</span></h3>
+          <p class="ex-meta"><span lang="en">Cosy decorating</span><span lang="zh">治愈布置</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-tokyo-xtreme-racer.webp" alt="Tokyo Xtreme Racer" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="073">
+          <h3><span lang="en">Tokyo Xtreme Racer</span><span lang="zh">首都高赛车</span></h3>
+          <p class="ex-meta"><span lang="en">Street racing</span><span lang="zh">街头竞速</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-assetto-corsa.webp" alt="Assetto Corsa" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="074">
+          <h3><span lang="en">Assetto Corsa</span><span lang="zh">神力科莎</span></h3>
+          <p class="ex-meta"><span lang="en">Racing sim</span><span lang="zh">赛车模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="app">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-3dmark.webp" alt="3DMark" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="075">
+          <h3><span lang="en">3DMark</span><span lang="zh">3DMark</span></h3>
+          <p class="ex-meta"><span lang="en">Benchmark</span><span lang="zh">跑分软件</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-stick-fight.webp" alt="Stick Fight: The Game" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="076">
+          <h3><span lang="en">Stick Fight: The Game</span><span lang="zh">Stick Fight: The Game</span></h3>
+          <p class="ex-meta"><span lang="en">Brawler</span><span lang="zh">乱斗</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-railgrade.webp" alt="RAILGRADE" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="077">
+          <h3><span lang="en">RAILGRADE</span><span lang="zh">异星铁路</span></h3>
+          <p class="ex-meta"><span lang="en">Railway management</span><span lang="zh">铁路经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-valheim.webp" alt="Valheim" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="078">
+          <h3><span lang="en">Valheim</span><span lang="zh">英灵神殿</span></h3>
+          <p class="ex-meta"><span lang="en">Survival</span><span lang="zh">生存冒险</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-millennium-dream.webp" alt="Millennium Dream" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="079">
+          <h3><span lang="en">Millennium Dream</span><span lang="zh">千禧梦</span></h3>
+          <p class="ex-meta"><span lang="en">Walking &amp; photography</span><span lang="zh">步行与摄影</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="app">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-wallpaper-engine.webp" alt="Wallpaper Engine" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="080">
+          <h3><span lang="en">Wallpaper Engine</span><span lang="zh">壁纸引擎</span></h3>
+          <p class="ex-meta"><span lang="en">Desktop app</span><span lang="zh">桌面软件</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-desktop-farm.webp" alt="Desktop Farm" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="081">
+          <h3><span lang="en">Desktop Farm</span><span lang="zh">Desktop Farm</span></h3>
+          <p class="ex-meta"><span lang="en">Idle farming</span><span lang="zh">桌面挂机农场</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-the-room.webp" alt="The Room" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="082">
+          <h3><span lang="en">The Room</span><span lang="zh">The Room</span></h3>
+          <p class="ex-meta"><span lang="en">Puzzle</span><span lang="zh">解谜</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-the-crew-2.webp" alt="The Crew 2" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="083">
+          <h3><span lang="en">The Crew 2</span><span lang="zh">飙酷车神 2</span></h3>
+          <p class="ex-meta"><span lang="en">Open-world racing</span><span lang="zh">开放世界竞速</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-the-stanley-parable-ultra-deluxe.webp" alt="The Stanley Parable: Ultra Deluxe" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="084">
+          <h3><span lang="en">The Stanley Parable: Ultra Deluxe</span><span lang="zh">史丹利的寓言：终极豪华版</span></h3>
+          <p class="ex-meta"><span lang="en">Narrative adventure</span><span lang="zh">叙事冒险</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-potion-craft.webp" alt="Potion Craft: Alchemist Simulator" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="085">
+          <h3><span lang="en">Potion Craft: Alchemist Simulator</span><span lang="zh">药剂工艺：炼金模拟器</span></h3>
+          <p class="ex-meta"><span lang="en">Alchemy sim</span><span lang="zh">炼金模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-heavenly-bodies.webp" alt="Heavenly Bodies" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="086">
+          <h3><span lang="en">Heavenly Bodies</span><span lang="zh">Heavenly Bodies</span></h3>
+          <p class="ex-meta"><span lang="en">Physics puzzle</span><span lang="zh">物理解谜</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-coral-island.webp" alt="Coral Island" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="087">
+          <h3><span lang="en">Coral Island</span><span lang="zh">珊瑚岛</span></h3>
+          <p class="ex-meta"><span lang="en">Farm life</span><span lang="zh">农场生活</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-viewfinder.webp" alt="Viewfinder" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="088">
+          <h3><span lang="en">Viewfinder</span><span lang="zh">Viewfinder</span></h3>
+          <p class="ex-meta"><span lang="en">Puzzle</span><span lang="zh">解谜</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-planet-coaster.webp" alt="Planet Coaster" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="089">
+          <h3><span lang="en">Planet Coaster</span><span lang="zh">过山车之星</span></h3>
+          <p class="ex-meta"><span lang="en">Theme-park builder</span><span lang="zh">乐园经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-terraria.webp" alt="Terraria" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="090">
+          <h3><span lang="en">Terraria</span><span lang="zh">泰拉瑞亚</span></h3>
+          <p class="ex-meta"><span lang="en">Sandbox adventure</span><span lang="zh">沙盒冒险</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-aperture-desk-job.webp" alt="Aperture Desk Job" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="092">
+          <h3><span lang="en">Aperture Desk Job</span><span lang="zh">Aperture Desk Job</span></h3>
+          <p class="ex-meta"><span lang="en">Short story</span><span lang="zh">短篇剧情</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-ring-of-elysium.webp" alt="Ring of Elysium" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="093">
+          <h3><span lang="en">Ring of Elysium</span><span lang="zh">无限法则</span></h3>
+          <p class="ex-meta"><span lang="en">Battle royale</span><span lang="zh">大逃杀</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-emergency.webp" alt="EMERGENCY" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="094">
+          <h3><span lang="en">EMERGENCY</span><span lang="zh">EMERGENCY</span></h3>
+          <p class="ex-meta"><span lang="en">Rescue strategy</span><span lang="zh">救援指挥</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-lovechoice.webp" alt="LoveChoice" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="095">
+          <h3><span lang="en">LoveChoice</span><span lang="zh">拣爱</span></h3>
+          <p class="ex-meta"><span lang="en">Story</span><span lang="zh">剧情</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-shiguang-chaoshi.webp" alt="时光超市" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="096">
+          <h3><span lang="en">时光超市</span><span lang="zh">时光超市</span></h3>
+          <p class="ex-meta"><span lang="en">Shop management</span><span lang="zh">超市经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-minami-lane.webp" alt="Minami Lane" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="097">
+          <h3><span lang="en">Minami Lane</span><span lang="zh">南之町</span></h3>
+          <p class="ex-meta"><span lang="en">Street builder</span><span lang="zh">街道经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-counter-strike-2.webp" alt="Counter-Strike 2" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="098">
+          <h3><span lang="en">Counter-Strike 2</span><span lang="zh">反恐精英 2</span></h3>
+          <p class="ex-meta"><span lang="en">Shooter</span><span lang="zh">射击</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-while-true-learn.webp" alt="while True: learn()" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="099">
+          <h3><span lang="en">while True: learn()</span><span lang="zh">while True: learn()</span></h3>
+          <p class="ex-meta"><span lang="en">Programming puzzle</span><span lang="zh">编程解谜</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="app">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-curtains.webp" alt="Curtains" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="100">
+          <h3><span lang="en">Curtains</span><span lang="zh">Curtains</span></h3>
+          <p class="ex-meta"><span lang="en">Desktop app</span><span lang="zh">桌面软件</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-summerhouse.webp" alt="SUMMERHOUSE" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="101">
+          <h3><span lang="en">SUMMERHOUSE</span><span lang="zh">SUMMERHOUSE</span></h3>
+          <p class="ex-meta"><span lang="en">Cosy building</span><span lang="zh">治愈搭建</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-bear-and-breakfast.webp" alt="Bear and Breakfast" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="102">
+          <h3><span lang="en">Bear and Breakfast</span><span lang="zh">Bear and Breakfast</span></h3>
+          <p class="ex-meta"><span lang="en">B&amp;B management</span><span lang="zh">民宿经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-goose-goose-duck.webp" alt="Goose Goose Duck" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="103">
+          <h3><span lang="en">Goose Goose Duck</span><span lang="zh">鹅鸭杀</span></h3>
+          <p class="ex-meta"><span lang="en">Social deduction</span><span lang="zh">社交推理</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-just-cause-4.webp" alt="Just Cause 4" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="104">
+          <h3><span lang="en">Just Cause 4</span><span lang="zh">正当防卫 4</span></h3>
+          <p class="ex-meta"><span lang="en">Open world</span><span lang="zh">开放世界</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-little-nightmares.webp" alt="Little Nightmares" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="105">
+          <h3><span lang="en">Little Nightmares</span><span lang="zh">小小梦魇</span></h3>
+          <p class="ex-meta"><span lang="en">Horror puzzle</span><span lang="zh">恐怖解谜</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-factory-town.webp" alt="Factory Town" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="106">
+          <h3><span lang="en">Factory Town</span><span lang="zh">Factory Town</span></h3>
+          <p class="ex-meta"><span lang="en">Factory building</span><span lang="zh">工厂建造</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-battlefield-6.webp" alt="Battlefield 6" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="107">
+          <h3><span lang="en">Battlefield 6</span><span lang="zh">战地风云 6</span></h3>
+          <p class="ex-meta"><span lang="en">Shooter</span><span lang="zh">射击</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-ultimate-chicken-horse.webp" alt="Ultimate Chicken Horse" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="108">
+          <h3><span lang="en">Ultimate Chicken Horse</span><span lang="zh">超级鸡马</span></h3>
+          <p class="ex-meta"><span lang="en">Party platformer</span><span lang="zh">派对跳台</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-electrician-simulator-first-shock.webp" alt="Electrician Simulator - First Shock" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="109">
+          <h3><span lang="en">Electrician Simulator - First Shock</span><span lang="zh">电工模拟器 - 触电</span></h3>
+          <p class="ex-meta"><span lang="en">Electrician sim</span><span lang="zh">电工模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="party">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-astral-party.webp" alt="Astral Party" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="110">
+          <h3><span lang="en">Astral Party</span><span lang="zh">吉星派对</span></h3>
+          <p class="ex-meta"><span lang="en">Board-game party</span><span lang="zh">桌游派对</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-little-nightmares-enhanced.webp" alt="Little Nightmares Enhanced Edition" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="111">
+          <h3><span lang="en">Little Nightmares Enhanced Edition</span><span lang="zh">小小梦魇 强化版</span></h3>
+          <p class="ex-meta"><span lang="en">Horror puzzle</span><span lang="zh">恐怖解谜</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-agents-biohunters.webp" alt="Agents: Biohunters" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="112">
+          <h3><span lang="en">Agents: Biohunters</span><span lang="zh">Agents: Biohunters</span></h3>
+          <p class="ex-meta"><span lang="en">Team shooter</span><span lang="zh">团队射击</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-apex-legends.webp" alt="Apex Legends" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="113">
+          <h3><span lang="en">Apex Legends</span><span lang="zh">Apex 英雄</span></h3>
+          <p class="ex-meta"><span lang="en">Battle royale</span><span lang="zh">大逃杀</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-assetto-corsa-competizione.webp" alt="Assetto Corsa Competizione" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="114">
+          <h3><span lang="en">Assetto Corsa Competizione</span><span lang="zh">神力科莎：竞速</span></h3>
+          <p class="ex-meta"><span lang="en">GT racing sim</span><span lang="zh">GT 赛车模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="rail">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-dcs-world.webp" alt="DCS World Steam Edition" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="115">
+          <h3><span lang="en">DCS World Steam Edition</span><span lang="zh">DCS World Steam Edition</span></h3>
+          <p class="ex-meta"><span lang="en">Combat flight sim</span><span lang="zh">战斗飞行模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-dirt-rally-2.webp" alt="DiRT Rally 2.0" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="116">
+          <h3><span lang="en">DiRT Rally 2.0</span><span lang="zh">尘埃拉力赛 2.0</span></h3>
+          <p class="ex-meta"><span lang="en">Rally</span><span lang="zh">拉力赛</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-farm-manager-2021-prologue.webp" alt="Farm Manager 2021: Prologue" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="117">
+          <h3><span lang="en">Farm Manager 2021: Prologue</span><span lang="zh">Farm Manager 2021: Prologue</span></h3>
+          <p class="ex-meta"><span lang="en">Farm management</span><span lang="zh">农场经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-injustice-gods-among-us.webp" alt="Injustice: Gods Among Us Ultimate Edition" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="118">
+          <h3><span lang="en">Injustice: Gods Among Us Ultimate Edition</span><span lang="zh">不义联盟：人间之神 终极版</span></h3>
+          <p class="ex-meta"><span lang="en">Fighting</span><span lang="zh">格斗</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-injustice-2.webp" alt="Injustice 2" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="119">
+          <h3><span lang="en">Injustice 2</span><span lang="zh">不义联盟 2</span></h3>
+          <p class="ex-meta"><span lang="en">Fighting</span><span lang="zh">格斗</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-kerbal-space-program.webp" alt="Kerbal Space Program" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="120">
+          <h3><span lang="en">Kerbal Space Program</span><span lang="zh">坎巴拉太空计划</span></h3>
+          <p class="ex-meta"><span lang="en">Rocket building</span><span lang="zh">造火箭</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-log-away.webp" alt="Log Away" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="121">
+          <h3><span lang="en">Log Away</span><span lang="zh">Log Away</span></h3>
+          <p class="ex-meta"><span lang="en">Cosy cabin building</span><span lang="zh">治愈建小屋</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-mars-first-logistics.webp" alt="Mars First Logistics" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="122">
+          <h3><span lang="en">Mars First Logistics</span><span lang="zh">Mars First Logistics</span></h3>
+          <p class="ex-meta"><span lang="en">Rover building</span><span lang="zh">造火星车</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-motor-town-demo.webp" alt="Motor Town: Behind The Wheel Beta Demo" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="123">
+          <h3><span lang="en">Motor Town: Behind The Wheel Beta Demo</span><span lang="zh">Motor Town: Behind The Wheel Beta Demo</span></h3>
+          <p class="ex-meta"><span lang="en">Open-world driving</span><span lang="zh">开放世界驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="build">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-prison-architect.webp" alt="Prison Architect" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="124">
+          <h3><span lang="en">Prison Architect</span><span lang="zh">监狱建筑师</span></h3>
+          <p class="ex-meta"><span lang="en">Prison management</span><span lang="zh">监狱经营</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-pubg-battlegrounds.webp" alt="PUBG: BATTLEGROUNDS" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="125">
+          <h3><span lang="en">PUBG: BATTLEGROUNDS</span><span lang="zh">绝地求生</span></h3>
+          <p class="ex-meta"><span lang="en">Battle royale</span><span lang="zh">大逃杀</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="drive">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-retrowave.webp" alt="Retrowave" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="126">
+          <h3><span lang="en">Retrowave</span><span lang="zh">Retrowave</span></h3>
+          <p class="ex-meta"><span lang="en">Arcade driving</span><span lang="zh">街机驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="app">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-screenplay.webp" alt="ScreenPlay" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="127">
+          <h3><span lang="en">ScreenPlay</span><span lang="zh">ScreenPlay</span></h3>
+          <p class="ex-meta"><span lang="en">Desktop app</span><span lang="zh">桌面软件</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="rail">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-simrail.webp" alt="SimRail - The Railway Simulator" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="128">
+          <h3><span lang="en">SimRail - The Railway Simulator</span><span lang="zh">SimRail - The Railway Simulator</span></h3>
+          <p class="ex-meta"><span lang="en">Train driving</span><span lang="zh">火车驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="life">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-the-sims-4.webp" alt="The Sims 4" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="129">
+          <h3><span lang="en">The Sims 4</span><span lang="zh">模拟人生 4</span></h3>
+          <p class="ex-meta"><span lang="en">Life sim</span><span lang="zh">人生模拟</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-tap-ninja.webp" alt="Tap Ninja" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="130">
+          <h3><span lang="en">Tap Ninja</span><span lang="zh">Tap Ninja</span></h3>
+          <p class="ex-meta"><span lang="en">Idle game</span><span lang="zh">放置游戏</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="indie">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-this-war-of-mine.webp" alt="This War of Mine" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="131">
+          <h3><span lang="en">This War of Mine</span><span lang="zh">这是我的战争</span></h3>
+          <p class="ex-meta"><span lang="en">War survival</span><span lang="zh">战争生存</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="job">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-train-station-renovation-first-job.webp" alt="Train Station Renovation - First Job" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="132">
+          <h3><span lang="en">Train Station Renovation - First Job</span><span lang="zh">Train Station Renovation - First Job</span></h3>
+          <p class="ex-meta"><span lang="en">Renovation sim</span><span lang="zh">车站翻新</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="rail">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-trans-siberian-railway-prologue.webp" alt="Trans-Siberian Railway Simulator: Prologue" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="133">
+          <h3><span lang="en">Trans-Siberian Railway Simulator: Prologue</span><span lang="zh">Trans-Siberian Railway Simulator: Prologue</span></h3>
+          <p class="ex-meta"><span lang="en">Train driving</span><span lang="zh">火车驾驶</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-warframe.webp" alt="Warframe" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="134">
+          <h3><span lang="en">Warframe</span><span lang="zh">星际战甲</span></h3>
+          <p class="ex-meta"><span lang="en">Co-op action</span><span lang="zh">合作动作</span></p>
+        </figcaption>
+      </figure>
+      <figure class="exhibit" data-sub="action">
+        <span class="ex-photo"><img src="assets/img/showcase/games/g-world-of-warships.webp" alt="World of Warships" loading="lazy" width="460" height="215"></span>
+        <figcaption class="plaque" data-no="135">
+          <h3><span lang="en">World of Warships</span><span lang="zh">战舰世界</span></h3>
+          <p class="ex-meta"><span lang="en">Naval combat</span><span lang="zh">海战</span></p>
+        </figcaption>
+      </figure>
+    </div>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -1532,7 +2482,7 @@
 <script src="assets/jelly.js?v=3"></script>
 <script src="assets/seasons.js?v=2"></script>
 <script src="assets/main.js?v=18"></script>
-<script src="assets/fun.js?v=24"></script>
+<script src="assets/fun.js?v=25"></script>
 <script src="assets/postcards.js?v=6"></script>
 <script src="assets/shoes.js?v=6"></script>
 <script src="assets/exhibits.js?v=2"></script>
