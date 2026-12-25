@@ -110,12 +110,12 @@
   };
 
   var JOBS = [
-    { en: 'pull pints at a pub', zh: '在酒吧倒啤酒', pay: [40, 55] },
-    { en: 'wash cars at a hand car wash', zh: '在洗车店帮忙洗车', pay: [35, 50] },
-    { en: 'a café shift', zh: '咖啡馆帮工', pay: [38, 52] },
-    { en: 'deliver leaflets', zh: '发传单', pay: [30, 45] },
-    { en: 'help at a farm shop', zh: '农场小店帮忙', pay: [35, 50] },
-    { en: 'fix a stranger\'s laptop', zh: '帮陌生人修电脑', pay: [45, 70] }
+    { en: 'pull pints at a pub', zh: '在酒吧倒啤酒', pay: [40, 55] , a: 'pub' },
+    { en: 'wash cars at a hand car wash', zh: '在洗车店帮忙洗车', pay: [35, 50] , a: 'wash' },
+    { en: 'a café shift', zh: '咖啡馆帮工', pay: [38, 52] , a: 'cafe' },
+    { en: 'deliver leaflets', zh: '发传单', pay: [30, 45] , a: 'leaflet' },
+    { en: 'help at a farm shop', zh: '农场小店帮忙', pay: [35, 50] , a: 'farm' },
+    { en: 'fix a stranger\'s laptop', zh: '帮陌生人修电脑', pay: [45, 70] , a: 'laptop' }
   ];
 
   // ------------------------------------------------------------------ state
@@ -143,7 +143,8 @@
 
   // ------------------------------------------------------------------ scene (pixel canvas)
   var cv = $('.rt-scene'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
-  var scroll = 0, moving = false, rain = [], lastT = 0, bob = 0;
+  var scroll = 0, moving = false, lastT = 0, bob = 0, DIM = 1, NOW = 0;
+  var GY = 108, RY = 117, CARX = 66;
   var PAL = {
     south: { far: '#8fb7a0', mid: '#5f9a5c', near: '#4a8546', ground: '#6aa85a' },
     wales: { far: '#7c95a8', mid: '#5b8a63', near: '#447a4c', ground: '#5d9a52' },
@@ -153,11 +154,51 @@
     lakes: { far: '#7f93b0', mid: '#5a7f6a', near: '#3f7048', ground: '#5c9354' },
     high: { far: '#6f7f9e', mid: '#6a6a54', near: '#5a6a3c', ground: '#6b7c46' }
   };
+  function shadeHex(hex, m) {
+    if (m >= 1) return hex;
+    var n = parseInt(hex.slice(1, 7), 16), r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255, a = hex.length > 7 ? parseInt(hex.slice(7, 9), 16) / 255 : 1;
+    return 'rgba(' + Math.round(r * m * 0.8) + ',' + Math.round(gg * m * 0.85) + ',' + Math.round(Math.min(255, b * m + 30 * (1 - m) * 2)) + ',' + a.toFixed(2) + ')';
+  }
+  function cc(h) { return shadeHex(h, DIM); }
+  function R(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  function C(x, y, r, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  function P(pts, c) { g.fillStyle = c; g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); g.fill(); }
+  function L(x1, y1, x2, y2, c, w) { g.strokeStyle = c; g.lineWidth = w || 1; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  function TX(s, x, y, c, size, align) { g.font = '700 ' + (size || 9) + 'px system-ui, sans-serif'; g.textAlign = align || 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(s, x, y); }
+  function TXo(s, x, y, c, size) { g.font = '700 ' + (size || 9) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#1b1c21'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+  function easeO(p) { return 1 - (1 - p) * (1 - p) * (1 - p); }
+  function wave(t, sp) { return Math.sin(t / (sp || 200)); }
+  var IMG = {};
+  function img(src) { if (!IMG[src]) { var i = new Image(); i.src = src; IMG[src] = i; } return IMG[src]; }
+
+  // ---- sky, hills, road
   function skyCols(h) {
-    if (h < 6 || h >= 21.5) return ['#141a33', '#2c3060'];
-    if (h < 8) return ['#f5a96b', '#9bb8e0'];
-    if (h >= 19) return ['#ef8a5a', '#5d5a9a'];
+    if (h < 5.5 || h >= 21.5) return ['#141a33', '#2c3060'];
+    if (h < 7.5) return ['#f5a96b', '#9bb8e0'];
+    if (h >= 19.5) return ['#ef8a5a', '#5d5a9a'];
     return S.weather === 'rain' ? ['#8d99a8', '#b6bfc9'] : S.weather === 'cloud' ? ['#9fb6cf', '#d3dde8'] : ['#6fb2ea', '#cfe7f7'];
+  }
+  function isNight(h) { h = ((h % 24) + 24) % 24; return h < 5.5 || h >= 21.5; }
+  function sky(h, t, sc) {
+    h = ((h % 24) + 24) % 24;
+    var sk = skyCols(h), grd = g.createLinearGradient(0, 0, 0, H * 0.7); grd.addColorStop(0, sk[1]); grd.addColorStop(1, sk[0]);
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    DIM = isNight(h) ? 0.5 : 1;
+    if (DIM < 1) {
+      for (var i = 0; i < 30; i++) R((i * 53 + 7) % W, (i * 29) % 64, 1, 1, (i + Math.floor(t / 500)) % 7 ? '#fff' : '#fff8');
+      C(W - 46, 22, 7, '#f3efd2'); C(W - 43, 20, 6, sk[1]);
+    } else if (S.weather !== 'rain') {
+      var f = clamp((h - 5.5) / 16, 0, 1), sx = 24 + f * (W - 48), sy = 46 - Math.sin(f * Math.PI) * 32;
+      C(sx, sy, 7, '#fff4c0'); g.globalAlpha = 0.25; C(sx, sy, 11, '#fff4c0'); g.globalAlpha = 1;
+    }
+    if (S.weather !== 'sun' && DIM === 1) {
+      for (var c = 0; c < 5; c++) {
+        var cx = ((c * 83 - (sc || 0) * 0.05 - t * 0.004) % (W + 60) + W + 60) % (W + 60) - 30;
+        g.fillStyle = S.weather === 'rain' ? '#7e8a98' : '#eef3f8'; g.beginPath(); g.ellipse(cx, 18 + (c % 3) * 9, 22, 7, 0, 0, 7); g.fill();
+      }
+    }
   }
   function ridge(seed, base, amp, freq, off) {
     var pts = [];
@@ -168,89 +209,627 @@
     return pts;
   }
   function fillRidge(pts, col) { g.fillStyle = col; g.beginPath(); g.moveTo(-2, H); pts.forEach(function (p) { g.lineTo(p[0], p[1]); }); g.lineTo(W + 2, H); g.closePath(); g.fill(); }
-  function drawJazz(x, y) {
-    var b = Math.round(bob);
-    y += b;
-    // shadow
-    g.fillStyle = '#0000003a'; g.fillRect(x + 4, y + 25, 58, 3);
-    // body: a tall little hatchback
-    g.fillStyle = '#9fcbe8';
+  function hills(r, seed, sc, stopMode) {
+    var Pl = PAL[r] || PAL.south;
+    fillRidge(ridge(seed, H * 0.52, r === 'high' || r === 'wales' ? 30 : r === 'lakes' ? 24 : 12, 0.018, sc * 0.15), cc(Pl.far));
+    if (r === 'lakes' || r === 'coast') R(0, H * 0.55, W, 8, cc('#8fb4d0'));
+    if (r === 'city' && !stopMode) {
+      for (var b = 0; b < 14; b++) {
+        var bx = ((b * 37 - sc * 0.3) % (W + 40) + W + 40) % (W + 40) - 20, bh = 14 + (b * 13) % 22;
+        R(bx, H * 0.6 - bh, 16, bh, cc('#7b8094'));
+        if (DIM < 1) { R(bx + 4, H * 0.6 - bh + 4, 2, 2, '#ffd77a'); R(bx + 10, H * 0.6 - bh + 9, 2, 2, '#ffd77a'); }
+      }
+    }
+    fillRidge(ridge(seed * 2.1, H * 0.66, 10, 0.03, sc * 0.4), cc(Pl.mid));
+  }
+  function verge(r, sc, stopMode) {
+    var Pl = PAL[r] || PAL.south, woolly = r === 'high' || r === 'wales' || r === 'moor' || r === 'lakes';
+    for (var k = 0; k < 9; k++) {
+      var tx = ((k * 61 - sc * 0.7) % (W + 40) + W + 40) % (W + 40) - 20;
+      if (stopMode && tx > 26 && tx < W - 18) continue;
+      if (k % 3 === 0 && woolly) { R(tx, H * 0.7, 6, 4, cc('#f4f1ea')); R(tx + 5, H * 0.7, 2, 2, '#222'); }
+      else { R(tx + 3, H * 0.66, 2, 8, cc('#4b3a2a')); C(tx + 4, H * 0.64, 6, cc(Pl.near)); }
+    }
+    R(0, GY, W, RY - GY, cc(Pl.ground));
+  }
+  function road(sc, posts) {
+    R(0, RY, W, H - RY, cc('#4a4d55'));
+    for (var d = 0; d < W + 30; d += 26) R(((d - sc * 1.6) % (W + 26) + W + 26) % (W + 26) - 13, 132, 12, 2, cc('#d9d3c4'));
+    if (posts !== false) for (var p = 0; p < W + 40; p += 40) R(((p - sc * 1.6) % (W + 40) + W + 40) % (W + 40) - 20, 111, 2, 6, cc('#9a9da6'));
+  }
+  function rainFx(t, heavy) {
+    if (S.weather !== 'rain' && !heavy) return;
+    g.fillStyle = '#c8d6e6aa';
+    for (var r = 0; r < (heavy ? 160 : 70); r++) { var rx = (r * 47 + t * 0.25) % W, ry = (r * 31 + t * (heavy ? 0.9 : 0.6)) % H; g.fillRect(rx, ry, 1, heavy ? 6 : 4); }
+  }
+
+  // ---- people, dog, car
+  var JELLY = { col: '#ff9f1c', hair: '#1b1410' };
+  function person(x, feet, o) {
+    o = o || {}; var sc = o.s || 1.6;
+    g.save(); g.translate(Math.round(x), Math.round(feet)); g.scale(sc, sc);
+    if (o.dog) { dog(0, 0); g.restore(); return; }
+    var sh = o.col || JELLY.col, hair = o.hair || JELLY.hair, w = o.walk != null ? Math.sin(o.walk) : 0, f = function (a, b, c, d, e) { g.fillStyle = e; g.fillRect(a, b, c, d); };
+    f(-2, -5, 2, w > 0.3 ? 4 : 5, cc('#2b2f3a')); f(1, -5, 2, w < -0.3 ? 4 : 5, cc('#2b2f3a'));
+    f(-3, -11, 7, 6, cc(sh));
+    if (o.sit) f(-3, -6, 8, 2, cc('#2b2f3a'));
+    f(-2, -16, 5, 5, cc('#f2c9a0')); f(o.dir < 0 ? -2 : 1, -14, 1, 1, '#222');
+    f(-2, -17, 5, 2, cc(hair)); f(o.dir < 0 ? 2 : -2, -16, 1, 3, cc(hair));
+    if (o.arm === 'up') f(4, -17, 2, 7, cc(sh));
+    else if (o.arm === 'wave') f(4, Math.sin(NOW / 110) > 0 ? -18 : -15, 2, 6, cc(sh));
+    else if (o.arm === 'fwd') f(4, -10, 4, 2, cc(sh));
+    else f(3, -10, 2, 5, cc(sh));
+    g.restore();
+  }
+  function dog(x, feet) {
+    R(x - 5, feet - 7, 10, 4, cc('#2b2420')); R(x - 3, feet - 5, 6, 2, cc('#f4efe6'));
+    R(x + 4, feet - 10, 5, 4, cc('#2b2420')); R(x + 6, feet - 8, 3, 2, cc('#f4efe6')); R(x + 4, feet - 11, 2, 2, cc('#2b2420'));
+    R(x - 4, feet - 3, 2, 3, cc('#2b2420')); R(x + 2, feet - 3, 2, 3, cc('#2b2420'));
+    R(x - 7, feet - (Math.sin(NOW / 70) > 0 ? 9 : 7), 3, 2, cc('#f4efe6'));
+  }
+  function drawJazz(x, y, o) {
+    o = o || {};
+    y += Math.round(o.bob != null ? o.bob : bob);
+    g.save();
+    if (o.tilt) { g.translate(x + 32, y + 26); g.rotate(o.tilt); g.translate(-x - 32, -y - 26); }
+    R(x + 4, y + 25, 58, 3, '#0000003a');
+    g.fillStyle = cc('#9fcbe8');
     g.beginPath(); g.moveTo(x + 2, y + 22); g.lineTo(x + 2, y + 14); g.quadraticCurveTo(x + 3, y + 11, x + 9, y + 10);
     g.lineTo(x + 16, y + 2); g.quadraticCurveTo(x + 18, y, x + 22, y); g.lineTo(x + 46, y); g.quadraticCurveTo(x + 50, y, x + 53, y + 4);
     g.lineTo(x + 60, y + 13); g.quadraticCurveTo(x + 64, y + 15, x + 64, y + 19); g.lineTo(x + 64, y + 22); g.closePath(); g.fill();
-    g.fillStyle = '#7fb0d4'; g.fillRect(x + 2, y + 18, 62, 4);
-    g.fillStyle = '#c9e4f5'; g.fillRect(x + 10, y + 11, 48, 1);
-    // windows
-    g.fillStyle = '#2c3d4e';
+    R(x + 2, y + 18, 62, 4, cc('#7fb0d4')); R(x + 10, y + 11, 48, 1, cc('#c9e4f5'));
+    g.fillStyle = o.fog ? '#c9d6e0' : '#2c3d4e';
     g.beginPath(); g.moveTo(x + 11, y + 10); g.lineTo(x + 18, y + 3); g.lineTo(x + 32, y + 3); g.lineTo(x + 32, y + 10); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(x + 34, y + 3); g.lineTo(x + 47, y + 3); g.quadraticCurveTo(x + 50, y + 3, x + 52, y + 6); g.lineTo(x + 56, y + 10); g.lineTo(x + 34, y + 10); g.closePath(); g.fill();
-    // people in the windows: Jelly driving (right = front), passengers behind
-    var heads = [{ col: '#ffb86b', hair: '#1b1410' }].concat(S.pax.map(function (p) { return PAX[p]; }));
-    var seats = [46, 26, 19, 38];
-    heads.slice(0, 4).forEach(function (h, i) {
-      var hx = x + seats[i], hy = y + 6;
-      if (h.dog) { g.fillStyle = h.col; g.fillRect(hx - 2, hy, 5, 4); g.fillStyle = h.hair; g.fillRect(hx - 1, hy + 2, 3, 2); g.fillStyle = h.col; g.fillRect(hx - 3, hy - 1, 2, 2); g.fillRect(hx + 2, hy - 1, 2, 2); return; }
-      g.fillStyle = '#f2c9a0'; g.fillRect(hx - 2, hy, 4, 4);
-      g.fillStyle = h.hair; g.fillRect(hx - 2, hy - 1, 4, 2);
-    });
-    g.fillStyle = '#ffffff2a'; g.fillRect(x + 20, y + 4, 2, 5); g.fillRect(x + 42, y + 4, 2, 5);
-    // door line, lights
-    g.fillStyle = '#6a9cc0'; g.fillRect(x + 33, y + 3, 1, 17);
-    g.fillStyle = '#fff3c4'; g.fillRect(x + 61, y + 15, 3, 2);
-    g.fillStyle = '#e0453c'; g.fillRect(x + 2, y + 14, 2, 3);
-    // wheels
-    [14, 52].forEach(function (wx) {
-      g.fillStyle = '#1b1c21'; g.beginPath(); g.arc(x + wx, y + 22, 5, 0, 7); g.fill();
-      g.fillStyle = '#b8c2cc'; g.beginPath(); g.arc(x + wx, y + 22, 2.4, 0, 7); g.fill();
-      g.fillStyle = '#1b1c21'; var a = scroll / 4; g.fillRect(x + wx + Math.round(Math.cos(a) * 1.5) - 0.5, y + 22 + Math.round(Math.sin(a) * 1.5) - 0.5, 1, 1);
-    });
-    if (S.car < 30 && moving) { g.fillStyle = '#ffffff55'; g.fillRect(x - 4 - (scroll % 6), y + 18, 3, 2); }
-  }
-  function drawScene(t) {
-    var n = N[S.node], P = PAL[(curLeg ? N[curLeg.to] : n).r] || PAL.south, h = S.hour % 24;
-    var sk = skyCols(h), grd = g.createLinearGradient(0, 0, 0, H * 0.7); grd.addColorStop(0, sk[1]); grd.addColorStop(1, sk[0]);
-    g.fillStyle = grd; g.fillRect(0, 0, W, H);
-    var night = h < 6 || h >= 21.5;
-    if (night) { g.fillStyle = '#fff'; for (var i = 0; i < 26; i++) g.fillRect((i * 53 + 7) % W, (i * 29) % 60, 1, 1); g.fillStyle = '#f3efd2'; g.beginPath(); g.arc(W - 46, 22, 7, 0, 7); g.fill(); }
-    else if (S.weather !== 'rain') { var sx = 30 + (h - 6) / 15 * (W - 60), sy = 40 - Math.sin((h - 6) / 15 * Math.PI) * 26; g.fillStyle = '#fff4c0'; g.beginPath(); g.arc(sx, sy, 7, 0, 7); g.fill(); }
-    if (S.weather !== 'sun' && !night) { g.fillStyle = S.weather === 'rain' ? '#7e8a98' : '#eef3f8'; for (var c = 0; c < 5; c++) { var cx = ((c * 83 - scroll * 0.05) % (W + 60) + W + 60) % (W + 60) - 30; g.beginPath(); g.ellipse(cx, 20 + (c % 3) * 9, 22, 7, 0, 0, 7); g.fill(); } }
-    var seed = (curLeg ? curLeg.to : S.node).length * 1.3;
-    var dim = night ? 0.45 : 1;
-    g.globalAlpha = 1;
-    fillRidge(ridge(seed, H * 0.52, P === PAL.high || P === PAL.wales ? 30 : P === PAL.lakes ? 24 : 12, 0.018, scroll * 0.15), shadeHex(P.far, dim));
-    if ((curLeg ? N[curLeg.to].r : n.r) === 'lakes' || (curLeg ? N[curLeg.to].r : n.r) === 'coast') { g.fillStyle = shadeHex('#8fb4d0', dim); g.fillRect(0, H * 0.55, W, 8); }
-    if ((curLeg ? N[curLeg.to].r : n.r) === 'city') { g.fillStyle = shadeHex('#7b8094', dim); for (var b2 = 0; b2 < 14; b2++) { var bx = ((b2 * 37 - scroll * 0.3) % (W + 40) + W + 40) % (W + 40) - 20, bh = 14 + (b2 * 13) % 22; g.fillRect(bx, H * 0.6 - bh, 16, bh); if (night) { g.fillStyle = '#ffd77a'; g.fillRect(bx + 4, H * 0.6 - bh + 4, 2, 2); g.fillRect(bx + 10, H * 0.6 - bh + 9, 2, 2); g.fillStyle = shadeHex('#7b8094', dim); } } }
-    fillRidge(ridge(seed * 2.1, H * 0.66, 10, 0.03, scroll * 0.4), shadeHex(P.mid, dim));
-    // trees and sheep on the near verge
-    for (var k = 0; k < 9; k++) {
-      var tx = ((k * 61 - scroll * 0.7) % (W + 40) + W + 40) % (W + 40) - 20;
-      if (k % 3 === 0 && (P === PAL.high || P === PAL.wales || P === PAL.moor || P === PAL.lakes)) { g.fillStyle = shadeHex('#f4f1ea', dim); g.fillRect(tx, H * 0.7, 6, 4); g.fillStyle = '#222'; g.fillRect(tx + 5, H * 0.7, 2, 2); }
-      else { g.fillStyle = shadeHex('#4b3a2a', dim); g.fillRect(tx + 3, H * 0.66, 2, 8); g.fillStyle = shadeHex(P.near, dim); g.beginPath(); g.arc(tx + 4, H * 0.64, 6, 0, 7); g.fill(); }
+    if (!o.fog) {
+      var heads = (o.noDriver ? [] : [JELLY]).concat((o.pax || S.pax).map(function (p) { return PAX[p]; }));
+      var seats = o.noDriver ? [26, 19, 38] : [46, 26, 19, 38];
+      heads.slice(0, seats.length).forEach(function (h, i) {
+        var hx = x + seats[i], hy = y + 6 + (o.sing && Math.sin(NOW / 120 + i) > 0 ? -1 : 0);
+        if (h.dog) { R(hx - 2, hy, 5, 4, h.col); R(hx - 1, hy + 2, 3, 2, h.hair); R(hx - 3, hy - 1, 2, 2, h.col); R(hx + 2, hy - 1, 2, 2, h.col); return; }
+        R(hx - 2, hy, 4, 4, '#f2c9a0'); R(hx - 2, hy - 1, 4, 2, h.hair);
+      });
+      R(x + 20, y + 4, 2, 5, '#ffffff2a'); R(x + 42, y + 4, 2, 5, '#ffffff2a');
     }
-    g.fillStyle = shadeHex(P.ground, dim); g.fillRect(0, H * 0.72, W, H * 0.06);
-    // road
-    g.fillStyle = shadeHex('#4a4d55', dim); g.fillRect(0, H * 0.78, W, H * 0.22);
-    g.fillStyle = shadeHex('#d9d3c4', dim);
-    for (var d = 0; d < W + 30; d += 26) g.fillRect(((d - scroll * 1.6) % (W + 26) + W + 26) % (W + 26) - 13, H * 0.88, 12, 2);
-    g.fillStyle = shadeHex('#9a9da6', dim); for (var p = 0; p < W + 40; p += 40) { var px = ((p - scroll * 1.6) % (W + 40) + W + 40) % (W + 40) - 20; g.fillRect(px, H * 0.74, 2, 6); }
-    drawJazz(Math.round(W * 0.36), Math.round(H * 0.78) - 12);
-    if (night) { g.fillStyle = '#fff3c422'; g.beginPath(); g.moveTo(W * 0.36 + 64, H * 0.78 + 4); g.lineTo(W, H * 0.7); g.lineTo(W, H); g.closePath(); g.fill(); }
-    if (S.weather === 'rain') {
-      g.fillStyle = '#c8d6e6aa';
-      for (var r = 0; r < 70; r++) { var rx = (r * 47 + t * 0.25) % W, ry = (r * 31 + t * 0.6) % H; g.fillRect(rx, ry, 1, 4); }
-    }
+    R(x + 33, y + 3, 1, 17, cc('#6a9cc0'));
+    if (o.door) { R(x + 34, y + 2, 14, 19, cc('#8ab9dc')); R(x + 35, y + 4, 11, 6, '#2c3d4e'); }
+    R(x + 61, y + 15, 3, 2, DIM < 1 || o.lights ? '#fff7d0' : '#fff3c4');
+    R(x + 2, y + 14, 2, 3, '#e0453c');
+    if (o.hazard && Math.floor(NOW / 350) % 2) { R(x + 1, y + 13, 3, 3, '#ffb020'); R(x + 61, y + 12, 3, 3, '#ffb020'); C(x + 2, y + 14, 5, '#ffb02033'); C(x + 62, y + 13, 5, '#ffb02033'); }
+    var spin = o.spin != null ? o.spin : scroll / 4;
+    [14, 52].forEach(function (wx, i) {
+      var flat = o.flat && i === 0, ry = flat ? 3.5 : 5;
+      g.fillStyle = '#1b1c21'; g.beginPath(); g.ellipse(x + wx, y + 22 + (flat ? 1.5 : 0), 5.2, ry, 0, 0, 7); g.fill();
+      C(x + wx, y + 22 + (flat ? 1 : 0), flat ? 1.8 : 2.4, '#b8c2cc');
+      R(x + wx + Math.round(Math.cos(spin) * 1.5) - 0.5, y + 22 + Math.round(Math.sin(spin) * 1.5) - 0.5, 1, 1, '#1b1c21');
+    });
+    if (DIM < 1 || o.lights) { g.fillStyle = '#fff3c41f'; g.beginPath(); g.moveTo(x + 64, y + 15); g.lineTo(x + 160, y + 6); g.lineTo(x + 160, y + 34); g.closePath(); g.fill(); }
+    g.restore();
+    if (o.smoke) for (var s = 0; s < 4; s++) { var ph = ((NOW / 900 + s / 4) % 1); g.globalAlpha = 0.6 * (1 - ph); C(x + 58 + ph * 6, y + 8 - ph * 26, 3 + ph * 6, '#d8d8d8'); g.globalAlpha = 1; }
+    if (S.car < 30 && moving) R(x - 4 - (scroll % 6), y + 18, 3, 2, '#ffffff55');
   }
-  function shadeHex(hex, m) {
-    if (m === 1) return hex;
-    var n = parseInt(hex.slice(1, 7), 16), r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255;
-    return 'rgb(' + Math.round(r * m * 0.8) + ',' + Math.round(gg * m * 0.85) + ',' + Math.round(b * m + 30) + ')';
+  function puff(x, y, t, n, col) { for (var s = 0; s < (n || 3); s++) { var ph = ((t / 700 + s / (n || 3)) % 1); g.globalAlpha = 0.55 * (1 - ph); C(x - ph * 14, y - ph * 6, 1.5 + ph * 3, col || '#e8e8e8'); g.globalAlpha = 1; } }
+  function zzz(x, y, t) { for (var i = 0; i < 3; i++) { var ph = ((t / 1200 + i / 3) % 1); g.globalAlpha = 1 - ph; TXo('z', x + ph * 10 + Math.sin(ph * 6) * 2, y - ph * 18, '#fff', 7 + ph * 5); g.globalAlpha = 1; } }
+  function notes(x, y, t, n) { for (var i = 0; i < (n || 4); i++) { var ph = ((t / 1400 + i / (n || 4)) % 1); g.globalAlpha = 1 - ph; TXo(i % 2 ? '♪' : '♫', x + Math.sin(ph * 7 + i) * 8 + i * 4, y - ph * 30, ['#ffd166', '#ff8fab', '#9be7ff', '#b8f2a0'][i % 4], 10); g.globalAlpha = 1; } }
+  function coins(x, y, p, amount) {
+    for (var i = 0; i < 6; i++) { var q = seg(p, 0.1 + i * 0.08, 0.4 + i * 0.08); if (q <= 0 || q >= 1) continue; C(x - 10 + i * 4, lerp(y - 40, y, q * q), 2.5, '#ffcf3f'); R(x - 11 + i * 4, lerp(y - 40, y, q * q) - 1, 1, 2, '#c98f00'); }
+    if (amount && p > 0.55) { var q2 = seg(p, 0.55, 0.9); g.globalAlpha = Math.min(1, q2 * 3); TXo('+' + money(amount), x, y - 12 - q2 * 10, '#7dffb0', 13); g.globalAlpha = 1; }
+  }
+  function clockFx(x, y, p, hours) {
+    C(x, y, 11, '#fffdf6'); g.strokeStyle = '#1b1c21'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 11, 0, 7); g.stroke();
+    var a = p * hours * Math.PI * 2 - Math.PI / 2, b = p * hours / 12 * Math.PI * 2 - Math.PI / 2 + (S.hour % 12) / 12 * Math.PI * 2;
+    L(x, y, x + Math.cos(a) * 8, y + Math.sin(a) * 8, '#1b1c21', 1.2); L(x, y, x + Math.cos(b) * 5, y + Math.sin(b) * 5, '#e0453c', 1.8);
+  }
+  function banner(s, p, col) { if (p <= 0) return; var y = lerp(-14, 12, easeO(seg(p, 0, 0.3))); g.fillStyle = col || '#1f6b3a'; var w = Math.min(W - 20, s.length * 7 + 26); g.fillRect(W / 2 - w / 2, y - 9, w, 18); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(W / 2 - w / 2 + 1.5, y - 7.5, w - 3, 15); TX(s, W / 2, y + 0.5, '#fff', 10); }
+
+  // ---- landmarks (one per town)
+  function water(y, h) { R(0, y, W, h, cc('#5b8fc0')); for (var i = 0; i < 12; i++) R(((i * 31 + NOW * 0.01) % W), y + 2 + (i % 3) * 3, 6, 1, cc('#a9cbe8')); }
+  function windows(x, y, cols, rows, dx, dy, c) { for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++) R(x + i * dx, y + j * dy, 2, 3, DIM < 1 && (i + j) % 3 ? '#ffd77a' : c); }
+  function boat(x, y, col) { R(x, y, 34, 5, cc(col || '#2f6b3f')); R(x + 6, y - 4, 20, 4, cc('#c9473a')); R(x + 8, y - 3, 2, 2, '#ffd77a'); R(x + 14, y - 3, 2, 2, '#ffd77a'); R(x + 20, y - 3, 2, 2, '#ffd77a'); }
+  var LM = {
+    suspension: function (cx) {
+      P([cx - 120, GY, cx - 120, 66, cx - 84, 70, cx - 70, GY], cc('#8a7a5e')); P([cx + 120, GY, cx + 120, 68, cx + 86, 72, cx + 72, GY], cc('#8a7a5e'));
+      R(cx - 64, 60, 9, 24, cc('#cbb994')); R(cx + 55, 60, 9, 24, cc('#cbb994')); R(cx - 62, 66, 5, 8, cc('#6b604f')); R(cx + 57, 66, 5, 8, cc('#6b604f'));
+      g.strokeStyle = cc('#3c3a40'); g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx - 84, 72); g.lineTo(cx - 60, 61); g.quadraticCurveTo(cx, 104, cx + 60, 61); g.lineTo(cx + 86, 73); g.stroke();
+      for (var i = -50; i <= 50; i += 8) { var yy = 61 + (1 - Math.pow(i / 60, 2)) * 0 + (43 * (1 - Math.pow(i / 60, 2))) / 2; L(cx + i, yy, cx + i, 83, cc('#3c3a4088'), 0.6); }
+      R(cx - 84, 83, 170, 3, cc('#5a5148'));
+    },
+    classical: function (cx) {
+      R(cx + 20, 44, 18, 40, cc('#d8bf8a')); P([cx + 18, 44, cx + 29, 32, cx + 40, 44], cc('#b49a66')); R(cx + 25, 50, 8, 10, cc('#7a6a4a'));
+      R(cx - 46, 70, 92, 38, cc('#dcc48f')); P([cx - 50, 70, cx, 54, cx + 50, 70], cc('#c8ae78'));
+      for (var i = 0; i < 7; i++) R(cx - 42 + i * 13, 74, 5, 30, cc('#f0dfb4'));
+      R(cx - 50, 104, 100, 4, cc('#b49a66')); water(108, 3);
+    },
+    castle: function (cx, rock) {
+      var b = GY;
+      if (rock) { P([cx - 80, GY, cx - 60, 82, cx - 20, 74, cx + 40, 76, cx + 80, 88, cx + 90, GY], cc('#5c5a52')); b = 78; }
+      R(cx - 45, b - 26, 90, 26, cc('#a49d8e'));
+      for (var i = 0; i < 10; i++) R(cx - 45 + i * 9, b - 30, 5, 4, cc('#a49d8e'));
+      R(cx - 52, b - 42, 16, 42, cc('#958e80')); R(cx + 36, b - 42, 16, 42, cc('#958e80'));
+      [cx - 52, cx + 36].forEach(function (tx) { for (var j = 0; j < 4; j++) R(tx + j * 4, b - 46, 3, 4, cc('#958e80')); R(tx + 6, b - 34, 3, 5, '#2b2b30'); });
+      R(cx - 7, b - 16, 14, 16, cc('#3a3230')); C(cx, b - 16, 7, cc('#3a3230'));
+      R(cx + 43, b - 62, 1, 16, '#333'); P([cx + 44, b - 62, cx + 56 + Math.sin(NOW / 300) * 2, b - 58, cx + 44, b - 54], rock ? '#2756a8' : '#d8323a');
+      if (!rock) { R(cx + 46, b - 61, 4, 3, '#fff'); }
+    },
+    peak: function (cx, kind) {
+      if (kind === 'flat') { P([cx - 110, GY, cx - 30, 52, cx + 10, 48, cx + 40, 54, cx + 120, GY], cc('#6d7f5a')); P([cx - 30, 52, cx + 10, 48, cx + 40, 54, cx + 8, 58], cc('#8a7a5e')); }
+      else if (kind === 'snow') { P([cx - 120, GY, cx - 10, 36, cx + 110, GY], cc('#5f6a72')); P([cx - 30, 52, cx - 10, 36, cx + 12, 54, cx + 2, 50, cx - 12, 56], cc('#f4f6fa')); P([cx + 40, GY, cx + 90, 70, cx + 140, GY], cc('#56664a')); }
+      else if (kind === 'ridge') { g.fillStyle = cc('#7a8452'); g.beginPath(); g.moveTo(cx - 130, GY); g.quadraticCurveTo(cx - 40, 30, cx + 20, 62); g.quadraticCurveTo(cx + 70, 80, cx + 130, GY); g.fill(); }
+      else { [[-60, 44], [0, 38], [60, 46]].forEach(function (q, i) { P([cx + q[0] - 46, GY, cx + q[0], q[1], cx + q[0] + 46, GY], cc(['#4e5a48', '#56604c', '#4a5444'][i])); P([cx + q[0] - 10, q[1] + 12, cx + q[0], q[1], cx + q[0] + 10, q[1] + 12], cc('#7f8678')); }); }
+      for (var i = 0; i < 6; i++) R(cx - 20 + i * 7 + Math.sin(i) * 4, 96 - i * 6, 3, 1, cc('#d8c9a0'));
+    },
+    terrace: function (cx) {
+      R(cx - 80, 66, 160, 42, cc('#f1ede2')); R(cx - 82, 62, 164, 5, cc('#d9d2c2'));
+      windows(cx - 74, 72, 16, 3, 10, 11, cc('#4a5a6a'));
+      for (var i = 0; i < 40; i++) R(cx - 80 + i * 4, 98, 1, 6, '#222'); R(cx - 80, 98, 160, 1, '#222');
+      for (var j = 0; j < 4; j++) { R(cx - 70 + j * 44, 102, 3, 6, cc('#3a5a3a')); C(cx - 68 + j * 44, 98, 6, cc('#4a8546')); }
+    },
+    cottages: function (cx) {
+      [-64, -18, 28].forEach(function (dx, i) {
+        var x = cx + dx; R(x, 82, 40, 26, cc('#d9b773')); P([x - 3, 82, x + 20, 62, x + 43, 82], cc(i === 1 ? '#8a7a64' : '#9a8566'));
+        R(x + 30, 64, 5, 12, cc('#b0905a')); R(x + 6, 88, 7, 7, cc('#4a5a6a')); R(x + 26, 88, 7, 7, cc('#4a5a6a')); R(x + 16, 94, 7, 14, cc('#5a3a2a'));
+        if (DIM < 1) { R(x + 7, 89, 5, 5, '#ffd77a'); }
+        puff(x + 33, 62, NOW + i * 300, 2, '#ddd');
+      });
+      water(104, 4); R(cx - 6, 101, 18, 3, cc('#b0905a')); C(cx + 3, 106, 6, cc('#b0905a'));
+    },
+    roundabout: function (cx) {
+      R(cx - 4, 56, 3, 52, '#777'); R(cx + 50, 56, 3, 52, '#777');
+      R(cx - 24, 34, 100, 50, '#fffdf6'); g.strokeStyle = '#1b1c21'; g.lineWidth = 1.5; g.strokeRect(cx - 22, 36, 96, 46);
+      g.strokeStyle = '#1b1c21'; g.lineWidth = 2.5; g.beginPath(); g.arc(cx + 26, 59, 10, 0, 7); g.stroke();
+      for (var i = 0; i < 5; i++) { var a = NOW / 900 + i / 5 * Math.PI * 2; g.lineWidth = 1.5; g.beginPath(); g.arc(cx + 26 + Math.cos(a) * 18, 59 + Math.sin(a) * 15, 4, 0, 7); g.stroke(); }
+      [0, 1, 2, 3].forEach(function (i) { var a = i * Math.PI / 2 + 0.4; L(cx + 26 + Math.cos(a) * 22, 59 + Math.sin(a) * 19, cx + 26 + Math.cos(a) * 32, 59 + Math.sin(a) * 27, '#1b1c21', 2); });
+    },
+    dome: function (cx) {
+      R(cx - 90, 72, 24, 36, cc('#d8c49a')); P([cx - 90, 72, cx - 78, 40, cx - 66, 72], cc('#c4ae82'));
+      R(cx + 64, 70, 22, 38, cc('#d8c49a')); P([cx + 64, 70, cx + 75, 44, cx + 86, 70], cc('#c4ae82'));
+      R(cx - 40, 74, 80, 34, cc('#e2cf9e')); for (var i = 0; i < 9; i++) R(cx - 37 + i * 9, 78, 3, 26, cc('#f4e6c2'));
+      R(cx - 34, 66, 68, 8, cc('#d4bf8e'));
+      g.fillStyle = cc('#8d9a8e'); g.beginPath(); g.arc(cx, 66, 30, Math.PI, 0); g.fill(); R(cx - 4, 30, 8, 8, cc('#d4bf8e')); P([cx - 5, 30, cx, 22, cx + 5, 30], cc('#8d9a8e'));
+    },
+    towerbridge: function (cx) {
+      water(100, 8);
+      [-44, 44].forEach(function (d) { var x = cx + d; R(x - 11, 42, 22, 58, cc('#cbbf9e')); P([x - 13, 42, x, 26, x + 13, 42], cc('#4a5a6e')); R(x - 4, 56, 8, 14, cc('#6e6a5a')); R(x - 12, 26, 2, 16, cc('#4a5a6e')); R(x + 10, 26, 2, 16, cc('#4a5a6e')); });
+      R(cx - 33, 48, 66, 6, cc('#6a8db0')); R(cx - 33, 49, 66, 2, cc('#9fc0de'));
+      var open = Math.max(0, Math.sin(NOW / 2500)) * 0.35;
+      g.save(); g.translate(cx - 33, 88); g.rotate(-open); R(0, 0, 33, 5, cc('#6a8db0')); g.restore();
+      g.save(); g.translate(cx + 33, 88); g.rotate(open); R(-33, 0, 33, 5, cc('#6a8db0')); g.restore();
+      R(cx - 130, 88, 86, 5, cc('#6a8db0')); R(cx + 44, 88, 90, 5, cc('#6a8db0'));
+      g.strokeStyle = cc('#4a6f94'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 120, 88); g.quadraticCurveTo(cx - 80, 50, cx - 55, 46); g.stroke(); g.beginPath(); g.moveTo(cx + 120, 88); g.quadraticCurveTo(cx + 80, 50, cx + 55, 46); g.stroke();
+    },
+    canal: function (cx) {
+      R(cx - 90, 56, 180, 46, cc('#9a4b34')); R(cx - 90, 54, 180, 3, cc('#7a3a28'));
+      for (var i = 0; i < 9; i++) { g.fillStyle = DIM < 1 && i % 2 ? '#ffd77a' : cc('#3a2a2a'); g.beginPath(); g.arc(cx - 80 + i * 20, 72, 5, Math.PI, 0); g.fill(); R(cx - 85 + i * 20, 72, 10, 8, g.fillStyle); }
+      water(100, 8); boat(((NOW * 0.012) % (W + 60)) - 40, 99, '#2f6b3f');
+    },
+    tudor: function (cx, walls) {
+      [-70, -24, 22].forEach(function (dx, i) {
+        var x = cx + dx; R(x, 66, 42, 42, cc('#f3ede0')); R(x - 3, 66, 48, 3, cc('#2a2220')); P([x - 4, 66, x + 21, 46, x + 46, 66], cc('#6a4a3a'));
+        for (var k = 0; k < 6; k++) R(x + k * 8, 66, 2, 42, cc('#2a2220')); R(x, 86, 42, 2, cc('#2a2220'));
+        L(x, 70, x + 16, 86, cc('#2a2220'), 1.5); L(x + 42, 70, x + 26, 86, cc('#2a2220'), 1.5);
+        R(x + 10, 92, 8, 7, DIM < 1 ? '#ffd77a' : cc('#4a5a6a')); R(x + 26, 92, 8, 7, cc('#4a5a6a'));
+      });
+      if (walls) { R(cx + 70, 72, 44, 36, cc('#b0604a')); for (var j = 0; j < 6; j++) R(cx + 70 + j * 8, 68, 5, 4, cc('#b0604a')); C(cx + 92, 62, 7, '#fffdf6'); R(cx + 91, 57, 1, 5, '#222'); R(cx + 92, 62, 4, 1, '#222'); R(cx + 86, 66, 12, 6, cc('#1b3a6a')); }
+    },
+    aqueduct: function (cx) {
+      water(100, 8);
+      R(cx - 140, 50, 280, 6, cc('#8f8070')); R(cx - 140, 48, 280, 2, cc('#5a6a7a'));
+      for (var i = -6; i <= 6; i++) { var x = cx + i * 22; R(x - 3, 56, 7, 44, cc('#9c8b78')); }
+      for (var j = -6; j < 6; j++) { g.fillStyle = cc('#8f8070'); g.beginPath(); g.moveTo(cx + j * 22 + 4, 56); g.quadraticCurveTo(cx + j * 22 + 11, 64, cx + j * 22 + 19, 56); g.lineTo(cx + j * 22 + 19, 56); g.fill(); }
+      boat(((NOW * 0.01) % (W + 60)) - 40, 43, '#7a2a3a');
+    },
+    dock: function (cx) {
+      water(100, 8);
+      R(cx - 40, 46, 80, 54, cc('#c7c2b4')); windows(cx - 34, 52, 12, 6, 6, 8, cc('#4a5a6a'));
+      [-30, 30].forEach(function (d) { var x = cx + d; R(x - 8, 28, 16, 18, cc('#bdb7a8')); C(x, 34, 4, '#fffdf6'); R(x - 1, 31, 1, 3, '#222'); g.fillStyle = cc('#8d9a8e'); g.beginPath(); g.arc(x, 28, 8, Math.PI, 0); g.fill(); R(x - 2, 14, 4, 6, cc('#4f8a6a')); R(x + 1, 12, 3, 2, cc('#4f8a6a')); });
+      R(cx + 60, 70, 46, 30, cc('#8f3f2f')); R(cx - 108, 74, 46, 26, cc('#8f3f2f'));
+    },
+    mill: function (cx) {
+      R(cx - 70, 54, 110, 54, cc('#94422e')); windows(cx - 64, 60, 14, 5, 7.5, 9, cc('#38302a'));
+      R(cx + 54, 22, 10, 86, cc('#7e3a28')); R(cx + 52, 20, 14, 4, cc('#5e2a1c')); puff(cx + 60, 18, NOW, 4, '#cfcfcf');
+      R(cx - 110, 82, 36, 26, cc('#a65a40')); P([cx - 112, 82, cx - 92, 74, cx - 72, 82], cc('#5a4a4a'));
+      g.fillStyle = '#e8d24a'; g.fillRect(cx - 30, 92, 4, 4); g.fillRect(cx - 24, 92, 4, 4);
+    },
+    glasshouse: function (cx) {
+      g.fillStyle = cc('#bfe0e8cc'); g.beginPath(); g.moveTo(cx - 90, GY); g.quadraticCurveTo(cx - 90, 40, cx, 36); g.quadraticCurveTo(cx + 90, 40, cx + 90, GY); g.fill();
+      for (var i = -4; i <= 4; i++) { g.strokeStyle = cc('#e8e2d0'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx + i * 20, GY); g.quadraticCurveTo(cx + i * 20, 40 + Math.abs(i) * 4, cx + i * 20, 36 + Math.abs(i) * 6); g.stroke(); }
+      for (var j = 0; j < 6; j++) { C(cx - 60 + j * 24, 92, 9, cc('#3f8a4a')); R(cx - 61 + j * 24, 96, 2, 12, cc('#5a4030')); }
+    },
+    arcade: function (cx) {
+      R(cx - 80, 54, 160, 54, cc('#c2a27a')); R(cx - 80, 50, 160, 6, cc('#9a7a54'));
+      g.fillStyle = cc('#d8ecf2'); g.beginPath(); g.arc(cx, 76, 24, Math.PI, 0); g.fill(); R(cx - 24, 76, 48, 32, cc('#3a2e28')); for (var i = 0; i < 5; i++) L(cx, 76, cx + Math.cos(Math.PI + i * Math.PI / 4) * 24, 76 + Math.sin(Math.PI + i * Math.PI / 4) * 24, cc('#2a4a3a'), 1);
+      windows(cx - 74, 60, 4, 3, 10, 14, cc('#4a5a6a')); windows(cx + 36, 60, 4, 3, 10, 14, cc('#4a5a6a'));
+      R(cx - 30, 44, 60, 8, cc('#2a4a3a')); TX('ARCADE', cx, 48, '#e8c86a', 7);
+      for (var k = 0; k < 4; k++) C(cx - 16 + k * 10, 90 + Math.sin(NOW / 300 + k) * 1, 2, '#ffd77a');
+    },
+    cathedral: function (cx, hill) {
+      var b = GY;
+      if (hill) { g.fillStyle = cc('#4f7a44'); g.beginPath(); g.moveTo(cx - 140, GY); g.quadraticCurveTo(cx, 60, cx + 140, GY); g.fill(); b = 84; water(102, 6); }
+      R(cx - 60, b - 34, 120, 34, cc('#cfc4a8'));
+      [-62, -38].forEach(function (d) { R(cx + d, b - 66, 18, 66, cc('#c4b898')); for (var i = 0; i < 4; i++) R(cx + d + i * 5, b - 70, 3, 4, cc('#c4b898')); R(cx + d + 6, b - 56, 6, 12, cc('#3a3a48')); });
+      R(cx + 4, b - 62, 26, 28, cc('#c4b898')); for (var j = 0; j < 5; j++) R(cx + 4 + j * 5.5, b - 66, 3, 4, cc('#c4b898'));
+      C(cx - 29, b - 26, 6, cc('#5a4a8a')); C(cx - 29, b - 26, 3, cc('#d0a040'));
+      for (var k = 0; k < 6; k++) { R(cx + 36 + k * 4, b - 26, 2, 10, cc('#3a3a48')); }
+      g.fillStyle = cc('#3a3230'); g.beginPath(); g.arc(cx - 29, b - 8, 5, Math.PI, 0); g.fill(); R(cx - 34, b - 8, 10, 8, cc('#3a3230'));
+    },
+    btower: function (cx) {
+      water(96, 12);
+      R(cx - 20, 90, 150, 4, cc('#c9c0b0')); for (var i = 0; i < 12; i++) R(cx - 16 + i * 12, 94, 2, 12, cc('#8a8070'));
+      R(cx + 90, 80, 30, 10, cc('#e8e0d0')); P([cx + 88, 80, cx + 105, 72, cx + 122, 80], cc('#c9473a'));
+      g.fillStyle = cc('#b5372e'); g.beginPath(); g.moveTo(cx - 70, GY); g.lineTo(cx - 52, 34); g.lineTo(cx - 44, 34); g.lineTo(cx - 26, GY); g.closePath(); g.fill();
+      for (var y = 40; y < GY; y += 8) L(cx - 70 + (GY - y) * 0.24, y, cx - 26 - (GY - y) * 0.24, y, cc('#7e231c'), 1);
+      R(cx - 56, 26, 16, 8, cc('#c9b892')); P([cx - 52, 26, cx - 48, 14, cx - 44, 26], cc('#c9b892')); R(cx - 48.5, 8, 1, 6, '#333');
+      R(cx - 90, 92, 80, 16, cc('#a48c74'));
+      if (DIM < 1) for (var k = 0; k < 10; k++) C(cx - 66 + k * 4.5, 40 + k * 6.5, 1, ['#ff5d73', '#ffd166', '#9be7ff'][k % 3]);
+    },
+    lake: function (cx, kind) {
+      water(84, 24); P([cx - 140, 84, cx - 60, 52, cx + 10, 84], cc('#566e62')); P([cx - 10, 84, cx + 60, 46, cx + 150, 84], cc('#4d6a58'));
+      var bx = ((NOW * 0.008) % (W + 40)) - 20;
+      if (kind === 'ness') {
+        for (var i = 0; i < 3; i++) { var hx = cx - 30 + i * 14 + Math.sin(NOW / 900) * 8; g.fillStyle = cc('#2f5a3a'); g.beginPath(); g.arc(hx, 96, 5 - (i === 0 ? 0 : 1), Math.PI, 0); g.fill(); }
+        R(cx - 40 + Math.sin(NOW / 900) * 8, 86, 3, 10, cc('#2f5a3a')); R(cx - 43 + Math.sin(NOW / 900) * 8, 85, 6, 3, cc('#2f5a3a'));
+        R(cx + 70, 62, 22, 22, cc('#8a8070')); R(cx + 74, 54, 8, 8, cc('#8a8070'));
+      } else {
+        R(bx, 94, 18, 3, cc('#fffdf6')); P([bx + 8, 94, bx + 8, 78, bx + 18, 92], cc('#fffdf6')); R(bx + 7, 78, 1, 16, '#444');
+        R(cx + 70, 80, 30, 4, cc('#8a6a4a')); for (var j = 0; j < 4; j++) R(cx + 72 + j * 8, 84, 2, 8, cc('#6a4a3a'));
+      }
+    },
+    arch: function (cx) {
+      water(98, 10);
+      g.strokeStyle = cc('#2f6b4a'); g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 80, 96); g.quadraticCurveTo(cx, 10, cx + 80, 96); g.stroke();
+      R(cx - 110, 74, 220, 4, cc('#3a3a3a'));
+      for (var i = -60; i <= 60; i += 10) { var yy = 96 - (1 - Math.pow(i / 80, 2)) * 43; if (yy < 74) L(cx + i, yy, cx + i, 74, cc('#2f6b4a'), 1); }
+      R(cx - 96, 74, 12, 34, cc('#a49d8e')); R(cx + 84, 74, 12, 34, cc('#a49d8e')); R(cx - 98, 52, 16, 22, cc('#a49d8e')); R(cx + 82, 52, 16, 22, cc('#a49d8e'));
+    },
+    kelvingrove: function (cx) {
+      R(cx - 80, 62, 160, 46, cc('#b4573f')); windows(cx - 72, 70, 14, 3, 11, 11, cc('#3a2e2e'));
+      [-26, 26].forEach(function (d) { R(cx + d - 7, 32, 14, 30, cc('#a64e38')); P([cx + d - 9, 32, cx + d, 14, cx + d + 9, 32], cc('#6a6e68')); });
+      [-80, 72].forEach(function (d) { R(cx + d, 48, 8, 14, cc('#a64e38')); P([cx + d - 1, 48, cx + d + 4, 40, cx + d + 9, 48], cc('#6a6e68')); });
+      R(cx - 8, 88, 16, 20, cc('#3a2e2e'));
+    },
+    viaduct: function (cx) {
+      g.fillStyle = cc('#56664a'); g.beginPath(); g.moveTo(-10, GY); g.quadraticCurveTo(W / 2, 40, W + 10, GY); g.fill();
+      for (var i = 0; i < 12; i++) { var x = cx - 120 + i * 22; R(x, 58, 6, 50, cc('#b8b0a2')); }
+      R(cx - 124, 54, 260, 5, cc('#b8b0a2'));
+      for (var j = 0; j < 11; j++) { g.fillStyle = cc('#b8b0a2'); g.beginPath(); g.moveTo(cx - 114 + j * 22, 59); g.quadraticCurveTo(cx - 106 + j * 22, 68, cx - 98 + j * 22, 59); g.fill(); }
+      var tx = ((NOW * 0.03) % (W + 160)) - 120;
+      R(tx, 44, 22, 10, '#7a1e22'); R(tx + 22, 40, 10, 14, '#2a2a2a'); R(tx + 25, 34, 4, 6, '#2a2a2a'); R(tx - 30, 44, 28, 10, '#7a1e22'); R(tx - 60, 44, 28, 10, '#7a1e22');
+      for (var k = 0; k < 6; k++) C(tx - 54 + k * 14, 54, 2, '#222');
+      puff(tx + 27, 32, NOW, 5, '#eeeeee');
+    },
+    storr: function (cx) {
+      g.fillStyle = cc('#5f7048'); g.beginPath(); g.moveTo(cx - 140, GY); g.quadraticCurveTo(cx - 40, 60, cx + 60, 58); g.lineTo(cx + 140, 70); g.lineTo(cx + 140, GY); g.fill();
+      P([cx - 6, 64, cx - 2, 26, cx + 3, 22, cx + 8, 30, cx + 12, 64], cc('#4a4a46')); P([cx + 18, 64, cx + 22, 46, cx + 27, 48, cx + 30, 64], cc('#4a4a46'));
+      P([cx + 40, 60, cx + 54, 30, cx + 90, 26, cx + 110, 60], cc('#3f403c'));
+      for (var i = 0; i < 4; i++) R(cx - 60 + i * 10, 90 - i * 6, 3, 1, cc('#d8c9a0'));
+    }
+  };
+  var LMK = { bristol: ['suspension'], bath: ['classical'], cardiff: ['castle'], brecon: ['peak', 'flat'], cheltenham: ['terrace'], cotswolds: ['cottages'], swindon: ['roundabout'],
+    oxford: ['dome'], london: ['towerbridge'], birmingham: ['canal'], shrewsbury: ['tudor'], llangollen: ['aqueduct'], eryri: ['peak', 'snow'], chester: ['tudor', 1],
+    liverpool: ['dock'], manchester: ['mill'], peak: ['peak', 'ridge'], sheffield: ['glasshouse'], leeds: ['arcade'], yorkshire: ['cathedral'], blackpool: ['btower'],
+    lakes: ['lake'], durham: ['cathedral', 1], newcastle: ['arch'], edinburgh: ['castle', 1], glasgow: ['kelvingrove'], lochlomond: ['lake'], glencoe: ['peak', 'three'],
+    fortwilliam: ['viaduct'], inverness: ['lake', 'ness'], skye: ['storr'] };
+
+  // a town: sky, hills, its landmark, road
+  function town(k, t, h, opt) {
+    opt = opt || {};
+    sky(h == null ? S.hour : h, t, 0);
+    var n = N[k]; hills(n.r, k.length * 1.3, 0, true);
+    var lm = LMK[k]; if (lm) LM[lm[0]](opt.cx || 222, lm[1]);
+    verge(n.r, 0, true); road(0, false);
+    R(0, RY, W, 3, cc('#8a8d95'));
+  }
+  function stopScene(t) { town(S.node, t); drawJazz(CARX, RY - 12, { bob: 0 }); rainFx(t); }
+  function driveScene(t) {
+    var r = N[curLeg ? curLeg.to : S.node].r, seed = (curLeg ? curLeg.to : S.node).length * 1.3;
+    sky(S.hour, t, scroll); hills(r, seed, scroll); verge(r, scroll); road(scroll);
+    drawJazz(Math.round(W * 0.36), RY - 12); rainFx(t);
+  }
+
+  // ---- vehicles for museums
+  function vehicle(k, x, y, s) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    if (k === 'concorde') {
+      P([-80, 0, 60, -4, 78, 0, 70, 4, -70, 5], '#f6f6f2'); P([60, -4, 84, 3, 78, 4, 70, 4], '#e8e8e2'); P([-40, 4, 20, 4, -66, 14, -72, 10], '#d9dcdf');
+      P([-78, 0, -70, -26, -62, -26, -56, 0], '#e8e8e2'); R(-74, -24, 10, 2, '#2a4b8d'); R(-40, -1, 90, 1.5, '#2a4b8d'); R(-30, -3, 70, 1, '#c8323a');
+      for (var i = 0; i < 14; i++) R(-50 + i * 7, -2, 3, 1.5, '#4a5a6a');
+      R(-38, 6, 2, 10, '#555'); R(30, 4, 2, 12, '#555'); C(-37, 17, 2.5, '#222'); C(31, 17, 2.5, '#222');
+    } else if (k === 'gaydon') {
+      R(-40, -14, 80, 20, '#6b7c4a'); R(-38, -30, 34, 16, '#6b7c4a'); R(-34, -27, 12, 10, '#9fb8c8'); R(-20, -27, 12, 10, '#9fb8c8');
+      R(10, -22, 24, 8, '#6b7c4a'); C(22, -24, 7, '#2a2a2a'); C(22, -24, 3, '#888'); R(36, -10, 6, 10, '#a0a0a0'); C(40, -7, 3, '#fff7d0');
+      C(-24, 8, 10, '#222'); C(24, 8, 10, '#222'); C(-24, 8, 4, '#888'); C(24, 8, 4, '#888');
+    } else if (k === 'mallard') {
+      R(-80, -18, 40, 22, '#2b4f8f'); R(-80, -20, 40, 3, '#1f3a6a');
+      g.fillStyle = '#2b4f8f'; g.beginPath(); g.moveTo(-36, 4); g.lineTo(-36, -28); g.lineTo(30, -28); g.quadraticCurveTo(70, -26, 78, 4); g.closePath(); g.fill();
+      R(-36, -6, 112, 2, '#c8323a'); R(-34, -26, 14, 10, '#2c3d4e'); R(-10, -6, 80, 10, '#1b1c21');
+      [-20, 4, 28].forEach(function (wx) { C(wx, 6, 10, '#7a1e22'); C(wx, 6, 3, '#ccc'); }); C(56, 10, 6, '#7a1e22');
+      [-72, -48].forEach(function (wx) { C(wx, 8, 6, '#1b1c21'); });
+      R(-30, -20, 36, 3, '#c9b04a'); TX('4468', 50, -14, '#c9b04a', 8);
+    } else if (k === 'lakeland') {
+      R(-80, 10, 160, 8, '#5b8fc0');
+      g.fillStyle = '#1f5fbf'; g.beginPath(); g.moveTo(-70, 6); g.lineTo(50, 0); g.quadraticCurveTo(80, 0, 84, 8); g.lineTo(-70, 10); g.closePath(); g.fill();
+      P([-64, 6, -56, -20, -48, 6], '#1f5fbf'); R(-30, -4, 34, 6, '#1f5fbf'); C(0, -2, 5, '#2c3d4e'); R(-74, 6, 22, 6, '#1f5fbf'); R(40, 6, 22, 6, '#1f5fbf');
+      R(-40, 2, 70, 1, '#e8c84a'); TX('K7', -20, 3, '#fff', 7);
+      for (var j = 0; j < 6; j++) R(-80 - j * 6, 10 + (j % 2), 4, 1, '#fff');
+    } else if (k === 'routemaster') {
+      g.fillStyle = '#c62828'; g.beginPath(); g.moveTo(-60, 12); g.lineTo(-60, -40); g.quadraticCurveTo(-60, -46, -52, -46); g.lineTo(54, -46); g.quadraticCurveTo(62, -46, 62, -38); g.lineTo(62, 12); g.closePath(); g.fill();
+      for (var w = 0; w < 6; w++) { R(-52 + w * 18, -40, 14, 12, '#2c3d4e'); R(-52 + w * 18, -18, 14, 12, '#2c3d4e'); }
+      R(-60, -24, 122, 3, '#f0e6c8'); R(-60, -4, 122, 2, '#f0e6c8'); R(48, -18, 14, 30, '#9e1f1f'); TX('LONDON TRANSPORT', 0, 4, '#f0e6c8', 6);
+      C(-38, 12, 7, '#222'); C(40, 12, 7, '#222'); C(-38, 12, 3, '#888'); C(40, 12, 3, '#888'); R(-60, -48, 30, 4, '#1b1c21'); TX('159', -45, -46, '#fff', 5);
+    }
+    g.restore();
+  }
+
+  // ---- foods
+  function food(k, x, y, left) {
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, y, 34, 9, 0, 0, 7); g.fill(); g.fillStyle = '#e4e4e4'; g.beginPath(); g.ellipse(x, y, 26, 6, 0, 0, 7); g.fill();
+    var n = Math.ceil(left * 6);
+    if (k === 'chips') { R(x - 22, y - 6, 18, 7, '#e8a33a'); R(x - 20, y - 5, 14, 2, '#f4c56a'); for (var i = 0; i < n * 2; i++) R(x + (i % 4) * 4, y - 6 + Math.floor(i / 4) * 2, 2, 6, '#f6d24a'); }
+    else if (k === 'pie') { if (left > 0.3) { g.fillStyle = '#b87a3a'; g.beginPath(); g.arc(x - 8, y - 1, 12 * left, Math.PI, 0); g.fill(); } C(x + 14, y - 2, 6 * left + 2, '#f4ecd0'); R(x - 2, y + 1, 26, 2, '#6a3a1a'); }
+    else if (k === 'curry') { g.fillStyle = '#f0f0f0'; g.beginPath(); g.ellipse(x + 10, y - 2, 12 * left + 2, 4, 0, 0, 7); g.fill(); g.fillStyle = '#d0702a'; g.beginPath(); g.ellipse(x - 10, y - 2, 13 * left + 2, 5, 0, 0, 7); g.fill(); R(x - 14, y - 4, 2, 2, '#4a8a3a'); }
+    else if (k === 'haggis') { C(x - 10, y - 3, 7 * left + 2, '#5a3a2a'); C(x + 4, y - 2, 5 * left + 1, '#e88a2a'); C(x + 16, y - 2, 5 * left + 1, '#f4ecd0'); }
+    else if (k === 'cakes') { for (var j = 0; j < n; j++) { g.fillStyle = '#d8a05a'; g.beginPath(); g.ellipse(x - 18 + (j % 3) * 14, y - 3 - Math.floor(j / 3) * 4, 6, 3, 0, 0, 7); g.fill(); R(x - 20 + (j % 3) * 14, y - 4 - Math.floor(j / 3) * 4, 1, 1, '#4a2a1a'); } }
+    else if (k === 'breakfast') { if (n > 4) { C(x - 14, y - 2, 5, '#fff'); C(x - 14, y - 2, 2.5, '#f4b81a'); } if (n > 3) R(x - 6, y - 4, 12, 3, '#c0503a'); if (n > 2) R(x + 8, y - 4, 12, 3, '#8a4a2a'); if (n > 1) C(x + 4, y + 2, 4, '#d0602a'); if (n > 0) C(x + 18, y + 1, 4, '#c8323a'); }
+    else { if (n > 3) P([x - 20, y - 2, x - 4, y - 2, x - 12, y - 12], '#e8d8b0'); if (n > 1) R(x + 2, y - 10, 10, 10, '#e84a6a'); if (n > 0) { R(x + 16, y - 16, 6, 16, '#6ac0e8'); R(x + 17, y - 18, 4, 2, '#fff'); } }
+  }
+  function foodKey() { return S.node === 'cardiff' || S.node === 'brecon' ? 'cakes' : N[S.node].r === 'high' ? 'haggis' : N[S.node].r === 'coast' ? 'chips' : pick(['meal', 'pie', 'curry', 'breakfast']); }
+
+  // ---- interiors
+  function room(wall, floor) { R(0, 0, W, H, cc(wall)); R(0, 112, W, 38, cc(floor)); R(0, 110, W, 2, cc('#00000033')); }
+  function winView(x, y, w, h, hr) { var sk = skyCols(((hr % 24) + 24) % 24); var grd = g.createLinearGradient(0, y, 0, y + h); grd.addColorStop(0, sk[1]); grd.addColorStop(1, sk[0]); g.fillStyle = grd; g.fillRect(x, y, w, h); R(x + w / 2 - 1, y, 2, h, '#e8e0d0'); R(x, y + h / 2 - 1, w, 2, '#e8e0d0'); g.strokeStyle = '#e8e0d0'; g.lineWidth = 3; g.strokeRect(x, y, w, h); }
+
+  // ---- event props
+  function sheep(x, y, t, i) { var b = Math.sin(t / 150 + i) > 0 ? 1 : 0; g.fillStyle = cc('#f4f1ea'); g.beginPath(); g.ellipse(x, y - 6, 8, 5, 0, 0, 7); g.fill(); R(x + 6, y - 9 + b, 5, 5, '#222'); R(x - 5, y - 2, 2, 3, '#222'); R(x + 3, y - 2, 2, 3, '#222'); }
+  function cone(x, y) { P([x - 4, y, x, y - 11, x + 4, y], '#ff7a1a'); R(x - 2, y - 6, 4, 2, '#fff'); R(x - 5, y - 1, 10, 2, '#ff7a1a'); }
+  function tractor(x, y) { R(x, y - 18, 34, 12, '#3f8a3a'); R(x + 18, y - 32, 14, 16, '#3f8a3a'); R(x + 20, y - 30, 10, 8, '#9fc8d8'); C(x + 26, y - 4, 10, '#222'); C(x + 26, y - 4, 4, '#e8c84a'); C(x + 4, y - 2, 6, '#222'); C(x + 4, y - 2, 2.5, '#e8c84a'); R(x + 8, y - 26, 3, 8, '#555'); puff(x + 10, y - 28, NOW, 3, '#888'); }
+  function board(x, y, w, h, bg, lines, fg) { R(x + w / 2 - 1, y + h, 2, RY - y - h, '#888'); R(x, y, w, h, bg); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3); lines.forEach(function (s, i) { TX(s, x + w / 2, y + 8 + i * 10, fg || '#fff', 8); }); }
+
+  // ---- every animation: f(p 0..1, t ms, data)
+  var DRAW = {
+    start: function (p, t) { stopScene(t); puff(CARX - 2, RY + 6, t, 4, '#bbb'); if (Math.floor(p * 6) % 2) drawJazz(CARX, RY - 12, { bob: p < 0.4 ? Math.sin(t / 30) * 0.6 : 0, lights: true }); banner(T('Brrrm!', '轰——'), p, '#c8323a'); },
+    arrive: function (p, t, d) {
+      town(d.to, t);
+      var q = easeO(seg(p, 0, 0.45)), x = lerp(-80, CARX, q), drops = d.drop || [];
+      var inCar = S.pax.concat(drops.filter(function (k, i) { return p < 0.5 + i * 0.12; }));
+      drawJazz(x, RY - 12, { pax: inCar, bob: q < 1 ? Math.sin(t / 90) * 0.6 : 0, spin: x / 4, door: drops.length && p > 0.48 && p < 0.5 + drops.length * 0.12 + 0.05 });
+      drops.forEach(function (k, i) { var s = seg(p, 0.5 + i * 0.12, 1); if (s <= 0) return; person(CARX + 42 + s * 140 + i * 14, RY + 14, { col: PAX[k].col, hair: PAX[k].hair, dog: PAX[k].dog, walk: t / 90, arm: s > 0.3 ? 'wave' : null }); });
+      if (q >= 1 && !drops.length) puff(CARX - 2, RY + 6, t, 2, '#ccc');
+      banner(T('Welcome to ', '欢迎来到') + B(N[d.to]), seg(p, 0.25, 1));
+      rainFx(t);
+    },
+    sight: function (p, t, d) {
+      town(S.node, t); drawJazz(CARX, RY - 12, { bob: 0, noDriver: true });
+      var walk = seg(p, 0, 0.3), jx = lerp(CARX + 40, CARX + 92, walk);
+      person(jx, RY + 14, { walk: walk < 1 ? t / 90 : null, arm: walk >= 1 ? 'up' : null });
+      if (walk >= 1) R(jx + 3, RY - 5, 6, 4, '#222');
+      var fl = seg(p, 0.32, 0.42); if (fl > 0 && fl < 1) { g.globalAlpha = 1 - fl; R(0, 0, W, H, '#fff'); g.globalAlpha = 1; }
+      var c = easeO(seg(p, 0.42, 0.75));
+      if (c > 0) {
+        var im = img('assets/img/showcase/postcards/' + S.node + '.webp'), w = 150 * c, h = 94 * c;
+        g.save(); g.translate(W / 2, lerp(H + 60, 66, c)); g.rotate(lerp(0.5, -0.05, c));
+        R(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, '#fffdf6'); R(-w / 2 - 4, h / 2 + 4, w + 8, 2, '#0003');
+        if (im.complete && im.naturalWidth) g.drawImage(im, -w / 2, -h / 2, w, h); else R(-w / 2, -h / 2, w, h, '#9fb8cf');
+        g.restore();
+      }
+      rainFx(t);
+    },
+    museum: function (p, t, d) {
+      room('#2a2733', '#4a4452');
+      var on = seg(p, 0.05, 0.3);
+      for (var i = 0; i < 3; i++) { g.globalAlpha = 0.22 * on; P([60 + i * 100, 0, 30 + i * 100, 112, 100 + i * 100, 112], '#fff3c4'); g.globalAlpha = 1; R(58 + i * 100, 0, 6, 4, '#888'); }
+      g.globalAlpha = 0.35 + on * 0.65; vehicle(d.m, W / 2, 92, d.m === 'routemaster' ? 0.95 : 1.05); g.globalAlpha = 1;
+      R(W / 2 - 70, 112, 140, 4, '#6a6070');
+      var walk = seg(p, 0.15, 0.55); person(lerp(-10, 52, walk), 142, { s: 2.6, walk: walk < 1 ? t / 90 : null, arm: walk >= 1 ? 'fwd' : null });
+      if (d.ted) person(lerp(-30, 26, walk), 142, { s: 2.6, col: PAX.ted.col, hair: PAX.ted.hair, walk: walk < 1 ? t / 90 : null, arm: walk >= 1 ? 'wave' : null });
+      var st = seg(p, 0.65, 0.8);
+      if (st > 0) { g.save(); g.translate(W - 58, 34); g.rotate(-0.25); g.scale(lerp(2.4, 1, st), lerp(2.4, 1, st)); g.globalAlpha = st; g.strokeStyle = '#ff5d73'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.stroke(); g.lineWidth = 1; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.stroke(); TX('★', 0, -7, '#ff5d73', 9); TX(T('VISITED', '已参观'), 0, 5, '#ff5d73', 7); g.restore(); g.globalAlpha = 1; }
+    },
+    fuel: function (p, t, d) {
+      sky(S.hour, t, 0); hills(N[S.node].r, 3, 0, true); verge(N[S.node].r, 0, true); road(0, false);
+      R(20, 30, 220, 10, '#d8323a'); R(20, 40, 220, 3, '#fff'); R(36, 43, 6, 74, '#bbb'); R(220, 43, 6, 74, '#bbb'); TX('FUEL', 130, 35, '#fff', 8);
+      R(150, 72, 28, 45, '#e8e8e8'); R(150, 72, 28, 6, '#d8323a'); R(154, 82, 20, 12, '#1b1c21');
+      var l = d.l * easeO(seg(p, 0.15, 0.9)), c = d.cost * easeO(seg(p, 0.15, 0.9));
+      TX(l.toFixed(1) + 'L', 164, 86, '#7dffb0', 6); TX('£' + c.toFixed(2), 164, 91, '#ffd166', 5);
+      drawJazz(76, RY - 12, { bob: 0 });
+      g.strokeStyle = '#222'; g.lineWidth = 2; g.beginPath(); g.moveTo(152, 98); g.quadraticCurveTo(120, 128, 82, 106); g.stroke(); R(78, 104, 6, 3, '#333');
+      C(270, 60, 22, '#fffdf6'); g.strokeStyle = '#1b1c21'; g.lineWidth = 2; g.beginPath(); g.arc(270, 60, 22, Math.PI * 0.85, Math.PI * 2.15); g.stroke();
+      var fr = (S.fuel - d.l + l) / 40, a = Math.PI * 0.85 + fr * Math.PI * 1.3; L(270, 60, 270 + Math.cos(a) * 18, 60 + Math.sin(a) * 18, '#d8323a', 2); TX('E', 255, 70, '#1b1c21', 7); TX('F', 285, 70, '#1b1c21', 7); TX('⛽', 270, 72, '#1b1c21', 8);
+      if (p > 0.15 && p < 0.9) for (var i = 0; i < 3; i++) C(lerp(150, 84, ((t / 400 + i / 3) % 1)), 110 + Math.sin(i + t / 200) * 2, 1.5, '#ffd166');
+    },
+    eat: function (p, t, d) {
+      room('#e8d8b8', '#8a5a3a'); winView(30, 18, 70, 50, S.hour); R(200, 20, 80, 40, '#c9473a'); TX(d.kind === 'chips' ? 'CHIPPY' : d.kind === 'curry' ? 'CURRY HOUSE' : d.kind === 'haggis' ? 'THE BOTHY' : 'CAFÉ', 240, 40, '#fffdf6', 9);
+      person(236, 128, { s: 3, arm: 'fwd', dir: -1 }); if (d.priya) person(84, 128, { s: 3, col: PAX.priya.col, hair: PAX.priya.hair, arm: 'wave' });
+      R(60, 100, 200, 8, '#6a3a1a'); R(70, 108, 6, 30, '#5a3010'); R(244, 108, 6, 30, '#5a3010');
+      var left = 1 - seg(p, 0.2, 0.9);
+      food(d.kind, 160, 96, left);
+      if (left > 0.1) for (var i = 0; i < 3; i++) { var ph = (t / 900 + i / 3) % 1; g.globalAlpha = 0.6 * (1 - ph); R(148 + i * 10 + Math.sin(ph * 8) * 2, 84 - ph * 20, 1, 4, '#fff'); g.globalAlpha = 1; }
+      var fork = Math.abs(Math.sin(t / 220)); if (left > 0) { L(196, 70 + fork * 20, 176, 96 - (1 - fork) * 10, '#9aa', 2); }
+      if (p > 0.92) TXo(T('Mmm!', '好吃！'), 236, 62, '#ffd166', 12);
+    },
+    job: function (p, t, d) {
+      var a = d.a;
+      if (a === 'pub') {
+        room('#3a2620', '#5a3a2a'); person(262, 100, { s: 3, arm: 'fwd', dir: -1 }); R(0, 80, W, 34, '#6a3a20'); R(0, 78, W, 4, '#8a5a30'); for (var i = 0; i < 4; i++) { R(100 + i * 30, 52, 6, 26, '#c9b04a'); R(98 + i * 30, 48, 10, 6, ['#c8323a', '#2a6a3a', '#1b1c21', '#c87a1a'][i]); }
+        for (var j = 0; j < 3; j++) { var f = seg(p, j * 0.25, j * 0.25 + 0.3); R(70 + j * 70, 58, 16, 22, '#ffffff33'); R(70 + j * 70, 80 - 22 * f, 16, 22 * f, '#d88a1a'); if (f > 0.8) R(70 + j * 70, 56, 16, 4, '#fff'); }
+      } else if (a === 'wash') {
+        town(S.node, t); var sx = CARX + 10 + Math.abs(Math.sin(t / 300)) * 40;
+        drawJazz(CARX, RY - 12, { bob: 0, noDriver: true }); for (var b2 = 0; b2 < 10; b2++) { var ph = (t / 1200 + b2 / 10) % 1; g.globalAlpha = 1 - ph; C(CARX + 6 + b2 * 6, RY - 4 - ph * 20, 2 + (b2 % 3), '#ffffff'); g.globalAlpha = 1; }
+        R(sx, RY - 4, 8, 5, '#f4d03a'); person(sx + 4, RY + 18, { arm: 'up' }); for (var w = 0; w < 6; w++) R(CARX + 10 + w * 9, RY + 10 + ((t / 8 + w * 7) % 12), 1, 3, '#9fd4ff');
+        R(260, 74, 50, 20, '#2a7ad0'); TX('CAR WASH', 285, 84, '#fff', 7);
+      } else if (a === 'cafe') {
+        room('#efe4d0', '#9a6a4a'); person(206, 104, { s: 3, arm: 'fwd', dir: -1 }); R(0, 84, W, 28, '#7a4a2a'); R(110, 40, 60, 44, '#c8ccd0'); R(116, 48, 48, 10, '#1b1c21'); TX('ESPRESSO', 140, 53, '#7dffb0', 6);
+        R(134, 60, 12, 6, '#555'); var pour = seg(p, 0.1, 0.8); if (pour > 0 && pour < 1) R(139, 66, 2, 10, '#5a3010'); R(132, 76, 16, 8, '#fff'); R(146, 78, 4, 4, '#fff'); R(133, 76 + 8 * (1 - pour), 14, 8 * pour, '#7a4a20');
+        for (var s = 0; s < 3; s++) { var q = (t / 900 + s / 3) % 1; g.globalAlpha = 0.6 * (1 - q); R(136 + s * 4 + Math.sin(q * 8) * 2, 70 - q * 16, 1, 4, '#fff'); g.globalAlpha = 1; }
+        R(24, 20, 60, 40, '#2a2a2a'); TX(T('flat white £3.40', '馥芮白 £3.40'), 54, 32, '#fff', 6); TX(T('scone £2.80', '司康 £2.80'), 54, 44, '#fff', 6);
+      } else if (a === 'leaflet') {
+        town(S.node, t); drawJazz(CARX, RY - 12, { bob: 0, noDriver: true });
+        for (var dd = 0; dd < 4; dd++) { R(150 + dd * 40, 86, 14, 22, '#5a3a2a'); R(154 + dd * 40, 96, 6, 2, '#c9b04a'); }
+        var jx = lerp(140, 300, (p * 1.2) % 1); person(jx, RY + 14, { walk: t / 90, arm: 'fwd' });
+        for (var k = 0; k < 4; k++) { var lp = seg(p, k * 0.2, k * 0.2 + 0.2); if (lp > 0 && lp < 1) { g.save(); g.translate(lerp(jx, 157 + k * 40, lp), RY - 4 - Math.sin(lp * Math.PI) * 14); g.rotate(lp * 8); R(-3, -2, 6, 4, '#fff'); g.restore(); } }
+      } else if (a === 'farm') {
+        room('#c9a670', '#8a6a3a'); R(0, 0, W, 40, '#9a7a4a'); for (var r = 0; r < 4; r++) for (var c2 = 0; c2 < 3; c2++) { var on = seg(p, (r * 3 + c2) / 12, (r * 3 + c2 + 1) / 12); if (!on) continue; var cx = 40 + r * 40, cy = 104 - c2 * 16; R(cx, cy, 34, 14, '#a8763a'); R(cx, cy + 6, 34, 1, '#6a4a20'); for (var f2 = 0; f2 < 5; f2++) C(cx + 5 + f2 * 6, cy + 2, 3, ['#d8323a', '#f4a01a', '#3f8a3a', '#d8323a'][r]); }
+        person(250 + Math.sin(t / 400) * 20, 142, { s: 2.8, walk: t / 90, arm: 'fwd' }); R(220, 16, 80, 20, '#3f6a2a'); TX(T('FARM SHOP', '农场小店'), 260, 26, '#fff', 8);
+      } else {
+        room('#2a2f3a', '#3a3f4a'); R(90, 30, 140, 80, '#1b1c21'); R(96, 36, 128, 68, '#0f1a14');
+        for (var ln = 0; ln < 8; ln++) { var lw = 20 + ((ln * 37 + Math.floor(t / 300)) % 80); R(102, 40 + ln * 8, lw * Math.min(1, p * 3), 3, ['#7dffb0', '#9be7ff', '#ffd166'][ln % 3]); }
+        R(80, 110, 160, 6, '#8a8f9a'); R(110, 90, 100 * p, 6, '#7dffb0'); g.strokeStyle = '#7dffb0'; g.strokeRect(110, 90, 100, 6);
+        if (p > 0.9) TXo('✓ ' + T('fixed!', '修好了！'), 160, 70, '#7dffb0', 14);
+        person(50, 144, { s: 2.8, arm: 'fwd' }); person(274, 144, { s: 2.8, col: '#7a5ad0', hair: '#c99a4a', dir: -1, arm: p > 0.9 ? 'wave' : null });
+      }
+      clockFx(W - 18, 16, p, 3); coins(W / 2, 128, p, d.pay);
+    },
+    busk: function (p, t, d) {
+      town(S.node, t); drawJazz(CARX - 40, RY - 12, { bob: 0, noDriver: true, pax: S.pax.filter(function (k) { return k !== 'callum'; }) });
+      person(150, RY + 16, { arm: 'up' }); person(176, RY + 16, { col: PAX.callum.col, hair: PAX.callum.hair, arm: 'fwd' });
+      R(180, RY - 2, 8, 3, '#6a3a1a'); L(178 + Math.sin(t / 80) * 4, RY - 6, 190 + Math.sin(t / 80) * 4, RY + 2, '#ddd', 1);
+      notes(170, RY - 8, t, 5);
+      g.fillStyle = '#3a2a2a'; g.beginPath(); g.ellipse(164, RY + 22, 7, 3, 0, 0, 7); g.fill();
+      for (var c = 0; c < 4; c++) { var s = seg(p, c * 0.15, c * 0.15 + 0.3); if (s > 0) person(220 + c * 18, RY + 16 + (c % 2) * 6, { col: ['#5a8ad0', '#d05a8a', '#8ad05a', '#d0a05a'][c], hair: ['#222', '#c99a4a', '#6a3a1a', '#222'][c], arm: Math.sin(t / 200 + c) > 0.5 ? 'wave' : null }); }
+      coins(164, RY + 20, p, d.pay); clockFx(W - 18, 16, p, 1);
+    },
+    fix: function (p, t) {
+      room('#5a5f68', '#3a3d44'); for (var i = 0; i < 8; i++) R(20 + i * 12, 30, 4, 14 + (i % 3) * 4, '#9aa2ac'); R(14, 26, 104, 2, '#7a8088');
+      R(220, 20, 80, 22, '#e8c84a'); TX('GARAGE', 260, 31, '#1b1c21', 9);
+      var lift = Math.sin(seg(p, 0, 1) * Math.PI) * 22;
+      R(120, 112 - lift, 80, 3, '#c8323a'); R(128, 112 - lift, 4, lift, '#888'); R(188, 112 - lift, 4, lift, '#888');
+      drawJazz(128, 112 - lift - 28, { bob: 0, noDriver: true, spin: t / 40 });
+      if (lift > 10) { person(160, 140, { col: '#2a4a8a', hair: '#333', arm: 'up' }); g.save(); g.translate(165, 112 - lift + 4); g.rotate(t / 150); R(-5, -1, 10, 2, '#ccc'); g.restore(); for (var s = 0; s < 5; s++) { var q = (t / 300 + s / 5) % 1; R(165 + Math.cos(s * 2) * q * 18, 112 - lift + 6 + q * 14, 1, 1, '#ffd166'); } }
+      var bar2 = seg(p, 0.2, 0.9); R(20, 60, 60, 8, '#1b1c21'); R(21, 61, 58 * lerp(S.car === 100 ? 0.4 : S.car / 100, 1, bar2), 6, '#7dffb0'); TX('🔧', 12, 64, '#fff', 8);
+      if (p > 0.92) TXo('✨', 160, 70, '#fff', 14);
+      clockFx(W - 18, 60, p, 1.5);
+    },
+    pickup: function (p, t, d) {
+      town(S.node, t);
+      var k = d.k, w = seg(p, 0, 0.7), x = lerp(300, CARX + 42, w), inside = p > 0.78;
+      drawJazz(CARX, RY - 12, { bob: 0, pax: inside ? S.pax : S.pax.filter(function (q) { return q !== k; }), door: p > 0.6 && p < 0.85 });
+      if (!inside) person(x, RY + 14, { col: PAX[k].col, hair: PAX[k].hair, dog: PAX[k].dog, walk: w < 1 ? t / 90 : null, dir: -1, arm: w < 0.3 ? 'up' : null });
+      if (!inside && !PAX[k].dog && w < 1) { R(x + 4, RY - 10, 8, 10, '#6a4a3a'); }
+      if (p > 0.82) TXo('👋', CARX + 30, RY - 24 - seg(p, 0.82, 1) * 8, '#fff', 12);
+      rainFx(t);
+    },
+    sleep: function (p, t, d) {
+      var h0 = d.h0 < 8 ? d.h0 + 24 : d.h0, h = lerp(h0, 32.5, p);
+      var q = d.kind;
+      sky(h, t, 0); hills(N[S.node].r, S.node.length * 1.3, 0, true); verge(N[S.node].r, 0, true); road(0, false);
+      if (q === 'car') { drawJazz(110, RY - 12, { bob: 0, fog: p > 0.15 && p < 0.9, noDriver: true }); if (p > 0.15 && p < 0.9) zzz(150, RY - 16, t); }
+      else {
+        var big = q === 'hostel', x = 130, w = big ? 110 : 76;
+        R(x, 56, w, 52, cc(big ? '#c9c4b8' : '#f1e6d0')); P([x - 6, 56, x + w / 2, 30, x + w + 6, 56], cc('#6a4a3a'));
+        var lit = p < 0.3 || p > 0.9;
+        for (var i = 0; i < (big ? 4 : 3); i++) for (var j = 0; j < 2; j++) R(x + 8 + i * 25, 64 + j * 18, 12, 10, lit && (i + j) % 2 === 0 ? '#ffd77a' : cc('#3a4a5a'));
+        R(x + w / 2 - 6, 92, 12, 16, cc('#5a3a2a')); R(x + 8, 44, 34, 8, '#fffdf6'); TX(big ? 'HOSTEL' : 'B&B', x + 25, 48, '#1b1c21', 7);
+        drawJazz(30, RY - 12, { bob: 0, noDriver: true, pax: [] });
+        if (p > 0.3 && p < 0.9) zzz(x + w - 20, 60, t);
+      }
+      if (p > 0.85) TXo(T('Day ', '第 ') + S.day + T('', ' 天'), W / 2, 20, '#fffdf6', 12);
+    },
+    rest: function (p, t) {
+      town(S.node, t); drawJazz(CARX, RY - 12, { bob: 0, noDriver: true });
+      R(150, RY + 4, 30, 3, '#7a4a2a'); R(152, RY + 7, 2, 6, '#5a3010'); R(176, RY + 7, 2, 6, '#5a3010'); R(150, RY - 6, 30, 2, '#7a4a2a');
+      person(165, RY + 10, { sit: 1 }); zzz(170, RY - 10, t); clockFx(W - 18, 16, p, 1);
+    },
+    ev: function (p, t, d) {
+      var r = N[curLeg ? curLeg.to : S.node].r, seed = (curLeg ? curLeg.to : S.node).length * 1.3, id = d.id;
+      var dark = id === 'storm';
+      sky(S.hour, t, scroll); if (dark) { g.globalAlpha = 0.45; R(0, 0, W, H, '#1b2030'); g.globalAlpha = 1; }
+      if (id === 'rainbow') { var rb = ['#ff5d73', '#ff9f1c', '#ffd166', '#7dffb0', '#6fb2ea', '#9a7ad9']; for (var i = 0; i < rb.length; i++) { g.globalAlpha = 0.55 * seg(p, 0, 0.6); g.strokeStyle = rb[i]; g.lineWidth = 3; g.beginPath(); g.arc(220, 120, 90 - i * 3, Math.PI, 0); g.stroke(); } g.globalAlpha = 1; }
+      hills(r, seed, scroll); verge(r, scroll); road(scroll);
+      var ax = function (target) { return lerp(W + 50, target, easeO(seg(p, 0, 0.7))); };
+      var carX = Math.round(W * 0.36), carO = { bob: 0 };
+      if (id === 'castle') { var cx2 = ax(250); g.fillStyle = cc('#5a7a4a'); g.beginPath(); g.moveTo(cx2 - 60, GY); g.quadraticCurveTo(cx2, 60, cx2 + 60, GY); g.fill(); R(cx2 - 14, 60, 10, 22, cc('#8a847a')); R(cx2 + 2, 66, 14, 16, cc('#8a847a')); R(cx2 - 2, 58, 6, 8, cc('#8a847a')); board(cx2 - 70, 84, 40, 14, '#7a3a1a', [T('Castle ⇢', '城堡 ⇢')]); }
+      if (id === 'flat') { carO.tilt = 0.05; carO.flat = 1; carO.hazard = 1; }
+      if (id === 'noise') { carO.smoke = 1; carO.hazard = p > 0.5; }
+      if (id === 'singalong') carO.sing = 1;
+      drawJazz(carX, RY - 12, carO);
+      if (id === 'sheep') for (var s = 0; s < 6; s++) sheep(ax(200) + s * 16 + Math.sin(t / 700 + s) * 3, RY + 18 + (s % 2) * 8, t, s);
+      if (id === 'flat') { if (p > 0.3) TXo('pssst', carX + 10, RY - 18, '#fff', 8); person(carX + 80, RY + 26, { arm: 'up' }); }
+      if (id === 'hitch') { var hx = ax(240); person(hx, RY - 2, { col: '#5aa0d0', hair: '#c99a4a', arm: 'up' }); R(hx + 12, RY - 34, 28, 14, '#d8b884'); TX(T('NORTH', '往北'), hx + 26, RY - 27, '#3a2a1a', 7); }
+      if (id === 'roadworks') { var rx = ax(220); for (var c = 0; c < 6; c++) cone(rx + c * 16, RY + 20); board(rx + 10, 64, 46, 18, '#d8323a', [T('ROAD', '前方'), T('WORKS', '施工')]); R(rx + 70, 92, 30, 14, '#f4b81a'); L(rx + 90, 92, rx + 106, 76, '#f4b81a', 3); }
+      if (id === 'chippy') { var vx = ax(220); R(vx, 82, 60, 30, '#fffdf6'); R(vx, 82, 60, 6, '#2a7ad0'); R(vx + 10, 92, 30, 12, '#e8c84a'); TX('CHIPS', vx + 25, 98, '#c8323a', 7); C(vx + 12, 112, 5, '#222'); C(vx + 48, 112, 5, '#222'); puff(vx + 40, 80, t, 3, '#fff'); }
+      if (id === 'camera') { var kx = ax(230); R(kx, 70, 4, 47, '#888'); R(kx - 6, 62, 16, 14, '#f4c81a'); R(kx - 3, 66, 6, 6, '#222'); if (p > 0.6 && Math.floor(t / 150) % 6 === 0) { g.globalAlpha = 0.7; R(0, 0, W, H, '#fff'); g.globalAlpha = 1; } }
+      if (id === 'pass') { tractor(ax(200), RY + 10); board(250, 78, 34, 22, '#fffdf6', [T('PASSING', '会车'), T('PLACE', '点')], '#1b1c21'); }
+      if (id === 'services') board(ax(220), 50, 70, 34, '#2a5ab0', [T('Services', '服务区'), '2 m', '⛽ ☕ 🍔']);
+      if (id === 'storm') { rainFx(t, true); if (Math.floor(t / 90) % 23 === 0) { g.globalAlpha = 0.8; R(0, 0, W, H, '#fff'); g.globalAlpha = 1; } L(250, 0, 240, 30, '#fff8', 2); }
+      if (id === 'singalong') notes(carX + 30, RY - 14, t, 6);
+      if (id === 'toll') { var tx = ax(220); R(tx, 70, 26, 47, '#c9c4b8'); R(tx - 4, 64, 34, 8, '#2a5ab0'); TX('TOLL', tx + 13, 68, '#fff', 6); var up = p > 0.8 ? 1.2 : 0; g.save(); g.translate(tx, 96); g.rotate(-up); R(-60, 0, 60, 3, '#d8323a'); R(-50, 0, 8, 3, '#fff'); R(-30, 0, 8, 3, '#fff'); g.restore(); }
+      if (id === 'kid') { R(carX + 2, RY - 50, 92, 24, '#fffdf6'); P([carX + 20, RY - 26, carX + 28, RY - 26, carX + 22, RY - 16], '#fffdf6'); TX(T('Are we there yet?', '快到了吗？'), carX + 48, RY - 38, '#1b1c21', 8); }
+      if (id === 'noise') TXo('?!', carX + 58, RY - 24, '#ffd166', 12);
+      if (id !== 'storm') rainFx(t);
+    },
+    tow: function (p, t, d) {
+      var r = N[curLeg ? curLeg.to : S.node].r;
+      sky(S.hour, t, 0); hills(r, 5, 0); verge(r, 0); road(t * 0.05 * seg(p, 0.4, 1));
+      var x = lerp(W + 40, 170, easeO(seg(p, 0, 0.4))) + seg(p, 0.6, 1) * 220;
+      R(x, RY - 6, 70, 18, '#f4b81a'); R(x + 46, RY - 24, 24, 20, '#f4b81a'); R(x + 50, RY - 20, 14, 9, '#2c3d4e'); C(x + 14, RY + 12, 6, '#222'); C(x + 58, RY + 12, 6, '#222');
+      R(x + 54, RY - 28, 10, 4, Math.floor(t / 200) % 2 ? '#ff8a1a' : '#ffd166'); L(x + 2, RY - 2, x - 14, RY + 6, '#333', 2);
+      drawJazz(x - 78 + (p < 0.4 ? 0 : 0), RY - 14, { bob: 0, tilt: p > 0.45 ? -0.12 : 0, hazard: 1, spin: x / 4 });
+    },
+    broke: function (p, t, d) {
+      var r = N[curLeg ? curLeg.to : S.node].r;
+      sky(S.hour, t, scroll); hills(r, 5, scroll); verge(r, scroll); road(scroll);
+      drawJazz(Math.round(W * 0.36), RY - 12, { bob: 0, hazard: 1, smoke: d.why === 'car' });
+      P([200, RY + 22, 206, RY + 10, 212, RY + 22], '#d8323a'); P([203, RY + 20, 206, RY + 14, 209, RY + 20], '#fff');
+      if (d.why === 'fuel') { C(270, 40, 16, '#fffdf6'); L(270, 40, 258, 46, '#d8323a', 2); TX('E', 258, 50, '#d8323a', 8); }
+      rainFx(t);
+    },
+    nap: function (p, t) {
+      var r = N[curLeg ? curLeg.to : S.node].r;
+      sky(lerp(S.hour, S.hour + 3, p), t, 0); hills(r, 5, 0); verge(r, 0); road(0);
+      R(90, RY - 2, 140, 6, '#5a5d65'); board(240, 70, 34, 18, '#2a5ab0', ['P', 'lay-by']);
+      drawJazz(120, RY - 12, { bob: 0, fog: p > 0.1 && p < 0.92, noDriver: true }); if (p > 0.1 && p < 0.92) zzz(160, RY - 16, t);
+      clockFx(W - 18, 16, p, 3);
+    },
+    end: function (p, t, d) {
+      if (d.kind === 'stranded') return DRAW.broke(p, t, { why: 'car' });
+      sky(22.5, t, 0); hills('high', 8, 0, true); LM.storr(80); verge('high', 0, true); road(0, false);
+      var lit = d.kind === 'made';
+      R(150, 56, 120, 52, lit ? '#e8dcc0' : cc('#c9bfa8')); P([144, 56, 210, 28, 276, 56], cc('#4a3a3a'));
+      for (var i = 0; i < 4; i++) { R(160 + i * 28, 66, 16, 18, lit ? '#ffcf6a' : '#2a3040'); if (lit) { var dx = Math.sin(t / 200 + i) * 3; person(168 + i * 28 + dx, 84, { col: ['#c8323a', '#2a6a3a', '#2756a8', '#e0a23f'][i], hair: '#222', arm: Math.sin(t / 150 + i) > 0 ? 'up' : null }); } }
+      R(204, 88, 14, 20, lit ? '#ffcf6a' : '#3a2a2a'); R(170, 46, 80, 9, '#fffdf6'); TX(T('VILLAGE HALL', '村礼堂'), 210, 50, '#1b1c21', 6);
+      if (lit) { for (var b = 0; b < 12; b++) C(150 + b * 10.5, 56 + Math.sin(b / 11 * Math.PI) * 6, 1.6, ['#ff5d73', '#ffd166', '#9be7ff', '#7dffb0'][(b + Math.floor(t / 400)) % 4]); notes(210, 40, t, 6); }
+      drawJazz(40, RY - 12, { bob: 0, noDriver: true, pax: [] });
+      if (!lit) { person(120, RY + 14, { arm: 'up' }); var sp = (t / 3000) % 1; if (sp < 0.3) { L(60 + sp * 400, 10 + sp * 60, 50 + sp * 400, 6 + sp * 60, '#fff', 1.5); } }
+      else person(120, RY + 14, { arm: 'wave' });
+      banner(lit ? T('Ceilidh!', '凯利舞会！') : T('Too late…', '来晚了……'), seg(p, 0, 1), lit ? '#c8323a' : '#3a3f5a');
+    },
+    intro: function (p, t) { stopScene(t); person(CARX + 80, RY + 14, { arm: 'wave' }); banner(T('Road to Skye', '去斯凯岛的路'), 1, '#1f6b3a'); }
+  };
+
+  // ---- animation player
+  var A = null;
+  function play(k, d, dur, cb, hold) {
+    if (reduce) dur = Math.min(dur, 600);
+    var a = A = { k: k, d: d || {}, t0: performance.now(), dur: dur, cb: cb, hold: hold == null ? 4000 : hold };
+    if (cb) {
+      show('<div class="rt-place rt-busy"><p class="rt-msg">' + (d && d.cap || '') + '</p></div><div class="rt-acts">' + btn('skip', T('Skip ⏭', '跳过 ⏭'), '') + '</div>');
+      wire({ skip: function () { endAnim(a); } });
+      setTimeout(function () { endAnim(a); }, dur + 1200);
+    }
+    return a;
+  }
+  function hold(k, d) { return play(k, d, 1, null, Infinity); }
+  function endAnim(a) {
+    if (!a || a.ended) return;
+    a.ended = performance.now(); a.t0 = Math.min(a.t0, a.ended - a.dur);
+    var cb = a.cb; a.cb = null; if (cb) cb();
   }
   function frame(t) {
+    NOW = t;
     var dt = Math.min(50, t - (lastT || t)); lastT = t;
     if (moving) { scroll += dt * 0.09 * (reduce ? 0.3 : 1); bob = Math.sin(t / 90) * 0.6; } else bob = 0;
-    drawScene(t);
+    var a = A, p = 1;
+    if (a) {
+      p = Math.min(1, (t - a.t0) / a.dur);
+      if (p >= 1 && !a.ended) endAnim(a);
+      if (A === a && a.ended && t - a.ended > a.hold) A = null;
+    }
+    if (A === a && a) DRAW[a.k](p, t, a.d);
+    else if (A) DRAW[A.k](Math.min(1, (t - A.t0) / A.dur), t, A.d);
+    else if (curLeg) driveScene(t);
+    else stopScene(t);
     requestAnimationFrame(frame);
   }
+  cv.addEventListener('click', function () { if (A && !A.ended) endAnim(A); });
 
   // ------------------------------------------------------------------ UI
   var panel = $('.rt-panel'), hud = $('.rt-hud'), sign = $('.rt-sign'), mapBox = $('.rt-map'), logBox = $('.rt-log'), cardsBox = $('.rt-cards');
@@ -332,7 +911,7 @@
       return '<button type="button" class="rt-dest" data-a="to_' + a[0] + '">' + (N[a[0]].y < N[here].y ? '↑ ' : '↓ ') + esc(B(N[a[0]])) + ' <small>' + a[1] + 'mi</small></button>';
     }).join('');
     acts.push(btn('sleep', T('Stay the night', '在这里过夜'), T('B&amp;B, hostel or the back seat', '民宿、青旅或者睡车里'))); map.sleep = sleepMenu;
-    if (!late) { acts.push(btn('wait', T('Rest an hour', '休息一小时'), T('energy +10', '精力 +10'))); map.wait = function () { S.hour += 1; bump('energy', 10); save(); paint(); stop(); }; }
+    if (!late) { acts.push(btn('wait', T('Rest an hour', '休息一小时'), T('energy +10', '精力 +10'))); map.wait = function () { S.hour += 1; bump('energy', 10); play('rest', { cap: T('Resting on a bench…', '在长椅上歇一会儿……') }, 1800, function () { after(T('You feel a bit better.', '感觉好一点了。')); }); }; }
     var note = waiting.length ? '<p class="rt-tip">👋 ' + waiting.map(function (k) { var p = PAX[k]; return esc(B(p)) + T(', ', '，') + esc(B(p.job)) + T(', ', '，') + esc(B(p.why)); }).join('<br>') + '</p>' : '';
     show(h + note + '<div class="rt-acts">' + acts.join('') + '</div><div class="rt-dests"><span>' + T('Drive to', '开往') + '</span>' + dests + '</div><p class="rt-tip rt-go">' + T('Or tap a glowing town on the map. ↑ is north, towards Skye.', '也可以在地图上点亮起来的地方。↑ 是往北，朝斯凯岛的方向。') + (late ? ' ' + T('It\'s late. Driving at night is tiring.', '已经很晚了，夜里开车很累。') : '') + '</p>');
     wire(map); paint();
@@ -343,47 +922,47 @@
     spend(1.5); bump('mood', 16 + (has('dog') ? 4 : 0)); S['sight_' + S.node] = 1; if (S.cards.indexOf(S.node) < 0) S.cards.push(S.node);
     if (add) S.money += add;
     log('Saw ' + n.sight.en + ' in ' + n.en + '.', '在' + n.zh + '看了' + n.sight.zh + '。');
-    after(T('You got the ', '得到了') + esc(B(n)) + T(' postcard. ', '的明信片。') + (add ? T('Mei sold a print for £15.', '小美卖掉一张照片，赚了 £15。') : ''));
+    play('sight', { cap: T('Looking at ', '正在看') + esc(B(n.sight)) + '…' }, 2800, function () { after(T('You got the ', '得到了') + esc(B(n)) + T(' postcard. ', '的明信片。') + (add ? T('Mei sold a print for £15.', '小美卖掉一张照片，赚了 £15。') : '')); });
   }
   function museum() {
     var m = MUSEUMS[N[S.node].museum];
     S.money -= m.fee; spend(2); bump('mood', 22 + (has('rail') ? 12 : 0)); S.museums.push(N[S.node].museum);
     if (m.detour) bump('fuel', -m.detour);
     log('Visited ' + m.en + ' and saw ' + m.star.en + '.', '参观了' + m.zh + '，看到了' + m.star.zh + '。');
-    after(T('You stood next to ', '你站在了') + esc(B(m.star)) + T('.', '旁边。') + (has('rail') ? T(' Ted has a story about it, of course.', '泰德当然有一段关于它的故事。') : ''));
+    play('museum', { m: N[S.node].museum, ted: has('rail'), cap: T('Wandering the galleries…', '在展厅里慢慢逛……') }, 3200, function () { after(T('You stood next to ', '你站在了') + esc(B(m.star)) + T('.', '旁边。') + (has('rail') ? T(' Ted has a story about it, of course.', '泰德当然有一段关于它的故事。') : '')); });
   }
   function refuel() {
     var n = N[S.node], need = 40 - S.fuel, can = Math.min(need, S.money / n.fuel), cost = can * n.fuel;
     S.fuel += can; S.money -= cost; S.hour += 0.25;
     log('Filled up in ' + n.en + ' for ' + money(cost) + '.', '在' + n.zh + '加油花了 ' + money(cost) + '。');
-    after(can < need - 0.5 ? T('That\'s all the money could buy.', '钱只够加这么多了。') : T('Tank full. The Jazz is happy.', '加满了，Jazz 很开心。'));
+    play('fuel', { l: can, cost: cost, cap: T('Filling up…', '加油中……') }, 2600, function () { after(can < need - 0.5 ? T('That\'s all the money could buy.', '钱只够加这么多了。') : T('Tank full. The Jazz is happy.', '加满了，Jazz 很开心。')); });
   }
   function eat(cost) {
     S.money -= cost; S.hour += 1; bump('energy', has('cook') ? 25 : 18); bump('mood', 10); S.ate++;
-    var food = S.node === 'cardiff' || S.node === 'brecon' ? T('Welsh cakes', '威尔士小饼') : N[S.node].r === 'high' ? T('a haggis supper', '一份哈吉斯') : N[S.node].r === 'coast' ? T('fish and chips on the prom', '海边的炸鱼薯条') : pick([T('a meal deal', '超市套餐'), T('a pie and mash', '馅饼土豆泥'), T('a curry', '一份咖喱'), T('a full English', '一份英式早餐')]);
-    after(T('You had ', '你吃了') + food + T('.', '。'));
+    var k = foodKey(), names = { cakes: T('Welsh cakes', '威尔士小饼'), haggis: T('a haggis supper', '一份哈吉斯'), chips: T('fish and chips on the prom', '海边的炸鱼薯条'), meal: T('a meal deal', '超市套餐'), pie: T('a pie and mash', '馅饼土豆泥'), curry: T('a curry', '一份咖喱'), breakfast: T('a full English', '一份英式早餐') };
+    play('eat', { kind: k, priya: has('cook'), cap: T('Eating ', '正在吃') + names[k] + '…' }, 2600, function () { after(T('You had ', '你吃了') + names[k] + T('.', '。')); });
   }
   function job() {
     var j = pick(JOBS), pay = Math.round(j.pay[0] + rnd() * (j.pay[1] - j.pay[0]));
     S.jobsDay[S.node] = S.day; spend(3); bump('energy', -12); S.money += pay;
     log('Earned ' + money(pay) + ': ' + j.en + '.', '打零工赚了 ' + money(pay) + '：' + j.zh + '。');
-    after(T('You ', '你去') + B(j) + T(' and earned ', '，赚了 ') + money(pay) + T('.', '。'));
+    play('job', { a: j.a, pay: pay, cap: T('Working: ', '打工中：') + B(j) + '…' }, 3000, function () { after(T('You ', '你去') + B(j) + T(' and earned ', '，赚了 ') + money(pay) + T('.', '。')); });
   }
   function busk() {
     var pay = Math.round(15 + rnd() * 35 + (N[S.node].r === 'city' ? 15 : 0));
     S.hour += 1; S.money += pay; bump('mood', 8); S.busked = (S.busked || 0) + 1;
     log('Busked with Callum for ' + money(pay) + '.', '和卡勒姆卖艺赚了 ' + money(pay) + '。');
-    after(T('A small crowd, a full hat: ', '围了一小圈人，帽子里有 ') + money(pay) + T('.', '。'));
+    play('busk', { pay: pay, cap: T('Playing for the street…', '在街头演奏……') }, 2800, function () { after(T('A small crowd, a full hat: ', '围了一小圈人，帽子里有 ') + money(pay) + T('.', '。')); });
   }
   function fix(cost) {
     S.money -= cost; S.car = 100; S.hour += 1.5;
     log('Garage fixed the car for ' + money(cost) + '.', '修车厂修车花了 ' + money(cost) + '。');
-    after(T('New oil, tight bolts, a clean bill of health.', '换了机油，拧紧了螺丝，车况满分。'));
+    play('fix', { cap: T('The mechanic gets to work…', '修车师傅开工了……') }, 2600, function () { after(T('New oil, tight bolts, a clean bill of health.', '换了机油，拧紧了螺丝，车况满分。')); });
   }
   function pickUp(k) {
     var p = PAX[k]; S.pax.push(k); bump('mood', 8);
     log('Picked up ' + p.en + ', ' + p.job.en + '.', '载上了' + p.zh + '，' + p.job.zh + '。');
-    after(esc(B(p)) + T(' jumps in. ', '上车了。') + esc(B(SKILL[p.skill])) + '.');
+    play('pickup', { k: k, cap: esc(B(p)) + T(' is getting in…', '正在上车……') }, 2200, function () { after(esc(B(p)) + T(' jumps in. ', '上车了。') + esc(B(SKILL[p.skill])) + '.'); });
   }
   function sleepMenu() {
     var n = N[S.node], people = 1 + S.pax.filter(function (k) { return !PAX[k].dog; }).length;
@@ -395,16 +974,17 @@
     wire({ bnb: function () { sleep(bnb, 100, 12, 'B&B'); }, hostel: function () { sleep(hostel, 85, 4, 'hostel'); }, car: function () { sleep(0, 60, -10, 'car'); }, back: function () { stop(); } });
   }
   function sleep(cost, energy, mood, kind) {
-    S.money -= cost; S.day++; S.hour = kind === 'B&B' ? 8.5 : 8; S.energy = Math.max(S.energy, energy); bump('mood', mood); S.slept++;
+    var h0 = S.hour; S.money -= cost; S.day++; S.hour = kind === 'B&B' ? 8.5 : 8; S.energy = Math.max(S.energy, energy); bump('mood', mood); S.slept++;
     S.jobsDay = {}; dayWeather();
     var en = kind === 'car' ? 'Slept in the Jazz in ' : 'Slept at a ' + kind + ' in ', zh = kind === 'car' ? '在' + N[S.node].zh + '睡在了车里' : '在' + N[S.node].zh + '住了' + (kind === 'B&B' ? '民宿' : '青旅');
     log(en + N[S.node].en + '.', zh + '。');
     if (deadline()) { S.over = 'late'; }
-    after({ sun: T('Morning. The sky is clear.', '早上好，天很晴。'), cloud: T('Morning. Grey but dry.', '早上好，阴天，但没下雨。'), rain: T('Morning. It\'s raining, obviously.', '早上好。下雨了，当然。') }[S.weather]);
+    play('sleep', { kind: kind === 'B&B' ? 'bnb' : kind, h0: h0, cap: T('Good night…', '晚安……') }, 3600, function () { after({ sun: T('Morning. The sky is clear.', '早上好，天很晴。'), cloud: T('Morning. Grey but dry.', '早上好，阴天，但没下雨。'), rain: T('Morning. It\'s raining, obviously.', '早上好。下雨了，当然。') }[S.weather]); });
   }
 
   // ------------------------------------------------------------------ driving
   function askDrive(to) {
+    if (A && A.cb) return;
     var miles = (ADJ[S.node].find(function (a) { return a[0] === to; }) || [0, 0])[1];
     if (has('nav')) miles = Math.round(miles * 0.9);
     var speed = SLOW[to] || SLOW[S.node] ? 36 : 50, hours = miles / speed, fuel = miles / 11;
@@ -418,6 +998,7 @@
   }
   var timer = null;
   function drive(to, miles, hours, fuel) {
+    A = null;
     curLeg = { from: S.node, to: to, miles: miles, hours: hours, fuel: fuel, done: 0, evented: false };
     moving = true; paint();
     var steps = reduce ? 6 : 24, i = 0;
@@ -444,9 +1025,9 @@
     var first = !S.seen[to]; S.seen[to] = 1;
     var msg = first ? T('First time here.', '第一次来这里。') : '';
     if (N[to].toll) { S.money -= N[to].toll; msg += ' ' + T('Paid the £15 congestion charge.', '交了 £15 拥堵费。'); }
-    // drop off passengers
+    var drops = [];
     S.pax.slice().forEach(function (k) {
-      var p = PAX[k]; if (p.to !== to) return;
+      var p = PAX[k]; if (p.to !== to) return; drops.push(k);
       S.pax.splice(S.pax.indexOf(k), 1); S.delivered.push(k); S.money += p.pay; bump('mood', 12);
       if (k === 'nia') S.car = clamp(S.car + 15, 0, 100);
       log('Dropped ' + p.en + ' off in ' + N[to].en + '.', '把' + p.zh + '送到了' + N[to].zh + '。');
@@ -454,10 +1035,10 @@
     });
     log('Arrived in ' + N[to].en + '.', '到了' + N[to].zh + '。');
     if (deadline() && to !== 'skye') S.over = 'late';
-    save(); stop(msg.trim());
+    save(); paintHud(); play('arrive', { to: to, drop: drops, cap: T('Pulling into ', '开进了') + B(N[to]) + '…' }, 2400 + drops.length * 900, function () { stop(msg.trim()); });
   }
   function stranded(why) {
-    moving = false; clearTimeout(timer);
+    moving = false; clearTimeout(timer); hold('broke', { why: why });
     var cost = 90, to = curLeg.to;
     var txt = why === 'fuel' ? T('The engine coughs and stops. Out of fuel on the hard shoulder.', '发动机咳了两声，停了。在应急车道上没油了。') : T('A bang, then smoke. The Jazz has had enough.', '砰的一声，然后冒烟了。Jazz 罢工了。');
     var can = S.money >= cost;
@@ -467,16 +1048,16 @@
       (!S.momUsed ? btn('mum', T('Call Mum', '给妈妈打电话'), T('she sends £120, and a lecture', '她会转 £120，外加一顿唠叨')) : '') + '</div>' +
       (!can && S.momUsed && !(has('mech') && why === 'car') ? '<p class="rt-warn">' + T('No money, no Mum left to call…', '没钱了，妈妈也已经打过了……') + '</p>' + '<div class="rt-acts">' + btn('end', T('That\'s the end of the road', '旅程到此结束'), '') + '</div>' : ''));
     wire({
-      tow: function () { S.money -= cost; S.hour += 3; if (why === 'fuel') S.fuel = 6; else S.car = 35; log('Towed to ' + N[to].en + '.', '被拖车拖到了' + N[to].zh + '。'); arriveAt(to); },
+      tow: function () { S.money -= cost; S.hour += 3; if (why === 'fuel') S.fuel = 6; else S.car = 35; log('Towed to ' + N[to].en + '.', '被拖车拖到了' + N[to].zh + '。'); play('tow', { cap: T('The recovery truck arrives…', '救援车来了……') }, 2800, function () { arriveAt(to); }); },
       nia: function () { S.hour += 1; S.car = 45; log('Nia fixed the Jazz on the roadside.', '妮雅在路边修好了 Jazz。'); var lf = Math.max(0.05, 1 - (curLeg.done || 0)); moving = true; drive(to, Math.round(curLeg.miles * lf), curLeg.hours * lf, curLeg.fuel * lf); },
       mum: function () { S.momUsed = 1; S.money += 120; bump('mood', -5); log('Called Mum. She sent £120.', '给妈妈打了电话，她转来 £120。'); save(); stranded(why); },
       end: function () { S.over = 'stranded'; save(); ending(); }
     });
   }
   function nap() {
-    clearTimeout(timer); moving = false;
+    clearTimeout(timer); moving = false; A = null;
     show('<div class="rt-place"><h3>' + T('Too tired to drive', '太累了，开不动了') + '</h3><p class="rt-msg">' + T('You pull into a lay-by and close your eyes for a bit.', '你把车停进路边的临时停车带，闭眼睡了一会儿。') + '</p></div><div class="rt-acts">' + btn('ok', T('Nap for 3 hours', '睡 3 小时'), '') + '</div>');
-    wire({ ok: function () { S.hour += 3; S.energy = 45; bump('mood', -8); log('Napped in a lay-by.', '在路边停车带打了个盹。'); var leg = curLeg, left = Math.max(0.05, 1 - (leg.done || 0)); moving = true; drive(leg.to, Math.round(leg.miles * left), leg.hours * left, leg.fuel * left); } });
+    wire({ ok: function () { S.hour += 3; S.energy = 45; bump('mood', -8); log('Napped in a lay-by.', '在路边停车带打了个盹。'); var leg = curLeg, left = Math.max(0.05, 1 - (leg.done || 0)); S.hour -= 3; play('nap', { cap: T('Zzz…', '呼……') }, 2600, function () { S.hour += 3; moving = true; drive(leg.to, Math.round(leg.miles * left), leg.hours * left, leg.fuel * left); }); } });
   }
 
   // ------------------------------------------------------------------ road events
@@ -533,7 +1114,7 @@
     moving = false; clearTimeout(timer);
     var pool = EV.filter(function (e) { return e.when(curLeg) && (S.events[e.id] || 0) < 2; });
     if (!pool.length) { moving = true; return cont(); }
-    var e = pick(pool); S.events[e.id] = (S.events[e.id] || 0) + 1;
+    var e = pick(pool); S.events[e.id] = (S.events[e.id] || 0) + 1; play('ev', { id: e.id }, 1100, null, Infinity);
     var opts = e.o.filter(function (o) { return !o.need || o.need() || !/Nia|Biscuit|妮雅|饼干/.test(o.en + o.zh); });
     show('<div class="rt-place rt-event"><h3>' + T('On the way', '路上') + '</h3><p class="rt-msg">' + esc(B(e)) + '</p></div><div class="rt-acts">' +
       opts.map(function (o, i) { return btn('o' + i, esc(B(o)), o.sub || '', o.need && !o.need()); }).join('') + '</div>');
@@ -543,7 +1124,7 @@
         var r = o.run(); S.car = clamp(S.car, 0, 100); S.fuel = clamp(S.fuel, 0, 40); S.money = Math.max(-999, S.money);
         paintHud(); save();
         show('<div class="rt-place rt-event"><h3>' + T('On the way', '路上') + '</h3><p class="rt-msg">' + r + '</p></div><div class="rt-acts">' + btn('on', T('Keep going', '继续开'), '') + '</div>');
-        wire({ on: function () { moving = true; show('<div class="rt-place"><h3>' + T('On the road', '在路上') + '</h3><p class="rt-msg rt-prog"><i><b></b></i><span></span></p></div>'); cont(); } });
+        wire({ on: function () { A = null; moving = true; show('<div class="rt-place"><h3>' + T('On the road', '在路上') + '</h3><p class="rt-msg rt-prog"><i><b></b></i><span></span></p></div>'); cont(); } });
       };
     });
     wire(map);
@@ -557,7 +1138,7 @@
   }
   function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + Math.round(S.mood / 5) + (S.over === 'made' ? 100 : 0) + Math.max(0, Math.round(S.money / 10)); }
   function ending() {
-    moving = false; curLeg = null; paint();
+    moving = false; curLeg = null; paint(); if (!A || A.k !== 'end') hold('end', { kind: S.over });
     var sc = score(), best = 0; try { best = +localStorage.getItem(BEST) || 0; if (sc > best && S.over !== 'stranded') localStorage.setItem(BEST, sc); } catch (e) {}
     var title = { made: T('You made it to the ceilidh!', '你赶上了凯利舞会！'), late: T('You missed the ceilidh…', '你错过了舞会……'), stranded: T('The end of the road', '旅程在这里结束了') }[S.over];
     var body = S.over === 'made'
@@ -572,14 +1153,15 @@
       '<div class="rt-acts">' + btn('again', T('Drive again', '再开一次'), T('new trip from Bristol', '从布里斯托重新出发')) + '</div>');
     wire({ again: restart });
   }
-  function restart() { clearTimeout(timer); S = fresh(); dayWeather(); S.weather = 'sun'; log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); intro(); }
+  function restart() { clearTimeout(timer); A = null; curLeg = null; moving = false; S = fresh(); dayWeather(); S.weather = 'sun'; log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); intro(); }
   function intro() {
     paint();
     show('<div class="rt-place"><h3>' + T('Road to Skye', '去斯凯岛的路') + '</h3><p class="rt-msg">' +
       T('There\'s a ceilidh on the Isle of Skye on the evening of day ' + LAST + '. You have a light-blue Honda Jazz, ', '第 ' + LAST + ' 天晚上，斯凯岛有一场凯利舞会。你有一辆浅蓝色的本田 Jazz、') + money(S.money) +
       T(' and a quarter of a tank. Pick each stop on the map, keep the car alive, make friends on the way, and collect as many postcards as you can.', '，还有四分之一箱油。在地图上一站一站选路，照顾好车，路上交些朋友，尽量多收集明信片。') + '</p></div>' +
       '<div class="rt-acts">' + btn('start', T('Start the engine', '发动引擎'), T('Bristol, 9:00', '布里斯托，早上 9:00')) + '</div>');
-    wire({ start: function () { save(); stop(T('The Jazz starts first time. A good sign.', 'Jazz 一次就打着了火，好兆头。')); } });
+    hold('intro');
+    wire({ start: function () { save(); play('start', { cap: T('Turning the key…', '拧钥匙……') }, 1400, function () { stop(T('The Jazz starts first time. A good sign.', 'Jazz 一次就打着了火，好兆头。')); }); } });
   }
   root.querySelector('.rt-reset').addEventListener('click', function () { if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); });
 
@@ -590,5 +1172,6 @@
   S = load();
   if (!S) { S = fresh(); log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); intro(); }
   else if (S.over) ending(); else stop(T('Welcome back. The Jazz is where you left it.', '欢迎回来，Jazz 还停在你离开的地方。'));
+  if (/[?&]rtdebug/.test(location.search)) window.__rt = { play: play, hold: hold, S: function () { return S; }, set: function (o) { for (var k in o) S[k] = o[k]; } };
   requestAnimationFrame(frame);
 })();
