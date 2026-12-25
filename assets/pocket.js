@@ -42,7 +42,7 @@
              gadgetUsed:[], gadgetBuys:0, costco:0, bargains:0, overpaid:0, rmDelays:0, friends:{}, chat:[], autoShopDay:'',
              audiMiss:0, popla:0, tickets:0, dayRefuseStreak:0, winAfter5:false, noHeat:0, meatStreak:0, vegRefused:0, whatever:0, cabin:0, cabinDay:'',
              lastOut:t, lastDrive:0, netDownUntil:0, sunnyUntil:0, deadlineUntil:0, insuranceAt:t, haDown:false, haRestarts:0, mail:0, webDay:'',
-             supplies:0, deskOn:true, filCol:0, laundryDay:'', tidyDay:'', sofaDay:'', espDay:'', hongbao:'', buffs:{}, packed:false, rides:0, steps:0, discs:0,
+             supplies:0, gearDay:{}, beats:0, deskOn:true, filCol:0, laundryDay:'', tidyDay:'', sofaDay:'', espDay:'', hongbao:'', buffs:{}, packed:false, rides:0, steps:0, discs:0,
              car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true}, cheat:false, cheatCoins:0, threads:{}, decor:{}, decorOwned:[], lastSong:'', job:null, jobs:0, defrostDay:'', cakeDay:'', cakes:0, colds:0, garden:[{}, {}], harvests:0 };
   }
   function load() {
@@ -341,7 +341,7 @@
   if (S.scene !== 'travel' && !(S.scene === 'job' && S.job) && !ROOMS.some(function (r) { return r.id === S.scene; })) S.scene = 'home';
   if (S.asleep) S.scene = 'bedroom';
   // left and right edge of each room; the screen shows 96 units of it at a time
-  var BOUNDS = { home: [-18, 196], bedroom: [-18, 164], kitchen: [-18, 176], lab: [-18, 200], workshop: [-18, 160], garage: [-18, 172], shop: [-18, 184] };
+  var BOUNDS = { home: [-18, 196], bedroom: [-18, 164], kitchen: [-18, 176], lab: [-18, 250], workshop: [-18, 160], garage: [-18, 172], shop: [-18, 184] };
   var WANDER = { home: [34, 46], bedroom: [8, 16], workshop: [44, 56], kitchen: [51, 55], lab: [4, 16], garage: [42, 46], shop: [30, 36], travel: [8, 30] };
   var ACTX = { home: 40, bedroom: 20, workshop: 46, kitchen: 53, lab: 44, garage: 44, shop: 33, travel: 22 };
   function actX() { return ACTX[S.scene] != null ? ACTX[S.scene] : 39; }
@@ -779,7 +779,7 @@
       add('window', [40, 6, 22, 16], '🪟', 'Window', '窗户', 'Look outside', '看看外面', lookOutside);
       add('photo', [69, 8, 14, 12], '🖼️', 'Photo album', '相册', S.album.length + ' photos', S.album.length + ' 张照片', function () { M.album(); });
       add('wardrobe', [3, 17, 24, 45], '👔', 'Wardrobe', '衣柜', 'Change clothes', '换衣服', function () { M.wardrobe(); });
-      add('phone', [27, 46, 9, 16], '📱', 'Phone', '手机', 'Shopping, chats, parcels, diary', '购物、聊天、快递、日记', function () { M.phone(); }, phoneNews());
+      add('phone', [27, 46, 9, 16], '📱', 'Phone', '手机', 'Shopping, chats, parcels, moments', '购物、聊天、快递、朋友圈', function () { M.phone(); }, phoneNews());
       add('bed', [36, 44, 58, 18], '🛏️', 'Bed', '床', S.asleep ? 'Wake him up' : 'Go to sleep', S.asleep ? '叫醒他' : '睡觉', doSleep, !S.asleep && S.energy < 20, 26);
       add('mirror', [99, 19, 16, 43], '🪞', 'Mirror', '镜子', 'Strike a pose', '摆个造型', need(function () { fx('o' + S.outfit); }), false, 114);
       add('poster', [121, 14, 20, 15], '🚁', 'Drone poster', '无人机海报', 'Look', '看看', flat("One day I'll build one like that.", '总有一天我也要造一个。'), false, 116);
@@ -809,6 +809,7 @@
       add('gbench', [101, 36, 40, 26], '🎧', 'Gadget bench', '玩具台', S.collections.length ? 'Play with your collection' : 'Nothing to play with yet', S.collections.length ? '玩一玩收藏' : '还没有收藏', function () { M.gadgets(); }, false, 112);
       add('spools', [143, 8, 20, 26], '🧵', 'Filament rack', '耗材架', FILS[S.filCol][1] + ' · change colour', FILS[S.filCol][2] + ' · 换颜色', need(function () { if (!S.filament) return refuse('Out of filament. Bambu Lab time.', '没耗材了，得上 Bambu Lab 买'); fx('filament'); }), false, 140);
       add('globe', [164, 32, 16, 30], '🌍', 'Globe', '地球仪', 'Spin it', '转一圈', need(function () { fx('globe'); }), false, 152);
+      add('cabinet', [184, 8, 50, 54], '📷', 'Display cabinet', '陈列柜', 'Cameras, speakers… ' + gearCount() + '/' + GEAR.length, '相机、音响…… ' + gearCount() + '/' + GEAR.length, function () { M.cabinet(); }, false, 192);
     } else if (sc === 'workshop') {
       add('pegboard', [4, 6, 30, 18], '🧰', 'Pegboard', '洞洞板', 'Look', '看看', function () { say("I've got a brilliant idea.", '我有一个绝妙的想法'); });
       add('projects', [38, 8, 24, 14], '🗃️', 'Finished projects', '做好的项目', S.builds.length + ' built', '已做 ' + S.builds.length + ' 个', function () { M.shelf(); });
@@ -836,7 +837,7 @@
       add('counter', [55, 40, 24, 22], '🎧', 'Gadget counter', '电子产品柜台', "Today's stock", '今日上新', function () { M.counter(); });
       add('arcade', [79, 16, 16, 46], '🕹️', 'Arcade', '街机', 'Memory game', '记忆游戏', simonOpen);
       add('decor', [99, 9, 30, 53], '🎨', 'Decorating counter', '装修柜台', 'New walls and floors', '换墙面和地板', function () { M.renovate(); });
-      add('online', [132, 11, 32, 51], '📦', 'Online orders', '网购取件柜', S.parcels.length ? S.parcels.length + ' on the way · 8 shops' : '8 online shops', S.parcels.length ? S.parcels.length + ' 件在路上 · 8 家店' : '8 家网店', function () { M.shops(); });
+      add('online', [132, 11, 32, 51], '📦', 'Online orders', '网购取件柜', S.parcels.length ? S.parcels.length + ' on the way · 9 shops' : '9 online shops', S.parcels.length ? S.parcels.length + ' 件在路上 · 9 家店' : '9 家网店', function () { M.shops(); });
     } else if (sc === 'travel' && confOf(S.lastTrip)) {
       add('poster', [48, 30, 26, 30], '🧾', 'My poster', '我的海报', S.confPoster === S.lastTrip + S.confAt ? 'Done presenting' : 'Present it', S.confPoster === S.lastTrip + S.confAt ? '讲完了' : '去讲海报', function () { presentPoster(); }, S.confPoster !== S.lastTrip + S.confAt);
       add('plane', [60, 4, 34, 14], '✈️', 'Fly home', '飞回家', 'Back to Bristol', '回布里斯托', function () { goRoom('home'); say('Jet lag, my old friend.', '时差，老朋友了'); });
@@ -872,7 +873,7 @@
   /* ------------------------------------------------------------------ big rooms: he walks, the camera follows
      Every room is wider than the screen. BOUNDS is [left edge, right edge] in world units, with a door at each end.
      camX is the left edge of what the screen shows. */
-  var camX = 0, camSnap = true, walk = 0, goal = null, reach = null, near = null, idleX = 40, lastInput = -1e9, sceneWas = '', roomT = -1e9, stride = 0, facing = 0, stepping = false;
+  var camX = 0, camSnap = true, walk = 0, goal = null, reach = null, near = null, idleX = 40, lastInput = -1e9, sceneWas = '', roomT = -1e9, stride = 0, facing = 0, stepping = false, stay = false; // stay: the player has moved him, so he no longer strolls about by himself
   var openId = '', openUntil = 0, ajarV = {}, REACH = { fridge: 560, cupboard: 520, medicine: 480, wardrobe: 620, stove: 420, drawers: 460, toolbox: 420, box: 420, washer: 420, microwave: 380, arcade: 420, cleaning: 460 };
   // where he stands for actions that belong to one place
   var PLACE = { study: { lab: 44, workshop: 46 }, eat: { kitchen: 53 }, game: { home: 48 }, print: { lab: 65 }, clean: { kitchen: 35 }, drive: { garage: 13 }, drone: { workshop: 94 } };
@@ -891,11 +892,11 @@
     if (s.x != null) return clampX(s.x);
     var c = s.r[0] + s.r[2] / 2 - 9; return clampX(s.r[1] + s.r[3] > 40 && s.r[2] < 20 ? (jx + 9 < s.r[0] + s.r[2] / 2 ? s.r[0] - 16 : s.r[0] + s.r[2] - 2) : c);
   }
-  function walkTo(x, fn) { goal = { x: clampX(x), fn: fn }; reach = null; }
+  function walkTo(x, fn) { stay = true; goal = { x: clampX(x), fn: fn }; reach = null; }
   function open(id, ms) { openId = id; openUntil = performance.now() + (ms || 900); }
   function ajar(id) { return ajarV[id] || 0; }
   function use(s) {
-    lastInput = performance.now();
+    lastInput = performance.now(); stay = true;
     if (S.asleep || !roomy() || s.id === 'jelly' || busy()) { s.fn(); hintUI(); return; }
     var far = standAt(s), go = function () {
       facing = Math.sign(s.r[0] + s.r[2] / 2 - jx - 9); idleX = jx; open(s.id, (REACH[s.id] || 260) + 700);
@@ -912,16 +913,16 @@
       walk = 0; goal = reach = null;
       if (act.data.step) act.data.step(act, (now - act.t0) / act.dur);
       d = act.x - jx; if (Math.abs(d) > 0.4) { sp = Math.sign(d) * Math.min(Math.abs(d), dt * 0.09); stepping = !act.data.step; }
-      idleX = act.x; nextWander = now + 5000;
+      idleX = tx = act.x; nextWander = now + 5000;
     } else if (reach) {
       walk = 0;
       if (reach.scene !== S.scene) reach = null; else if (now - reach.t0 >= reach.dur) { var rs = reach.s; reach = null; rs.fn(); hintUI(); }
       nextWander = now + 5000;
-    } else if (walk) { goal = null; sp = walk * dt * 0.036; stepping = !S.asleep; idleX = jx; nextWander = now + 7000; lastInput = now; }
+    } else if (walk) { goal = null; sp = walk * dt * 0.036; stepping = !S.asleep; idleX = tx = jx; stay = true; nextWander = now + 7000; lastInput = now; }
     else if (goal) {
-      d = goal.x - jx; if (Math.abs(d) <= 0.5) { var g = goal; goal = null; idleX = jx; facing = 0; if (g.fn) g.fn(); } else { sp = Math.sign(d) * Math.min(Math.abs(d), dt * 0.058); stepping = !S.asleep; }
+      d = goal.x - jx; if (Math.abs(d) <= 0.5) { var g = goal; goal = null; idleX = tx = jx; facing = 0; if (g.fn) g.fn(); } else { sp = Math.sign(d) * Math.min(Math.abs(d), dt * 0.058); stepping = !S.asleep; }
       nextWander = now + 6000; lastInput = now;
-    } else if (!S.asleep && !sel) {
+    } else if (!S.asleep && !sel && !stay) {
       if (now > nextWander) { tx = clampX(idleX + (Math.random() - 0.5) * (roomy() ? 26 : 16)); nextWander = now + 3000 + Math.random() * 5000; }
       if (Math.abs(tx - idleX) > 14) tx = idleX;
       d = tx - jx; if (Math.abs(d) > 0.5) { sp = Math.sign(d) * Math.min(Math.abs(d), dt * 0.008); stepping = true; }
@@ -1213,9 +1214,146 @@
     if (id === 'camera') return doPlay(GAMES_BY.photo); if (id === 'ps5') return doPlay(GAMES_BY.game); if (id === 'printer') return doPlay(GAMES_BY.print);
     if (S.sick) return refuse("Feeling off. I'm dying.", '不得劲了，要死了');
     if (S.energy < 8) return refuse('Too tired to play', '累了，玩不动');
-    fx(id, S.scene === 'lab' ? { x: 112 } : {});
+    fx(id, S.scene === 'lab' ? { x: GEAR_BY[id] ? 192 : 112 } : {});
   }
   function gadgetLine(id) { return id === 'camera' ? ['A photo walk for the album', '扫街拍照存进相册'] : id === 'ps5' ? ['Mood +25 on the big screen', '大屏开玩，心情 +25'] : id === 'printer' ? ['Uses one roll of colour', '打印一个小玩意'] : (FX[id] || {}).f; }
+
+  /* ---- the real things on his devices page (writing/devices): cameras, lenses, recorders, players, consoles, speakers, desk gear.
+     GEAR row: [id, group, en, zh, price, icon]. Each one has a 4 x 4 portrait in MINI and its own animation and use in FX. */
+  var GEAR_GROUPS = { cam: ['📷', 'Cameras', '相机'], lens: ['🔭', 'Lenses & gimbal', '镜头和稳定器'], audio: ['🎧', 'Recording & players', '录音和播放器'], play: ['🎮', 'Games & music making', '游戏机和做音乐'], spk: ['🔊', 'Speakers', '音响'], desk: ['🖱️', 'Desk gear', '电脑外设'] };
+  var GEAR = [
+    ['a7rm4', 'cam', 'Sony A7R IV', '索尼 A7RM4', 180, '📷'], ['zv1', 'cam', 'Sony ZV-1', '索尼 ZV-1', 75, '🤳'], ['x70', 'cam', 'Fujifilm X70', '富士 X70', 80, '🎞️'], ['tz90', 'cam', 'Panasonic TZ90', '松下 TZ90', 55, '🔭'],
+    ['m7ii', 'cam', 'Canon M7 II', '佳能 M7 II', 65, '📸'], ['osmo', 'cam', 'DJI Osmo Pocket 2', '大疆 Osmo Pocket 2', 70, '🎥'], ['gr3x', 'cam', 'Ricoh GR IIIx', '理光 GR IIIx', 110, '📷'],
+    ['l18', 'lens', 'Sony 18mm f/2.8', '索尼 18mm f2.8', 45, '🌄'], ['l2470', 'lens', 'Sony 24-70mm f/4', '索尼 24-70mm f4', 70, '🔭'], ['l90300', 'lens', 'Sony 90-300mm', '索尼 90-300mm', 60, '🔭'], ['l35', 'lens', 'Sony 35mm f/2.8', '索尼 35mm f2.8', 50, '🍜'], ['l55', 'lens', 'Sony 55mm f/2', '索尼 55mm f2', 60, '✨'], ['rs3', 'lens', 'DJI RS 3 Mini', '大疆 RS3 mini', 65, '🎬'],
+    ['rode', 'audio', 'Rode microphone', 'Rode 麦克风', 50, '🎙️'], ['a10', 'audio', 'Sony PCM-A10', '索尼 PCM-A10 录音笔', 45, '⏺️'], ['wm1a', 'audio', 'Sony WM1AM2 Walkman', '索尼 WM1AM2 随身听', 150, '🎶'], ['a35', 'audio', 'Sony NW-A35 Walkman', '索尼 NW-A35 随身听', 40, '🎵'],
+    ['ep133', 'play', 'EP-133 K.O. II', 'EP-133 K.O. II 采样器', 70, '🥁'], ['deck', 'play', 'Steam Deck OLED', 'Steam Deck OLED', 120, '🎮'], ['playdate', 'play', 'Playdate', 'Playdate 摇把游戏机', 55, '🟨'],
+    ['xb41', 'spk', 'Sony XB41', '索尼 XB41 音箱', 45, '🌈'], ['go3', 'spk', 'JBL Go 3', 'JBL Go 3 小音箱', 20, '🚿'], ['bosemini', 'spk', 'Bose SoundLink Mini', 'Bose SoundLink Mini', 45, '😴'], ['bose', 'spk', 'Bose SoundLink', 'Bose SoundLink', 50, '🗣️'],
+    ['emberton', 'spk', 'Marshall Emberton', '马歇尔 Emberton', 60, '🎸'], ['stockwell', 'spk', 'Marshall Stockwell II', '马歇尔 Stockwell II', 75, '🧺'], ['stanmore', 'spk', 'Marshall Stanmore II', '马歇尔 Stanmore II', 110, '🔊'],
+    ['sdeck', 'desk', 'Stream Deck', 'Stream Deck 控制器', 50, '🎛️'], ['dock3', 'desk', 'Lenovo Dock 3', '联想 Dock 3 扩展坞', 40, '🔌'], ['tpad2', 'desk', 'Apple Trackpad 2', '苹果触控板 2', 45, '👆'], ['dvd', 'desk', 'Apple DVD drive', '苹果 DVD 光驱', 25, '📀']
+  ];
+  var GEAR_BY = {}; GEAR.forEach(function (g) { GEAR_BY[g[0]] = g; });
+  function gearCount() { return GEAR.filter(function (g) { return S.collections.includes(g[0]); }).length; }
+  // small shared parts for the portraits
+  function camBody(c, y, h) { rr(0, y, 4, h, 0.35, soft2(c, 0.12)); }
+  function camLens(x, y, r) { el(x, y, r, r, '#17181c', '#8d939f', 0.14); el(x, y, r * 0.62, r * 0.62, ['#7cc0ff', '#24508f']); el(x - r * 0.22, y - r * 0.22, r * 0.18, r * 0.18, '#ffffffcc'); }
+  function lensTube(h, w, c, rings) { var x = 2 - w / 2; rr(x, 3.9 - h, w, h, 0.25, [shade(c, -0.1), shade(c, 0.28), 1]); rings.forEach(function (y) { rr(x - 0.08, 3.9 - h + y, w + 0.16, 0.42, 0.1, '#17181c'); }); rr(x + 0.1, 3.55, w - 0.2, 0.35, 0.05, '#c9ccd2'); el(2, 3.9 - h, w / 2 - 0.08, 0.3, ['#8fc8ff', '#2b4f8a'], '#101114', 0.14); }
+  function amp(x, y, w, h, gold) { rr(x, y, w, h, 0.3, ['#2f3036', '#141519']); rr(x + 0.2, y + 0.45, w - 0.4, h - 0.65, 0.15, gold ? '#3a3224' : '#26272c'); for (var i = 0.6; i < w - 0.5; i += 0.42) ln([x + i, y + 0.6, x + i, y + h - 0.35], '#ffffff12', 0.12); rr(x + 0.2, y + 0.12, w - 0.4, 0.26, 0.05, '#d9b565'); }
+  Object.assign(MINI, {
+    a7rm4: function () { pa('M1.2 1L1.5 0.2H2.5L2.8 1Z', '#2b2d34'); camBody('#33353c', 0.9, 2.9); rr(3.3, 1, 0.7, 2.8, 0.25, '#1d1e23'); rr(0.4, 0.65, 0.6, 0.3, 0.1, '#e8863a'); camLens(1.9, 2.45, 1.3); rr(0.3, 1.1, 0.8, 0.22, 0.05, '#f0f1f3'); },
+    zv1: function () { rr(0.8, 0.35, 1.5, 0.8, 0.35, '#4a4d55'); camBody('#3a3d46', 1.1, 2.6); camLens(1.7, 2.4, 1); rr(3.6, 1.2, 2, 2.3, 0.2, '#22242a'); scr(3.75, 1.4, 1.7, 1.9, ['#ffd7bd', '#e39d7c']); el(3.1, 1.6, 0.18, 0.18, '#ff4a3a'); },
+    x70: function () { camBody('#22242a', 1, 2.8); rr(0, 0.9, 4, 0.85, 0.3, ['#e6e8eb', '#aab0b8']); el(3.2, 0.85, 0.42, 0.24, '#c9ccd2'); camLens(2, 2.7, 1); rr(0.3, 1.1, 0.6, 0.4, 0.08, '#3a4a5a'); },
+    tz90: function () { camBody('#b9bfc8', 1, 2.7); rr(0.9, 1.4, 2.4, 2, 0.9, '#5b616c'); camLens(2.1, 2.4, 0.92); rr(3.5, 1.7, 0.3, 1.6, 0.1, '#6a707a'); rr(0.3, 0.8, 1, 0.3, 0.1, '#8a919c'); },
+    m7ii: function () { camBody('#1f2026', 1, 2.8); camLens(2, 2.45, 1.15); el(2, 2.45, 1.28, 1.28, null, '#e0453a', 0.12); rr(0.9, 0.2, 2.2, 0.8, 0.2, '#33363f'); rr(1.2, 0.35, 1.6, 0.45, 0.1, '#fff3c0'); },
+    osmo: function () { rr(1.3, 1.8, 1.4, 2.6, 0.35, ['#4b4f59', '#1d1f25', 1]); scr(1.55, 2.1, 0.9, 0.9, ['#8fd0ff', '#3f86d0']); el(2, 3.5, 0.26, 0.26, '#e0453a'); rr(1.7, 1.1, 0.6, 0.8, 0.15, '#5d636e'); rr(1.1, -0.1, 1.8, 1.3, 0.4, '#2b2d34'); camLens(2, 0.55, 0.5); },
+    gr3x: function () { rr(0, 1.2, 4, 2.4, 0.5, ['#3a3b40', '#1a1b1f']); camLens(2.1, 2.45, 0.95); el(2.1, 2.45, 1.08, 1.08, null, '#3f7fd0', 0.12); txt('GR', 0.6, 1.75, 0.7, '#f0f0f0', 'center', 800); rr(3.1, 1, 0.5, 0.25, 0.08, '#8a919c'); },
+    l18: function () { lensTube(1.5, 2.9, '#3a3d46', [0.5]); }, l2470: function () { lensTube(3.3, 2.4, '#33363f', [0.7, 1.9]); el(3, 2.7, 0.15, 0.15, '#3f7fd0'); },
+    l90300: function () { lensTube(4.2, 1.9, '#3a3d46', [0.6, 2.2]); rr(0.95, 3, 2.1, 0.2, 0, '#c9ccd2'); }, l35: function () { lensTube(2, 2.2, '#2b2d34', [0.7]); rr(1.2, 2.3, 0.7, 0.3, 0.05, '#e8863a'); }, l55: function () { lensTube(2.7, 2.2, '#2b2d34', [1]); rr(1.1, 3, 1, 0.3, 0.05, '#3f7fd0'); },
+    rs3: function () { rr(1.6, 2.2, 0.9, 2.3, 0.3, ['#4b4f59', '#1d1f25', 1]); ln([2, 2.3, 0.5, 1.6, 0.5, -0.2, 1.4, -0.3], '#33363f', 0.5); el(0.5, 1.6, 0.4, 0.4, '#5d636e'); el(2, 2.3, 0.45, 0.35, '#5d636e'); rr(1.2, -0.2, 2.6, 1.7, 0.25, '#4b4f59'); camLens(2.5, 0.7, 0.6); },
+    rode: function () { rr(1.1, -0.3, 1.8, 2.7, 0.8, ['#5a5e68', '#22242a']); for (var i = 0; i < 4; i++) ln([1.3, 0.3 + i * 0.4, 2.7, 0.3 + i * 0.4], '#ffffff22', 0.12); el(2, 2, 0.2, 0.2, '#e8c04a'); ln([2, 2.4, 2, 3.7], '#5d636e', 0.35); rr(0.8, 3.5, 2.4, 0.45, 0.2, '#33363f'); },
+    a10: function () { rr(1.2, 0.8, 1.6, 3.2, 0.3, ['#4b4f59', '#22242a']); el(1.2, 0.5, 0.5, 0.5, '#c9ccd2'); el(2.8, 0.5, 0.5, 0.5, '#c9ccd2'); scr(1.4, 1.2, 1.2, 0.9, '#f6e8c0'); el(2, 2.9, 0.4, 0.4, '#e0453a'); },
+    wm1a: function () { rr(0.7, -0.1, 2.6, 4.1, 0.2, ['#3a3b42', '#15161a', 1]); scr(0.9, 0.15, 2.2, 3.1, ['#1b1d2a', '#4a3a6a']); rr(1.1, 0.5, 1.8, 1.8, 0.1, ['#ffb14a', '#c0392b']); rr(3.25, 0.7, 0.2, 1.4, 0.05, '#d9b565'); txt('HI-RES', 2, 2.8, 0.55, '#ffd76a', 'center', 800); },
+    a35: function () { rr(0.95, 0, 2.1, 4, 0.35, soft2('#e0564a', 0.14)); scr(1.15, 0.3, 1.7, 2, ['#2b3350', '#141a2c']); el(2, 3.1, 0.42, 0.42, '#ffffffcc'); },
+    ep133: function () { rr(0, 0, 4, 4, 0.2, soft2('#d6d3cb', 0.08)); rr(0.25, 0.25, 2.3, 0.9, 0.05, '#23252b'); txt('808', 1.4, 0.72, 0.7, '#ff5a3a', 'center', 900); el(3.2, 0.7, 0.35, 0.35, '#ff7a2a'); for (var i = 0; i < 12; i++) rr(0.3 + (i % 4) * 0.88, 1.5 + Math.floor(i / 4) * 0.8, 0.7, 0.62, 0.08, i % 4 === 3 ? '#ff7a2a' : '#5d6068'); },
+    deck: function () { rr(-0.4, 0.9, 4.8, 2.5, 0.7, ['#3a3d46', '#17181c']); scr(0.7, 1.15, 2.6, 1.9, ['#3a5fd0', '#c0438a']); el(0.15, 1.5, 0.24, 0.24, '#8a919c'); el(3.85, 1.5, 0.24, 0.24, '#8a919c'); rr(-0.1, 2.2, 0.5, 0.5, 0.08, '#5d636e'); rr(3.6, 2.2, 0.5, 0.5, 0.08, '#5d636e'); },
+    playdate: function () { rr(0.1, 0.3, 3.6, 3.6, 0.25, soft2('#ffc62a', 0.08)); rr(0.5, 0.65, 2.8, 1.75, 0.1, '#c3c0ae'); rr(1.2, 1.1, 0.5, 0.9, 0.2, '#33322a'); rr(0.6, 2.8, 0.8, 0.26, 0.05, '#7a5a0a'); rr(0.87, 2.53, 0.26, 0.8, 0.05, '#7a5a0a'); el(2.5, 3.1, 0.24, 0.24, '#7a5a0a'); el(3.1, 2.8, 0.24, 0.24, '#7a5a0a'); ln([3.7, 1.8, 4.3, 1.8, 4.3, 2.8], '#b9bec6', 0.28); },
+    xb41: function () { rr(-0.2, 1.1, 4.4, 2.5, 0.7, ['#33363f', '#15161a']); el(1, 2.35, 0.75, 0.75, '#22242a', '#7a5cff', 0.2); el(3, 2.35, 0.75, 0.75, '#22242a', '#2de2e6', 0.2); rr(1.7, 2.1, 0.6, 0.5, 0.1, '#8a919c'); },
+    go3: function () { rr(0.4, 0.9, 3.2, 2.9, 0.5, soft2('#2f86c4', 0.12)); txt('JBL', 2, 2.4, 1.2, '#ffffff', 'center', 900); ln([3.4, 1, 4.1, 0.3], '#ff8a3d', 0.35); },
+    bosemini: function () { rr(0, 1.5, 4, 2.2, 0.35, ['#dfe2e6', '#9aa1ab']); rr(0.3, 1.8, 3.4, 1.6, 0.15, '#5d636e'); for (var i = 0; i < 8; i++) ln([0.6 + i * 0.4, 1.9, 0.6 + i * 0.4, 3.3], '#ffffff1f', 0.12); txt('BOSE', 2, 2.65, 0.7, '#f3f4f6', 'center', 900); },
+    bose: function () { rr(0.6, 0.3, 2.8, 3.6, 0.9, ['#4b6a8a', '#2b4058']); rr(0.6, 0.3, 2.8, 0.7, 0.35, '#1f2f40'); txt('BOSE', 2, 2.5, 0.75, '#e6edf4', 'center', 900); pa('M1.2 0.4C1.2 -0.7 2.8 -0.7 2.8 0.4', null, '#1f2f40', 0.3); },
+    emberton: function () { amp(0, 1.2, 4, 2.4); txt('Marshall', 2, 2.5, 0.85, '#f3f0e6', 'center', 800); },
+    stockwell: function () { pa('M0.8 0.7C1.2 -0.8 2.8 -0.8 3.2 0.7', null, '#7a2f2a', 0.3); amp(0.3, 0.6, 3.4, 3.3); txt('Marshall', 2, 2.4, 0.75, '#f3f0e6', 'center', 800); },
+    stanmore: function () { amp(-0.3, 0.7, 4.6, 3.1, true); txt('Marshall', 2, 2.4, 1, '#f3f0e6', 'center', 800); el(3.4, 0.85, 0.15, 0.15, '#fff'); },
+    sdeck: function () { rr(0, 0.8, 4, 2.9, 0.35, ['#33363f', '#17181c']); for (var i = 0; i < 15; i++) rr(0.3 + (i % 5) * 0.7, 1.15 + Math.floor(i / 5) * 0.78, 0.58, 0.6, 0.1, ['#e0453a', '#3f86d0', '#ffd23f', '#3f9b4b', '#a06be0'][(i * 3 + 1) % 5]); },
+    dock3: function () { rr(-0.1, 1.9, 4.2, 1.6, 0.25, ['#3a3d46', '#1a1b20']); [0.4, 1.2, 2].forEach(function (x) { rr(x, 2.5, 0.55, 0.35, 0.05, '#0d0e11', '#8a919c', 0.08); }); el(3.5, 2.7, 0.16, 0.16, '#4ef08a'); rr(0.2, 2.05, 1.2, 0.18, 0, '#e0453a'); },
+    tpad2: function () { po([[0.4, 1.3], [3.6, 1.3], [4.1, 3.6], [-0.1, 3.6]], ['#ffffff', '#d5d9df'], '#b5bbc4', 0.12); el(2, 2.4, 0.3, 0.2, '#c3c9d1'); },
+    dvd: function () { rr(0, 1.6, 4, 2, 0.5, ['#f1f3f5', '#b9bfc8']); ln([0.3, 2.9, 3.7, 2.9], '#7d8691', 0.18); pa('M0.8 1.6A1.3 1.1 0 0 1 3.2 1.6Z', ['#c9b6ff', '#8fe0ff']); el(2, 1.5, 0.22, 0.14, '#5d636e'); }
+  });
+  Object.assign(GADGET_COL, { a7rm4: '#333', go3: '#2f86c4' });
+  // the picture on the back of the camera
+  function finder(p, t, fn, tag) { screenUp(p, 23.5, -7, 27, 19, '#10131a', function () { fn(); ln([1.5, 4, 1.5, 1.5, 4, 1.5], '#fff', 0.3); ln([23, 1.5, 25.5, 1.5, 25.5, 4], '#fff', 0.3); ln([1.5, 15, 1.5, 17.5, 4, 17.5], '#fff', 0.3); ln([23, 17.5, 25.5, 17.5, 25.5, 15], '#fff', 0.3); if (tag) { rr(2.4, 15, 1.4 + tag.length * 1.12, 2.1, 0.5, '#000000aa'); txt(tag, 3, 16.1, 1.5, '#fff', 'left', 700); } }); }
+  function flashAt(p, q) { var k = hump(q, q + 0.07, p); if (k > 0) al(k * 0.85, function () { rect(-60, -40, 140, 80, '#ffffff'); }); }
+  function eyeCam(id) { return function () { hold(id, 1.75, 5.5, 5.4); }; }
+  function hills(x, w) { rect(0, 0, 27, 19, ['#7cc4f0', '#e4f4fb']); el(21, 4, 1.7, 1.7, '#fff3b0'); pa('M' + x + ' 14L' + (x + w * 0.25) + ' 6L' + (x + w * 0.42) + ' 10L' + (x + w * 0.65) + ' 4L' + (x + w) + ' 14Z', ['#8fa9b8', '#5f7f8f']); rect(0, 13, 27, 6, ['#8fc476', '#4f8f4f']); }
+  function noted(id) { S.gearDay = S.gearDay || {}; if (S.gearDay[id] === dayKey()) return false; S.gearDay[id] = dayKey(); return true; } // rewards that come once a day
+  function closer(id, n) { var f = friend(id); f.close = Math.min(100, f.close + n); f.last = Date.now(); }
+  function floorAmp(id, x, s, t, k) { drop(x + 2 * s, 25.4, 2.4 * s); at(x, 25.4 - 3.8 * s + wob(t, 60, k || 0), MINI[id], s); }
+  function waves(x, y, t, c) { for (var i = 0; i < 4; i++) { var q = (t / 700 + i / 4) % 1; al(1 - q, function () { el(x, y, 4 + q * 13, 4 + q * 11, null, c, 0.5); }); } }
+  Object.assign(FX, {
+    /* cameras */
+    a7rm4: { ms: 4200, f: ['61-megapixel photo for the album', '拍张 6100 万像素的照片进相册'], d: { mood: 12, energy: -2 }, say: ['Zoom in. No, more. You can see the hamster blink.', '放大，再放大，连仓鼠眨眼都看得见'], go: function () { snap('walk', '61 megapixels of home', '6100 万像素的家'); },
+      pose: function () { return [[5.2, 10], [12.8, 10]]; }, o: function (o) { o.mouth = 'happy'; }, over: eyeCam('a7rm4'), front: function (p, t) { flashAt(p, 0.2); var z = 1 + ez(0.3, 0.8, p) * 5; finder(ez(0.2, 1, p), t, function () { hills(0, 27); at(13.5, 11 + (6 - z) * 0.7, function () { at(-0.4, 0.4, function () { el(0, 0, 1.5, 1, ['#e2ae74', '#bb7c43']); el(1.2, -0.5, 0.8, 0.75, '#e9ba84'); el(1, -1.2, 0.25, 0.25, '#c98a50'); el(1.5, -1.2, 0.25, 0.25, '#c98a50'); if (Math.floor(t / 300) % 4) el(1.5, -0.6, 0.13, 0.16, '#201818'); else ln([1.3, -0.6, 1.7, -0.6], '#201818', 0.08); }); }, z); }, z.toFixed(1) + 'x · 61 MP'); } },
+    zv1: { ms: 4200, f: ['Film a vlog: +6 coins, once a day', '拍 vlog：每天一次 +6 金币'], d: { mood: 9, energy: -3 }, say: ['Hello everyone, Jelly here. Do not forget to like.', '大家好我是金桔，记得一键三连'], go: function () { if (noted('zv1')) { earn(6); toast('📹 Vlog up · +6 🪙', '📹 vlog 发了 · +6 🪙'); postMe('📹 New vlog: a very normal day.', '📹 新 vlog：平平无奇的一天'); } },
+      pose: function (p, t) { return [[1 + wob(t, 170, 1.2), 9], [18.6, 10.6]]; }, o: function (o, p, t) { face(o, Math.floor(t / 140) % 2 ? 'open' : 'happy'); o.look = 0.7; }, front: function (p, t) { at(17.6, 6.6, MINI.zv1, 1.3); finder(p, t, function () { rect(0, 0, 27, 19, ['#ffe0c2', '#f2b48f']); el(13.5, 20, 9, 6, '#24262c'); el(13.5, 10, 5.4, 6.4, ['#f7d3b3', '#efbf9a']); pa('M8 9C7 2 20 2 19 9C17 6 10 6 8 9Z', '#23222a'); [11.2, 15.8].forEach(function (x) { el(x, 10, 1.9, 1.7, '#ffffff33', '#33343c', 0.3); el(x, 10, 0.45, 0.5, '#2a1d16'); }); el(13.5, 13.6, 1.4, Math.floor(t / 140) % 2 ? 1.1 : 0.4, '#a8443a'); if (Math.floor(t / 400) % 2) el(3.6, 3.6, 0.7, 0.7, '#ff3b30'); txt('REC', 5, 3.7, 1.6, '#fff', 'left', 800); for (var i = 0; i < 3; i++) { var q = (t / 1300 + i / 3) % 1; al(1 - q, function () { at(21 + wob(t + i * 700, 200, 1), 15 - q * 12, function () { icon('heart', -2, -2); }, 0.7); }); } }); } },
+    x70: { ms: 4600, f: ['Film simulations: the whole room changes colour', '胶片模拟：整个房间都变色'], d: { mood: 11, energy: -1 }, say: ['Classic Chrome. Everything looks like a memory.', '经典正片，看什么都像回忆'], go: function () { snap('walk', 'Home on Classic Chrome', '胶片味的家'); },
+      pose: function () { return [[5.4, 10], [12.6, 10]]; }, o: function (o) { o.mouth = 'happy'; }, over: eyeCam('x70'), front: function (p) { var F = [['Provia', '#4aa0e055'], ['Velvia', '#ff3f7a55'], ['Classic Chrome', '#c9a15a77'], ['Acros', '#555c6699']], i = Math.min(3, Math.floor(p * 4)), q = p * 4 % 1; al(Math.min(1, q * 5) * (p > 0.96 ? (1 - p) * 25 : 1), function () { rect(-70, -40, 160, 80, F[i][1]); }); at(34, 5 - q * 0.6, function () { rr(-11, -5, 22, 10, 0.8, '#1a1b1f'); for (var k = 0; k < 7; k++) { rr(-10 + k * 3, -4.4, 1.6, 1.2, 0.2, '#fff'); rr(-10 + k * 3, 3.2, 1.6, 1.2, 0.2, '#fff'); } rr(-9, -2.6, 18, 5.2, 0.3, F[i][1].slice(0, 7)); txt(F[i][0], 0, 0.1, 2.2, '#fff', 'center', 800); }); } },
+    tz90: { ms: 4400, f: ['30x zoom: spots a bird for the field guide', '30 倍变焦：发现一只鸟，记进图鉴'], d: { mood: 9, energy: -2 }, say: function () { return tmp.bird ? ['Got it: a ' + tmp.bird.en.toLowerCase() + '!', '拍到了：' + tmp.bird.zh + '！'] : ['Flew off.', '飞走了']; }, go: function () { var a = BIRDS.filter(function (b) { return !b.coast && !b.rg && !b.night; }); tmp.bird = pick(a); S.dex.bird[tmp.bird.id] = (S.dex.bird[tmp.bird.id] || 0) + 1; },
+      pose: function () { return [[5.4, 10], [12.6, 10]]; }, over: function (p) { eyeCam('tz90')(); var z = ez(0.1, 0.5, p) * 4; if (z > 0.1) { rr(7.6, 8.6, 3, 2 + z * 0.2, 0.6, '#5b616c'); el(9.1, 9.6, 1.5, 1.5, '#17181c', '#8d939f', 0.2); el(9.1, 9.6, 0.9, 0.9, ['#7cc0ff', '#24508f']); } }, front: function (p, t) { var z = 1 + ez(0.15, 0.6, p) * 29, b = tmp.bird; finder(p, t, function () { rect(0, 0, 27, 19, ['#8fcbee', '#dff0f8']); if (z < 14) for (var i = 0; i < 4; i++) { rr(2 + i * 6.4, 11 - (i % 2) * 2, 5.4, 9, 0.2, ['#c98a6a', '#d9b98f', '#a9b9c9', '#e0a07a'][i]); } var s = 0.12 + z / 30 * 0.75; ln([-1, 13.6, 28, 12.4], '#6b4a30', 0.5 + s); if (b) birdAt(13.5, 12.6 - 5 * s, s, b, t); }, Math.round(z) + 'x'); } },
+    m7ii: { ms: 3800, f: ['A selfie for Mum: she is happier, and so is he', '自拍发给老妈：她开心，他也开心'], d: { mood: 9 }, say: ['One for Mum. Chin up, eyes open.', '给我妈发一张，抬头，别闭眼'], go: function () { closer('mum', 4); note('friend', 'sent Mum a selfie', '给老妈发了张自拍', Date.now(), 'mum'); },
+      pose: function (p, t) { return p < 0.55 ? [[1.6, 9.4], [19.6, 8.6]] : [[2.4, 20], [18, 12]]; }, o: function (o, p) { face(o, 'happy', p > 0.3 && p < 0.42); o.rot = -0.08; o.look = 0.6; }, over: function (p) { if (p < 0.55) { rr(0.9, 5.8, 0.55, 2.8, 0.27, SKIN); rr(2, 5.8, 0.55, 2.8, 0.27, SKIN); } }, front: function (p, t) { at(18.4, 4.4, MINI.m7ii, 1.35); [0.12, 0.2, 0.3].forEach(function (q) { flashAt(p, q); }); if (p > 0.45) { var q = ez(0.45, 0.95, p); at(24 + q * 16, 6 - q * 14, function () { rr(-4, -3, 8, 6, 0.4, '#fff', '#c9ccd2', 0.2); po([[-4, -3], [4, -3], [0, 0.8]], '#f1f3f6', '#c9ccd2', 0.2); icon('heart', -2, -1.6); }, 1 - q * 0.3, 0.15); } } },
+    osmo: { ms: 4200, f: ['Walk about and film it: mood +12, energy -4', '边走边拍：心情 +12，精力 -4'], d: { mood: 12, energy: -4 }, say: ['I shake. The picture does not. Magic.', '我在抖，画面不抖，神了'], go: function () { snap('walk', 'A very smooth walk', '超级稳的散步视频'); }, run: true,
+      pose: function (p, t) { return [[3.4 + wob(t, 95, 1.6), 17], [17, 13.4]]; }, o: function (o, p, t) { face(o, 'happy'); o.dy = -Math.abs(wob(t, 95, 2.4)); o.rot = wob(t, 95, 0.1); }, front: function (p, t) { at(15.4, 5.6, MINI.osmo, 1.7); ln([13, 5, 23.6, 5], '#4ef08a', 0.2); el(18.8, 5, 0.5, 0.5, '#4ef08a'); finder(p, t, function () { hills(-6 - (t / 90) % 12, 39); for (var i = 0; i < 5; i++) { var x = (i * 8 - t / 60) % 40; if (x < -4) x += 40; ln([x, 15.6, x, 13], '#6b4a30', 0.6); el(x, 11.6, 1.9, 2.1, '#4f9a55'); } rr(9, 4, 9, 10, 0.4, null, '#4ef08a', 0.3); }, 'STABLE'); } },
+    gr3x: { ms: 3800, f: ['Snap focus: three street shots in a second', '抓拍：一秒三张街拍进相册'], d: { mood: 10, energy: -1 }, say: ['Hip shot. Nobody noticed.', '盲拍，没人发现'], go: function () { snap('walk', pick(['Stokes Croft, on the hip', 'Park Street, on the hip']), pick(['斯托克斯克罗夫特盲拍', '公园街盲拍'])); },
+      pose: function () { return [[2.4, 20], [11.4, 17.4]]; }, o: function (o) { o.mouth = 'flat'; o.look = -0.8; o.glint = true; }, over: function () { at(7.4, 14.6, MINI.gr3x, 1.3); }, front: function (p, t) { [0.12, 0.24, 0.36].forEach(function (q, i) { flashAt(p, q); if (p > q) { var k = ez(q, q + 0.12, p); at(12 + k * (10 + i * 9), 16 - k * (9 + (i % 2) * 4), function () { rr(-4, -3.2, 8, 6.4, 0.3, '#fff', '#c9ccd2', 0.2); rect(-3.4, -2.6, 6.8, 5.2, ['#cfcfcf', '#7a7a7a']); if (i === 0) { po([[-3.4, 2.6], [-0.6, -1], [0.6, -1], [3.4, 2.6]], '#4a4a4a'); el(0.6, 0.4, 0.4, 0.4, '#111'); ln([0.6, 0.6, 0.6, 2], '#111', 0.5); } else if (i === 1) { rr(-2.8, -1, 5.6, 2.8, 0.4, '#333'); el(-1.6, 1.9, 0.6, 0.6, '#111'); el(1.6, 1.9, 0.6, 0.6, '#111'); rect(-2.2, -0.5, 4.4, 1, '#ddd'); } else { el(0, 0, 1.4, 1.2, '#222'); po([[-1.2, -0.8], [-0.9, -2], [-0.2, -1.1]], '#222'); po([[1.2, -0.8], [0.9, -2], [0.2, -1.1]], '#222'); el(-0.5, -0.1, 0.22, 0.3, '#eee'); el(0.5, -0.1, 0.22, 0.3, '#eee'); } }, k, (i - 1) * 0.14); } }); } },
+    /* lenses: each looks at the world its own way */
+    l18: { ms: 3800, f: ['Ultra wide: fits the whole valley in', '超广角：整个山谷都装得下'], d: { mood: 9, energy: -1 }, say: ['Everything fits. Even my own feet.', '啥都装得下，连我自己的脚都拍进去了'], go: function () { snap('walk', 'The whole valley at 18mm', '18mm 装下整个山谷'); },
+      pose: function (p) { var k = ez(0.05, 0.5, p) * 6; return [[4 - k, 13], [14 + k, 13]]; }, o: function (o) { face(o, 'open'); }, front: function (p, t) { var k = ez(0.1, 0.55, p); screenUp(p, 20 - k * 2, -8 + 3 * (1 - k), 20 + k * 18, 15, '#10131a', function () { var w = 20 + k * 18; rect(0, 0, w, 15, ['#7cc4f0', '#e4f4fb']); for (var i = 0; i < 6; i++) po([[i * 8 - 4, 11], [i * 8 + 2, 4 + (i * 3) % 4], [i * 8 + 9, 11]], i % 2 ? '#7f9fae' : '#9ab6c2'); pa('M0 11Q' + w / 2 + ' 8 ' + w + ' 11V15H0Z', ['#8fc476', '#4f8f4f'], null, 0, 9, 15); el(w - 5, 3, 1.3, 1.3, '#fff3b0'); txt('18mm', 1.4, 13.4, 1.6, '#fff', 'left', 800); }); } },
+    l2470: { ms: 4000, f: ['Zoom in, zoom out: photo walks +5 mood for 3 hours', '一镜走天下：3 小时内扫街心情多 +5'], d: { mood: 7 }, say: ['One lens for everything. Bag still full.', '一镜走天下，包还是满的'], go: function () { buff('zoom', 3); },
+      pose: function (p, t) { return [[5.6 + wob(t, 260, 0.8), 15], [12.4, 12.4]]; }, o: function (o) { o.mouth = 'happy'; }, over: function (p, t) { at(9, 11.6, function () { at(-3.6, -2, MINI.l2470, 1.8 + wob(t, 300, 0.12)); }); }, front: function (p, t) { var z = 1.5 + Math.sin(p * 18) * 0.9; finder(p, t, function () { rect(0, 0, 27, 19, '#cfe6f4'); at(13.5, 11, function () { rect(-20, 4, 40, 9, '#8f949c'); rr(-3, -7, 6, 11, 0.2, ['#e8dcc3', '#c9b48f']); po([[-3.4, -7], [0, -11], [3.4, -7]], '#5a7a6a'); el(0, -4.4, 1.6, 1.6, '#fff', '#333', 0.2); ln([0, -4.4, 0, -5.5], '#333', 0.2); ln([0, -4.4, 0.8, -4.4], '#333', 0.2); rr(-1, 0, 2, 4, 0.8, '#5a4030'); }, z); }, Math.round(24 + (z - 0.6) / 1.8 * 46) + 'mm'); } },
+    l90300: { ms: 4000, f: ['Reads price tags from here: tells him today\'s sale', '隔着老远看价签：告诉你今天哪家打折'], d: { mood: 6 }, say: function () { return onSaleAny() ? ['I can read it from here: ' + shopOf(S.sale.shop).en + ', 30% off!', '我看见了：' + shopOf(S.sale.shop).zh + '打七折！'] : ['No sales today. I can see the seagull judging me though.', '今天没打折，倒是看见海鸥在瞪我']; },
+      pose: function () { return [[6, 11.4], [13.4, 9.6]]; }, o: function (o, p) { o.look = 0.8; o.rot = 0.06; }, over: function () { at(13.6, 6.4, function () { at(-2, -4.4, MINI.l90300, 1.9); }, 1, Math.PI / 2); at(5.4, 5.6, MINI.a7rm4, 1.4); }, front: function (p, t) { finder(p, t, function () { rect(0, 0, 27, 19, ['#a9d5ee', '#e6f3f8']); at(13.5 + wob(t, 240, 0.8), 9 + wob(t, 330, 0.5), function () { if (onSaleAny()) { rr(-9, -5.4, 18, 10.8, 1, '#d7263d', '#fff', 0.5); txt('-30%', 0, -1, 5.4, '#fff', 'center', 900); txt(shopOf(S.sale.shop).en, 0, 3.4, 2, '#ffe0e4', 'center', 800); } else { el(0, 4, 7, 4.4, '#f6f7f8'); el(0, -2, 4.6, 4.4, '#ffffff'); po([[-1.2, -1], [1.2, -1], [0, 3]], '#f2a93a'); el(-2, -3, 0.9, 0.7, '#ffd23f', '#333', 0.2); el(2, -3, 0.9, 0.7, '#ffd23f', '#333', 0.2); ln([-3.4, -4.6, -0.8, -3.6], '#555', 0.4); ln([3.4, -4.6, 0.8, -3.6], '#555', 0.4); } }); }, '300mm'); } },
+    l35: { ms: 4000, f: ['Food photos: mood +13, but now he is hungry', '拍美食：心情 +13，越拍越饿'], d: { mood: 13, hunger: -4 }, say: ['Camera eats first.', '相机先吃'], pose: function (p, t) { return [[5, 12.4], [13, 12.4]]; }, o: function (o) { face(o, 'open'); o.rot = 0.05; }, over: function () { hold('a7rm4', 1.7, 5.6, 8); at(6.9, 9.4, MINI.l35, 1.1); },
+      front: function (p, t) { flashAt(p, 0.3); flashAt(p, 0.55); finder(p, t, function () { rect(0, 0, 27, 19, ['#8a5a3c', '#5d3a26']); el(13.5, 11.4, 9, 5, '#f4f5f7', '#c9ccd2', 0.3); el(13.5, 11, 7, 3.6, ['#e8a24a', '#c9702a']); for (var i = 0; i < 7; i++) pa('M' + (8 + i * 1.5) + ' 10q1 -1.4 2 0t2 0', null, '#ffe2a0', 0.5); el(16.5, 10, 2, 1.3, '#fff'); el(16.5, 10, 1, 0.7, '#ffb02e'); [[10, 10.4], [12, 12.6], [15, 13]].forEach(function (q) { el(q[0], q[1], 0.6, 0.35, '#5fae54'); }); steam(10, 7, t, 4, 6); }, 'f/2.8'); } },
+    l55: { ms: 4200, f: ['Portrait of a friend: closeness +5', '给朋友拍人像：亲密度 +5'], d: { mood: 9 }, say: function () { var f = FRIENDS_BY_ID(tmp.por); return ['A portrait of ' + f[1] + '. Look at that bokeh.', '给' + f[2] + '拍了张人像，看这虚化']; }, go: function () { var a = FRIENDS.filter(function (f) { return !FAR[f[0]]; }); tmp.por = (pick(a.length ? a : FRIENDS))[0]; closer(tmp.por, 5); },
+      pose: function () { return [[5.2, 10], [12.8, 10]]; }, over: function () { hold('a7rm4', 1.75, 5.5, 5.4); at(6.8, 7, MINI.l55, 1.1); }, front: function (p, t) { finder(p, t, function () { rect(0, 0, 27, 19, ['#2b2350', '#7a4a6a']); for (var i = 0; i < 13; i++) al(0.35 + 0.3 * Math.sin(t / 500 + i), function () { var r = (1 + (i % 3) * 0.7) * ez(0.1, 0.5, p); el((i * 7.3) % 27, (i * 5.1) % 15, r, r, ['#ffd76a', '#ff8fb0', '#8fd0ff', '#ffb27a'][i % 4]); }); var L3 = LOOKS[tmp.por] || ['#33241c', '#5f86ba', '#333']; el(13.5, 20, 7, 6, L3[1]); el(13.5, 10.6, 4, 4.8, ['#f7d3b3', '#efbf9a']); pa('M9 10C8.4 4 18.6 4 18 10C16.6 7.4 11 7 9 10Z', L3[0]); el(12, 10.6, 0.4, 0.5, '#2a1d16'); el(15, 10.6, 0.4, 0.5, '#2a1d16'); pa('M12 13Q13.5 14.4 15 13', null, '#a85a4c', 0.4); if (p > 0.45) rr(9.6, 6, 7.8, 9.2, 0.4, null, '#ffd23f', 0.3); }, 'f/2'); } },
+    rs3: { ms: 4000, f: ['A film-like one-take, posted to Moments', '一镜到底大片，发朋友圈'], d: { mood: 11, energy: -3 }, say: ['And… action. Nobody move. Except me.', '开拍！都别动，除了我'], go: function () { if (noted('rs3')) postMe('🎬 One take. No cuts. Mostly my hallway.', '🎬 一镜到底，拍的主要是我家走廊'); }, run: 'walk',
+      pose: function (p, t) { var q = Math.sin(p * 12) * 3; return [[6, 17 + q * 0.3], [13 + q * 0.6, 15 + q * 0.4]]; }, o: function (o, p) { o.rot = Math.sin(p * 12) * 0.16; o.dx = Math.sin(p * 6.3) * 9; face(o, 'flat'); }, over: function (p) { at(13, 13, function () { ctx.rotate(-Math.sin(p * 12) * 0.16); at(-4, -7.6, MINI.rs3, 2); }); }, front: function (p, t) { at(33, 2, function () { var c = hump(0.02, 0.16, p); rr(-7, -4, 14, 10, 0.6, '#1f2026'); txt('SCENE 1', 0, 0, 2.2, '#fff', 'center', 800); txt('TAKE ' + (1 + Math.floor(p * 9)), 0, 3.4, 2, '#ffd23f', 'center', 800); at(-7, -4, function () { rr(0, -2.4, 14, 2.4, 0.3, '#fff'); for (var i = 0; i < 4; i++) po([[1 + i * 3.6, -2.4], [2.8 + i * 3.6, -2.4], [1.8 + i * 3.6, 0], [0 + i * 3.6, 0]], '#1f2026'); }, 1, -c * 0.5); }); } },
+    /* sound */
+    rode: { ms: 4200, f: ['Record a podcast: +8 coins, once a day', '录一期播客：每天一次 +8 金币'], d: { mood: 8, energy: -3 }, say: ['Welcome to The Jelly Show. Today: why I bought this.', '欢迎收听金桔电台，今天聊聊我为啥又买了这个'], go: function () { if (noted('rode')) { earn(8); toast('🎙️ Podcast · +8 🪙', '🎙️ 播客上线 · +8 🪙'); } },
+      pose: function (p, t) { return [[1 + wob(t, 190, 1.6), 13], [16.6, 18.4]]; }, o: function (o, p, t) { face(o, Math.floor(t / 120) % 3 ? 'open' : 'flat'); }, prop: function () { phones('#33363f'); }, front: function (p, t) { drop(14, 25.4, 3); ln([18, 25, 18, 14, 13.4, 12.6], '#4b4f59', 0.7); at(10.4, 9.4, MINI.rode, 1.3); at(31, -5, function () { var on = Math.floor(t / 500) % 2; if (on) glow(0, 0, 12, '#ff3b30', 0.5); rr(-8, -3, 16, 6, 1, on ? '#ff3b30' : '#8a2420', '#fff', 0.4); txt('ON AIR', 0, 0.1, 3.2, '#fff', 'center', 900); }); rr(21, 3, 20, 9, 0.8, '#17181cdd'); for (var i = 0; i < 16; i++) { var h = 0.6 + Math.abs(Math.sin(t / 90 + i * 1.7) * Math.sin(t / 260 + i)) * 3.4; rr(22.4 + i * 1.12, 7.5 - h, 0.7, h * 2, 0.3, i % 4 ? '#4ef0b0' : '#ffd23f'); } } },
+    a10: { ms: 4000, f: ['Voice memo of an idea: research +3', '把灵感录下来：研究成果 +3'], d: { mood: 6 }, say: ['Note to self: what if the ears fold the other way?', '备忘：耳朵要是反着折呢？'], go: function () { S.research = clamp(S.research + 3); },
+      pose: function () { return [[2.4, 20], [12.8, 13.4]]; }, o: function (o, p, t) { face(o, Math.floor(t / 130) % 2 ? 'open' : 'happy'); }, over: function (p, t) { at(10.6, 11, MINI.a10, 1.3); if (Math.floor(t / 350) % 2) glow(13.3, 14.8, 2.4, '#ff3b30', 0.9); }, front: function (p, t) { for (var i = 0; i < 5; i++) { var q = (t / 1500 + i / 5) % 1; al(Math.sin(q * Math.PI), function () { txt(['?', '!', 'f(x)', 'Δ', '🐝'][i], 17 + q * 16, 12 - q * 16 + wob(t + i * 300, 200, 1), 2.6, COL4[i % 4], 'center', 900); }); } at(28, -4, function () { glow(0, 0, 7, '#ffe27a', ez(0.5, 0.7, p)); el(0, 0, 2.8, 2.8, p > 0.5 ? '#ffe27a' : '#d5d9df', '#8a919c', 0.2); rr(-1.2, 2.4, 2.4, 1.8, 0.4, '#8a919c'); }); } },
+    wm1a: { ms: 4400, f: ['Hi-res listening: research +1 for 3 hours', '高解析度听歌：3 小时内科研 +1'], d: { mood: 12 }, say: ['I can hear the violinist breathing.', '我能听见小提琴手在喘气'], go: function () { buff('hires', 3); nowPlaying(song()); },
+      pose: function (p, t) { return [[5.6, 18.6], [12.4, 18.6]]; }, o: function (o, p, t) { face(o, 'happy', true); o.rot = wob(t, 600, 0.05); o.dy = -2 * ez(0.1, 0.4, p) * (1 - ez(0.9, 1, p)) + wob(t, 500, 0.5); }, prop: function () { phones('#c9a24a'); hold('wm1a', 1.7, 5.6, 14); }, back: function (p, t) { al(0.9 * ez(0, 0.15, p) * (1 - ez(0.9, 1, p)), function () { [['#5d3a26', -8, 0], ['#7a4a30', 22, 1]].forEach(function (q, k) { at(q[1], 8, function () { ln([2, -9, 2, 6], '#3a2418', 0.8); el(2, 2, 3, 3.6, soft2('#a9602f')); el(2, 7, 3.8, 4.6, soft2('#a9602f')); el(2, 4.6, 0.8, 1, '#2b1a10'); for (var i = -1; i < 2; i++) ln([2 + i * 0.5, -8, 2 + i * 0.5, 9], '#f3e6c8', 0.12); ln([-5 + wob(t + k * 300, 220, 3), 3, 9 + wob(t + k * 300, 220, 3), 5.4], '#e8d6a8', 0.4); }, 1, k ? 0.1 : -0.1); }); }); }, front: function (p, t) { tune(t, 0, -4, 4, 9); } },
+    a35: { ms: 3800, f: ['Light and loud: a jog that gives energy +4', '轻便动感：听着跑两步，精力 +4'], d: { mood: 8, energy: 4 }, say: ['Small one for running. Yes, I need both.', '小的跑步用，对，我两个都需要'], go: function () { nowPlaying(song()); }, run: 'jump',
+      pose: function (p, t) { var q = wob(t, 95, 3); return [[1, 14 + q], [17, 14 - q]]; }, o: function (o, p, t) { face(o, 'happy'); o.dy = -Math.abs(wob(t, 150, 5)); }, over: function (p, t) { at(12.4, 12.4 - wob(t, 95, 0.6), MINI.a35, 0.95, 0.2); pa('M3.4 9.6C5 14 8 15.6 13 14.6M14.6 9.6C14.4 12 14 13.4 13.8 14', null, '#e0564a', 0.3); }, back: function (p, t) { for (var i = 0; i < 10; i++) { var h = 4 + Math.abs(Math.sin(t / 130 + i * 1.3)) * 20; rr(-10 + i * 3.9, 25 - h, 3, h, 0.5, ['hsl(' + (i * 32 + t / 20 | 0) % 360 + ',85%,65%)', 'hsl(' + (i * 32 + 40 + t / 20 | 0) % 360 + ',85%,50%)']); } } },
+    ep133: { ms: 4200, f: ['Finger drumming: makes a beat, mood +13', '敲个 beat：心情 +13'], d: { mood: 13, energy: -2 }, say: function () { return ['Beat number ' + S.beats + '. They all sound the same. I love it.', '第 ' + S.beats + ' 个 beat，听着都一样，但我爱']; }, go: function () { S.beats = (S.beats || 0) + 1; },
+      pose: function (p, t) { return [[5.4 + wob(t, 210, 1.4), 17.6 - Math.max(0, wob(t, 65, 2))], [12.6 + wob(t, 170, 1.4), 17.6 - Math.max(0, -wob(t, 65, 2))]]; }, o: function (o, p, t) { face(o, 'happy', Math.floor(t / 900) % 2 === 0); o.rot = wob(t, 130, 0.05); }, prop: function () { at(4, 17, MINI.ep133, 2.5); }, front: function (p, t) { var W2 = ['BOOM', 'TSS', 'CLAP', 'KICK', 'HEY!']; for (var i = 0; i < 4; i++) { var q = (t / 800 + i / 4) % 1, n = Math.floor(t / 800 + i / 4) + i; al(1 - q, function () { at(9 + [-14, 14, -10, 18][i], 6 - q * 9, function () { txt(W2[n % 5], 0, 0, 3.4 + q * 2, COL4[n % 4], 'center', 900); }, 1, (i % 2 ? 1 : -1) * 0.18); }); } for (i = 0; i < 16; i++) rr(-3 + i * 1.55, 27.4, 1.2, 1.2, 0.2, Math.floor(t / 130) % 16 === i ? '#ff7a2a' : i % 4 ? '#8a919c' : '#5d636e'); } },
+    deck: { ms: 4400, f: ['Clear the backlog: mood +16, energy -4', '清游戏库存：心情 +16，精力 -4'], d: { mood: 16, energy: -4 }, say: ['412 games in the library. Playing the same one again.', '库里 412 个游戏，还是玩这一个'], go: function () { S.plays++; daily().play++; }, 
+      pose: function (p, t) { return [[2.6, 17 + wob(t, 110, 0.4)], [15.4, 17 - wob(t, 90, 0.4)]]; }, o: function (o, p, t) { face(o, p > 0.78 ? 'open' : 'happy'); o.rot = wob(t, 380, 0.1); o.glint = true; }, over: function () { at(2.6, 11.8, MINI.deck, 3.2); }, front: function (p, t) { screenUp(p, 21, -7, 30, 19, ['#1b1840', '#5a2f7a'], function () { for (var i = 0; i < 10; i++) el((i * 7.7 - t / 90 + 400) % 30, (i * 4.1) % 10, 0.25, 0.25, '#fff'); for (i = 0; i < 9; i++) { var x = i * 4.4 - (t / 45) % 4.4; rr(x, 15, 4.2, 4, 0.2, ['#5fd08a', '#2f8a5a']); } for (i = 0; i < 2; i++) { var cx = 34 - (t / 45 + i * 22) % 44; po([[cx, 15], [cx + 1.4, 11.6], [cx + 2.8, 15]], '#ff5a6a'); } var jx2 = 7, near2 = [0, 1].reduce(function (m, i) { var cx = 34 - (t / 45 + i * 22) % 44; return Math.abs(cx - 6.6) < 6 ? Math.max(m, Math.cos((cx - 6.6) / 6 * Math.PI / 2)) : m; }, 0); at(jx2, 12.6 - near2 * 6, function () { rr(-1.5, -1.6, 3, 4, 0.8, '#24262c'); el(0, -2.8, 1.8, 1.8, '#efbf9a'); rr(-1.8, -4.8, 3.6, 1.6, 0.7, '#17161a'); }); txt('LV ' + (1 + Math.floor(p * 9)), 27, 2.4, 2.2, '#ffd23f', 'center', 900); }); } },
+    playdate: { ms: 4000, f: ['Turn the crank: energy +3, mood +9', '摇一摇把手：精力 +3，心情 +9'], d: { mood: 9, energy: 3 }, say: ['It has a crank. I needed no other reason.', '它有个摇把，这理由就够了'], pose: function (p, t) { return [[4.4, 18], [16.2 + Math.cos(t / 90) * 1.5, 15 + Math.sin(t / 90) * 1.7]]; }, o: function (o, p, t) { face(o, 'happy'); o.dy = wob(t, 90, 0.3); },
+      over: function (p, t) { at(4.2, 12.6, function () { rr(0, 0.4, 9.4, 9.4, 0.7, soft2('#ffc62a', 0.08)); rr(1, 1.3, 7.4, 4.8, 0.2, '#c3c0ae'); at(4.7, 3.8, function () { rr(-0.8, -1.6, 1.6, 2, 0.6, '#33322a'); ln([-0.6, 0.4, -0.6 + wob(t, 60, 0.7), 1.8], '#33322a', 0.4); ln([0.6, 0.4, 0.6 - wob(t, 60, 0.7), 1.8], '#33322a', 0.4); }); rr(1.4, 7.4, 2, 0.6, 0.1, '#7a5a0a'); rr(2.1, 6.7, 0.6, 2, 0.1, '#7a5a0a'); el(6, 8.2, 0.6, 0.6, '#7a5a0a'); el(7.6, 7.4, 0.6, 0.6, '#7a5a0a'); ln([9.4, 3, 11.8, 2.6, 12 + Math.cos(t / 90) * 1.5, 2.6 + Math.sin(t / 90) * 1.7], '#9aa1ab', 0.7); }); }, front: function (p, t) { at(32, 3, function () { for (var i = 0; i < 2; i++) at(i * 9, i * 5.4, function () { el(0, 0, 4.4, 4.4, i ? '#8a919c' : '#ffc62a'); for (var k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); rr(-0.9, -5.6, 1.8, 2, 0.3, i ? '#8a919c' : '#ffc62a'); } el(0, 0, 1.6, 1.6, '#ffffff'); }, 1, (i ? -1 : 1) * t / 260); }); txt(Math.round((t / 4) % 360) + '°', 22, -5, 3, '#c98a00', 'center', 900); } },
+    /* speakers */
+    xb41: { ms: 4400, f: ['Party lights: the room becomes a club', '灯光派对：房间秒变夜店'], d: { mood: 14, energy: -4 }, say: ['Extra bass. Extra everything.', '低音加倍，啥都加倍'], run: 'dance', go: function () { nowPlaying(song()); }, pose: function (p, t) { return Math.floor(t / 300) % 2 ? [[-1, 7], [16, 18]] : [[2, 18], [19, 7]]; }, o: function (o, p, t) { face(o, 'happy'); o.dy = -Math.abs(wob(t, 150, 2)); },
+      back: function (p, t) { var k = ez(0, 0.1, p) * (1 - ez(0.92, 1, p)); al(k * 0.6, function () { rect(-70, -40, 160, 64, '#120a2a'); }); for (var i = 0; i < 6; i++) { var a = Math.sin(t / 420 + i) * 14; al(k * 0.42, function () { po([[29, 20], [-30 + i * 17 + a, -36], [-20 + i * 17 + a, -36]], ['#ff2e88', '#2de2e6', '#ffd23f', '#7a5cff', '#4ef08a', '#ff8a3d'][i]); }); } }, front: function (p, t) { floorAmp('xb41', 24, 2.6, t, 0.2); el(26.6, 21.7, 2, 2, null, 'hsl(' + (t / 5 | 0) % 360 + ',90%,60%)', 0.6); el(31.8, 21.7, 2, 2, null, 'hsl(' + ((t / 5 | 0) + 140) % 360 + ',90%,60%)', 0.6); } },
+    go3: { ms: 4200, f: ['Waterproof: sing in the shower, Tidy +8', '防水：边洗澡边唱歌，整洁 +8'], d: { mood: 8, clean: 8 }, say: function () { return ['♪ ' + song()[2] + ' (bathroom echo)', '♪ ' + song()[2] + '（浴室混响版）']; }, pose: function (p, t) { return [[4 + wob(t, 90, 1.6), 5.4], [16.6, 11]]; }, o: function (o, p, t) { face(o, Math.floor(t / 260) % 2 ? 'open' : 'happy', true); },
+      over: function (p, t) { [[6, 1.6], [9, 0.4], [12, 1.6], [7.6, 3], [10.6, 2.8]].forEach(function (q, i) { el(q[0], q[1], 1.9, 1.6, '#ffffffee', '#cfe6f2', 0.12); }); }, front: function (p, t) { rr(5, -12, 8, 1.6, 0.7, ['#e6e9ed', '#9aa1ab']); ln([9, -12, 9, -20], '#b9bfc8', 0.8); for (var i = 0; i < 14; i++) { var q = (t / 480 + i * 0.37) % 1; ln([5.4 + i * 0.55, -10 + q * 34, 5.2 + i * 0.55, -8 + q * 34], '#8fd4f5bb', 0.35); } for (i = 0; i < 6; i++) { var r = (t / 1900 + i / 6) % 1; al(1 - r, function () { el(i * 4 - 2, 20 - r * 26, 1 + i % 3 * 0.5, 1 + i % 3 * 0.5, '#ffffff33', '#ffffff', 0.18); }); } el(9, 25.4, 11, 1.3, '#8fd4f566'); at(17, 6.4, MINI.go3, 1.5, wob(t, 70, 0.08)); tune(t, 21, 4, 3); } },
+    bosemini: { ms: 4200, f: ['White noise nap: energy +8, once a day', '白噪音小睡：每天一次，精力 +8'], d: { mood: 4 }, say: ['Rain sounds. While it rains.', '外面下雨，我在屋里放雨声'], go: function () { if (noted('bosemini')) S.energy = clamp(S.energy + 8); }, pose: function () { return [[6, 18.4], [12, 18.4]]; }, o: function (o, p, t) { face(o, 'flat', true); o.rot = -0.1 + wob(t, 900, 0.05); o.dy = wob(t, 700, 0.4); },
+      back: function (p, t) { rr(-4, 1, 26, 13, 4, ['#ffffff', '#d9e2ec']); ln([0, 4, 3, 6], '#c3cedb', 0.4); ln([18, 4, 15, 6], '#c3cedb', 0.4); }, front: function (p, t) { floorAmp('bosemini', 23, 2.4, t); at(30, -3, function () { el(0, 0, 4.4, 2.6, '#cfdbe6'); el(-3, 0.8, 2.6, 1.8, '#cfdbe6'); el(3, 0.8, 2.8, 1.9, '#cfdbe6'); for (var i = 0; i < 6; i++) { var q = (t / 700 + i / 6) % 1; al(1 - q, function () { ln([-4 + i * 1.6, 3 + q * 10, -4.3 + i * 1.6, 4.6 + q * 10], '#6fb5ea', 0.4); }); } }); for (var i = 0; i < 3; i++) { var q = (t / 1700 + i / 3) % 1; al(Math.sin(q * Math.PI), function () { icon('z', 14 + q * 5, -2 - q * 10); }); } } },
+    bose: { ms: 4200, f: ['Hands-free call with the friend he misses most', '免提打给最久没联系的朋友'], d: { mood: 9 }, say: function () { var f = FRIENDS_BY_ID(tmp.call); return ['Can you hear me? ' + f[1] + ', you are on speaker.', '喂，听得见吗？' + f[2] + '，你在外放']; }, go: function () { tmp.call = lonelyFriend(); closer(tmp.call, 4); var f = FRIENDS_BY_ID(tmp.call); note('friend', 'talked to ' + f[1] + ' on the speaker', '用音箱免提和' + f[2] + '聊了会儿', Date.now(), tmp.call); },
+      pose: function (p, t) { return [[1 + wob(t, 170, 1.8), 12], [17 - wob(t, 210, 1.8), 12]]; }, o: function (o, p, t) { face(o, p * 5 % 2 < 1 ? 'open' : 'happy'); o.look = 0.8; }, front: function (p, t) { floorAmp('bose', 25, 2.8, t, 0.1); var me = p * 5 % 2 < 1; at(me ? -7 : 33, me ? 0 : 6, function () { rr(-7, -4, 14, 7.4, 2.4, me ? '#7ee08a' : '#ffffff', '#00000022', 0.2); po(me ? [[3, 3], [6, 3], [7.4, 5.6]] : [[-3, 3], [0, 3], [-2.6, 5.8]], me ? '#7ee08a' : '#ffffff'); for (var i = 0; i < 3; i++) el(-3 + i * 3, -0.4 - Math.max(0, wob(t - i * 120, 130, 1)), 0.9, 0.9, me ? '#1f6a2a' : '#5d636e'); }); arcs(31, 17, t, '#4b6a8a', 3, 7); } },
+    emberton: { ms: 4200, f: ['Air guitar solo: mood +15, energy -5', '空气吉他独奏：心情 +15，精力 -5'], d: { mood: 15, energy: -5 }, say: ['This solo goes out to my supervisor.', '这段独奏献给我导师'], run: 'kick', pose: function (p, t) { return [[4 + wob(t, 60, 0.6), 17.6 + wob(t, 60, 1.8)], [18, 9 + wob(t, 240, 1.4)]]; }, o: function (o, p, t) { face(o, 'open', p > 0.5); o.rot = -0.14 + wob(t, 170, 0.07); },
+      prop: function (p, t) { at(6, 18, function () { al(0.85, function () { pa('M-4 0C-5 -3.4 -1.4 -4.4 0 -2.4C1 -4 3.4 -3 3 -0.6C2.6 1.6 3.6 3 1.4 4C-0.6 5 -3.4 3.6 -4 0Z', ['#ff5a3a', '#a81c2a'], '#ffd23f', 0.3); }); rr(2, -0.9, 13, 1.4, 0.3, '#5d3a26'); rr(14.6, -1.4, 2.8, 2.3, 0.4, '#23252b'); for (var i = 0; i < 3; i++) ln([-2, -0.6 + i * 0.35, 15, -0.6 + i * 0.35 + wob(t + i * 40, 24, 0.12)], '#f3f0e6', 0.1); }, 1, -0.5); }, front: function (p, t) { floorAmp('emberton', 25, 2.7, t, 0.3); for (var i = 0; i < 4; i++) { var q = (t / 500 + i / 4) % 1; al(1 - q, function () { at(25 + i * 4, 10 - q * 14, function () { po([[0, 0], [2, -3], [1.2, -3], [2.6, -6], [-0.4, -2.4], [0.6, -2.4]], '#ffd23f'); }); }); } } },
+    stockwell: { ms: 4200, f: ['Carry it out for a picnic: hunger +6, mood +9', '拎出去野餐：饱腹 +6，心情 +9'], d: { mood: 9, hunger: 6 }, say: ['Portable. If you have strong arms.', '便携的，前提是你胳膊有劲'], pose: function (p, t) { return p < 0.45 ? [[1.6, 19], [16.4, 20.4]] : [[4, 19], [12.4, 12 + Math.abs(wob(t, 140, 1.6))]]; }, run: 'walk', o: function (o, p, t) { face(o, p > 0.45 && Math.floor(t / 220) % 2 ? 'open' : 'happy'); if (p < 0.45) o.dx = -10 * (1 - p / 0.45); },
+      back: function (p, t) { if (p > 0.42) { var k = ez(0.42, 0.55, p) * (1 - ez(0.94, 1, p)); el(12, 26.4, 22 * k, 3.2 * k, '#e0564a'); for (var i = -3; i < 4; i++) ln([12 + i * 5.4 * k, 26.4 - 2.6 * k, 12 + i * 6 * k, 26.4 + 2.8 * k], '#ffffff88', 0.7); } }, front: function (p, t) { if (p < 0.45) { at(6.4 + p / 0.45 * 7, 19.6 + wob(t, 130, 0.4), MINI.stockwell, 1.9); return; } floorAmp('stockwell', 21, 2.5, t, 0.2); drop(-8, 26, 4); pa('M-12.6 20H-3.4L-4.4 26H-11.6Z', soft2('#c9904a')); pa('M-11.6 20C-11 15.6 -5 15.6 -4.4 20', null, '#a9702f', 0.7); el(-9.4, 19.6, 1.3, 1.2, '#e0453a'); el(-7, 19.4, 1.3, 1.2, '#7cc46e'); po([[11, 13.4], [14.6, 11.6], [15, 14.6]], '#f7e3b0', '#c9904a', 0.4); tune(t, 24, 12, 3); } },
+    stanmore: { ms: 4400, f: ['Full volume: mood +18, and dust everywhere', '音量拉满：心情 +18，灰全震下来了'], d: { mood: 18, clean: -4 }, say: ['The neighbours have excellent taste now too.', '现在邻居的音乐品味也变好了'], go: function () { nowPlaying(song()); }, pose: function (p, t) { return p < 0.2 ? [[2.6, 20], [17, 13]] : [[-1 + wob(t, 40, 0.5), 9], [14 + wob(t, 46, 0.5), 8]]; }, o: function (o, p, t) { if (p < 0.2) { face(o, 'happy'); o.look = 0.8; return; } face(o, 'open', Math.floor(t / 500) % 3 === 0); o.dx = -9 * ez(0.2, 0.3, p) * (1 - ez(0.9, 1, p)) + wob(t, 35, 0.4); o.rot = -0.24 * ez(0.2, 0.3, p) * (1 - ez(0.9, 1, p)); },
+      front: function (p, t) { var on = p > 0.2 && p < 0.94; if (on) waves(32, 17, t, '#d9b565'); floorAmp('stanmore', 24, 3.8, t, on ? 0.5 : 0); at(39.4, 0, function () { el(0, 4, 3, 3, ['#e8cf8a', '#a9803a'], '#23252b', 0.3); var a = -2.2 + ez(0, 0.2, p) * 4.4; ln([0, 4, Math.sin(a) * 2.4, 4 - Math.cos(a) * 2.4], '#23252b', 0.5); txt(p > 0.18 ? '11' : Math.round(p * 55), 0, -1.6, 3, '#d7263d', 'center', 900); }); if (on) for (var i = 0; i < 12; i++) { var q = (t / 900 + i * 0.29) % 1; al(1 - q, function () { el(-14 + i * 5, -30 + q * 40, 0.6, 0.5, '#b5a68c'); }); } } },
+    /* desk gear */
+    sdeck: { ms: 3800, f: ['One button: lights and heating set for the weather', '一键搞定：按天气调好灯和暖气'], d: { mood: 8 }, say: function () { return S.temperature < 18 && S.devices.includes('heater') ? ['Scene: cosy. Lights and heater, one button.', '「暖和」模式，灯和暖气一键搞定'] : ['Fifteen buttons. I use two.', '十五个按键，我就用俩']; }, go: function () { if (S.devices.includes('light')) { S.autoLight = true; S.lamp = hourKind() === 'day' ? 0 : 100; } if (S.devices.includes('heater')) S.heater = S.temperature < 18 && S.coins > 10; },
+      pose: function (p, t) { return [[4, 19], [9 + Math.sin(p * 22) * 4, 16.4 - Math.max(0, Math.sin(p * 44)) * 2]]; }, o: function (o) { face(o, 'happy'); o.glint = true; }, prop: function (p, t) { at(1, 13.6, function () { rr(0, 0.6, 16, 10.4, 1.2, ['#33363f', '#17181c']); for (var i = 0; i < 15; i++) { var on = Math.floor(t / 230) % 15 === (i * 7) % 15; rr(0.9 + (i % 5) * 2.9, 1.5 + Math.floor(i / 5) * 3, 2.5, 2.5, 0.4, on ? '#ffffff' : ['#e0453a', '#3f86d0', '#ffb02e', '#3f9b4b', '#a06be0'][(i * 3 + 1) % 5]); } }); }, front: function (p, t) { ['💡', '🔥', '🎵', '🎬', '📷', '🌙'].forEach(function (e, i) { var q = Math.max(0, Math.min(1, p * 1.5 - i * 0.12)); if (q > 0 && q < 1) al(Math.sin(q * Math.PI), function () { txt(e, 9 + (i - 2.5) * 6 * q * 1.6, 12 - q * 18, 4.4, '#000'); }); }); } },
+    dock3: { ms: 3800, f: ['Everything plugged in: research +2 for 3 hours', '设备全接上：3 小时内科研 +2'], d: { mood: 6, energy: -1 }, say: ['One cable. Well, one cable and nine others.', '一根线搞定，外加另外九根'], go: function () { buff('dock', 3); }, pose: function (p, t) { return [[2 + wob(t, 150, 1.4), 17], [14.6, 17.4]]; }, o: function (o, p) { face(o, p > 0.8 ? 'happy' : 'flat'); },
+      front: function (p, t) { at(5, 14, MINI.dock3, 2.1); [['💻', -14, -4], ['🖥️', 26, -6], ['⌨️', -14, 10], ['💾', 27, 8], ['🎧', 29, -18]].forEach(function (q, i) { var k = ez(0.08 + i * 0.13, 0.2 + i * 0.13, p) * (1 - ez(0.94, 1, p)); if (k <= 0) return; var x = q[1] + 3, y = q[2] + 3, c = COL4[i % 4]; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + 9) / 2, Math.max(y, 20) + 3, x + (9 - x) * k, y + (20 - y) * k); done(null, c, 0.6); if (k >= 1) { var d = (t / 600 + i / 5) % 1; el(x + (9 - x) * d, y + (20 - y) * d + Math.sin(d * Math.PI) * 2, 0.7, 0.7, '#ffffff', c, 0.3); } al(k, function () { rr(x - 4, y - 4, 8, 8, 1.4, '#ffffff', c, 0.4); txt(q[0], x, y + 0.2, 5, '#000'); }); }); } },
+    tpad2: { ms: 3800, f: ['Swipe through papers: research +4', '三指划论文：研究成果 +4'], d: { mood: 4, energy: -2 }, say: ['Swipe, swipe, pinch. Forty tabs of papers.', '划，划，捏。四十个论文标签页'], go: function () { S.research = clamp(S.research + 4); }, pose: function (p, t) { return [[4, 19], [12 + wob(t, 260, 3), 18]]; }, o: function (o, p, t) { face(o, 'flat'); o.look = wob(t, 260, 0.9); o.glint = true; },
+      prop: function (p, t) { at(4, 14.6, MINI.tpad2, 2.5); }, over: function (p, t) { [0, 1, 2].forEach(function (i) { el(11 + wob(t, 260, 3) + i * 1.1, 17.4, 0.5, 0.8, SKIN); }); }, front: function (p, t) { var s = t / 700, i, f = s % 1; for (i = -1; i < 3; i++) { var x = 32 + (i - ez(0.2, 0.8, f) + 0.5) * 12; al(Math.max(0, 1 - Math.abs(x - 32) / 17) * ez(0, 0.1, p) * (1 - ez(0.93, 1, p)), function () { at(x, 1, function () { rr(-4.6, -6, 9.2, 12.4, 0.5, '#ffffff', '#c3c9d1', 0.2); rr(-3.6, -5, 5.4, 0.9, 0.2, '#33363f'); for (var k = 0; k < 5; k++) rr(-3.6, -3 + k * 1.1, k % 2 ? 6 : 7.2, 0.45, 0.1, '#b9bfc8'); rr(-3.6, 2.8, 7.2, 2.8, 0.2, COL4[(Math.floor(s) + i + 8) % 4]); }); }); } } },
+    dvd: { ms: 5200, f: ['The DVD logo hits the corner: +5 coins, once a day', 'DVD 标志撞到角落：每天一次 +5 金币'], d: { mood: 10 }, say: ['Wait for it… wait for it… CORNER!', '等一下……等一下……撞角了！'], go: function () { if (noted('dvd')) setTimeout(function () { earn(5); toast('📀 Corner! +5 🪙', '📀 撞角了！+5 🪙'); render(); save(); }, 4100); }, pose: function (p) { return p < 0.78 ? [[4.4, 17.6], [13.6, 17.6]] : [[0, 6], [18, 6]]; }, o: function (o, p, t) { face(o, p < 0.78 ? 'flat' : 'open'); o.look = 0.8; if (p > 0.78) o.dy = -Math.abs(wob(t, 90, 3)); },
+      over: function (p) { if (p < 0.78) at(4, 13.4, MINI.dvd, 2.5); }, front: function (p, t) { if (p >= 0.78) floorAmp('dvd', 21, 2.2, t); var q = Math.min(1, p / 0.78), n = 5.001, f = function (v) { v = v % 2; return v > 1 ? 2 - v : v; }; screenUp(p, 21, -8, 30, 20, '#07080c', function () { var x = f(q * 3) * 21, y = f(q * n) * 15.4, c = COL4[(Math.floor(q * 3) + Math.floor(q * n)) % 4]; at(x, y, function () { txt('DVD', 4.4, 1.6, 4, c, 'center', 900); el(4.4, 3.9, 4, 0.7, c); el(4.4, 3.9, 0.9, 0.2, '#07080c'); }); if (p > 0.78) sparks(t, 28, 18, 8, 12, '#ffd23f'); }); } }
+  });
+  // the glass cabinet in the study where they live
+  function gearCabinet(t) {
+    drop(209, 62, 26); rr(185, 9, 48, 52.6, 1, soft2('#7a5a42', 0.1)); rr(186.4, 10.6, 45.2, 40, 0.4, ['#fff4dc', '#ecd9b4']); [0, 1, 2, 3].forEach(function (r) { rect(186.4, 10.6 + r * 10, 45.2, 1.6, '#ffe9a888'); rect(186.4, 19.6 + r * 10, 45.2, 1, '#8a6a4e'); rect(186.4, 20.6 + r * 10, 45.2, 0.8, '#00000018'); });
+    GEAR.forEach(function (g, n) { var x = 188 + (n % 8) * 5.5, y = 15.2 + Math.floor(n / 8) * 10; if (!S.collections.includes(g[0])) return rr(x + 0.4, y + 3.7, 3.4, 0.7, 0.3, '#00000014'); if (!acting2(g[0])) at(x, y, MINI[g[0]], 1.1); });
+    rr(186.4, 52, 22, 8, 0.4, soft2('#8f6b50')); rr(209.6, 52, 22, 8, 0.4, soft2('#8f6b50')); [197.4, 220.6].forEach(function (x) { rr(x - 2, 55.4, 4, 0.8, 0.4, '#e0c088'); }); var k = Math.max(0, ajar('cabinet'));
+    al(0.5 * (1 - k), function () { po([[190, 10.6], [196, 10.6], [188, 50.6], [186.4, 50.6], [186.4, 30]], '#ffffff66'); po([[213, 10.6], [217, 10.6], [209, 50.6], [205, 50.6]], '#ffffff55'); }); rr(208.4 - k * 3, 10.6, 1.2, 40, 0.2, '#5d4331'); if (k > 0.02) glow(209, 30, 26, '#fff3c0', 0.35 * k);
+  }
   function acting2(k) { return busy() && act.type === 'use' && act.data.k === k; }
   function perk(i) { var f = FX['o' + i]; return f && f.perk; }
   function cosy() { var n = 0; RENO_ROOMS.forEach(function (r) { var d = decorOf(r); if (d.w) n++; if (d.f) n++; }); return n; }
@@ -1273,6 +1411,7 @@
       // filament on the wall
       pegs(144, 9, 18, 24, '#d9c6a4'); FILS.forEach(function (f, n) { var x = 148.6 + (n % 2) * 8.8, y = 13.6 + Math.floor(n / 2) * 7.4, have = n < Math.min(6, S.filament); al(have ? 1 : 0.25, function () { spool(x, y, 3.2, f[0], n === S.filCol ? t / 1500 : n); }); if (n === S.filCol) el(x, y, 3.6, 3.6, null, '#ffffff', 0.4); });
       drop(153, 62, 9.6); box(144.6, 46, 17, 15.6, '#6d7683', 0.6); [47.6, 54.6].forEach(function (y) { rr(145.8, y, 14.6, 6, 0.4, soft2('#808a98')); rr(151.6, y + 1.2, 3.2, 0.6, 0.3, '#d3d9e0'); }); if (S.nozzle) at(148, 42, function () { rr(-1.6, 2.6, 3.4, 1.2, 0.3, '#23252b'); pa('M-1.2 -1H1.2V0.6H1.7V1.4L0.4 2.8H-0.4L-1.7 1.4V0.6H-1.2Z', ['#a9b1bb', '#4b515d'], null, 0, -1, 2.8); }); printedToy(154.6, 45.8, FILS[S.filCol][0]);
+      gearCabinet(t);
       // globe
       drop(172, 62, 6.4); rr(171.4, 48, 1.2, 12, 0.4, soft2('#8a6240')); pa('M167.6 61.6Q172 57.6 176.4 61.6Z', soft2('#8a6240')); pa('M172 48.6A8.4 8.4 0 0 0 176.4 33.4', null, '#c99d3a', 0.8); el(172, 40.6, 6.6, 6.6, ['#7cc4ea', '#2f78b0']); ctx.save(); ctx.beginPath(); ctx.arc(172, 40.6, 6.5, 0, 7); ctx.clip(); var gs = t / (acting2('globe') ? Math.max(40, 40 + 900 * ez(0.3, 0.6, (t - act.t0) / act.dur)) : 2600); [[0, -2.6, 2.6, 1.8], [2.2, 1.6, 1.4, 2.4], [7, -1.6, 3.4, 2], [9, 2.6, 1.6, 1], [13, 0, 2, 2.6]].forEach(function (q) { var gx = (q[0] + gs) % 18 - 9; el(172 + gx, 40.6 + q[1], q[2], q[3], '#6fbf6a'); }); ctx.restore(); el(169.6, 37.8, 1.8, 1.4, '#ffffff44');
       if (frame % 40 < 2) el(120, 14, 0.2, 0.2, '#fff');
@@ -1549,6 +1688,7 @@
     if (o.id === 'music') { var sg = song(); line = ['♪ ' + sg[2], '♪ ' + sg[2]]; S.lastSong = sg[0]; setTimeout(function () { nowPlaying(sg); }, 900); }
     if (o.id === 'drive' && chance(0.5)) { var rs = song(); setTimeout(function () { nowPlaying(rs, true); }, 1200); }
     if (o.id === 'print') { S.filament--; if (chance(S.nozzle ? 0.05 : 0.25)) line = ['Six hours of printing. Wrong dimensions.', '打印了六个小时，发现尺寸错了']; }
+    if (o.id === 'photo' && buffed('zoom')) S.mood = clamp(S.mood + 5);
     if (o.id === 'photo') { var tr = S.scene === 'travel' && TRIPS.find(function (x) { return x.id === S.lastTrip; }); if (tr) snap('trip', tr.en, tr.zh, tr.id); else if (S.scene === 'travel' && confOf(S.lastTrip)) snap('conf', confOf(S.lastTrip).en, confOf(S.lastTrip).zh, confOf(S.lastTrip).id); else snap('walk', pick(['Clifton', 'Harbourside', 'Stokes Croft', 'Gloucester Road']), pick(['克利夫顿', '港口', '斯托克斯克罗夫特', '格洛斯特路'])); }
     if (o.id === 'drive' || o.id === 'photo') { S.lastOut = Date.now(); if (o.id === 'drive') S.lastDrive = S.lastOut; note('out', o.id === 'drive' ? 'went for a drive' : 'went on a photo walk', o.id === 'drive' ? '开车出去转了一圈' : '出门扫街拍了照'); }
     say(line[0], line[1]);
@@ -1617,7 +1757,8 @@
   if (S.project === 'bird') S.project = 'swarm';
   var JOURNALS=[{id:'basic',en:'Practice paper',zh:'练习投稿',prob:.75,minutes:2,reward:80},{id:'icra',en:'ICRA',zh:'ICRA',prob:.60,minutes:4,reward:110},{id:'iros',en:'IROS',zh:'IROS',prob:.65,minutes:3,reward:100},{id:'ral',en:'RA-L',zh:'RA-L',prob:.50,minutes:6,reward:150},{id:'tmech',en:'T-MECH',zh:'T-MECH',prob:.40,minutes:8,reward:220}];
   var TRIPS=[{id:'bristol',en:'Bristol',zh:'布里斯托',km:12,rg:'near'},{id:'costco',en:'Costco',zh:'Costco',km:18,rg:'near'},{id:'ikea',en:'IKEA',zh:'宜家',km:15,rg:'near'},{id:'bath',en:'Bath',zh:'巴斯',km:45,rg:'near'},{id:'weston',en:'Weston-super-Mare',zh:'滨海韦斯顿',km:35,rg:'near'},{id:'glastonbury',en:'Glastonbury Tor',zh:'格拉斯顿伯里',km:45,rg:'near'},{id:'cheltenham',en:'Cheltenham',zh:'切尔滕纳姆',km:70,rg:'near'},{id:'swindon',en:'Swindon',zh:'斯温顿',km:65,rg:'near'},{id:'cotswolds',en:'Cotswolds',zh:'科茨沃尔德',km:110,rg:'near'},{id:'forestdean',en:'Forest of Dean',zh:'迪恩森林',km:50,rg:'near'},{id:'bourton',en:'Bourton-on-the-Water',zh:'水上伯顿',km:85,rg:'near'},{id:'stonehenge',en:'Stonehenge',zh:'巨石阵',km:130,rg:'sw'},{id:'jurassic',en:'Jurassic Coast',zh:'侏罗纪海岸',km:160,rg:'sw'},{id:'dartmoor',en:'Dartmoor',zh:'达特穆尔',km:190,rg:'sw'},{id:'newquay',en:'Newquay',zh:'纽基',km:290,rg:'sw'},{id:'cornwall',en:'Cornwall',zh:'康沃尔',km:320,rg:'sw'},{id:'exeter',en:'Exeter',zh:'埃克塞特',km:130,rg:'sw'},{id:'bournemouth',en:'Bournemouth',zh:'伯恩茅斯',km:130,rg:'sw'},{id:'newforest',en:'New Forest',zh:'新森林',km:120,rg:'sw'},{id:'reading',en:'Reading · see Liam',zh:'雷丁 · 找李阿母',km:120,rg:'se'},{id:'windsor',en:'Windsor',zh:'温莎',km:170,rg:'se'},{id:'london',en:'London',zh:'伦敦',km:360,rg:'se'},{id:'southend',en:'Southend-on-Sea',zh:'滨海绍森德',km:290,rg:'se'},{id:'canterbury',en:'Canterbury',zh:'坎特伯雷',km:310,rg:'se'},{id:'oxford',en:'Oxford',zh:'牛津',km:120,rg:'se'},{id:'highclere',en:'Highclere Castle',zh:'海克利尔城堡',km:110,rg:'se'},{id:'cambridge',en:'Cambridge',zh:'剑桥',km:260,rg:'se'},{id:'birmingham',en:'Birmingham',zh:'伯明翰',km:140,rg:'mid'},{id:'leicester',en:'Leicester',zh:'莱斯特',km:190,rg:'mid'},{id:'shrewsbury',en:'Shrewsbury',zh:'什鲁斯伯里',km:190,rg:'mid'},{id:'chester',en:'Chester',zh:'切斯特',km:230,rg:'mid'},{id:'peak',en:'Peak District',zh:'峰区',km:250,rg:'mid'},{id:'manchester',en:'Manchester',zh:'曼彻斯特',km:270,rg:'mid'},{id:'yorkshire',en:'Yorkshire',zh:'约克郡',km:330,rg:'mid'},{id:'lakes',en:'Lake District',zh:'湖区',km:380,rg:'mid'},{id:'altontowers',en:'Alton Towers',zh:'奥尔顿塔',km:200,rg:'mid'},{id:'nottingham',en:'Nottingham',zh:'诺丁汉',km:210,rg:'mid'},{id:'liverpool',en:'Liverpool',zh:'利物浦',km:260,rg:'mid'},{id:'blackpool',en:'Blackpool',zh:'黑潭',km:280,rg:'mid'},{id:'leeds',en:'Leeds',zh:'利兹',km:330,rg:'mid'},{id:'durham',en:'Durham',zh:'达勒姆',km:450,rg:'mid'},{id:'newcastle',en:'Newcastle',zh:'纽卡斯尔',km:470,rg:'mid'},{id:'cardiff',en:'Cardiff',zh:'加的夫',km:70,rg:'wales'},{id:'brecon',en:'Brecon Beacons',zh:'布雷肯比肯斯',km:90,rg:'wales'},{id:'swansea',en:'Swansea',zh:'斯旺西',km:135,rg:'wales'},{id:'elan',en:'Elan Valley',zh:'伊兰谷',km:150,rg:'wales'},{id:'gower',en:'Gower',zh:'高尔半岛',km:160,rg:'wales'},{id:'aberystwyth',en:'Aberystwyth',zh:'阿伯里斯特威斯',km:200,rg:'wales'},{id:'pembrokeshire',en:'Pembrokeshire Coast',zh:'彭布罗克郡海岸',km:230,rg:'wales'},{id:'eryri',en:'Eryri (Snowdonia)',zh:'史诺多尼亚',km:320,rg:'wales'},{id:'llangollen',en:'Llangollen',zh:'兰格伦',km:200,rg:'wales'},{id:'portmeirion',en:'Portmeirion',zh:'波特梅里恩',km:280,rg:'wales'},{id:'llandudno',en:'Llandudno',zh:'兰迪德诺',km:300,rg:'wales'},{id:'anglesey',en:'Anglesey',zh:'安格尔西岛',km:330,rg:'wales'},{id:'causeway',en:"Giant's Causeway",zh:'巨人堤道',km:750,rg:'scot'},{id:'glencoe',en:'Glencoe',zh:'格伦科',km:770,rg:'scot'},{id:'fortwilliam',en:'Fort William · Ben Nevis',zh:'威廉堡 · 本尼维斯山',km:800,rg:'scot'},{id:'inverness',en:'Inverness · Loch Ness',zh:'因弗尼斯 · 尼斯湖',km:880,rg:'scot'},{id:'skye',en:'Isle of Skye · The Storr',zh:'斯凯岛 · 斯托尔老人峰',km:920,rg:'scot'},{id:'edinburgh',en:'Edinburgh',zh:'爱丁堡',km:600,rg:'scot'},{id:'glasgow',en:'Glasgow',zh:'格拉斯哥',km:590,rg:'scot'},{id:'lochlomond',en:'Loch Lomond',zh:'罗蒙湖',km:600,rg:'scot'}];
-  var COLLECT=[['walkman','Walkman','随身听',45],['thinkpad','ThinkPad','ThinkPad 笔记本',120],['garmin','Garmin','Garmin 手表',85],['esp32','ESP32','ESP32 开发板',12],['epaper','E-paper','墨水屏',30],['nokia','Retro Nokia','复古诺基亚',35],['camera','Camera','相机',100],['ps5','PS5','PS5',140],['printer','3D printer','3D 打印机',130],['radio','Pocket radio','迷你收音机',25],['ipod','iPod','iPod',65],['minidisc','MiniDisc','MD 随身听',90],['discman','Discman','CD 随身听',55],['gameboy','Game Boy','Game Boy',60],['kindle','Kindle','Kindle',50],['rpi','Raspberry Pi','树莓派',35],['keyboard','Mechanical keyboard','机械键盘',70],['scope','Oscilloscope','示波器',110],['cassette','Cassette deck','磁带机',75],['polaroid','Instant camera','拍立得',60],['flipper','Flipper Zero','Flipper Zero',95],['espscreen','ESP32 screen','ESP32 屏幕',9]];
+  var COLLECT=[['walkman','Walkman','随身听',45],['thinkpad','ThinkPad','ThinkPad 笔记本',120],['garmin','Garmin','Garmin 手表',85],['esp32','ESP32','ESP32 开发板',12],['epaper','E-paper','墨水屏',30],['nokia','Retro Nokia','复古诺基亚',35],['camera','Camera','相机',100],['ps5','PS5','PS5',140],['printer','Bambu Lab A2L','拓竹 A2L 打印机',130],['radio','Pocket radio','迷你收音机',25],['ipod','iPod','iPod',65],['minidisc','MiniDisc','MD 随身听',90],['discman','Discman','CD 随身听',55],['gameboy','Game Boy','Game Boy',60],['kindle','Kindle','Kindle',50],['rpi','Raspberry Pi','树莓派',35],['keyboard','Mechanical keyboard','机械键盘',70],['scope','Oscilloscope','示波器',110],['cassette','Cassette deck','磁带机',75],['polaroid','Instant camera','拍立得',60],['flipper','Flipper Zero','Flipper Zero',95],['espscreen','ESP32 screen','ESP32 屏幕',9]];
+  GEAR.forEach(function (g) { COLLECT.push([g[0], g[2], g[3], g[4]]); });
   var DEVICES=[['light','Smart lamp','智能灯',25],['heater','Panel heater','电暖气',45],['echo','Echo Dot','Echo Dot',35],['screen','ESP32 display','ESP32 小屏幕',30],['air','Air monitor','空气质量传感器',40],['plug','Smart plug','智能插座',20],['ha','Home Assistant server','HA 服务器',60]];
   function driveCar(km,quiet){var fuel=km*.12;if(S.fuel<fuel){if(!quiet)refuse('Need to refuel!','油量不足，先加油吧！');return false;}if(S.serviceKm>=1000){if(!quiet)refuse('Is my timing chain loose?','我正时链条是不是松了');return false;}S.fuel=Math.max(0,S.fuel-fuel);S.mileage+=km;S.serviceKm+=km;S.tyreKm+=km;S.tyres=Math.max(40,S.tyres-km*.02);S.carClean=clamp(S.carClean-km*.04);return true;}
   function weather(){if(S.weatherDay!==dayKey()){S.weatherDay=dayKey();var m=new Date().getMonth(),winter=m>=10||m<=2;S.weather=pick(winter?['clear','rain','rain','cloud','cloud','snow']:['clear','clear','rain','cloud']);}return S.weather;}
@@ -1717,7 +1858,7 @@
   function dayTime(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); }
   function newDay(t) {
     S.socialN = 0; S.evDone = [];
-    S.sale = chance(0.45) ? { day: dayKey(t), shop: pick(['ebay', 'costco', 'ikea', 'bambu', 'halfords', 'arcteryx', 'taobao']) } : null;
+    S.sale = chance(0.45) ? { day: dayKey(t), shop: pick(['ebay', 'costco', 'ikea', 'bambu', 'halfords', 'arcteryx', 'taobao', 'gear']) } : null;
   }
 
   /* ---- the diary: written from what actually happened that day */
@@ -2024,6 +2165,7 @@
     { id: 'halfords', icon: '🔧', en: 'Halfords', zh: 'Halfords', eta: [10, 30], about: ['Oil, wipers, air fresheners', '机油、雨刷、汽车香薰'] },
     { id: 'arcteryx', icon: '🧥', en: "Arc'teryx", zh: '始祖鸟', post: true, eta: [20, 60], about: ['Shell jackets and backpacks', '冲锋衣、背包'] },
     { id: 'taobao', icon: '🧧', en: 'Taobao', zh: '淘宝', post: true, eta: [120, 240], about: ['Cheap components, slow shipping', '便宜的电子元件，发货慢'] },
+    { id: 'gear', icon: '📷', en: 'Second-hand camera & audio', zh: '二手影音店', post: true, eta: [15, 45], about: ['Cameras, lenses, speakers, players', '相机、镜头、音响、播放器'] },
     { id: 'dealer', icon: '🚘', en: 'Car dealer', zh: '汽车经销商', eta: [5, 15], about: ['New and used cars', '新车、二手车'] }
   ];
   function shopOf(id) { return SHOPS.find(function (s) { return s.id === id; }); }
@@ -2038,7 +2180,7 @@
     ['arcteryx', 8, 'outfit', "Arc'teryx shell", '始祖鸟冲锋衣', 90, '🧥'], ['arcteryx', 'backpack', 'extra', "Arc'teryx backpack", '始祖鸟背包', 55, '🎒'],
     ['taobao', 'parts', 'parts', 'Component pack (6)', '电子元件包（6 个）', 6, '🔌'], ['taobao', 'espscreen', 'gadget', 'ESP32 screen', 'ESP32 屏幕', 9, '🖥️'],
     ['dealer', 'audi', 'car', 'Used Audi A4', '二手奥迪 A4', 400, '🚘'], ['dealer', 'look', 'look', 'Just looking', '进去看看', 0, '👀']
-  ].map(function (a) { return { shop: a[0], id: a[1], kind: a[2], en: a[3], zh: a[4], price: a[5], icon: a[6] }; });
+  ].map(function (a) { return { shop: a[0], id: a[1], kind: a[2], en: a[3], zh: a[4], price: a[5], icon: a[6] }; }).concat(GEAR.map(function (g) { return { shop: 'gear', id: g[0], kind: 'gadget', en: g[2], zh: g[3], price: Math.round(g[4] * 0.9), icon: g[5] }; }));
   function lc(n) { return /^(Costco|Kindle|Discman|Walkman|Garmin|Flipper|Raspberry|Game|MiniDisc|Arc'teryx|ESP32|PLA|PS5|iPod|ThinkPad)\b/.test(n) || !/^[A-Z][a-z]/.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1); }
   function an(n) { return (/^[aeiouAEIOU8]|^1[18]\b|^11-|^18-/.test(n) ? 'an ' : 'a ') + n; }
   function zhName(n) { return /^[\x00-\x7f]/.test(n) ? ' ' + n + ' ' : n; }
@@ -2260,7 +2402,7 @@
   function studyCore(t, auto) {
     var h = hourAt(t), gain = auto ? 4 + Math.floor(Math.random() * 3) : 8 + Math.floor(Math.random() * 5);
     if (t < S.deadlineUntil) gain = Math.round(gain * 1.5);
-    if (S.furniture.includes('desklamp') && S.deskOn) gain += 1; if (S.outfit === 3) gain += 2; if (buffed('keys')) gain += 2;
+    if (S.furniture.includes('desklamp') && S.deskOn) gain += 1; if (S.outfit === 3) gain += 2; if (buffed('keys')) gain += 2; if (buffed('dock')) gain += 2; if (buffed('hires')) gain += 1;
     S.studies++; S.research = clamp(S.research + gain);
     if (h < 6) S.nightStudy++;
     var p = curProject(), failed = chance(0.16);
@@ -2601,6 +2743,7 @@
   /* ------------------------------------------------------------------ on-screen menus */
   var DEV_ICON = { ha: '🗄️', light: '💡', heater: '🔥', echo: '🔊', screen: '🖥️', air: '🌬️', plug: '🔌' };
   var GADGET_ICON = { walkman: '📼', thinkpad: '💻', garmin: '⌚', esp32: '🧩', epaper: '📟', nokia: '📱', camera: '📷', ps5: '🎮', printer: '🖨️', radio: '📻', ipod: '🎵', minidisc: '💿', discman: '📀', gameboy: '👾', kindle: '📖', rpi: '🍓', keyboard: '⌨️', scope: '📈', cassette: '📼', polaroid: '📸', flipper: '🐬', espscreen: '🖥️' };
+  GEAR.forEach(function (g) { GADGET_ICON[g[0]] = g[5]; });
   var BADGE_ICON = { grind: '💼', firstmeal: '🍚', scholar: '📚', doctor: '🎓', paper: '📄', rich: '💰', friend: '🤝', home: '🛋️', week: '📆', nightowl: '🦉', refuse: '🏖️', crash: '💥', reviewer: '🧐', driver: '🚗', traveller: '🗺️', gadgets: '🎧', smart: '💡', hamcare: '🐹', electric: '⚡', eternal: '♾️', autonomous: '🤖', ewaste: '🗑️', esp32all: '🧩', nightsci: '🌌', nodaystudy: '😎', schrodinger: '🐈', r2nightmare: '👹', eardone: '👂', audi: '🚘', costco: '🛒', popla: '⚖️', carnivore: '🥩', saver: '🧣', dust: '🕸️', fullauto: '🏠', whatever: '🤷' };
   function h(tag, cls, html, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function chips(d) { return Object.keys(d).map(function (k) { return '<em class="' + (d[k] > 0 ? 'up' : 'down') + '">' + { hunger: '🍜', mood: '💛', energy: '⚡', clean: '🫧', phd: '🎓' }[k] + (d[k] > 0 ? '+' : '') + d[k] + '</em>'; }).join(''); }
@@ -2807,13 +2950,27 @@
       info: ['<span class="pj-review">' + reviewText() + '</span>', L('Accepted ' + S.papers + ' · revisions ' + S.rejected + ' · failed experiments ' + S.failures, '接收 ' + S.papers + ' · 返修 ' + S.rejected + ' · 实验失败 ' + S.failures)] });
   };
   M.gadgets = function () {
-    var items = COLLECT.filter(function (c) { return S.collections.includes(c[0]); }).map(function (c) {
+    var items = COLLECT.filter(function (c) { return S.collections.includes(c[0]) && !GEAR_BY[c[0]]; }).map(function (c) {
       return { icon: GADGET_ICON[c[0]] || '📦', en: c[1], zh: c[2], sub: gadgetLine(c[0]), close: true, act: function () { useGadget(c[0]); } };
     });
+    items.unshift({ icon: '📷', en: 'Display cabinet', zh: '陈列柜', sub: [gearCount() + '/' + GEAR.length + ' · cameras, speakers', gearCount() + '/' + GEAR.length + ' · 相机、音响'], awake: false, act: function () { M.cabinet(M.gadgets); } });
     items.unshift({ icon: '🐍', en: 'Snake on the Game Boy', zh: 'Game Boy 贪吃蛇', sub: [S.collections.includes('gameboy') ? 'Best ' + S.snakeBest : 'Borrowed from Ben · best ' + S.snakeBest, S.collections.includes('gameboy') ? '最高 ' + S.snakeBest : '找本借的 · 最高 ' + S.snakeBest], awake: true, act: function () { miniOpen('snake'); } });
     items.push(goShop());
     showMenu({ fn: M.gadgets, icon: '🎧', en: 'My shelf · ' + S.collections.length + '/' + COLLECT.length, zh: '我的收藏 · ' + S.collections.length + '/' + COLLECT.length, items: items,
       info: S.collections.length ? [] : [L('Nothing yet. The gadget counter in the shop gets new stock every day.', '还没有收藏。商店的电子产品柜台每天上新。')] });
+  };
+  M.cabinet = function (back) {
+    var self = function () { M.cabinet(back); };
+    showMenu({ fn: self, back: back, icon: '🗄️', en: 'Display cabinet · ' + gearCount() + '/' + GEAR.length, zh: '陈列柜 · ' + gearCount() + '/' + GEAR.length, cols: 3, info: [L('His real devices, from the Devices page. Buy them at the second-hand camera & audio shop, eBay or the gadget counter.', '都是「设备」那篇文章里的真家伙。二手影音店、eBay 和电子产品柜台都能买到。')],
+      items: Object.keys(GEAR_GROUPS).map(function (k) { var g = GEAR_GROUPS[k], a = GEAR.filter(function (x) { return x[1] === k; }), n = a.filter(function (x) { return S.collections.includes(x[0]); }).length; return { icon: g[0], en: g[1], zh: g[2], sub: [n + '/' + a.length, n + '/' + a.length], bar: n / a.length * 100, on: n === a.length, awake: false, act: function () { M.gear(k, self); } }; }).concat([{ icon: '🛒', en: 'Camera & audio shop', zh: '二手影音店', awake: false, act: function () { M.store('gear', self); } }]) });
+  };
+  function gearPic(id) { var c = document.createElement('canvas'); c.width = c.height = 120; var g = c.getContext('2d'); g.setTransform(18, 0, 0, 18, 18, 22); withCtx(g, function () { rr(-1, -1.2, 6.65, 6.65, 1.3, '#fff1d6'); if (id === 'zv1') ctx.translate(-0.6, 0); MINI[id](); }); return c; }
+  M.gear = function (k, back) { // one shelf of the cabinet: use what he owns, buy what he does not
+    var g = GEAR_GROUPS[k], self = function () { M.gear(k, back); };
+    showMenu({ fn: self, back: back, icon: g[0], en: g[1], zh: g[2], cls: 'list', items: GEAR.filter(function (x) { return x[1] === k; }).map(function (x) {
+      var it = ITEMS.find(function (i) { return i.shop === 'gear' && i.id === x[0]; }), have = owns(it), wait = pending(it), price = priceOf('gear', it.price), f = gadgetLine(x[0]);
+      return { canvas: gearPic(x[0]), en: x[2], zh: x[3], on: have, dim: !have, disabled: wait, sub: have ? f : wait ? ['On the way', '在路上'] : [price + ' 🪙 · ' + f[0], price + ' 🪙 · ' + f[1]], close: have, act: function () { if (have) useGadget(x[0]); else buy(it, price); } };
+    }) });
   };
   M.car = function () {
     var items = [playTile('drive'),
@@ -2851,7 +3008,7 @@
   var RENO_LINES = [['Looks like a new flat.', '跟换了个新家一样'], ['Not bad. My taste is good.', '还行，我品味不错'], ['The landlord had better not see this.', '可别让房东看见']];
   M.renovate = function (back) {
     var self = function () { M.renovate(back); };
-    showMenu({ fn: self, back: back, icon: '🏠', en: 'Renovate', zh: '装修', cls: 'cards', info: [L('Pick a room. Anything you have bought you can switch back to for free.', '选一个房间。买过的样式可以随时免费换回来。')],
+    showMenu({ fn: self, back: back, icon: '🏠', en: 'Renovate', zh: '装修', cls: 'list', info: [L('Pick a room. Anything you have bought you can switch back to for free.', '选一个房间。买过的样式可以随时免费换回来。')],
       items: RENO_ROOMS.map(function (id) { var r = ROOMS.find(function (x) { return x.id === id; }); return { canvas: swatch(id), en: r.en, zh: r.zh, awake: false, act: function () { M.renoRoom(id, self); } }; }) });
   };
   M.renoRoom = function (room, back) {
@@ -2917,7 +3074,7 @@
         on: cur === j, disabled: !!cur, awake: false, act: function () { startJob(j); } };
     });
     if (cur) items.unshift({ icon: '🏃', en: 'Clock out early', zh: '提前下班', sub: ['Half pay for the time worked', '按上班时间拿一半工钱'], close: true, act: function () { finishJob(Date.now(), false, true); render(); save(); } });
-    showMenu({ fn: self, back: back, icon: '💼', en: 'Part-time jobs', zh: '兼职', cols: 2, info: [cur ? L('At work: ' + cur.en + ' · ' + jobLeft() + ' min left', '上班中：' + cur.zh + ' · 还剩 ' + jobLeft() + ' 分钟') : L('Shifts run in real time, even with the page closed. Coins land when the shift ends.', '按真实时间上班，关掉页面也照样上。下班就到账。')], items: items });
+    showMenu({ fn: self, back: back, icon: '💼', en: 'Part-time jobs', zh: '兼职', cls: 'list', info: [cur ? L('At work: ' + cur.en + ' · ' + jobLeft() + ' min left', '上班中：' + cur.zh + ' · 还剩 ' + jobLeft() + ' 分钟') : L('Shifts run in real time, even with the page closed. Coins land when the shift ends.', '按真实时间上班，关掉页面也照样上。下班就到账。')], items: items });
   };
   // a passer-by: little person of the given colours
   function person(x, y, hair, shirt, pants, back) { // a passer-by, 6 wide and 15 tall
@@ -3154,7 +3311,7 @@
   }
   M.invite = function (back) {
     var self = function () { M.invite(back); }, h = new Date().getHours(), late = h < 11 || h >= 23, on = visitOn();
-    showMenu({ fn: self, back: back, icon: '🏠', en: 'Have friends over', zh: '请朋友来家里', cols: 1,
+    showMenu({ fn: self, back: back, icon: '🏠', en: 'Have friends over', zh: '请朋友来家里', cls: 'list',
       info: [on ? L(on.en + ' is on right now.', '正在' + on.zh + '。') : late ? L('Too early or too late to have people over.', '这个点不适合请人来') : L('They stay about 40 minutes, in the living room. He also invites people on weekends by himself.', '在客厅待大概 40 分钟。周末他也会自己约人。')],
       items: Object.keys(VISITS).map(function (k) { var v = VISITS[k], nm = v.who.map(fname);
         return { icon: v.icon, en: v.en, zh: v.zh, sub: [nm.map(function (f) { return f[1]; }).join(' & ') + (v.cost ? ' · ' + v.cost + ' 🪙' : ' · free'), nm.map(function (f) { return f[2]; }).join('、') + (v.cost ? ' · ' + v.cost + ' 🪙' : ' · 免费')],
@@ -3448,11 +3605,11 @@
   }
   M.savings = function (back) {
     var self = function () { M.savings(back); };
-    if (!S.goal) return showMenu({ fn: self, back: back, icon: '🐷', en: 'Savings', zh: '存钱', cols: 1,
+    if (!S.goal) return showMenu({ fn: self, back: back, icon: '🐷', en: 'Savings', zh: '存钱', cls: 'list',
       info: [L('Pick something to save for. Coins you put in are locked away from impulse buys.', '选一个存钱目标。存进去的钱不会被冲动消费花掉。')].concat(S.goalsDone.length ? [L('Done so far: ', '已经达成：') + S.goalsDone.map(function (g) { return L(GOALS[g].en, GOALS[g].zh); }).join(L(', ', '、'))] : []),
       items: Object.keys(GOALS).map(function (id) { var g = GOALS[id], done = S.goalsDone.includes(id); return { icon: g.icon, en: g.en, zh: g.zh, sub: done ? ['Done!', '已达成！'] : [g.target + ' 🪙', g.target + ' 🪙'], on: done, disabled: done, act: function () { S.goal = { id: id, saved: 0 }; self(); } }; }) });
     var g = GOALS[S.goal.id], left = g.target - S.goal.saved;
-    showMenu({ fn: self, back: back, icon: '🐷', en: g.en, zh: g.zh, cols: 2,
+    showMenu({ fn: self, back: back, icon: '🐷', en: g.en, zh: g.zh, cls: 'list',
       info: [L('Saved ' + S.goal.saved + ' / ' + g.target + ' 🪙 · ' + left + ' to go', '已存 ' + S.goal.saved + ' / ' + g.target + ' 🪙 · 还差 ' + left)],
       items: [10, 50, 200].map(function (n) { return { icon: '🪙', en: 'Put in ' + n, zh: '存 ' + n, sub: ['Wallet ' + S.coins, '钱包 ' + S.coins], bar: Math.round(S.goal.saved / g.target * 100), disabled: S.coins < n, act: function () { deposit(n); if (S.goal) self(); } }; })
         .concat([{ icon: '💰', en: 'Put in everything', zh: '全部存进去', sub: [S.coins + ' 🪙', S.coins + ' 🪙'], disabled: S.coins <= 0, act: function () { deposit(S.coins); if (S.goal) self(); } },
@@ -3648,7 +3805,7 @@
     var n = S.parcels.length;
     showMenu({ fn: M.computer, icon: '💻', en: 'Computer', zh: '电脑', cols: 2, items: [
       { icon: '🔬', en: 'Do research', zh: '做科研', sub: [curProject().en, curProject().zh], close: true, act: function () { doStudy(); } },
-      { icon: '🛒', en: 'Shop online', zh: '网购', sub: n ? [n + ' on the way', n + ' 个快递在路上'] : ['8 shops', '8 家店'], awake: false, act: function () { M.shops(M.computer); } },
+      { icon: '🛒', en: 'Shop online', zh: '网购', sub: n ? [n + ' on the way', n + ' 个快递在路上'] : ['9 shops', '9 家店'], awake: false, act: function () { M.shops(M.computer); } },
       { icon: '✈️', en: 'Conferences', zh: '学术会议', sub: [confNow().en + ' this month', '本月：' + confNow().zh], awake: false, act: function () { M.conf(M.computer); } },
       { icon: '👥', en: 'Lab mates', zh: '实验室同学', sub: [LAB.length + ' people, all made up', LAB.length + ' 个人，纯属虚构'], awake: false, act: function () { M.labmates(M.computer); } },
       { icon: '✉️', en: 'Email', zh: '邮件', sub: S.mail ? ['1 unread', '1 封未读'] : ['Inbox zero', '没有新邮件'], on: !!S.mail, act: function () { M.mail(M.computer); } },
@@ -3672,16 +3829,11 @@
     var self = function () { M.phone(back); }, n = S.parcels.length;
     if (chance(0.15)) say('Why did I open my phone again?', '我打开手机要干啥来着');
     showMenu({ fn: self, back: back, icon: '📱', en: 'Phone', zh: '手机', cols: 2, items: [
-      { icon: '🛒', en: 'Shopping', zh: '购物', sub: onSaleAny() ? ['Sale on today!', '今天有打折！'] : ['8 shops', '8 家店'], awake: false, act: function () { M.shops(self); } },
+      { icon: '🛒', en: 'Shopping', zh: '购物', sub: onSaleAny() ? ['Sale on today!', '今天有打折！'] : ['9 shops', '9 家店'], awake: false, act: function () { M.shops(self); } },
       { icon: '💬', en: 'Chats', zh: '聊天', sub: chatWaiting() ? ['Someone is waiting for you', '有人等你回复'] : [FRIENDS.length + ' contacts', FRIENDS.length + ' 个联系人'], on: chatWaiting(), awake: false, act: function () { M.friends(self); } },
       { icon: '📦', en: 'Parcels', zh: '快递', sub: n ? [n + ' on the way', n + ' 个在路上'] : ['None', '没有快递'], awake: false, act: function () { M.parcels(self); } },
-      { icon: '💼', en: 'Part-time jobs', zh: '兼职', sub: S.job ? ['At work · ' + jobLeft() + ' min', '上班中 · ' + jobLeft() + ' 分钟'] : [JOBS.length + ' gigs', JOBS.length + ' 份工'], on: !!S.job, awake: false, act: function () { M.jobs(self); } },
-      { icon: '🏠', en: 'Renovate', zh: '装修', sub: ['Walls & floors', '墙面和地板'], awake: false, act: function () { M.renovate(self); } },
       { icon: '🌀', en: 'Moments', zh: '朋友圈', sub: momentsNew() ? [momentsNew() + ' new', momentsNew() + ' 条新动态'] : ['Friends\' posts', '朋友动态'], on: momentsNew() > 0, awake: false, act: function () { M.moments(self); } },
-      { icon: '🍲', en: 'Friends over', zh: '请朋友来', sub: visitOn() ? [visitOn().en, visitOn().zh] : ['Hotpot, PS5, Liam', '火锅、PS5、李阿母'], on: !!visitOn(), awake: false, act: function () { M.invite(self); } },
-      { icon: '🖼️', en: 'Album', zh: '相册', sub: [S.album.length + ' photos', S.album.length + ' 张照片'], awake: false, act: function () { M.album(self); } },
-      { icon: '🐷', en: 'Savings', zh: '存钱', sub: S.goal ? [Math.floor(S.goal.saved / GOALS[S.goal.id].target * 100) + '% · ' + GOALS[S.goal.id].en, Math.floor(S.goal.saved / GOALS[S.goal.id].target * 100) + '% · ' + GOALS[S.goal.id].zh] : ['Pick a goal', '定个目标'], awake: false, act: function () { M.savings(self); } },
-      { icon: '📔', en: "Jelly's diary", zh: '金桔日记', sub: [Object.keys(S.diaries).length + 1 + ' days', Object.keys(S.diaries).length + 1 + ' 天'], awake: false, act: function () { M.diary(self); } }
+      { icon: '🖼️', en: 'Album', zh: '相册', sub: [S.album.length + ' photos', S.album.length + ' 张照片'], awake: false, act: function () { M.album(self); } }
     ] });
   };
   function onSaleAny() { return S.sale && S.sale.day === dayKey(); }
@@ -3706,8 +3858,8 @@
         var have = unique(it) && owns(it), wait = unique(it) && pending(it), price = priceOf(id, it.price);
         var extra = it.kind === 'pantry' ? ' · ' + (S.pantry.beef || 0) + ' left' : it.kind === 'parts' ? ' · have ' + S.parts : it.kind === 'filament' ? ' · ' + S.filament + ' left' : '';
         var extraZh = it.kind === 'pantry' ? ' · 剩 ' + (S.pantry.beef || 0) : it.kind === 'parts' ? ' · 现有 ' + S.parts : it.kind === 'filament' ? ' · 剩 ' + S.filament : '';
-        return { icon: it.icon, en: it.en, zh: it.zh, on: have, dim: have,
-          sub: have ? ['Owned', '已拥有'] : wait ? ['On the way', '在路上'] : it.kind === 'look' ? ['Free', '免费'] : [price + ' 🪙' + (price < it.price ? ' (was ' + it.price + ')' : '') + extra, price + ' 🪙' + (price < it.price ? '（原价 ' + it.price + '）' : '') + extraZh],
+        return { icon: it.icon, canvas: id === 'gear' ? gearPic(it.id) : null, en: it.en, zh: it.zh, on: have, dim: have,
+          sub: have ? ['Owned', '已拥有'] : wait ? ['On the way', '在路上'] : id === 'gear' ? [price + ' 🪙 · ' + gadgetLine(it.id)[0], price + ' 🪙 · ' + gadgetLine(it.id)[1]] : it.kind === 'look' ? ['Free', '免费'] : [price + ' 🪙' + (price < it.price ? ' (was ' + it.price + ')' : '') + extra, price + ' 🪙' + (price < it.price ? '（原价 ' + it.price + '）' : '') + extraZh],
           disabled: have || wait, act: function () { buy(it, price); } };
       });
     }
@@ -3759,7 +3911,7 @@
   /* ---- the diary */
   M.diary = function (back) {
     var self = function () { M.diary(back); }, days = [dayKey()].concat(Object.keys(S.diaries).sort(function (a, b) { return dayTime(b) - dayTime(a); }));
-    showMenu({ fn: self, back: back, icon: '📔', en: "Jelly's diary", zh: '金桔日记', cols: 2,
+    showMenu({ fn: self, back: back, icon: '📔', en: "Jelly's diary", zh: '金桔日记', cls: 'list',
       info: [L('He writes one every day from what really happened, even when you are away.', '他每天根据真实发生的事写一篇，你不在的时候也写。')],
       items: days.slice(0, 15).map(function (k, i) {
         var d = diaryFor(k);
@@ -3826,12 +3978,28 @@
     if (l[1] === '早知道在家待着了') S.mood = clamp(S.mood - 5);
     return l;
   }
+  // what he can arrange: a plain list, shown beside the handheld (plansUI) and in MENU
+  function plans() {
+    var g = S.goal && GOALS[S.goal.id], v = visitOn(), n = Object.keys(S.diaries).length + 1, pc = g ? Math.floor(S.goal.saved / g.target * 100) : 0;
+    return [
+      { id: 'jobs', icon: '💼', en: 'Part-time jobs', zh: '兼职', sub: S.job ? ['At work · ' + jobLeft() + ' min left', '上班中 · 还剩 ' + jobLeft() + ' 分钟'] : [JOBS.length + ' gigs, paid by the shift', JOBS.length + ' 份工，做完就发钱'], on: !!S.job },
+      { id: 'renovate', icon: '🎨', en: 'Decorate', zh: '装修', sub: ['Walls and floors, room by room', '一间一间换墙面和地板'] },
+      { id: 'invite', icon: '🍲', en: 'Friends over', zh: '请朋友来', sub: v ? ['Now: ' + v.en, '正在' + v.zh] : ['Hotpot, PS5, Liam', '火锅、PS5、李阿母'], on: !!v },
+      { id: 'savings', icon: '🐷', en: 'Savings', zh: '存钱', sub: g ? [g.en + ' · ' + pc + '%', g.zh + ' · ' + pc + '%'] : ['Pick a goal', '定个目标'], bar: g ? pc : null },
+      { id: 'cabinet', icon: '📷', en: 'Display cabinet', zh: '陈列柜', sub: ['Cameras, speakers · ' + gearCount() + '/' + GEAR.length, '相机、音响 · ' + gearCount() + '/' + GEAR.length] },
+      { id: 'diary', icon: '📔', en: "Jelly's diary", zh: '金桔日记', sub: [n + (n > 1 ? ' days' : ' day'), n + ' 天'] }
+    ];
+  }
+  M.plans = function (back) {
+    var self = function () { M.plans(back); };
+    showMenu({ fn: self, back: back, icon: '📋', en: 'Things to do', zh: '安排', cls: 'list', items: plans().map(function (x) { x.awake = false; x.act = function () { M[x.id](self); }; return x; }) });
+  };
   M.start = function () {
     showMenu({ fn: M.start, icon: '⏸️', en: 'Menu', zh: '菜单', cols: 3, items: [
       { icon: '🗺️', en: 'Map', zh: '地图', awake: false, act: function () { M.map(M.start); } },
       { icon: '📅', en: 'Today', zh: '今天', sub: canClaim() ? ['Reward ready!', '可以领奖励！'] : null, awake: false, act: function () { M.daily(M.start); } },
       { icon: '📱', en: 'Phone', zh: '手机', sub: phoneNews() ? ['Something new', '有新消息'] : null, awake: false, act: function () { M.phone(M.start); } },
-      { icon: '📔', en: "Jelly's diary", zh: '金桔日记', awake: false, act: function () { M.diary(M.start); } },
+      { icon: '📋', en: 'Things to do', zh: '安排', sub: ['Jobs, decorating, friends', '兼职、装修、请朋友'], on: !!S.job || !!visitOn(), awake: false, act: function () { M.plans(M.start); } },
       { icon: '🏆', en: 'Achievements', zh: '成就', sub: [S.badges.length + '/' + BADGES.length, S.badges.length + '/' + BADGES.length], awake: false, act: function () { M.badges(M.start); } },
       { icon: '🤖', en: 'Auto life', zh: '自主生活', sub: S.autoLife ? ['On: he looks after himself', '开：会自己照顾自己'] : ['Off', '关'], on: S.autoLife, awake: false, act: function () { S.autoLife = !S.autoLife; S.nextAuto = Date.now() + 60000; } },
       { icon: '❓', en: 'How to play', zh: '怎么玩', awake: false, act: function () { M.help(M.start); } }] });
@@ -4000,7 +4168,21 @@
 
   /* ------------------------------------------------------------------ side panel: today's tasks */
   var todayEl = root.querySelector('.pj-today-list');
+  var plansEl = root.querySelector('.pj-plans-list');
+  function plansUI() {
+    if (!plansEl) return;
+    var html = plans().map(function (x) { return '<li><button type="button" data-plan="' + x.id + '"' + (x.on ? ' class="on"' : '') + '><i aria-hidden="true">' + x.icon + '</i><span><b>' + L(x.en, x.zh) + '</b><small>' + L(x.sub[0], x.sub[1]) + '</small></span></button></li>'; }).join('');
+    if (plansEl._h === html) return; var f = plansEl.contains(document.activeElement) && document.activeElement.dataset.plan;
+    plansEl.innerHTML = html; plansEl._h = html; if (f) plansEl.querySelector('[data-plan="' + f + '"]').focus({ preventScroll: true });
+  }
+  if (plansEl) plansEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-plan]'); if (!b || ending || viva) return;
+    if (simon) simonStop(); if (mini) miniStop();
+    bubble.hidden = true; M[b.dataset.plan](); var box = root.querySelector('.pj-screen-wrap'), y = box.getBoundingClientRect();
+    if (y.top < 60 || y.bottom > innerHeight) box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
   function todayUI() {
+    plansUI();
     if (!todayEl) return;
     var d = daily(), rows = [['🍜', 'Eat twice', '吃两顿饭', d.feed, 2], ['💻', 'Study twice', '学习两次', d.study, 2], ['🎮', 'Play once', '玩一次', d.play, 1]];
     var html = rows.map(function (x) { var n = Math.min(x[3], x[4]); return '<li class="' + (n >= x[4] ? 'done' : '') + '"><span>' + x[0] + ' ' + L(x[1], x[2]) + '</span><b>' + n + '/' + x[4] + '</b></li>'; }).join('') +

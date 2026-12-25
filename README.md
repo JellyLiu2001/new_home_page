@@ -173,12 +173,17 @@ The whole game is played on the handheld: holding ◀ ▶ walks him along a room
 follows, `BOUNDS` holds the edges) and through the door at each end into the next of seven rooms (living room, bedroom, kitchen, study,
 workshop, garage, shop). Every object drawn in a room is a hotspot: walk up to it and press A, pick it with ▲ ▼, or tap it and he walks over; B goes back or pats him,
 MAP jumps to a room, MENU has today's tasks, achievements, auto life and help. Keyboard: arrows, Z/Enter = A, X/Esc = B.
-Menus open over the screen. The side panel only shows status (coins, stats, today's tasks, controls).
+Menus open over the screen. The side panel shows status (coins, stats, today's tasks, controls)
+and one list of things to arrange (`plans()`: jobs, decorating, friends over, savings, cabinet, diary), also under MENU; they are not in his phone.
+Once the player has moved him he stays exactly where he was left (`stay`); he only strolls by himself before that.
 
 Everything that can be bought has its own animation and use, one entry each in the `FX` table (`fx(id)` plays it): gadgets, clothes
 (`o0`–`o13`, with a `perk`), furniture, smart-home devices, car parts, filament, supplies. An entry gives the pose of his two hands, what he holds,
 what is drawn behind or in front, and what changes in `S`. `openings()` draws the doors, lids and drawers that open (fridge, wardrobe, washer…).
 His arms are only ever drawn once: a `pose` replaces the default arms, so never draw an extra hand on top of him.
+
+The devices from `writing/devices.html` are in `GEAR` (cameras, lenses, sound, consoles, speakers, desk gear): a portrait in `MINI`, an `FX` entry,
+a place in the study's display cabinet (`gearCabinet()`), sold by the second-hand camera & audio shop, eBay and the gadget counter.
 
 Rooms and their hotspots are defined in `spots()` in `assets/pocket.js` (rectangles in room units, 72 high), the art of
 each room in `home()`, `bedroom()`, `kitchen()`, `lab()`, `garage()`, `shop()`, and the menus in the `M` object.
@@ -189,7 +194,7 @@ a game setting only) steers what `autoStep()` picks every 20 minutes: late-night
 he has coins, going out on nice days, contacting friends, building things in the workshop. `lifeTick()` runs every 10 minutes
 for parcels (delivered in real time, Royal Mail delays), Home Assistant automations and random life events (`EVENTS`).
 Everything he does goes into `S.log`; at midnight `compose()` turns the day's log into a diary entry (`S.diaries`, last 30 days)
-with mood, coins spent and PhD progress, readable from his phone, the calendar or MENU. Shops are in `SHOPS`/`ITEMS`,
+with mood, coins spent and PhD progress, readable from the side list, the calendar or MENU. Shops are in `SHOPS`/`ITEMS`,
 friends in `FRIENDS` (names only: the game invents nothing about real people), workshop projects in `BUILDS`.
 New achievements are hidden (5th field of a `BADGES` entry) until unlocked. While catching up on time away, `simNow`
 holds the simulated clock so each day's spending and diary land on the right date.

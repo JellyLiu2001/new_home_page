@@ -1999,3 +1999,26 @@ html.season-bday .jf-pet::before { content: ""; position: absolute; left: 50%; t
 html.season-bday .jf-pet::after { content: ""; position: absolute; left: 50%; top: -20px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #ffd166; z-index: 3; }
 @media (prefers-reduced-motion: reduce) { .lt-hang { animation: none; } }
 @media (max-width: 700px) { .season-note { top: 122px; font-size: 13.5px; } .lt-hang { top: 104px; } }
+
+/* Pocket Jelly: things to arrange, as a list outside the handheld, and list-style menus on its screen */
+.pj-plans-list { list-style: none; margin: 0 -10px -6px; padding: 0; }
+.pj-plans-list li + li { border-top: 1px solid var(--line); }
+.pj-plans-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 500 15px/1.3 var(--sans); text-align: left; cursor: pointer; }
+.pj-plans-list button::after { content: "›"; margin-left: auto; color: var(--muted); font-size: 20px; }
+.pj-plans-list button:hover { background: var(--paper-2); }
+.pj-plans-list button:focus-visible { outline: 2px solid #ff9f1c; outline-offset: -2px; }
+.pj-plans-list i { flex: none; width: 30px; font-size: 21px; font-style: normal; text-align: center; }
+.pj-plans-list span { min-width: 0; }
+.pj-plans-list b { font-weight: 600; }
+.pj-plans-list small { display: block; margin-top: 1px; color: var(--muted); font-size: 12.5px; }
+.pj-plans-list .on small { color: #ff9f1c; font-weight: 600; }
+.pj .pj-menu.list .pj-menu-grid { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.pj .pj-menu.list .pj-tile { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; row-gap: 1px; align-items: center; justify-items: start; padding: 7px 12px 7px 8px; font-size: 13.5px; text-align: left; }
+.pj .pj-menu.list .pj-tile-art { grid-row: 1 / span 3; justify-self: center; align-self: center; height: 30px; }
+.pj .pj-menu.list .pj-tile-art canvas { max-width: 44px; height: auto; max-height: 34px; border-radius: 3px; }
+.pj .pj-menu.list .pj-tile > :not(.pj-tile-art) { grid-column: 2; }
+.pj .pj-menu.list .pj-tile-s { font-size: 11.5px; line-height: 1.35; }
+.pj .pj-menu.list .pj-mini { width: 100%; }
+.pj .pj-menu.list .pj-tile-t:last-child { grid-row: 1 / span 3; }
+.pj .pj-menu .pj-tile.sel .pj-tile-s { color: #3a1f00; }
+@media (max-width: 1000px) { .pj-side .pj-plans { order: -1; } }
