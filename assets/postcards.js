@@ -93,7 +93,7 @@
   bar.insertBefore(mapBtn, allBtn);
   mapBtn.addEventListener('click', function () { mapBox.hidden = !mapBox.hidden; mapBtn.setAttribute('aria-expanded', !mapBox.hidden); lang(); });
   function cardOf(id) {
-    var img = group.querySelector('img[src$="postcards/' + id + '.webp"]');
+    var img = group.querySelector('img[src*="postcards/' + id + '.webp"]');
     return img && img.closest('.exhibit');
   }
   function nameOf(id) {
