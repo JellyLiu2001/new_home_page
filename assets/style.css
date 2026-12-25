@@ -1032,7 +1032,7 @@ html[data-lang="zh"] .sup .q-orig { font-size: .82em; color: var(--ink-2); font-
 }
 .pj-screen {
   display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 8px; cursor: pointer;
-  image-rendering: pixelated; image-rendering: crisp-edges; background: #dde7d0;
+  background: #dde7d0;
 }
 .pj-screen:focus-visible { outline: 3px solid #ffe14d; outline-offset: 3px; }
 .pj-bubble {
@@ -1200,7 +1200,7 @@ body[data-site="life"] ::selection { background: #ff9f1c66; }
   padding: 16px 20px; border-radius: 22px; border: 1px solid var(--line);
   background: linear-gradient(135deg, #2a2536, #1d1a26 60%);
 }
-.pj-avatar { width: 66px; height: auto; aspect-ratio: 18 / 15; image-rendering: pixelated; padding: 7px; border-radius: 18px; background: linear-gradient(160deg, #ffe9c4, #ffb98a); box-sizing: content-box; }
+.pj-avatar { width: 66px; height: auto; aspect-ratio: 18 / 15; padding: 7px; border-radius: 18px; background: linear-gradient(160deg, #ffe9c4, #ffb98a); box-sizing: content-box; }
 .pj-id .tag { margin: 0; }
 .pj-id h2 { font: 400 clamp(28px, 3vw, 38px)/1.05 var(--serif); margin: 2px 0 4px; }
 .pj-id .pj-meta { margin: 0; font-size: 13px; }
@@ -1227,7 +1227,7 @@ body[data-site="life"] ::selection { background: #ff9f1c66; }
 .pj-tab:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; }
 
 .pj-view { border-radius: 22px; border: 1px solid var(--line); background: var(--card); overflow: hidden; }
-.pj-banner { display: block; width: 100%; height: auto; aspect-ratio: 160 / 48; image-rendering: pixelated; border-bottom: 1px solid var(--line); }
+.pj-banner { display: block; width: 100%; height: auto; aspect-ratio: 160 / 48; border-bottom: 1px solid var(--line); }
 .pj-view-body { padding: 18px 20px 22px; min-height: 260px; }
 .pj-view-body.enter > * { animation: pj-in .45s cubic-bezier(.2,.8,.2,1) both; }
 .pj-view-body.enter > *:nth-child(2) { animation-delay: .04s; }
@@ -1260,7 +1260,7 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
 .pj-card.on { border-color: #ff9f1c; background: linear-gradient(160deg, #ff9f1c26, var(--paper-2) 70%); }
 .pj-card.on::after { content: "✓"; position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; background: #ff9f1c; color: #fff; font: 700 12px/20px var(--sans); text-align: center; }
 .pj-art { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 6px; border-radius: 13px; background: #ffffff0f; font-size: 26px; line-height: 1; overflow: hidden; }
-.pj-art canvas { display: block; image-rendering: pixelated; }
+.pj-art canvas { display: block; }
 .pj-wardrobe .pj-art { width: 100%; height: auto; aspect-ratio: 1; background: radial-gradient(circle at 50% 75%, #ffe9c4, #f5b98d); }
 .pj-wardrobe .pj-art canvas { width: 48%; height: auto; transition: transform .3s; }
 .pj-wardrobe .pj-card:hover:not(:disabled) .pj-art canvas { transform: translateY(-4px) rotate(-3deg); }
@@ -1617,7 +1617,7 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 .pj .pj-menu .pj-tile.on { border-color: #3ddc97; background: #3ddc971c; }
 .pj .pj-menu .pj-tile.dim { opacity: .55; }
 .pj-tile-art { display: grid; place-items: center; height: 30px; font-size: 22px; line-height: 1; }
-.pj-tile-art canvas { height: 30px; width: auto; image-rendering: pixelated; }
+.pj-tile-art canvas { height: 30px; width: auto; }
 .pj-menu.cards .pj-tile-art { height: 42px; }
 .pj-menu.cards .pj-tile-art canvas { height: 40px; border-radius: 3px; }
 .pj-menu.small .pj-tile-art { height: 24px; font-size: 19px; }
