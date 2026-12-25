@@ -47,7 +47,7 @@
     };
     addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
 
-    var EMOJI = { 'chinese-birthday-cake': '🎂', 'spice-pork': '🌶️', 'my-car': '🚗', 'mbti': '🧠', 'devices': '🎧', 'life': '🌱', 'friends': '💌' };
+    var EMOJI = { 'chinese-birthday-cake': '🎂', 'spice-pork': '🌶️', 'my-car': '🚗', 'mbti': '🧠', 'devices': '🎧', 'life': '🌱', 'friends': '💌', 'classmates': '🎄' };
     var head = art.querySelector('.article-head');
     if (head && EMOJI[page]) {
       var s = document.createElement('span'); s.className = 'art-sticker'; s.textContent = EMOJI[page]; s.setAttribute('aria-hidden', 'true');

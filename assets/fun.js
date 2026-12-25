@@ -83,6 +83,7 @@
     { k: 'project', en: 'My browser start page', zh: '我的浏览器主页', p: 'projects#front-page', kw: 'front page firebase 主页 书签', id: 'front-page' },
     { k: 'project', en: 'Smart-home panels', zh: '智能家居屏', p: 'projects#smart-home', kw: 'esphome home assistant esp32 智能家居', id: 'smart-home' },
     // writing
+    { k: 'writing', en: 'A letter to my high school classmates', zh: '写给高中同学的一封信', p: 'writing/classmates', kw: 'high school classmates christmas letter maple leaf 高中 同学 圣诞 信 枫叶 大家庭', id: 'classmates' },
     { k: 'writing', en: 'Chinese birthday cake', zh: '葡萄牙版本的戚风蛋糕菜谱', p: 'writing/chinese-birthday-cake', kw: '菜谱', id: 'chinese-birthday-cake' },
     { k: 'writing', en: 'Spice Pork', zh: '水煮肉片', p: 'writing/spice-pork', kw: 'recipe cooking sichuan 菜谱 川菜 做饭', id: 'spice-pork' },
     { k: 'writing', en: 'My car', zh: '我的车', p: 'writing/my-car', kw: 'audi a4 car 奥迪 汽车', id: 'my-car' },
