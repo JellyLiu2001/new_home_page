@@ -586,3 +586,71 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .rt-dest { font: 600 13.5px var(--sans); color: #1d1a24; background: #9fcbe8; border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); transition: transform .12s; }
 .rt-dest small { font-weight: 500; opacity: .7; }
 .rt-dest:hover { transform: translate(-1px, -1px); background: #ffb35c; }
+
+/* ===== SHOWCASE: Game arcade (#games), an 8-bit dusk behind the covers =====
+   Pixel art: assets/img/showcase/arcade/*.png, drawn at 1x and scaled by --px with hard edges.
+   Pixel font: Fusion Pixel 12px (OFL, assets/fonts/); crisp at multiples of 12px. */
+@font-face { font-family: "Fusion Pixel"; src: url(fonts/fusion-pixel-latin.woff2) format("woff2"); font-display: swap; unicode-range: U+0020-007E; }
+@font-face { font-family: "Fusion Pixel"; src: url(fonts/fusion-pixel-sc.woff2) format("woff2"); font-display: swap; unicode-range: U+2010-2027, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF; }
+.arcade {
+  --px: 4px; --pf: "Fusion Pixel", ui-monospace, Menlo, monospace;
+  position: relative; margin-inline: calc(50% - 50vw); padding: 0 calc(50vw - 50%) 72px; background: #15122e;
+}
+.arcade > :not(.arcade-bg) { position: relative; z-index: 1; }
+/* the scene stays in view while the covers scroll past */
+.arcade-bg { position: sticky; top: 0; z-index: 0; display: block; height: 100vh; margin: 0 calc(50% - 50vw) -100vh; overflow: hidden; pointer-events: none;
+  background: #15122e url(img/showcase/arcade/sky.png) 0 100% / calc(8 * var(--px)) calc(260 * var(--px)) repeat-x; image-rendering: pixelated; }
+.arcade-bg i { position: absolute; left: 0; right: 0; display: block; background-repeat: repeat-x; image-rendering: pixelated; }
+.ab-stars { top: 0; height: calc(120 * var(--px)); background: url(img/showcase/arcade/stars1.png) 0 0 / calc(160 * var(--px)) calc(120 * var(--px)); animation: abBlink 3s steps(1) infinite; }
+.ab-s2 { background-image: url(img/showcase/arcade/stars2.png); animation-delay: -1.5s; }
+@keyframes abBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .35; } }
+.arcade-bg .ab-moon { left: auto; right: 7%; top: 120px; width: calc(34 * var(--px)); height: calc(34 * var(--px)); background: url(img/showcase/arcade/moon.png) 0 0 / 100% 100% no-repeat; }
+.ab-clouds { top: 24%; height: calc(90 * var(--px)); background: url(img/showcase/arcade/clouds.png) 0 0 / calc(320 * var(--px)) calc(90 * var(--px)); }
+.ab-far { bottom: calc(28 * var(--px)); height: calc(72 * var(--px)); background: url(img/showcase/arcade/far.png) 0 0 / calc(320 * var(--px)) calc(72 * var(--px)); }
+.ab-city { bottom: calc(28 * var(--px)); height: calc(64 * var(--px)); background: url(img/showcase/arcade/city.png) 0 0 / calc(320 * var(--px)) calc(64 * var(--px)); }
+.ab-ground { bottom: 0; height: calc(30 * var(--px)); background: url(img/showcase/arcade/ground.png) 0 0 / calc(32 * var(--px)) calc(30 * var(--px)); }
+.arcade-bg .ab-car { right: auto; bottom: calc(8 * var(--px)); width: calc(44 * var(--px)); height: calc(22 * var(--px)); background: url(img/showcase/arcade/car.png) 0 0 / 200% 100% no-repeat; animation: abWheel .3s steps(1) infinite, abDrive 22s linear infinite; }
+@keyframes abWheel { 50% { background-position: 100% 0; } }
+@keyframes abDrive { from { transform: translateX(calc(-46 * var(--px))); } to { transform: translateX(100vw); } }
+
+.arcade .g-title { padding-top: 44px; }
+[data-site="life"] .arcade .g-title h2 { font: 400 48px/1 var(--pf); color: #ffd23f; text-shadow: 0 4px 0 #0d0a1f; }
+[data-site="life"] .arcade .g-title h2::before { content: ""; display: inline-block; width: 48px; height: 48px; margin: 0 12px 0 0; vertical-align: -6px; border-radius: 0; box-shadow: none; image-rendering: pixelated;
+  background: url(img/showcase/arcade/coin.png) 0 0 / 400% 100% no-repeat; animation: abCoin .8s steps(4) infinite; }
+@keyframes abCoin { to { background-position: 133.333% 0; } }
+.arcade .g-title p { font: 400 16px/1.6 var(--sans); color: #fbf3e4; text-shadow: 0 1px 0 #15122e; }
+.arcade .sub-tabs { gap: 14px 16px; margin: 6px 4px 30px; }
+.arcade .sub-tabs button { font: 400 12px/1 var(--pf); color: #fbf3e4; background: #241a4d; border: 0; border-radius: 0; padding: 9px 12px; box-shadow: 0 -3px 0 #6b3a8a, 0 3px 0 #6b3a8a, -3px 0 0 #6b3a8a, 3px 0 0 #6b3a8a; transition: none; }
+.arcade .sub-tabs button small { font-size: 12px; }
+.arcade .sub-tabs button:hover { color: #ffd23f; transform: none; }
+.arcade .sub-tabs button.on { color: #15122e; background: #ffd23f; border: 0; box-shadow: 0 -3px 0 #fbf3e4, 0 3px 0 #fbf3e4, -3px 0 0 #fbf3e4, 3px 0 0 #fbf3e4; }
+.arcade .sub-tabs button:focus-visible { outline: 3px solid #4cc9f0; outline-offset: 5px; }
+.sc-arcade { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 30px 28px; padding: 4px; }
+.sc-arcade .exhibit { position: relative; padding: 8px; border: 0; border-radius: 0; background: #1d1640; box-shadow: 0 -4px 0 #6b3a8a, 0 4px 0 #6b3a8a, -4px 0 0 #6b3a8a, 4px 0 0 #6b3a8a, 4px 8px 0 #0d0a1f99; }
+.sc-arcade .exhibit:hover { transform: translateY(-4px); box-shadow: 0 -4px 0 #ffd23f, 0 4px 0 #ffd23f, -4px 0 0 #ffd23f, 4px 0 0 #ffd23f, 4px 12px 0 #0d0a1f99; }
+.sc-arcade .ex-photo { border-radius: 0; }
+.sc-arcade .ex-photo img { display: block; height: auto; aspect-ratio: 460 / 215; }
+.sc-arcade .exhibit:hover .ex-photo img { transform: none; }
+.sc-arcade .plaque { padding: 12px 4px 4px; }
+.sc-arcade .plaque::before { content: "NEW"; margin-bottom: 9px; padding: 0; border: 0; font: 400 12px/1 var(--pf); letter-spacing: 0; color: #4cc9f0; }
+.sc-arcade .plaque[data-no]::before { content: "No." attr(data-no); }
+.sc-arcade .plaque h3 { font: 400 24px/1.15 var(--pf); color: #fbf3e4; margin: 0 0 8px; overflow-wrap: anywhere; }
+html[data-lang="en"] .sc-arcade .plaque h3 { overflow-wrap: break-word; }
+.sc-arcade .plaque .ex-meta { font: 400 12px/1.4 var(--pf); letter-spacing: 0; text-transform: none; color: #c3b3e6; margin: 0; }
+.sc-arcade .like-btn { border-radius: 0; }
+.sc-arcade::after { min-height: 120px; border: 4px dashed #6b3a8a; border-radius: 0; background: #1d1640cc; color: #fbf3e4; content: "To be continued…"; font: 400 12px/1 var(--pf); }
+html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 24px/1 var(--pf); }
+/* its door in the hub: last one of an odd number, so it takes the whole row */
+.g-hall[data-cat="games"] { background: linear-gradient(90deg, #15122ef2 25%, #15122e66 48%), #15122e url(img/showcase/arcade/city.png) 0 100% / 960px 192px repeat-x; image-rendering: pixelated; }
+.g-hall[data-cat="games"] .gh-pics img { image-rendering: auto; }
+.g-hall:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  .arcade { --px: 3px; }
+  [data-site="life"] .arcade .g-title h2 { font-size: 36px; }
+  [data-site="life"] .arcade .g-title h2::before { width: 32px; height: 32px; vertical-align: -3px; }
+  .arcade .sub-tabs { margin: 6px 0 24px; padding: 4px; }
+  .sc-arcade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
+  .sc-arcade .exhibit { padding: 6px; }
+  .sc-arcade .plaque h3, html[data-lang="zh"] .sc-arcade::after { font-size: 12px; line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce) { .arcade-bg i, [data-site="life"] .arcade .g-title h2::before { animation: none; } .arcade-bg .ab-car { left: 12%; } .sc-arcade .exhibit:hover { transform: none; } }
