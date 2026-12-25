@@ -1496,7 +1496,7 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
 .pc-region { display: flex; align-items: center; gap: 10px; margin: 34px 0 18px; font: 600 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .pc-region::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
 
-/* POSTCARD WALL (.sc-cards): pixel postcards pinned to a cork wall, a little crooked */
+/* POSTCARD WALL (.sc-cards): postcards pinned to a cork wall, a little crooked */
 .sc-cards .ex-photo {
   position: relative; overflow: visible; padding: 10px 10px 26px; border-radius: 3px;
   background: #fbf7ec; box-shadow: 0 1px 0 #fff inset, 0 12px 22px -8px #000a, 0 2px 4px #0005;
@@ -1514,7 +1514,7 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
   font: italic 12px var(--serif); color: #8a7a62; letter-spacing: .02em;
 }
 html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问候"; font-style: normal; font-family: var(--sans); }
-.sc-cards .ex-photo img { aspect-ratio: 8 / 5; image-rendering: pixelated; border-radius: 1px; }
+.sc-cards .ex-photo img { aspect-ratio: 8 / 5; border-radius: 1px; }
 .sc-cards .exhibit:hover .ex-photo img { transform: none; }
 @media (prefers-reduced-motion: reduce) { .sc-cards .ex-photo, .sc-cards .exhibit:hover .ex-photo { transform: none; } }
 
@@ -1802,14 +1802,14 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 @media (max-width: 960px) { [data-site="life"] .hero-photo .badge-ring { right: -20px; } }
 .friends .fq-wide { grid-column: 1 / -1; }
 
-/* Postcard wall: pixel map */
+/* Postcard wall: map */
 .pc-map { margin: -14px 0 34px; }
 .pc-map-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
 .pc-map-tabs button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); font: 500 13px var(--sans); cursor: pointer; }
 .pc-map-tabs button.on { background: rgba(255,255,255,.08); color: var(--ink); border-color: var(--ink-2); }
 .pc-map-tabs small { margin-left: 6px; color: var(--muted); font-size: 11px; }
 .pc-map-stage { position: relative; width: min(100%, 460px); margin: 0 auto; border-radius: 14px; overflow: visible; box-shadow: 0 0 0 1px var(--line-2), 0 24px 60px -30px #000; }
-.pc-map-stage img { display: block; width: 100%; height: 100%; border-radius: 14px; image-rendering: pixelated; }
+.pc-map-stage img { display: block; width: 100%; height: 100%; border-radius: 14px; }
 .pc-dot { position: absolute; width: 12px; height: 12px; padding: 0; transform: translate(-50%, -50%); border: 2px solid #1a0b2b; background: #ff9f1c; color: #fff; cursor: pointer; box-shadow: 0 0 0 2px #ff9f1c55, 0 0 12px #ff9f1caa; transition: transform .15s; z-index: 1; }
 .pc-dot.many { width: auto; min-width: 22px; height: 22px; padding: 0 5px; font: 700 11px/18px var(--mono, ui-monospace, monospace); background: #ffd23f; color: #1a0b2b; box-shadow: 0 0 0 2px #ffd23f55, 0 0 12px #ffd23faa; }
 .pc-dot:hover, .pc-dot:focus-visible { transform: translate(-50%, -50%) scale(1.35); z-index: 3; outline: none; }
@@ -1858,7 +1858,7 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 .ni-card::after { content: "NEW"; position: absolute; top: 20px; left: 20px; font: 700 11px/1 system-ui, sans-serif; letter-spacing: .08em; padding: 5px 8px; border-radius: 999px; background: #ff9f1c; color: #fff; }
 html[data-lang="zh"] .ni-card::after { content: "新"; }
 .ni-img { display: block; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #1d1430; margin-bottom: 6px; }
-.ni-img img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: pixelated; }
+.ni-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ni-cut .ni-img { background: radial-gradient(circle at 50% 60%, #3a2a5c, #1d1430 70%); }
 .ni-cut .ni-img img { object-fit: contain; padding: 10px; image-rendering: auto; }
 .ni-tag { font-size: 12px; color: #ffc46b; letter-spacing: .03em; }

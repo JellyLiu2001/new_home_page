@@ -93,7 +93,7 @@
   bar.insertBefore(mapBtn, allBtn);
   mapBtn.addEventListener('click', function () { mapBox.hidden = !mapBox.hidden; mapBtn.setAttribute('aria-expanded', !mapBox.hidden); lang(); });
   function cardOf(id) {
-    var img = group.querySelector('img[src$="postcards/' + id + '.png"]');
+    var img = group.querySelector('img[src$="postcards/' + id + '.webp"]');
     return img && img.closest('.exhibit');
   }
   function nameOf(id) {
@@ -172,7 +172,7 @@
     tip.innerHTML = '<span lang="en">Tap a dot to jump to its postcard. Numbers are places close together.</span><span lang="zh">点一个点跳到那张明信片。带数字的点是挨得很近的几个地方。</span>';
     mapBox.appendChild(tip);
   }
-  fetch('assets/data/postcard-map.json').then(function (r) { return r.json(); }).then(function (d) { MAPS = d; drawMap(); }).catch(function () { mapBox.hidden = true; mapBtn.hidden = true; });
+  fetch('assets/data/postcard-map.json?v=2').then(function (r) { return r.json(); }).then(function (d) { MAPS = d; drawMap(); }).catch(function () { mapBox.hidden = true; mapBtn.hidden = true; });
 
   function lang() {
     mapBtn.textContent = mapBox.hidden ? (zh() ? '🗺 显示地图' : '🗺 Show map') : (zh() ? '🗺 收起地图' : '🗺 Hide map');
