@@ -459,7 +459,6 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .g-hall:hover .gh-pics img { transform: scale(1.04); }
 .g-hall[data-cat="shoes"] .gh-pics img, .g-hall[data-cat="museums"] .gh-pics img { object-fit: contain; padding: 16px 14px 16px 0; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 35%); mask-image: linear-gradient(to right, transparent 0, #000 35%); }
 .g-hall[data-cat="museums"] .gh-pics img { filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
-.g-hall[data-cat="cards"] .gh-pics img { image-rendering: pixelated; }
 .gh-empty { position: absolute; inset: 22px 22px 22px 18%; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--line-2); border-radius: 10px; color: var(--muted); font-size: .88rem; text-align: center; padding: 8px; }
 .g-tabs .g-back { border-style: dashed; }
 @media (max-width: 860px) {
