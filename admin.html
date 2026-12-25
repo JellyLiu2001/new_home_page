@@ -151,6 +151,39 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
 .seg button.on { background: var(--ink); color: var(--bg); }
 #pgFrame { width: 100%; height: calc(100vh - 200px); min-height: 480px; border: 1px solid var(--line); border-radius: 14px; background: #fff; margin-top: 10px; }
 
+/* files */
+.fs-grid { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+.fs-side { position: sticky; top: 76px; display: grid; gap: 10px; max-height: calc(100vh - 100px); }
+.fs-filter { display: flex; gap: 6px; flex-wrap: wrap; }
+.fs-list { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); max-height: calc(100vh - 250px); }
+.fs-list button { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 7px 12px; font-size: 13.5px; color: var(--ink2); }
+.fs-list button:hover { background: var(--bg3); color: var(--ink); }
+.fs-list button.on { background: var(--bg3); color: var(--accent); }
+.fs-list .dir { color: var(--muted); font-size: 12px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.fs-main { min-width: 0; }
+.fs-code { width: 100%; min-height: calc(100vh - 230px); border-radius: 12px; border: 1px solid var(--line); padding: 14px 16px; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg); color: #d8d5cd; resize: vertical; tab-size: 2; white-space: pre; }
+.fs-img { display: grid; place-items: center; min-height: 300px; border: 1px solid var(--line); border-radius: 12px; background: repeating-conic-gradient(#1b1d22 0 25%, #23262d 0 50%) 0 0 / 22px 22px; padding: 20px; }
+.fs-img img { max-width: 100%; max-height: 60vh; }
+.fs-warn { border-color: var(--err); color: #ffd0d0; margin-bottom: 12px; }
+/* history */
+.hist-list { display: grid; gap: 10px; }
+.hist-row { padding: 14px 16px; }
+.hist-row .h-top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.hist-row .h-top b { font-size: 15px; }
+.hist-row .h-top time { color: var(--muted); font-size: 13px; }
+.hist-row .h-top .spacer { flex: 1; }
+.hist-row ul { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink2); }
+.hist-row li span { font-size: 12px; border-radius: 6px; padding: 0 6px; margin-right: 6px; }
+.st-added { background: #3ddc8422; color: var(--ok); } .st-removed { background: #ff6b6b22; color: var(--err); } .st-modified, .st-renamed { background: #ffb35c22; color: var(--accent); }
+/* guestbook replies */
+.gb-reply { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--bg3); border-radius: 0 10px 10px 0; font-size: 14px; }
+.gb-reply b { color: var(--accent); font-size: 13px; }
+.gb-reply p { margin: 4px 0 0; }
+.gb-replybox { margin-top: 10px; display: grid; gap: 8px; }
+.gb-replybox textarea { min-height: 80px; }
+.gb-replybox div { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 860px) { .fs-grid { grid-template-columns: 1fr; } .fs-side { position: static; max-height: none; } .fs-list { max-height: 40vh; } }
+
 /* help */
 .help { max-width: 760px; }
 .help h3 { margin: 26px 0 8px; }
@@ -182,7 +215,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   /* 手机：顶栏不跟着滚，省出屏幕；Logo 和按钮一行，标签一行 */
   .top { position: static; row-gap: 8px; }
   .top .tabs { order: 3; width: 100%; }
-  .top .tabs button { flex: 1; }
+  .top .tabs button { flex: 1; padding: 6px 2px; font-size: 12.5px; white-space: nowrap; letter-spacing: -.02em; }
   .toolbar, .pg-head { top: 0; }
   #pgFrame { height: calc(100vh - 170px); }
 }
@@ -224,6 +257,8 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     <nav class="tabs" id="tabs">
       <button data-view="posts" class="on">📝 文章</button>
       <button data-view="pages">📄 页面</button>
+      <button data-view="files">🗂 文件</button>
+      <button data-view="history">🕘 历史</button>
       <button data-view="guestbook">💬 留言</button>
       <button data-view="help">❓ 帮助</button>
     </nav>
@@ -343,6 +378,39 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     </div>
   </main>
 
+  <!-- 文件 -->
+  <main class="wrap" id="v-files" hidden>
+    <div class="bar">
+      <h2>文件</h2>
+      <span class="muted">网站里的所有文件：可以直接改代码、换图片、上传新文件。改坏了可以去「🕘 历史」撤销。</span>
+      <div class="spacer"></div>
+      <button class="btn small" id="fsNewText">＋ 新建文本文件</button>
+      <button class="btn small primary" id="fsUpload">⬆ 上传文件</button>
+      <input type="file" id="fsUpFile" multiple hidden>
+      <input type="file" id="fsRepFile" hidden>
+    </div>
+    <div class="fs-grid">
+      <div class="fs-side">
+        <input id="fsSearch" placeholder="搜索文件名，比如 showcase 或 .css" spellcheck="false">
+        <div class="fs-filter seg" id="fsKind"><button data-k="page" class="on">页面</button><button data-k="text">全部文本</button><button data-k="img">图片</button><button data-k="all">全部</button></div>
+        <div class="fs-list" id="fsList"><p class="muted" style="padding:12px">加载中…</p></div>
+      </div>
+      <div class="fs-main" id="fsMain"><div class="card muted">← 从左边选一个文件。<br><br>常用的：<br>· <code>assets/style.css</code>、<code>assets/life-theme.css</code>：网站的样式（颜色、大小、间距）<br>· <code>assets/data/*.json</code>：明信片地图、留言回复等数据<br>· 各个 <code>.html</code>：页面本身，包括导航栏和页脚</div></div>
+    </div>
+  </main>
+
+  <!-- 历史 -->
+  <main class="wrap" id="v-history" hidden>
+    <div class="bar">
+      <h2>修改历史</h2>
+      <span class="muted">网站的每一次修改（你在后台改的、Claude 推的）都在这里。点「撤销」就能把那一次改动退回去。</span>
+      <div class="spacer"></div>
+      <button class="btn small" id="histReload">刷新</button>
+    </div>
+    <div class="hist-list" id="histList"><p class="muted">加载中…</p></div>
+    <div style="margin-top:14px"><button class="btn small" id="histMore" hidden>再往前看</button></div>
+  </main>
+
   <!-- 留言管理 -->
   <main class="wrap" id="v-guestbook" hidden>
     <div class="bar">
@@ -354,7 +422,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       <button class="btn primary" id="gbSignIn">用 Google 登录</button>
       <button class="btn small" id="gbSignOut" hidden>退出 Google</button>
     </div>
-    <p class="muted" style="margin:-4px 0 16px">删除留言要先用 Google 登录，用的是你起始页（my-bookmark）的同一个账号。删掉的留言没法恢复。</p>
+    <p class="muted" style="margin:-4px 0 16px">「回复」会以作者身份显示在那条留言下面，不需要 Google 登录，发布后 1～2 分钟上线。删除留言要先用 Google 登录（起始页 my-bookmark 的同一个账号），删掉的留言没法恢复。</p>
     <div class="card gb-setup" id="gbSetup" hidden></div>
     <div class="gb-admin-list" id="gbList"><p class="muted">加载中…</p></div>
   </main>
@@ -377,6 +445,30 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       <li>首页「最近在折腾」那行会轮播几句话：点它就能逐行修改。</li>
       <li>相册页可以用 <b>＋ 往相册加照片</b> 一次加多张。</li>
     </ol>
+    <h3>挪动、复制、删除一整块</h3>
+    <ol>
+      <li>在页面编辑里点任意一段文字，上方会出现「这一块」的按钮：<b>↑ 上移 / ↓ 下移 / ⧉ 复制一份 / 🗑 删除</b>。</li>
+      <li>「这一块」会自动选最合适的单位：展品、卡片、列表的一行、表格的一行，或者一个段落。想选更大的一块，点 <b>⤢ 选外面一层</b>。</li>
+      <li>想加一张相同格式的卡片：先 <b>复制一份</b>，再改里面的文字和图片。</li>
+      <li>陈列馆的展品可以直接改「分类」（比如电子产品橱窗里的相机 / 音箱）。</li>
+      <li>在有透明背景的展区（鞋柜、电子产品橱窗）加展品或换照片时，可以选 <b>自动去白底</b>：白色背景的产品图会被抠成透明。</li>
+    </ol>
+    <h3>直接改文件（进阶）</h3>
+    <ol>
+      <li>「🗂 文件」里能看到网站的所有文件，文本文件可以直接改代码（Ctrl+S 保存），图片可以替换或删除。</li>
+      <li>导航栏、页脚、颜色这种每页都有的东西，在这里改对应的 <code>.html</code> 或 <code>.css</code>。</li>
+      <li>上传的文件会放到你指定的文件夹，上传后可以点「复制路径」，粘到页面里用。</li>
+    </ol>
+    <h3>改错了怎么办</h3>
+    <ol>
+      <li>打开「🕘 历史」，找到那次修改，点 <b>撤销这次修改</b>。会新增一次提交，把那次改动的文件退回原样。</li>
+      <li>如果那之后同一个文件又被改过，撤销时会提醒你：那些后来的改动也会一起退掉。</li>
+    </ol>
+    <h3>留言回复</h3>
+    <ul>
+      <li>在「💬 留言」点一条留言下面的 <b>回复</b>，写好后点发布。回复会显示在网站那条留言的下面，标着「Jelly · 作者」。</li>
+      <li>回复可以随时修改或删除。</li>
+    </ul>
     <h3>发布</h3>
     <ul>
       <li>保存后顶部会显示「正在发布」，一般 1～2 分钟后变成「✅ 已上线」。</li>
@@ -552,6 +644,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
               if (head.files.has(c.path)) entries.push({ path: c.path, mode: '100644', type: 'blob', sha: null });
               return;
             }
+            if (c.sha) { entries.push({ path: c.path, mode: '100644', type: 'blob', sha: c.sha }); return; }
             var body = c.blob
               ? blobToBase64(c.blob).then(function (b64) { return { content: b64, encoding: 'base64' }; })
               : Promise.resolve({ content: c.text, encoding: 'utf-8' });
@@ -605,6 +698,41 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
         else setTimeout(poll, 8000);
       });
     })();
+  }
+
+  // ===================================================================
+  // 去白底：从四边往里“灌水”，把和边缘连着的近白色像素变透明，再裁掉空白（产品图用）
+  // ===================================================================
+  function cutoutWhite(file) {
+    return createImageBitmap(file).then(function (bmp) {
+      var s = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+      var W = Math.round(bmp.width * s), H = Math.round(bmp.height * s);
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var g = c.getContext('2d'); g.drawImage(bmp, 0, 0, W, H);
+      var im = g.getImageData(0, 0, W, H), d = im.data, bg = new Uint8Array(W * H), q = new Int32Array(W * H), qh = 0, qt = 0;
+      var white = function (i) { var o = i * 4; return d[o + 3] < 20 || (d[o] > 236 && d[o + 1] > 236 && d[o + 2] > 236); };
+      var push = function (i) { if (!bg[i] && white(i)) { bg[i] = 1; q[qt++] = i; } };
+      for (var x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+      for (var y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+      while (qh < qt) { var i = q[qh++], px = i % W; if (px > 0) push(i - 1); if (px < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < W * (H - 1)) push(i + W); }
+      var x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (var j = 0; j < W * H; j++) {
+        if (bg[j]) { d[j * 4 + 3] = 0; continue; }
+        var jx = j % W, jy = (j / W) | 0;
+        var edge = (jx > 0 && bg[j - 1]) || (jx < W - 1 && bg[j + 1]) || (jy > 0 && bg[j - W]) || (jy < H - 1 && bg[j + W]);
+        if (edge) d[j * 4 + 3] = Math.min(d[j * 4 + 3], 150);
+        if (jx < x0) x0 = jx; if (jx > x1) x1 = jx; if (jy < y0) y0 = jy; if (jy > y1) y1 = jy;
+      }
+      if (x1 < 0) throw new Error('整张图都是白色的，抠不出东西');
+      g.putImageData(im, 0, 0);
+      var m = Math.round(Math.max(x1 - x0, y1 - y0) * 0.03), cw = x1 - x0 + 1 + 2 * m, chh = y1 - y0 + 1 + 2 * m;
+      var o = document.createElement('canvas'); o.width = cw; o.height = chh;
+      o.getContext('2d').drawImage(c, x0, y0, x1 - x0 + 1, y1 - y0 + 1, m, m, x1 - x0 + 1, y1 - y0 + 1);
+      return new Promise(function (res) { o.toBlob(function (b) { res(b); }, 'image/webp', 0.88); }).then(function (b) {
+        if (!b || b.type !== 'image/webp') return new Promise(function (res) { o.toBlob(res, 'image/png'); }).then(function (pb) { return { blob: pb, ext: 'png', url: URL.createObjectURL(pb), w: cw, h: chh }; });
+        return { blob: b, ext: 'webp', url: URL.createObjectURL(b), w: cw, h: chh };
+      });
+    }).catch(function (e) { throw new Error(e && e.message && /抠不出/.test(e.message) ? e.message : '这张图片读不了（如果是 HEIC，请先在手机上导出成 JPEG）'); });
   }
 
   // ===================================================================
@@ -1302,7 +1430,57 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       $('#cToggle').onclick = function () { var d = sum.parentElement; if (!d.open) d.setAttribute('data-admin-opened', ''); d.open = !d.open; this.textContent = d.open ? '收起' : '展开'; };
       return;
     }
+    var blk = t.closest(ITEM_SEL) || t.closest(TEXT_SEL);
+    if (blk && main.contains(blk) && blk !== main) { blockCtx(blk); return; }
     ctx(HINT);
+  }
+  // ---- 「这一块」：上移 / 下移 / 复制 / 删除 ----
+  var ITEM_SEL = '.exhibit, .museum, .card, .post, .proj, .tile, .b-card, .friend-q, .press-item, .stat, .ni-card, .timeline > li, tr, li, dt, dd';
+  var TEXT_SEL = 'p, h2, h3, h4, blockquote, figure, pre';
+  var BLOCK_NAME = function (b) {
+    if (b.matches('.exhibit')) return '展品'; if (b.matches('.museum')) return '博物馆'; if (b.matches('tr')) return '表格的一行';
+    if (b.matches('li')) return '列表的一项'; if (b.matches('p')) return '段落'; if (b.matches('h2, h3, h4')) return '标题';
+    if (b.matches('blockquote')) return '引用'; if (b.matches('figure')) return '图片块';
+    return '卡片';
+  };
+  function blockCtx(b) {
+    var doc = frameDoc(), main = doc.querySelector('main');
+    clearSel(); b.setAttribute('data-admin-sel', '');
+    var outer = b.parentElement && b.parentElement !== main && main.contains(b.parentElement) ? (b.parentElement.closest(ITEM_SEL + ', section, article, div') || null) : null;
+    if (outer === main || (outer && !main.contains(outer))) outer = null;
+    var subs = null, bar = b.matches('.exhibit[data-sub]') && b.parentElement.previousElementSibling;
+    if (bar && bar.classList.contains('sub-tabs')) subs = $$('button[data-sub]:not([data-sub=all])', bar).map(function (x) { return [x.dataset.sub, (x.querySelector('[lang=zh]') || x).textContent.trim()]; });
+    ctx('<span>这一块（' + BLOCK_NAME(b) + '）</span>' +
+      '<button class="btn small" data-b="up">↑ 上移</button><button class="btn small" data-b="down">↓ 下移</button>' +
+      '<button class="btn small" data-b="dup">⧉ 复制一份</button>' +
+      (b.matches('p, h2, h3, h4, blockquote') ? '<button class="btn small" data-b="newp">＋ 下面加一段</button>' : '') +
+      '<button class="btn small danger" data-b="del">🗑 删除</button>' +
+      (outer ? '<button class="btn small" data-b="outer">⤢ 选外面一层</button>' : '') +
+      (subs ? ' <span class="muted">分类</span><select id="cSub" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 8px">' + subs.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>' : '') +
+      ' <span class="muted">· 文字直接在页面上改</span>');
+    var go = function (k, fn) { $('[data-b=' + k + ']', $('#pgCtx')).onclick = function () { fn(); pg.dirty = true; }; };
+    var sib = function (n, dir) { var x = n[dir]; while (x && x.nodeType === 1 && x.matches('[hidden], script, style')) x = x[dir]; return x; };
+    go('up', function () { var p = b.previousElementSibling; if (p) { b.parentElement.insertBefore(b, p); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else toast('已经在最前面了'); });
+    go('down', function () { var n = b.nextElementSibling; if (n) { b.parentElement.insertBefore(n, b); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else toast('已经在最后面了'); });
+    go('dup', function () {
+      var c = b.cloneNode(true); c.removeAttribute('data-admin-sel');
+      [c].concat($$('[id]', c)).forEach(function (n) { n.removeAttribute('id'); });
+      b.parentElement.insertBefore(c, b.nextSibling); b.parentElement.insertBefore(doc.createTextNode('\n'), c);
+      blockCtx(c); c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); toast('已复制一份，放在下面了');
+    });
+    if ($('[data-b=newp]', $('#pgCtx'))) go('newp', function () {
+      var np = doc.createElement('p'); np.innerHTML = b.querySelector('[lang]') ? '<span lang="en">New paragraph</span><span lang="zh">新段落</span>' : '新段落';
+      b.parentElement.insertBefore(np, b.nextSibling);
+      var r = doc.createRange(), tgt = np.querySelector('[lang="' + pgLang() + '"]') || np; r.selectNodeContents(tgt); var sel = doc.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      blockCtx(np);
+    });
+    go('del', function () {
+      if (!confirm('删除这一块（' + BLOCK_NAME(b) + '）？保存前都可以点「放弃修改」恢复。')) { pg.dirty = pg.dirty; return; }
+      var ws = b.previousSibling; if (ws && ws.nodeType === 3 && !ws.textContent.trim()) ws.remove();
+      b.remove(); ctx('<span class="muted">已删除。</span>');
+    });
+    if (outer) $('[data-b=outer]', $('#pgCtx')).onclick = function () { blockCtx(outer); };
+    if (subs) { var sl = $('#cSub'); sl.value = b.dataset.sub; sl.onchange = function () { b.dataset.sub = sl.value; pg.dirty = true; toast('分类已改，记得保存'); }; }
   }
   function linkCtx(a) {
     var isBtn = a.classList.contains('btn');
@@ -1329,7 +1507,10 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     var moveTo = here && gals.length > 1 ? gals.filter(function (g) { return g !== here; }).map(function (g, i) {
       return '<button class="btn small" data-move="' + gals.indexOf(g) + '">' + esc(albumName(g)) + '</button>';
     }).join(' ') : '';
+    var isCut = !!img.closest('.ex-cut');
     ctx('<img alt=""> ' + (exhibit ? '展品照片' : '图片') + ' <button class="btn small" id="cReplace">更换' + (exhibit ? '照片' : '图片') + '</button> ' +
+      (isCut ? '<button class="btn small" id="cReplaceCut" title="白色背景的产品图会被抠成透明">更换并去白底</button> ' : '') +
+      (exhibit ? '<button class="btn small" id="cBlock">整件展品…</button> ' : '') +
       '<button class="btn small danger" id="cDel">' + (exhibit ? '删除整个展品' : '删除图片') + '</button>' +
       (item ? ' <button class="btn small" id="cPrev" title="往前挪">← 前移</button><button class="btn small" id="cNext" title="往后挪">后移 →</button>' : '') +
       (moveTo ? ' <span class="muted">移到</span> ' + moveTo : '') +
@@ -1349,12 +1530,13 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     $('#pgCtx img').src = img.src;
     $('#cAlt').value = img.getAttribute('alt') || '';
     $('#cAlt').oninput = function () { img.setAttribute('alt', this.value); pg.dirty = true; };
-    $('#cReplace').onclick = function () {
+    if ($('#cBlock')) $('#cBlock').onclick = function () { blockCtx(exhibit); };
+    var replaceWith = function (cut) {
       var f = $('#pgFile');
       f.onchange = function () {
         var file = f.files[0]; f.value = '';
         if (!file) return;
-        processImage(file).then(function (p) {
+        (cut ? cutoutWhite(file) : processImage(file)).then(function (p) {
           var id = 'p' + stamp() + Math.random().toString(36).slice(2, 6);
           pg.imgs.set(id, p);
           var old = img.getAttribute('src');
@@ -1367,6 +1549,8 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       };
       f.click();
     };
+    $('#cReplace').onclick = function () { replaceWith(false); };
+    if ($('#cReplaceCut')) $('#cReplaceCut').onclick = function () { replaceWith(true); };
     $('#cDel').onclick = function () {
       if (!confirm(exhibit ? '删除这件展品（照片和文字一起）？' : '删除这张图片？')) return;
       if (exhibit) { exhibit.remove(); pg.dirty = true; ctx('<span class="muted">已删除展品。</span>'); return; }
@@ -1448,10 +1632,35 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     $$('[data-hall]', $('#pgCtx')).forEach(function (b) { b.onclick = function () { ctx(HINT); addExhibitTo(boxes[+b.dataset.hall]); }; });
   };
   function addExhibitTo(box) {
-    pickPhotos(false, function (img, id) {
+    var bar = box.previousElementSibling, isCut = !!box.querySelector('.ex-cut');
+    var subs = bar && bar.classList.contains('sub-tabs') ? $$('button[data-sub]:not([data-sub=all])', bar) : [];
+    var step2 = function (sub) {
+      if (!isCut) return addExhibitWith(box, sub, false, false);
+      ctx('<span>这个展区的照片是透明背景的。新照片是白底的产品图吗？</span> <button class="btn small primary" id="cCutY">是，自动去白底</button><button class="btn small" id="cCutN">不用，保持原样</button>');
+      $('#cCutY').onclick = function () { ctx(HINT); addExhibitWith(box, sub, true, true); };
+      $('#cCutN').onclick = function () { ctx(HINT); addExhibitWith(box, sub, false, true); };
+    };
+    if (!subs.length) return step2(null);
+    ctx('<span>放进哪个分类？</span> ' + subs.map(function (x) { return '<button class="btn small primary" data-s="' + esc(x.dataset.sub) + '">' + esc((x.querySelector('[lang=zh]') || x).textContent.trim()) + '</button>'; }).join(' '));
+    $$('[data-s]', $('#pgCtx')).forEach(function (b) { b.onclick = function () { step2(b.dataset.s); }; });
+  }
+  function addExhibitWith(box, sub, cut, cutStyle) {
+    var f = $('#pgFile');
+    f.onchange = function () {
+      var file = f.files[0]; f.value = ''; if (!file) return;
+      (cut ? cutoutWhite(file) : processImage(file)).then(function (img) {
+        var id = 'p' + stamp() + Math.random().toString(36).slice(2, 6);
+        pg.imgs.set(id, img); pg.dirty = true;
+        placeExhibit(box, img, id, sub, cutStyle);
+      }).catch(function (e) { toast(e.message, true); });
+    };
+    f.click();
+  }
+  function placeExhibit(box, img, id, sub, cutStyle) {
+    {
       var d = frameDoc();
-      var fig = d.createElement('figure'); fig.className = 'exhibit';
-      fig.innerHTML = '\n        <span class="ex-photo"><img src="' + img.url + '" alt="" loading="lazy" data-admin-img="' + id + '"></span>' +
+      var fig = d.createElement('figure'); fig.className = 'exhibit'; if (sub) fig.setAttribute('data-sub', sub);
+      fig.innerHTML = '\n        <span class="ex-photo' + (cutStyle ? ' ex-cut' : '') + '"><img src="' + img.url + '" alt="" loading="lazy" data-admin-img="' + id + '"></span>' +
         '\n        <figcaption class="plaque">' +
         '\n          <h3><span lang="en">' + EXHIBIT_PH.en[0] + '</span><span lang="zh">' + EXHIBIT_PH.zh[0] + '</span></h3>' +
         '\n          <p class="ex-meta"><span lang="en">' + EXHIBIT_PH.en[1] + '</span><span lang="zh">' + EXHIBIT_PH.zh[1] + '</span></p>' +
@@ -1464,7 +1673,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
       $('#pgFrame').focus(); $('main', d).focus();
       r.selectNodeContents(h); var sel = d.getSelection(); sel.removeAllRanges(); sel.addRange(r);
       ctx('<span>新展品已放在最后。直接打字改名字，再点下面的「类别 · 年份」和介绍改掉。只写中文也可以，英文模式会显示同样的文字。</span>');
-    });
+    }
   }
   $('#pgReset').onclick = function () {
     if (pg && pg.dirty && !confirm('放弃这个页面上还没保存的修改？')) return;
@@ -1476,9 +1685,9 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   };
   // 浏览器插件（比如自定义鼠标指针、语法检查）会往可编辑区域里塞 class、style 和自己的标签；
   // 保存前去掉：只保留原页面里本来就有的 class / style / 属性 / 自定义标签，以及后台自己用的。
-  var OWN_CLASSES = ['exhibit', 'ex-photo', 'plaque', 'ex-meta', 'ex-note', 'zoom'];
+  var OWN_CLASSES = ['exhibit', 'ex-photo', 'ex-cut', 'plaque', 'ex-meta', 'ex-note', 'zoom'];
   var STD_ATTRS = ['href', 'src', 'alt', 'loading', 'class', 'lang', 'width', 'height', 'title', 'target', 'rel', 'id', 'style',
-    'open', 'hidden', 'controls', 'autoplay', 'muted', 'loop', 'playsinline', 'disabled', 'checked'];
+    'open', 'hidden', 'data-sub', 'controls', 'autoplay', 'muted', 'loop', 'playsinline', 'disabled', 'checked'];
   function sanitizeMain(root, original) {
     var classes = {}, styles = {}, attrs = {}, tags = {};
     original.replace(/\sclass="([^"]*)"/g, function (m, v) { v.split(/\s+/).forEach(function (c) { classes[c] = 1; }); return m; });
@@ -1586,7 +1795,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   // 视图切换、登录
   // ===================================================================
   function confirmLeave() {
-    if ((ed && ed.dirty && !$('#v-editor').hidden) || (pg && pg.dirty && !$('#pgEditor').hidden)) {
+    if ((ed && ed.dirty && !$('#v-editor').hidden) || (pg && pg.dirty && !$('#pgEditor').hidden) || (fs && fs.dirty && !$('#v-files').hidden)) {
       return confirm('还有没保存的修改，确定离开吗？' + (ed && ed.dirty ? '\n（文章草稿已经自动存在这台设备上，下次打开可以恢复）' : ''));
     }
     return true;
@@ -1647,7 +1856,9 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
   function gbLoad() {
     gbLoaded = true;
     var list = $('#gbList'); list.innerHTML = '<p class="muted">加载中…</p>';
+    var repliesP = gbReplies();
     fetch(GB_URL + '.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) { return repliesP.then(function () { return data; }); })
       .then(function (data) {
         var rows = Object.keys(data || {}).map(function (k) { var m = data[k] || {}; return { key: k, name: String(m.name || '?'), msg: String(m.msg || ''), ts: +m.ts || 0 }; })
           .sort(function (a, b) { return b.ts - a.ts; });
@@ -1660,12 +1871,60 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
           var who = document.createElement('span'); who.className = 'who'; who.textContent = m.name; body.appendChild(who);
           var tm = document.createElement('time'); tm.textContent = m.ts ? new Date(m.ts).toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' }) : ''; body.appendChild(tm);
           var p = document.createElement('p'); p.textContent = m.msg; body.appendChild(p);
-          var del = document.createElement('button'); del.className = 'btn small danger'; del.textContent = '删除';
+          var rbox = document.createElement('div'); body.appendChild(rbox);
+          var acts = document.createElement('div'); acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end';
+          var rep = document.createElement('button'); rep.className = 'btn small'; acts.appendChild(rep);
+          var del = document.createElement('button'); del.className = 'btn small danger'; del.textContent = '删除'; acts.appendChild(del);
           del.onclick = function () { gbDelete(m, row, del); };
-          row.appendChild(body); row.appendChild(del); list.appendChild(row);
+          gbPaintReply(m, rbox, rep);
+          row.appendChild(body); row.appendChild(acts); list.appendChild(row);
         });
       })
       .catch(function () { list.innerHTML = '<p class="muted">加载失败。检查一下网络（在中国大陆可能需要翻墙才能连上 Firebase）。</p>'; });
+  }
+  // ---- 作者回复：存在仓库的 assets/data/gb-replies.json 里（{ 留言key: { msg, ts } }），用 GitHub 令牌发布 ----
+  var GB_REPLIES = 'assets/data/gb-replies.json', gbRep = {};
+  function gbReplies() {
+    return loadHead().then(function (h) { return h.files.has(GB_REPLIES) ? readFile(h, GB_REPLIES) : '{}'; })
+      .then(function (t) { try { gbRep = JSON.parse(t) || {}; } catch (e) { gbRep = {}; } })
+      .catch(function () { gbRep = {}; });
+  }
+  function gbPaintReply(m, box, btn) {
+    var r = gbRep[m.key];
+    box.innerHTML = '';
+    if (r && r.msg) {
+      var d = document.createElement('div'); d.className = 'gb-reply';
+      d.innerHTML = '<b>🪼 你的回复</b> <span class="muted" style="font-size:12px"></span><p></p>';
+      d.querySelector('span').textContent = r.ts ? new Date(r.ts).toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+      d.querySelector('p').textContent = r.msg; d.querySelector('p').style.whiteSpace = 'pre-wrap';
+      box.appendChild(d);
+    }
+    btn.textContent = r && r.msg ? '修改回复' : '回复';
+    btn.onclick = function () { gbEditReply(m, box, btn); };
+  }
+  function gbEditReply(m, box, btn) {
+    var r = gbRep[m.key] || {};
+    box.innerHTML = '<div class="gb-replybox"><textarea maxlength="1000" placeholder="以作者身份回复「' + esc(m.name) + '」…"></textarea><div>' +
+      '<button class="btn small primary" data-a="save">发布回复</button><button class="btn small" data-a="cancel">取消</button>' +
+      (r.msg ? '<button class="btn small danger" data-a="del">删除回复</button>' : '') + '</div></div>';
+    var ta = $('textarea', box); ta.value = r.msg || ''; ta.focus();
+    $('[data-a=cancel]', box).onclick = function () { gbPaintReply(m, box, btn); };
+    var save = function (text, b) {
+      busy(b, true, '发布中…');
+      commit((text ? '后台：回复留言（' : '后台：删除留言回复（') + m.name + '）', function (head) {
+        return (head.files.has(GB_REPLIES) ? readFile(head, GB_REPLIES) : Promise.resolve('{}')).then(function (t) {
+          var all = {}; try { all = JSON.parse(t) || {}; } catch (e) {}
+          if (text) all[m.key] = { msg: text, ts: Date.now() }; else delete all[m.key];
+          gbRep = all;
+          return { changes: [{ path: GB_REPLIES, text: JSON.stringify(all, null, 1) + '\n' }] };
+        });
+      }).then(function () {
+        showPublish('ok', '✅ 回复已保存，1～2 分钟后在网站上显示。');
+        toast(text ? '回复已发布 🎉' : '回复已删除'); gbPaintReply(m, box, btn);
+      }).catch(function (e) { toast(explain(e), true); hidePublishIfSaving(); busy(b, false); });
+    };
+    $('[data-a=save]', box).onclick = function () { var t = ta.value.trim(); if (!t) { toast('先写点什么', true); return; } save(t.slice(0, 1000), this); };
+    if ($('[data-a=del]', box)) $('[data-a=del]', box).onclick = function () { if (confirm('删除这条回复？')) save('', this); };
   }
   function gbDelete(m, row, btn) {
     var go = function () {
@@ -1684,22 +1943,238 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     gbSignIn().then(function () { if (fbUser) go(); });
   }
 
+  // ===================================================================
+  // 文件：浏览、直接改文本、上传 / 替换 / 删除
+  // ===================================================================
+  var fs = null; // { path, sha, kind, dirty }
+  var fsHead = null, fsKind = 'page';
+  var TEXT_RE = /\.(html?|css|js|mjs|json|md|txt|csv|svg|xml|webmanifest|yml|yaml)$|(^|\/)(CNAME|\.nojekyll)$/i;
+  var IMG_RE = /\.(png|jpe?g|gif|webp|avif|ico|svg)$/i;
+  var RISKY = { 'admin.html': '这是后台本身。改坏了后台会打不开（到时可以在 GitHub 网页上改回来，或者找 Claude）。', 'CNAME': '这是域名设置，改错了网站会打不开。' };
+  function fsOpen() { if (!fsHead) fsLoad(); }
+  function fsLoad() {
+    $('#fsList').innerHTML = '<p class="muted" style="padding:12px">加载中…</p>';
+    return loadHead().then(function (h) { fsHead = h; fsRender(); }).catch(function (e) { $('#fsList').innerHTML = '<p class="err" style="padding:12px">' + esc(explain(e)) + '</p>'; });
+  }
+  function fsRender() {
+    var q = $('#fsSearch').value.trim().toLowerCase(), list = $('#fsList');
+    var paths = Array.from(fsHead.files.keys()).filter(function (p) {
+      if (q && p.toLowerCase().indexOf(q) < 0) return false;
+      if (fsKind === 'page') return /\.html$/.test(p) || /^assets\/[^/]+\.(css|js)$/.test(p) || /^assets\/data\//.test(p);
+      if (fsKind === 'text') return TEXT_RE.test(p);
+      if (fsKind === 'img') return IMG_RE.test(p);
+      return true;
+    }).sort(function (a, b) { var da = a.split('/').length, db = b.split('/').length; return da - db || a.localeCompare(b); });
+    list.innerHTML = '';
+    if (!paths.length) { list.innerHTML = '<p class="muted" style="padding:12px">没有符合的文件</p>'; return; }
+    paths.slice(0, 600).forEach(function (p) {
+      var b = document.createElement('button'), i = p.lastIndexOf('/');
+      b.innerHTML = '<span>' + (IMG_RE.test(p) ? '🖼' : TEXT_RE.test(p) ? '📄' : '📦') + '</span><span></span><span class="dir"></span>';
+      b.children[1].textContent = p.slice(i + 1); b.children[2].textContent = i > 0 ? p.slice(0, i) : '';
+      b.title = p; if (fs && fs.path === p) b.classList.add('on');
+      b.onclick = function () { if (fsConfirm()) fsShow(p); };
+      list.appendChild(b);
+    });
+    if (paths.length > 600) list.insertAdjacentHTML('beforeend', '<p class="muted" style="padding:12px">还有 ' + (paths.length - 600) + ' 个，搜索一下缩小范围</p>');
+  }
+  function fsConfirm() { return !(fs && fs.dirty) || confirm('这个文件还没保存，确定离开？'); }
+  $('#fsSearch').addEventListener('input', fsRender);
+  $$('#fsKind button').forEach(function (b) { b.onclick = function () { $$('#fsKind button').forEach(function (x) { x.classList.toggle('on', x === b); }); fsKind = b.dataset.k; fsRender(); }; });
+  function fsBar(p, extra) {
+    return '<div class="bar"><h2 style="font-size:17px;word-break:break-all">' + esc(p) + '</h2><div class="spacer"></div>' + extra +
+      '<a class="btn small" href="' + esc(SITE + p) + '" target="_blank" rel="noopener">在网站上打开 ↗</a>' +
+      '<button class="btn small" data-a="copy">复制路径</button><button class="btn small danger" data-a="del">删除</button></div>' +
+      (RISKY[p] ? '<div class="card fs-warn">⚠️ ' + RISKY[p] + '</div>' : '');
+  }
+  function fsShow(p) {
+    var main = $('#fsMain'), sha = fsHead.files.get(p);
+    fs = { path: p, sha: sha, dirty: false };
+    $$('#fsList button').forEach(function (b) { b.classList.toggle('on', b.title === p); });
+    if (TEXT_RE.test(p) && !/\.svg$/i.test(p) || /\.svg$/i.test(p) && fsKind === 'text') {
+      main.innerHTML = fsBar(p, '<span class="muted" id="fsInfo"></span><button class="btn small primary" data-a="save">保存并发布</button>') + '<textarea class="fs-code" spellcheck="false" wrap="off">加载中…</textarea>';
+      var ta = $('.fs-code', main);
+      readFile(fsHead, p).then(function (t) {
+        if (!fs || fs.path !== p) return;
+        ta.value = t; fs.original = t; $('#fsInfo').textContent = t.split('\n').length + ' 行';
+      }).catch(function (e) { ta.value = explain(e); });
+      ta.addEventListener('input', function () { fs.dirty = ta.value !== fs.original; });
+      ta.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); $('[data-a=save]', main).click(); }
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+      });
+      $('[data-a=save]', main).onclick = function () {
+        var text = ta.value, btn = this, mine = fs;
+        if (!fs.dirty) { toast('还没有改动'); return; }
+        if (/\.json$/i.test(p)) { try { JSON.parse(text); } catch (e) { toast('JSON 格式不对：' + e.message, true); return; } }
+        if (/\.html$/i.test(p) && !/<\/html>\s*$/i.test(text.trim() + '\n') && !confirm('这个 HTML 文件的结尾好像不完整（没有 </html>），还要保存吗？')) return;
+        var expect = {}; expect[p] = mine.sha;
+        busy(btn, true, '正在保存…');
+        commit('后台：直接修改 ' + p, function () { return { changes: [{ path: p, text: text }], expect: expect }; })
+          .then(function () {
+            toast('已保存 🎉'); mine.dirty = false; mine.original = text;
+            if (/\.html$/i.test(p)) watchDeploy([{ path: p, text: text }], p); else showPublish('ok', '✅ 已保存，1～2 分钟后上线。');
+            return loadHead().then(function (h) { fsHead = h; mine.sha = h.files.get(p); });
+          }).catch(function (e) { toast(explain(e), true); hidePublishIfSaving(); })
+          .then(function () { busy(btn, false); });
+      };
+    } else if (IMG_RE.test(p)) {
+      main.innerHTML = fsBar(p, '<button class="btn small primary" data-a="rep">替换这张图片</button>') +
+        '<div class="fs-img"><img alt=""></div><p class="muted" id="fsInfo" style="margin-top:8px"></p>';
+      var img = $('img', main); img.src = SITE + p + '?t=' + sha.slice(0, 8);
+      img.onload = function () { $('#fsInfo').textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' 像素。替换后文件名不变，用到这张图的页面会自动换成新图（浏览器缓存可能要刷新一下）。'; };
+      $('[data-a=rep]', main).onclick = function () {
+        var f = $('#fsRepFile'); f.accept = 'image/*';
+        f.onchange = function () {
+          var file = f.files[0]; f.value = ''; if (!file) return;
+          var ext = p.split('.').pop().toLowerCase();
+          if (file.size > 8e6) { toast('图片太大了（超过 8MB），先压缩一下', true); return; }
+          var keepType = (ext === 'jpg' ? 'jpeg' : ext);
+          var ready = file.type === 'image/' + keepType ? Promise.resolve(file) : toType(file, keepType);
+          ready.then(function (blob) {
+            var expect = {}; expect[p] = fs.sha;
+            return commit('后台：替换图片 ' + p, function () { return { changes: [{ path: p, blob: blob }], expect: expect }; }).then(function () {
+              img.src = URL.createObjectURL(blob); toast('已替换 🎉'); showPublish('ok', '✅ 图片已替换，1～2 分钟后上线。');
+              return loadHead().then(function (h) { fsHead = h; fs.sha = h.files.get(p); });
+            });
+          }).catch(function (e) { toast(explain(e), true); hidePublishIfSaving(); });
+        };
+        f.click();
+      };
+    } else {
+      main.innerHTML = fsBar(p, '') + '<div class="card muted">这种文件没法在这里预览或编辑，可以下载、替换或删除。</div>';
+    }
+    $('[data-a=copy]', main).onclick = function () {
+      var t = p; try { navigator.clipboard.writeText(t); toast('已复制：' + t); } catch (e) { prompt('复制这个路径：', t); }
+    };
+    $('[data-a=del]', main).onclick = function () {
+      if (RISKY[p] || p.indexOf('assets/') === 0 && /\.(css|js)$/.test(p)) { if (prompt('删除这个文件可能让网站出问题。确定的话，输入「删除」两个字：') !== '删除') return; }
+      else if (!confirm('删除 ' + p + '？（可以在「🕘 历史」里撤销）')) return;
+      commit('后台：删除文件 ' + p, function () { return { changes: [{ path: p, remove: true }] }; }).then(function () {
+        toast('已删除'); showPublish('ok', '✅ 已删除，1～2 分钟后生效。'); fs = null; $('#fsMain').innerHTML = '<div class="card muted">已删除。</div>'; return fsLoad();
+      }).catch(function (e) { toast(explain(e), true); hidePublishIfSaving(); });
+    };
+  }
+  function toType(file, type) {
+    return createImageBitmap(file).then(function (bmp) {
+      var c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      var g = c.getContext('2d'); if (type === 'jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(bmp, 0, 0);
+      return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error('这个浏览器没法生成 ' + type + ' 图片')); }, 'image/' + type, 0.88); });
+    });
+  }
+  $('#fsUpload').onclick = function () {
+    var dir = prompt('上传到哪个文件夹？（比如 assets/img/uploads，留空就是这个）', fs && fs.path.indexOf('/') > 0 ? fs.path.slice(0, fs.path.lastIndexOf('/')) : 'assets/img/uploads');
+    if (dir === null) return;
+    dir = dir.trim().replace(/^\/+|\/+$/g, '') || 'assets/img/uploads';
+    if (/\.\./.test(dir)) { toast('文件夹名不对', true); return; }
+    var f = $('#fsUpFile');
+    f.onchange = function () {
+      var files = Array.prototype.slice.call(f.files); f.value = ''; if (!files.length) return;
+      var big = files.filter(function (x) { return x.size > 20e6; }); if (big.length) { toast('有文件超过 20MB，传不了', true); return; }
+      var names = files.map(function (x) { return dir + '/' + x.name.replace(/\s+/g, '-'); });
+      var exist = names.filter(function (n) { return fsHead.files.has(n); });
+      if (exist.length && !confirm('这些文件已经存在，会被覆盖：\n' + exist.join('\n') + '\n\n继续？')) return;
+      commit('后台：上传 ' + names.join(', '), function () {
+        return { changes: files.map(function (x, i) { return { path: names[i], blob: x }; }) };
+      }).then(function () {
+        showPublish('ok', '✅ 已上传 ' + files.length + ' 个文件，1～2 分钟后可以访问。');
+        return fsLoad().then(function () { fsShow(names[0]); try { navigator.clipboard.writeText(names.join('\n')); toast('已上传，路径已复制'); } catch (e) { toast('已上传'); } });
+      }).catch(function (e) { toast(explain(e), true); hidePublishIfSaving(); });
+    };
+    f.click();
+  };
+  $('#fsNewText').onclick = function () {
+    var p = prompt('新文件的路径和名字（比如 assets/data/notes.json 或 writing/test.html）：', 'assets/data/');
+    if (!p) return; p = p.trim().replace(/^\/+/, '');
+    if (!TEXT_RE.test(p) || /\.\./.test(p)) { toast('只能新建文本文件（.html .css .js .json .md .txt 等）', true); return; }
+    if (fsHead.files.has(p)) { toast('这个文件已经存在', true); return; }
+    commit('后台：新建文件 ' + p, function () { return { changes: [{ path: p, text: /\.json$/.test(p) ? '{}\n' : '' }], expect: (function () { var e = {}; e[p] = null; return e; })() }; })
+      .then(function () { showPublish('ok', '✅ 已新建 ' + p); return fsLoad().then(function () { fsShow(p); }); })
+      .catch(function (e) { toast(explain(e), true); hidePublishIfSaving(); });
+  };
+
+  // ===================================================================
+  // 历史：最近的提交，一键撤销某一次
+  // ===================================================================
+  var histPage = 1, histLoaded = false;
+  function histOpen() { if (!histLoaded) histLoad(true); }
+  function histLoad(reset) {
+    histLoaded = true;
+    if (reset) { histPage = 1; $('#histList').innerHTML = '<p class="muted">加载中…</p>'; }
+    gh('/commits?sha=' + BRANCH + '&per_page=25&page=' + histPage).then(function (list) {
+      if (reset) $('#histList').innerHTML = '';
+      list.forEach(histRow);
+      $('#histMore').hidden = list.length < 25;
+    }).catch(function (e) { $('#histList').innerHTML = '<p class="err">' + esc(explain(e)) + '</p>'; });
+  }
+  $('#histReload').onclick = function () { histLoad(true); };
+  $('#histMore').onclick = function () { histPage++; histLoad(false); };
+  function histRow(c) {
+    var row = document.createElement('div'); row.className = 'card hist-row';
+    var msg = (c.commit.message || '').split('\n')[0], when = new Date(c.commit.author.date);
+    var who = /^后台：/.test(msg) ? '后台' : /Claude/.test(c.commit.message) ? 'Claude' : (c.commit.author.name || '');
+    row.innerHTML = '<div class="h-top"><b></b><span class="muted" style="font-size:13px"></span><time></time><span class="spacer"></span>' +
+      '<button class="btn small" data-a="files">看改了哪些文件</button>' +
+      '<a class="btn small" target="_blank" rel="noopener">GitHub ↗</a>' +
+      '<button class="btn small danger" data-a="undo">撤销这次修改</button></div><div data-box></div>';
+    $('b', row).textContent = msg; $('.h-top span.muted', row).textContent = who; $('time', row).textContent = when.toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
+    $('a', row).href = c.html_url;
+    var detail = null;
+    var getDetail = function () { return detail ? Promise.resolve(detail) : gh('/commits/' + c.sha).then(function (d) { detail = d; return d; }); };
+    $('[data-a=files]', row).onclick = function () {
+      var box = $('[data-box]', row);
+      if (box.innerHTML) { box.innerHTML = ''; return; }
+      box.innerHTML = '<p class="muted">加载中…</p>';
+      getDetail().then(function (d) {
+        var LBL = { added: '新增', removed: '删除', modified: '修改', renamed: '改名' };
+        box.innerHTML = '<ul>' + d.files.map(function (f) { return '<li><span class="st-' + f.status + '">' + (LBL[f.status] || f.status) + '</span>' + esc(f.filename) + (f.previous_filename ? ' <span class="muted">（原 ' + esc(f.previous_filename) + '）</span>' : '') + '</li>'; }).join('') + '</ul>';
+      }).catch(function (e) { box.innerHTML = '<p class="err">' + esc(explain(e)) + '</p>'; });
+    };
+    $('[data-a=undo]', row).onclick = function () {
+      var btn = this;
+      busy(btn, true, '检查中…');
+      getDetail().then(function (d) {
+        if (!d.parents || d.parents.length !== 1) throw Object.assign(new Error('这是一次合并提交，没法在这里直接撤销，请找 Claude。'), { conflict: true });
+        if (d.files.length >= 300) throw Object.assign(new Error('这次改动的文件太多了，请找 Claude 撤销。'), { conflict: true });
+        return Promise.all([loadHead(), gh('/git/commits/' + d.parents[0].sha).then(function (pc) { return gh('/git/trees/' + pc.tree.sha + '?recursive=1'); })]).then(function (r) {
+          var head = r[0], before = new Map(); r[1].tree.forEach(function (n) { if (n.type === 'blob') before.set(n.path, n.sha); });
+          var later = d.files.filter(function (f) { var now = head.files.get(f.filename) || null; return f.status === 'removed' ? now !== null : now !== f.sha; }).map(function (f) { return f.filename; });
+          var summary = d.files.map(function (f) { return (f.status === 'added' ? '删掉 ' : '还原 ') + f.filename; }).join('\n');
+          if (!confirm('撤销「' + msg + '」？\n\n会做这些事：\n' + summary.slice(0, 1200) + (later.length ? '\n\n⚠️ 这些文件后来又被改过，那些后来的改动也会一起退掉：\n' + later.join('\n') : ''))) return null;
+          busy(btn, true, '撤销中…');
+          return commit('后台：撤销「' + msg.slice(0, 80) + '」', function () {
+            var ch = [];
+            d.files.forEach(function (f) {
+              if (f.status === 'added') ch.push({ path: f.filename, remove: true });
+              else if (f.status === 'renamed') { ch.push({ path: f.filename, remove: true }); if (before.has(f.previous_filename)) ch.push({ path: f.previous_filename, sha: before.get(f.previous_filename) }); }
+              else if (before.has(f.filename)) ch.push({ path: f.filename, sha: before.get(f.filename) });
+            });
+            return { changes: ch };
+          }).then(function () { toast('已撤销 🎉'); showPublish('ok', '✅ 已撤销，1～2 分钟后网站恢复成之前的样子。'); fsHead = null; histLoad(true); loadPosts().catch(function () {}); });
+        });
+      }).catch(function (e) { toast(explain(e), true); hidePublishIfSaving(); }).then(function () { busy(btn, false); });
+    };
+    $('#histList').appendChild(row);
+  }
+
   function show(view) {
     if (view === 'guestbook') gbOpen();
-    ['posts', 'editor', 'pages', 'guestbook', 'help'].forEach(function (v) { $('#v-' + v).hidden = v !== view; });
+    if (view === 'files') fsOpen();
+    if (view === 'history') histOpen();
+    ['posts', 'editor', 'pages', 'files', 'history', 'guestbook', 'help'].forEach(function (v) { $('#v-' + v).hidden = v !== view; });
     $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === (view === 'editor' ? 'posts' : view)); });
     window.scrollTo(0, 0);
   }
   $$('#tabs button').forEach(function (b) {
     b.onclick = function () {
       if (!confirmLeave()) return;
-      if (ed) ed.dirty = false; if (pg) pg.dirty = false;
+      if (ed) ed.dirty = false; if (pg) pg.dirty = false; if (fs) fs.dirty = false;
       if (b.dataset.view === 'pages') { $('#pgEditor').hidden = true; $('#pgList').hidden = false; pg = null; }
       show(b.dataset.view);
     };
   });
   window.addEventListener('beforeunload', function (e) {
-    if ((ed && ed.dirty) || (pg && pg.dirty)) { e.preventDefault(); e.returnValue = ''; }
+    if ((ed && ed.dirty) || (pg && pg.dirty) || (fs && fs.dirty)) { e.preventDefault(); e.returnValue = ''; }
   });
 
   function storedToken() {

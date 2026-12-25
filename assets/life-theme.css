@@ -488,3 +488,5 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
   .sub-tabs::-webkit-scrollbar { display: none; }
   .sub-tabs button { flex: none; }
 }
+[data-site="life"] .gb-reply { border-left-color: var(--kq); background: #ff9f1c0f; }
+[data-site="life"] .gb-reply-tag { background: var(--kq); color: #15131c; }

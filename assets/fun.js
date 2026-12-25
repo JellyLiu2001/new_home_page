@@ -811,7 +811,10 @@
     var form = gb.querySelector('.gb-form'), list = gb.querySelector('.gb-list');
     var status = gb.querySelector('.gb-status'), count = gb.querySelector('.gb-count');
     var nameIn = form.elements.name, msgIn = form.elements.msg, hp = form.elements.website;
-    var entries = [], state = 'loading';
+    var entries = [], state = 'loading', replies = {};
+    // author replies are published from the admin page into a static JSON file in the repo
+    var repliesP = fetch('/assets/data/gb-replies.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { replies = j || {}; }).catch(function () {});
     try { nameIn.value = localStorage.getItem('gb-name') || ''; } catch (e) {}
 
     var setPh = function () {
@@ -851,6 +854,18 @@
         head.appendChild(tm);
         body.appendChild(head);
         body.appendChild(el('p', null, String(m.msg || '')));
+        var rp = m.key && replies[m.key];
+        if (rp && typeof rp.msg === 'string' && rp.msg) {
+          var box = el('div', 'gb-reply');
+          var rh = el('div', 'gb-reply-h');
+          rh.appendChild(el('span', 'gb-reply-av', '🪼'));
+          rh.appendChild(el('b', null, 'Jelly'));
+          rh.appendChild(el('span', 'gb-reply-tag', t('author', '作者')));
+          if (rp.ts) { var rt = el('time', null, ago(rp.ts)); rt.dateTime = new Date(rp.ts).toISOString(); rh.appendChild(rt); }
+          box.appendChild(rh);
+          box.appendChild(el('p', null, rp.msg));
+          body.appendChild(box);
+        }
         li.appendChild(body);
         list.appendChild(li);
       });
@@ -866,10 +881,11 @@
         })
         .then(function (data) {
           if (state === 'closed') return render();
-          entries = Object.keys(data || {}).map(function (k) { return data[k]; })
+          entries = Object.keys(data || {}).map(function (k) { var m = data[k]; if (m && typeof m === 'object') m.key = k; return m; })
             .filter(function (m) { return m && typeof m.msg === 'string' && typeof m.ts === 'number'; })
             .sort(function (a, b) { return b.ts - a.ts; });
-          state = 'ok'; render();
+          state = 'ok';
+          return repliesP.then(render);
         })
         .catch(function () { state = 'error'; render(); });
     }

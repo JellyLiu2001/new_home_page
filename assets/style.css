@@ -2030,3 +2030,11 @@ html.season-bday .jf-pet::after { content: ""; position: absolute; left: 50%; to
 .pj .pj-menu.list .pj-tile-t:last-child { grid-row: 1 / span 3; }
 .pj .pj-menu .pj-tile.sel .pj-tile-s { color: #3a1f00; }
 @media (max-width: 1000px) { .pj-side .pj-plans { order: -1; } }
+/* guestbook: author replies (published from admin into assets/data/gb-replies.json) */
+.gb-reply { margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: #ffffff08; }
+.gb-reply-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gb-reply-av { font-size: 15px; line-height: 1; }
+.gb-reply-h b { font-size: 14px; color: var(--ink); }
+.gb-reply-tag { font: 700 10.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #111; background: var(--accent); border-radius: 999px; padding: 1px 7px; }
+.gb-reply-h time { font-size: 12px; color: var(--muted); }
+.gb-reply p { margin: 6px 0 0; font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
