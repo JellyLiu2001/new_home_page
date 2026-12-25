@@ -54,6 +54,7 @@
     { k: 'page', en: 'Writing', zh: '文章', p: 'writing/', kw: 'blog posts 博客', id: 'writing', s: 'life' },
     { k: 'page', en: 'Games', zh: '游戏', p: 'games', kw: 'game games play 游戏 小游戏', id: 'games', s: 'life' },
     { k: 'page', en: 'Pocket Jelly (game)', zh: '口袋金桔（游戏）', p: 'pocket-jelly', kw: 'pocket jelly virtual pet tamagotchi game 口袋金桔 电子宠物 游戏', id: 'pocket-jelly', s: 'life' },
+    { k: 'page', en: 'Road to Skye (game)', zh: '去斯凯岛的路（游戏）', p: 'road-to-skye', kw: 'road trip skye jazz car drive driving game scotland 公路 自驾 斯凯岛 游戏', id: 'road-to-skye', s: 'life' },
     // sections
     { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about#press', kw: 'news media article 新闻 报道' },
     { k: 'section', en: 'What my supervisors say', zh: '导师评语', p: 'about#supervisors', kw: 'supervisor phd review feedback 导师 评语 评价' },
