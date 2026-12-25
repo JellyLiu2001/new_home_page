@@ -14,7 +14,7 @@
 <meta property="og:description" content="Pocket Jelly: a tiny virtual me to feed, play with and send to bed.">
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
-<link rel="stylesheet" href="assets/style.css?v=58">
+<link rel="stylesheet" href="assets/style.css?v=59">
 <link rel="stylesheet" href="assets/life-theme.css?v=26">
 </head>
 <body class="page-games page-pocket" data-site="life">
@@ -46,12 +46,12 @@
       <div class="pj-top"><span class="pj-brand">POCKET JELLY</span><span class="pj-led" aria-hidden="true"></span></div>
       <div class="pj-screen-wrap">
         <div class="pj-roombar">
-          <button type="button" class="pj-rb" data-pad="left" aria-label="Previous room">◀</button>
+          <button type="button" class="pj-rb" data-pad="prev" aria-label="Previous room">◀</button>
           <span class="pj-room"></span>
           <span class="pj-dots" aria-hidden="true"></span>
-          <button type="button" class="pj-rb" data-pad="right" aria-label="Next room">▶</button>
+          <button type="button" class="pj-rb" data-pad="next" aria-label="Next room">▶</button>
         </div>
-        <canvas class="pj-screen" width="96" height="72" tabindex="0" role="application" aria-label="Pocket Jelly: arrow keys to move between rooms and things, Enter to use, Escape to go back"></canvas>
+        <canvas class="pj-screen" width="96" height="72" tabindex="0" role="application" aria-label="Pocket Jelly: left and right arrow keys to walk, up and down to pick a thing, Enter to use it, Escape to go back"></canvas>
         <div class="pj-hint" aria-live="polite"></div>
         <div class="pj-bubble" aria-live="polite" hidden></div>
         <div class="pj-menu" hidden></div>
@@ -113,9 +113,9 @@
       <section class="pj-box pj-keys">
         <h3><span lang="en">Controls</span><span lang="zh">操作</span></h3>
         <ul>
-          <li><kbd>◀</kbd><kbd>▶</kbd> <span lang="en">walk to another room</span><span lang="zh">去别的房间</span></li>
+          <li><kbd>◀</kbd><kbd>▶</kbd> <span lang="en">hold to walk; doors at both ends of a room</span><span lang="zh">按住走路，房间两头有门</span></li>
           <li><kbd>▲</kbd><kbd>▼</kbd> <span lang="en">pick a thing in the room</span><span lang="zh">选房间里的东西</span></li>
-          <li><kbd>A</kbd> <span lang="en">use it (or just tap it on the screen)</span><span lang="zh">使用（也可以直接点屏幕）</span></li>
+          <li><kbd>A</kbd> <span lang="en">use the thing beside him (or just tap it)</span><span lang="zh">使用身边的东西（也可以直接点）</span></li>
           <li><kbd>B</kbd> <span lang="en">back, or pat his head</span><span lang="zh">返回，或者摸摸头</span></li>
           <li><kbd lang="en">MAP</kbd><kbd lang="zh">地图</kbd> <kbd lang="en">MENU</kbd><kbd lang="zh">菜单</kbd> <span lang="en">jump to a room · tasks, achievements</span><span lang="zh">直接去某个房间 · 任务和成就</span></li>
           <li class="pj-kb"><span lang="en">Keyboard: arrows, Z / Enter = A, X / Esc = B</span><span lang="zh">键盘：方向键，Z / 回车 = A，X / Esc = B</span></li>
@@ -154,7 +154,7 @@
 <script src="assets/jelly.js?v=3"></script>
 <script src="assets/seasons.js?v=2"></script>
 <script src="assets/main.js?v=17"></script>
-<script src="assets/pocket.js?v=32"></script>
+<script src="assets/pocket.js?v=33"></script>
 <script src="assets/fun.js?v=23"></script>
 </body>
 </html>

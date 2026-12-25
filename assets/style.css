@@ -1635,6 +1635,7 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 .pj-dpad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); filter: drop-shadow(0 4px 0 #0005); }
 .pj-dpad button, .pj-dpad .mid { border: 0; padding: 0; background: #2a1d2e; color: #ffffff99; font-size: 11px; }
 .pj-dpad button { cursor: pointer; touch-action: manipulation; }
+.pj-dpad .left, .pj-dpad .right { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } /* held down to walk */
 .pj-dpad button:hover { color: #fff; }
 .pj-dpad button:active { background: #3d2a42; transform: translateY(2px); }
 .pj-dpad button:focus-visible { outline: 2px solid #ffe14d; z-index: 1; }

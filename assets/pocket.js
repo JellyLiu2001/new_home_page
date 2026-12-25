@@ -42,6 +42,7 @@
              gadgetUsed:[], gadgetBuys:0, costco:0, bargains:0, overpaid:0, rmDelays:0, friends:{}, chat:[], autoShopDay:'',
              audiMiss:0, popla:0, tickets:0, dayRefuseStreak:0, winAfter5:false, noHeat:0, meatStreak:0, vegRefused:0, whatever:0, cabin:0, cabinDay:'',
              lastOut:t, lastDrive:0, netDownUntil:0, sunnyUntil:0, deadlineUntil:0, insuranceAt:t, haDown:false, haRestarts:0, mail:0, webDay:'',
+             supplies:0, deskOn:true, filCol:0, laundryDay:'', tidyDay:'', sofaDay:'', espDay:'', hongbao:'', buffs:{}, packed:false, rides:0, steps:0, discs:0,
              car:'jazz', tyres:100, tyreKm:0, tyreBrand:'', holiday:'', autos:{heat:true, sleep:true, feeder:true, water:true}, cheat:false, cheatCoins:0, threads:{}, decor:{}, decorOwned:[], lastSong:'', job:null, jobs:0, defrostDay:'', cakeDay:'', cakes:0, colds:0, garden:[{}, {}], harvests:0 };
   }
   function load() {
@@ -85,16 +86,16 @@
     if(S.furniture.includes('hamster')) { S.hamsterFood=clamp(S.hamsterFood-4*h); S.hamsterWater=clamp(S.hamsterWater-5*h); S.hamsterClean=clamp(S.hamsterClean-2*h); }
     var target=S.heater?22:16; S.temperature=target+(S.temperature-target)*Math.exp(-h/2);
     if(S.heater){S.heaterHours+=h;S.powerCost+=h*2;var charge=Math.floor(S.powerCost);if(charge){var paid=Math.min(S.coins,charge);spend(paid);S.powerCost-=charge;if(paid<charge||S.coins===0)S.heater=false;}}
-    if(S.temperature<17&&!S.asleep)S.mood=clamp(S.mood-h);
+    if(S.temperature<17&&!S.asleep&&S.outfit!==7)S.mood=clamp(S.mood-h);
     if (S.asleep) {
-      S.energy = clamp(S.energy + 20 * h);
+      S.energy = clamp(S.energy + (S.outfit === 4 ? 26 : 20) * h);
       S.hunger = clamp(S.hunger - 3 * h);
       S.clean = clamp(S.clean - 1 * h);
     } else {
       S.hunger = clamp(S.hunger - 8 * h);
-      S.energy = clamp(S.energy - 5 * h);
-      S.mood = clamp(S.mood - (S.sick ? 10 : 5) * h - (S.hunger < 20 ? 4 * h : 0));
-      S.clean = clamp(S.clean - (3 + 3 * S.dishes) * h * (S.furniture.includes('box') ? 0.7 : 1));
+      S.energy = clamp(S.energy - (S.outfit === 10 ? 4 : 5) * h);
+      S.mood = clamp(S.mood - (S.sick ? 10 : 5) * (S.outfit === 9 ? 0.8 : 1) * (1 - Math.min(0.2, cosy() * 0.02)) * h - (S.hunger < 20 ? 4 * h : 0));
+      S.clean = clamp(S.clean - (3 + 3 * S.dishes) * h * (S.furniture.includes('box') ? 0.7 : 1) * (S.outfit === 6 ? 0.7 : 1));
     }
   }
   function checks(quiet) {
@@ -187,16 +188,21 @@
     var p = OUTFITS[i].pal, j = p.j, w = p.w, G = [shade(j, 0.1), shade(j, -0.14)], edge = shade(j, j < '#5' ? 0.22 : -0.25), short = i === 2 || i === 11, k;
     // legs and shoes
     [4.35, 9.35].forEach(function (x, n) {
+      var g = legAt(n); ctx.save(); ctx.translate(g[0], -g[1]);
       rr(x, 19.8, 4.3, 5, 0.8, [shade(p.p, 0.05), shade(p.p, -0.14)]); ln([x + (n ? 1.2 : 3.1), 21.6, x + (n ? 1.2 : 3.1), 23.8], shade(p.p, -0.2) + '88', 0.18);
       at(x, 0, function () { pa(n ? 'M0.1 24.1H4.1C5.2 24.3 5.7 24.9 5.7 25.6H0.1Z' : 'M4.2 24.1H0.2C-0.9 24.3 -1.4 24.9 -1.4 25.6H4.2Z', soft2(p.b, 0.1), null, 0, 24, 25.6); rr(n ? 0.1 : -1.4, 25.25, 5.6, 0.45, 0.2, p.b === '#f0f0f0' ? '#c4c7cc' : shade(p.b, 0.28)); });
+      ctx.restore();
     });
     // neck
     rr(7.1, 11.8, 3.8, 3, 1, [SKIN2, SKIN]);
-    // arms
-    if (short) { pa(ARML, [SKIN, SKIN2], null, 0, 14, 21); pa(ARMR, [SKIN, SKIN2], null, 0, 14, 21); pa(SLEEVEL, G, edge + '66', 0.15, 13, 19); pa(SLEEVER, G, edge + '66', 0.15, 13, 19); }
-    else { pa(ARML, G, null, 0, 13, 21); pa(ARMR, G, null, 0, 13, 21); }
-    el(2.35, 20.6, 1, 0.95, [SKIN, SKIN2]); el(15.65, 20.6, 1, 0.95, [SKIN, SKIN2]);
-    if (!short) { rr(1.05, 19.4, 2.8, 0.8, 0.3, shade(j, j < '#5' ? 0.12 : -0.12)); rr(14.15, 19.4, 2.8, 0.8, 0.3, shade(j, j < '#5' ? 0.12 : -0.12)); }
+    // arms (not here when a pose draws them; they swing a little when he walks)
+    if (!pose) [[-1, 4.6], [1, 13.4]].forEach(function (q, n) {
+      var g = gait && /walk|run/.test(gait.k) ? Math.sin(gait.ph) * (gait.k === 'run' ? 0.5 : 0.24) * q[0] : 0;
+      ctx.save(); ctx.translate(q[1], 14.4); ctx.rotate(g); ctx.translate(-q[1], -14.4);
+      if (short) { pa(n ? ARMR : ARML, [SKIN, SKIN2], null, 0, 14, 21); pa(n ? SLEEVER : SLEEVEL, G, edge + '66', 0.15, 13, 19); } else pa(n ? ARMR : ARML, G, null, 0, 13, 21);
+      el(n ? 15.65 : 2.35, 20.6, 1, 0.95, [SKIN, SKIN2]); if (!short) rr(n ? 14.15 : 1.05, 19.4, 2.8, 0.8, 0.3, shade(j, j < '#5' ? 0.12 : -0.12));
+      ctx.restore();
+    });
     pa(TORSO, G, null, 0, 13, 21.8);
     ln([4.55, 16.4, 4.2, 19.6], edge + '77', 0.16); ln([13.45, 16.4, 13.8, 19.6], edge + '77', 0.16);
     var zip = function (c) { ln([9, 14.4, 9, 21.4], c, 0.22); };
@@ -230,7 +236,15 @@
     if (i === 1) { pa('M2.9 5.2C2.5 1.4 5.2 -0.6 9 -0.7C12.8 -0.6 15.5 1.4 15.1 5.2Z', ['#4478dc', '#2653a8'], null, 0, -0.7, 5); for (var k = 0; k < 6; k++) pa('M' + (4.3 + k * 1.88) + ' 3.6C' + (4.5 + k * 1.8) + ' 2 ' + (5.2 + k * 1.5) + ' 0.6 ' + (6.2 + k * 1.1) + ' -0.2', null, '#1f4793', 0.2); rr(2.5, 3.5, 13, 2.2, 0.8, ['#3a6cd0', '#214a98']); for (k = 0; k < 11; k++) ln([3.6 + k * 1.1, 3.9, 3.6 + k * 1.1, 5.3], '#1c418a', 0.18); el(9, -1, 1.3, 1.1, ['#8fb2f3', '#4d7fe0']); }
     if (i === 6) { pa('M3.4 3.6C4.8 0.9 6.6 -0.1 9 -0.1C11.4 -0.1 13.2 0.9 14.6 3.6L13.8 4.2C12.6 2.2 11 1.4 9 1.4C7 1.4 5.4 2.2 4.2 4.2Z', ['#ffffff', '#e4dfd8'], null, 0, 0, 4); for (var m = 0; m < 9; m++) { var aa = Math.PI * (0.13 + m * 0.0925); el(9 - Math.cos(aa) * 5.6, 4.3 - Math.sin(aa) * 4.8, 0.85, 0.75, '#ffffff', '#ddd6cf', 0.1); } }
   }
-  function drawSprite(i, x, y) { i = OUTFITS[i] ? i : 0; at(x, y, function () { headBack(i); body(i); head(i); }); }
+  function drawSprite(i, x, y) { i = OUTFITS[i] ? i : 0; at(x, y, function () { headBack(i); if (puff !== 1) { ctx.save(); ctx.translate(9, 0); ctx.scale(puff, 1); ctx.translate(-9, 0); body(i); ctx.restore(); } else body(i); head(i); }); }
+  // where each leg is while he walks, runs, dances, sits… [sideways, lifted]
+  var puff = 1;
+  function legAt(n) {
+    if (!gait) return [0, 0]; var k = gait.k, a = gait.ph + n * Math.PI, u = Math.max(0, Math.sin(a));
+    if (k === 'walk') return [Math.cos(a) * 0.9, u * 1.3]; if (k === 'run') return [Math.cos(a) * 1.3, u * 2.8]; if (k === 'dance') return [(n ? 1 : -1) * u * 1.6, u * 1.6]; if (k === 'kick') return n ? [u * 2.4, u * 3] : [0, 0];
+    if (k === 'ride') return [Math.cos(a) * 1.6, 1.4 + Math.sin(a) * 1.4]; if (k === 'jump') return [0, 0]; if (k === 'sit') return [(n ? 1 : -1) * 0.7 * gait.p, 0];
+    return [0, 0];
+  }
   // make a canvas show the world smoothly (world coordinates stay the same)
   function hiDPI(c, w, hh, k) { k = k || HD; c.width = Math.round(w * k); c.height = Math.round(hh * k); var g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); return g; }
   function glasses(x, y, glint, blink) { // brows, narrow smiling eyes, thin gunmetal frames
@@ -259,18 +273,25 @@
   }
 
   function drawJelly(x, y, o) {
-    o = o || {};
+    o = o || {}; var pack = S.scene === 'travel' && S.extras.includes('backpack'), sx = o.spin ? Math.cos(o.spin) : o.sx == null ? 1 : o.sx, lk = (o.look || 0) * 0.8;
     drop(x + 9, FLOOR + 0.6, 7, y > FLOOR - SH - 4 ? 0.22 : 0);
-    if (S.scene === 'travel' && S.extras.includes('backpack')) at(x, y, function () { rr(1.8, 12.6, 14.4, 9, 2.4, ['#5d7b9e', '#3d5470']); });
-    drawSprite(S.outfit, x, y);
-    if (S.sick) at(x, y, function () { al(0.28, function () { pa(FACE, '#6fae4f'); }); pa('M14 3.6C14.8 4.8 15.1 5.4 14.9 6C14.7 6.6 13.6 6.6 13.3 6C13.1 5.4 13.4 4.7 14 3.6Z', ['#bfe4ff', '#5db2f2'], null, 0, 3.6, 6.6); });
-    if (o.eyesClosed) closedEyes(x, y); else glasses(x, y, o.glint, o.blink);
-    if (o.blush) { el(x + 5, y + 10.2, 1.3, 0.75, '#ff7d7d77'); el(x + 13, y + 10.2, 1.3, 0.75, '#ff7d7d77'); }
-    mouth(x, y, o.mouth || 'flat');
-    if (S.scene === 'travel' && S.extras.includes('backpack')) at(x, y, function () { ln([5.4, 14, 5.1, 20], '#8ba5c2', 0.75); ln([12.6, 14, 12.9, 20], '#8ba5c2', 0.75); ln([5.2, 17.2, 12.8, 17.2], '#c4d2e0', 0.35); rr(8.5, 16.9, 1, 0.6, 0.15, '#2b3646'); });
+    ctx.save(); ctx.translate(x + 9, y + 25); if (o.rot) ctx.rotate(o.rot); if (sx !== 1 || o.sy) ctx.scale(Math.abs(sx) < 0.04 ? 0.04 : sx, o.sy || 1); ctx.translate(-9, -25);
+    pose = o.pose || null; gait = o.gait || null; puff = o.puff || 1;
+    try {
+      if (pack) rr(1.8, 12.6, 14.4, 9, 2.4, ['#5d7b9e', '#3d5470']);
+      drawSprite(S.outfit, 0, 0);
+      if (S.sick) { al(0.28, function () { pa(FACE, '#6fae4f'); }); pa('M14 3.6C14.8 4.8 15.1 5.4 14.9 6C14.7 6.6 13.6 6.6 13.3 6C13.1 5.4 13.4 4.7 14 3.6Z', ['#bfe4ff', '#5db2f2'], null, 0, 3.6, 6.6); }
+      if (sx < 0) pa('M3.4 7C3 2.4 5.6 0.4 9 0.4C12.4 0.4 15 2.4 14.6 7C14.4 10 12.6 12 9 12C5.4 12 3.6 10 3.4 7Z', S.outfit === 13 ? ['#fbd95e', '#e0ad22'] : S.outfit === 1 ? ['#4478dc', '#2653a8'] : ['#33323a', '#17161a']); // seen from behind
+      else {
+        if (o.eyesClosed) closedEyes(lk, 0); else glasses(lk, 0, o.glint, o.blink);
+        if (o.blush) { el(5, 10.2, 1.3, 0.75, '#ff7d7d77'); el(13, 10.2, 1.3, 0.75, '#ff7d7d77'); }
+        mouth(lk, 0, o.mouth || 'flat');
+      }
+      if (pack) { ln([5.4, 14, 5.1, 20], '#8ba5c2', 0.75); ln([12.6, 14, 12.9, 20], '#8ba5c2', 0.75); ln([5.2, 17.2, 12.8, 17.2], '#c4d2e0', 0.35); rr(8.5, 16.9, 1, 0.6, 0.15, '#2b3646'); }
+      if (o.prop) o.prop(); if (pose) { limb(S.outfit, -1, pose[0]); limb(S.outfit, 1, pose[1]); } if (o.over) o.over();
+    } finally { ctx.restore(); pose = gait = null; puff = 1; }
   }
 
-  /* ------------------------------------------------------------------ props */
   /* ------------------------------------------------------------------ props: little vector pictures, each about 5 to 12 units wide */
   function bowl(c, x, y, w) { at(x, y, function () { pa('M0 0H9C9 3 7 4.4 4.5 4.4C2 4.4 0 3 0 0Z', soft2(c, 0.12), null, 0, 0, 4.4); rr(3, 4.1, 3, 0.7, 0.2, shade(c, -0.18)); }, w / 9); }
   var ICON = {
@@ -319,6 +340,8 @@
   if (S.job && S.scene !== 'job') S.scene = 'job';
   if (S.scene !== 'travel' && !(S.scene === 'job' && S.job) && !ROOMS.some(function (r) { return r.id === S.scene; })) S.scene = 'home';
   if (S.asleep) S.scene = 'bedroom';
+  // left and right edge of each room; the screen shows 96 units of it at a time
+  var BOUNDS = { home: [-18, 196], bedroom: [-18, 164], kitchen: [-18, 176], lab: [-18, 200], workshop: [-18, 160], garage: [-18, 172], shop: [-18, 184] };
   var WANDER = { home: [34, 46], bedroom: [8, 16], workshop: [44, 56], kitchen: [51, 55], lab: [4, 16], garage: [42, 46], shop: [30, 36], travel: [8, 30] };
   var ACTX = { home: 40, bedroom: 20, workshop: 46, kitchen: 53, lab: 44, garage: 44, shop: 33, travel: 22 };
   function actX() { return ACTX[S.scene] != null ? ACTX[S.scene] : 39; }
@@ -350,25 +373,38 @@
   function floorPat(f, x0, y0, ww, hh) {
     var x, y, n = 0, k; ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, ww, hh); ctx.clip();
     if (f.pat === 'boards') for (y = y0; y < y0 + hh; y += 2.7, n++) for (x = x0 - (n * 7) % 17; x < x0 + ww; x += 17) { rect(x, y, 16.9, 2.6, shade(f.c, ((n * 3 + Math.floor((x + 40) / 17)) % 4 - 1.5) * 0.04)); ln([x + 2, y + 1.2, x + 9, y + 1.4], f.pc + '66', 0.12); }
-    else if (f.pat === 'tiles' || f.pat === 'check') { var vy = y0 - 14; for (y = y0, k = 1.9; y < y0 + hh; y += k, k *= 1.22, n++) for (x = -8; x < 9; x++) { var s0 = (y - vy) / 14, s1 = (y + k - vy) / 14, c = x0 + ww / 2; po([[c + x * 7 * s0, y], [c + (x + 1) * 7 * s0, y], [c + (x + 1) * 7 * s1, y + k], [c + x * 7 * s1, y + k]], f.pat === 'check' ? ((x + n) & 1 ? '#f0f0ec' : '#34363f') : (x + n) & 1 ? '#efefeb' : '#e6e6e1', f.pat === 'tiles' ? '#c4c4be' : null, 0.14); } }
+    else if (f.pat === 'tiles' || f.pat === 'check') { var vy = y0 - 14; for (y = y0, k = 1.9; y < y0 + hh; y += k, k *= 1.22, n++) for (x = -Math.ceil(ww / 14) - 1; x < ww / 14 + 2; x++) { var s0 = (y - vy) / 14, s1 = (y + k - vy) / 14, c = x0 + ww / 2; po([[c + x * 7 * s0, y], [c + (x + 1) * 7 * s0, y], [c + (x + 1) * 7 * s1, y + k], [c + x * 7 * s1, y + k]], f.pat === 'check' ? ((x + n) & 1 ? '#f0f0ec' : '#34363f') : (x + n) & 1 ? '#efefeb' : '#e6e6e1', f.pat === 'tiles' ? '#c4c4be' : null, 0.14); } }
     else if (f.pat === 'speck') for (k = 0; k < ww * 5; k++) el(x0 + (k * 7.31) % ww, y0 + (k * 3.17) % hh, 0.16, 0.12, k % 2 ? '#a7a9b3' : '#73757e');
     else if (f.pat === 'herring') for (y = y0 - 3; y < y0 + hh + 3; y += 2.4) for (x = x0 - 4; x < x0 + ww + 4; x += 6) { po([[x, y], [x + 3, y + 2], [x + 3, y + 4.2], [x, y + 2.2]], shade(f.c, 0.07), f.pc, 0.1); po([[x + 3, y + 2], [x + 6, y], [x + 6, y + 2.2], [x + 3, y + 4.2]], shade(f.c, -0.05), f.pc, 0.1); }
     ctx.restore();
   }
+  // walls and floors never move, so they are painted once and kept
+  var baked = {}, bakedN = 0;
+  function bake(key, x, y, w, hh, fn) {
+    var c = baked[key]; if (!c) { if (++bakedN > 24) { baked = {}; bakedN = 1; } c = baked[key] = document.createElement('canvas'); var g = hiDPI(c, w, hh, HD); withCtx(g, function () { ctx.translate(-x, -y); fn(); }); }
+    ctx.drawImage(c, x, y, w, hh);
+  }
   function floorWall(wall, base, floor, line) {
-    var dc = RENO_ROOMS.includes(S.scene) ? decorOf(S.scene) : {}, dim = (S.scene === 'bedroom' && (S.asleep || hourKind() === 'night')) || (S.scene === 'home' && hourKind() === 'night' && !lampLit());
+    var b = bounds(), x0 = b[0], ww = b[1] - b[0], sc = S.scene, dc = RENO_ROOMS.includes(sc) ? decorOf(sc) : {}, dim = (sc === 'bedroom' && (S.asleep || hourKind() === 'night')) || (sc === 'home' && hourKind() === 'night' && !lampLit());
+    var put = function (d) { bake([sc, wall, floor, d.w && d.w.id, d.f && d.f.id, dim].join(), x0, 0, ww, H, function () { paintRoom(d, x0, ww, wall, base, floor, line, dim); }); };
+    if (acting2('reno') && act.data.from) { // the new finish follows him across the room
+      put(act.data.from); var fx1 = act.x + 15; ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, fx1 - x0, H); ctx.clip(); put(dc); ctx.restore(); rect(fx1 - 0.3, act.data.kind === 'w' ? 0 : FLOOR, 0.6, act.data.kind === 'w' ? FLOOR : H - FLOOR, '#ffffffaa');
+    } else put(dc);
+  }
+  function paintRoom(dc, x0, ww, wall, base, floor, line, dim) {
     if (dc.w) { wall = dc.w.c; base = dc.w.base; } if (dc.f) { floor = dc.f.c; line = dc.f.line; }
-    rect(0, 0, W, FLOOR, [shade(wall, 0.12), shade(wall, -0.05)]); if (dc.w && dc.w.pat) wallPat(dc.w, 0, 0, W, FLOOR - 2);
-    rect(0, 0, W, 5, ['#00000014', '#00000000']); rect(0, 0, 10, FLOOR, ['#00000012', '#00000000', 1]); rect(W - 10, 0, 10, FLOOR, ['#00000000', '#00000012', 1]);
-    rect(0, FLOOR, W, H - FLOOR, [shade(floor, 0.06), shade(floor, -0.1)]); if (dc.f) floorPat(dc.f, 0, FLOOR, W, H - FLOOR);
-    rect(0, FLOOR - 2.4, W, 2.4, [shade(base, 0.3), shade(base, 0.02)]); rect(0, FLOOR - 2.4, W, 0.2, '#ffffff66'); rect(0, FLOOR - 0.15, W, 0.3, line); rect(0, FLOOR + 0.1, W, 2.2, ['#0000002b', '#00000000']);
-    if (dim && (dc.w || dc.f)) al(0.45, function () { rect(0, 0, W, H, '#0b1030'); });
+    rect(x0, 0, ww, FLOOR, [shade(wall, 0.12), shade(wall, -0.05)]); if (dc.w && dc.w.pat) wallPat(dc.w, x0, 0, ww, FLOOR - 2);
+    rect(x0, 0, ww, 5, ['#00000014', '#00000000']); rect(x0, 0, 10, FLOOR, ['#00000012', '#00000000', 1]); rect(x0 + ww - 10, 0, 10, FLOOR, ['#00000000', '#00000012', 1]);
+    rect(x0, FLOOR, ww, H - FLOOR, [shade(floor, 0.06), shade(floor, -0.1)]); if (dc.f) floorPat(dc.f, x0, FLOOR, ww, H - FLOOR);
+    rect(x0, FLOOR - 2.4, ww, 2.4, [shade(base, 0.3), shade(base, 0.02)]); rect(x0, FLOOR - 2.4, ww, 0.2, '#ffffff66'); rect(x0, FLOOR - 0.15, ww, 0.3, line); rect(x0, FLOOR + 0.1, ww, 2.2, ['#0000002b', '#00000000']);
+    if (dim && (dc.w || dc.f)) al(0.45, function () { rect(x0, 0, ww, H, '#0b1030'); });
   }
-  function boards(c) { // plain wooden floor for rooms that have not been renovated
-    if (RENO_ROOMS.includes(S.scene) && decorOf(S.scene).f) return;
-    floorPat({ pat: 'boards', c: c, pc: shade(c, -0.25) }, 0, FLOOR, W, H - FLOOR); rect(0, FLOOR - 0.1, W, 2.4, ['#00000030', '#00000000']);
+  function plainFloor() { return !(RENO_ROOMS.includes(S.scene) && decorOf(S.scene).f); }
+  function wideFloor(key, pat, tintC) { // a floor pattern over the whole width of the room
+    var b = bounds(), ww = b[1] - b[0]; bake(S.scene + key, b[0], FLOOR, ww, H - FLOOR, function () { floorPat(pat, b[0], FLOOR, ww, H - FLOOR); if (tintC) al(0.35, function () { rect(b[0], FLOOR, ww, 10, tintC); }); rect(b[0], FLOOR - 0.1, ww, 2.4, ['#00000030', '#00000000']); });
   }
-  function stone(c) { if (RENO_ROOMS.includes(S.scene) && decorOf(S.scene).f) return; for (var i = 0; i < 90; i++) el((i * 17.3) % W, FLOOR + 1 + (i * 3.7) % 9, 0.3 + (i % 3) * 0.12, 0.12, i % 2 ? shade(c, 0.12) : shade(c, -0.1)); }
+  function boards(c) { if (plainFloor()) wideFloor('boards' + c, { pat: 'boards', c: c, pc: shade(c, -0.25) }); } // plain wooden floor for rooms that have not been renovated
+  function stone(c) { if (!plainFloor()) return; var b = bounds(), ww = b[1] - b[0]; for (var i = 0; i < 90; i++) el(b[0] + (i * 17.3) % ww, FLOOR + 1 + (i * 3.7) % 9, 0.3 + (i % 3) * 0.12, 0.12, i % 2 ? shade(c, 0.12) : shade(c, -0.1)); }
   function windowAt(x, y, w, hh, t, darkFrame) {
     var tod = hourKind(), fr = darkFrame ? '#4a4858' : '#f7f3ea', ix = x + 1.2, iy = y + 1.2, iw = w - 2.4, ih = hh - 2.4, wx = S.weather, i;
     var sky = tod === 'day' ? (wx === 'rain' ? ['#8597aa', '#b4c2ce'] : wx === 'cloud' ? ['#a3b4c6', '#d3dce4'] : wx === 'snow' ? ['#c2cedb', '#eef2f6'] : ['#6fbdf0', '#d6f0fc']) : tod === 'dusk' ? ['#5f6fb0', '#ffb272'] : wx === 'snow' ? ['#26304f', '#5a688c'] : ['#101a3c', '#33437a'];
@@ -493,8 +529,8 @@
     windowAt(4, 5, 24, 18, t); garden(t);
     var hol = holiday();
     if (hol === 'xmas') { // a tree with blinking lights, and fairy lights along the ceiling
-      ctx.beginPath(); ctx.moveTo(0, 0.6); for (i = 0; i < 8; i++) ctx.quadraticCurveTo(i * 12 + 6, 3.4, i * 12 + 12, 0.6); done(null, '#3f5a48', 0.2);
-      for (i = 0; i < 24; i++) { var fy = 0.6 + 1.4 * Math.sin((i % 3 + 0.5) / 3 * Math.PI), fc = ['#ff6fae', '#ffd23f', '#57c7ff', '#8ef08e'][i % 4], lit = (i + Math.floor(t / 500)) % 3; if (lit) glow(i * 4 + 2, fy + 0.6, 2, fc, 0.6); el(i * 4 + 2, fy + 0.5, 0.45, 0.65, lit ? fc : shade(fc, -0.4)); }
+      ctx.beginPath(); ctx.moveTo(-24, 0.6); for (i = -2; i < 17; i++) ctx.quadraticCurveTo(i * 12 + 6, 3.4, i * 12 + 12, 0.6); done(null, '#3f5a48', 0.2);
+      for (i = 0; i < 53; i++) { var fy = 0.6 + 1.4 * Math.sin((i % 3 + 0.5) / 3 * Math.PI), fc = ['#ff6fae', '#ffd23f', '#57c7ff', '#8ef08e'][i % 4], lit = (i + Math.floor(t / 500)) % 3; if (lit) glow(i * 4 - 14, fy + 0.6, 2, fc, 0.6); el(i * 4 - 14, fy + 0.5, 0.45, 0.65, lit ? fc : shade(fc, -0.4)); }
       drop(44, 62, 7); rr(43, 58, 2.4, 4, 0.3, soft2('#7a5232')); [[60, 7.6, 7], [55, 6.2, 6.4], [50.4, 4.6, 6]].forEach(function (q) { pa('M' + (44.2 - q[1]) + ' ' + q[0] + 'Q44.2 ' + (q[0] + 1.6) + ' ' + (44.2 + q[1]) + ' ' + q[0] + 'L44.2 ' + (q[0] - q[2] - 1.6) + 'Z', ['#4a9a5a', '#22613a'], null, 0, q[0] - q[2] - 1, q[0] + 1); });
       star5(44.2, 41.6, 1.5, '#ffd94a'); for (i = 0; i < 9; i++) { var bc = ['#e0453a', '#ffd23f', '#57c7ff'][i % 3], by = 47 + i * 1.4, bw = (by - 43) * 0.36; var bx2 = 44.2 + Math.sin(i * 2.4) * bw; if ((i + Math.floor(t / 400)) % 3 === 0) glow(bx2, by, 1.8, bc, 0.7); el(bx2, by, 0.6, 0.6, [shade(bc, 0.3), shade(bc, -0.15)]); }
       rr(49.6, 58, 4.4, 4, 0.3, soft2('#d8484e')); rr(51.4, 58, 0.8, 4, 0, '#ffd23f'); pa('M51.8 58C50.4 56.6 49.8 57.6 51.8 58C53.8 57.6 53.2 56.6 51.8 58Z', null, '#ffd23f', 0.35);
@@ -526,7 +562,7 @@
     if (S.devices.includes('screen')) { rr(32, 24, 10, 7, 0.7, soft2('#353940')); rr(32.7, 24.7, 8.6, 5.6, 0.3, ['#1f8574', '#125047']); txt(('0' + new Date().getHours()).slice(-2) + (frame % 8 < 5 ? ':' : ' ') + ('0' + new Date().getMinutes()).slice(-2), 37, 27, 2.6, '#d8fff5', 'center', 700); ln([33.8, 29.3, 40.2, 29.3], '#5fd0b8', 0.16); }
     if (S.devices.includes('air')) { rr(46, 27.6, 7.4, 5.6, 1, ['#ffffff', '#d3d8dc']); rr(46.8, 28.4, 5.8, 2.8, 0.4, S.clean >= 50 ? ['#7cc692', '#4f9c6c'] : ['#f0b75e', '#d28a2c']); txt(S.clean >= 50 ? '☺' : '☹', 49.7, 29.85, 2.2, '#fff'); for (i = 0; i < 5; i++) el(47.6 + i, 32.2, 0.16, 0.16, '#9aa3aa'); }
     if (S.furniture.includes('box')) { // storage boxes stacked in the corner
-      drop(61, 61.9, 5.6); [[56, 54, 10, 8], [57, 47, 8, 7]].forEach(function (q) { rr(q[0], q[1], q[2], q[3], 0.5, ['#f6f1e4', '#d9d0ba']); rr(q[0] - 0.3, q[1], q[2] + 0.6, 1.4, 0.4, soft2('#3f72c4')); rr(q[0] + q[2] / 2 - 1.7, q[1] + 3.2, 3.4, 1.2, 0.6, '#b8ad92'); }); at(60, 47, function () { rr(-1.6, -2.4, 3.2, 2.4, 0.3, soft2('#f0c63e')); ln([0, -2.4, 0, 0], '#c79a1e', 0.2); });
+      ctx.save(); ctx.translate(92, 0); drop(61, 61.9, 5.6); [[56, 54, 10, 8], [57, 47, 8, 7]].forEach(function (q) { rr(q[0], q[1], q[2], q[3], 0.5, ['#f6f1e4', '#d9d0ba']); rr(q[0] - 0.3, q[1], q[2] + 0.6, 1.4, 0.4, soft2('#3f72c4')); rr(q[0] + q[2] / 2 - 1.7, q[1] + 3.2, 3.4, 1.2, 0.6, '#b8ad92'); }); at(60, 47, function () { rr(-1.6, -2.4, 3.2, 2.4, 0.3, soft2('#f0c63e')); ln([0, -2.4, 0, 0], '#c79a1e', 0.2); }); ctx.restore();
     }
     // the plant grows with the pet's age
     var stage = Math.min(3, Math.floor((Date.now() - S.born) / DAY / 2)), top = 53 - 1.5 - stage * 3.4, sw = Math.sin(t / 1100) * 0.35; drop(31.5, 62, 5);
@@ -585,7 +621,7 @@
 
   function kitchen(t) {
     var frame = Math.floor(t / 125), i, cooking = acting('eat');
-    floorWall('#f4ecd9', '#ddd0b4', '#b59b7f', '#7f6a52'); if (!decorOf('kitchen').f) floorPat({ pat: 'tiles', c: '#ddd' }, 0, FLOOR, W, H - FLOOR); rect(0, FLOOR, W, 2, ['#00000030', '#00000000']);
+    floorWall('#f4ecd9', '#ddd0b4', '#b59b7f', '#7f6a52'); if (plainFloor()) wideFloor('tiles', { pat: 'tiles', c: '#ddd' });
     for (i = 0; i < 48; i++) { var tx1 = (i % 12) * 6 + (Math.floor(i / 12) % 2 ? -3 : 0); if (tx1 < 72) rr(tx1 + 0.12, 30 + Math.floor(i / 12) * 3.6 + 0.12, 5.76, 3.36, 0.3, ['#ffffff', shade('#e6eef0', -(i * 7 % 3) * 0.02)], '#d3dcdd', 0.1); }
     // wall cupboard
     rr(4.4, 6.6, 30, 14.4, 0.6, '#0000001c'); box(4, 6, 30, 14, '#cfa673', 0.6); [5, 19.4].forEach(function (x, n) { rr(x, 7, 13.6, 12, 0.4, ['#e8c698', '#d3aa78'], '#b58a58', 0.16); rr(x + 1.5, 8.5, 10.6, 9, 0.3, ['#dcb685', '#e6c293'], '#c39a68', 0.14); rr(n ? 20.2 : 17.2, 12, 0.6, 2.8, 0.3, '#8d939c'); });
@@ -644,14 +680,14 @@
     // 3D printer on a cabinet
     drop(85, 62, 10.5); box(76, 48, 18, 13.6, '#6d7683', 0.6); [49.6, 55.4].forEach(function (y) { rr(77.2, y, 15.6, 5, 0.4, soft2('#808a98')); rr(83.4, y + 1, 3.2, 0.6, 0.3, '#d3d9e0'); });
     rr(77, 30, 16, 18, 0.9, ['#4b4f59', '#26282e']); rr(78.6, 31.8, 12.8, 13.2, 0.4, ['#dbe8ee', '#aebdc7']); rr(78.6, 33.2, 12.8, 0.5, 0.2, '#8a929d'); rr(79.6, 43.4, 10.8, 0.9, 0.3, '#4a4e58'); rr(79, 45.8, 5, 1.2, 0.3, '#7fd8ff'); el(90.6, 46.4, 0.6, 0.6, '#ff9a3c');
-    var hx = 85, ph = 0; if (acting('print')) { ph = Math.min(1, (t - act.t0) / act.dur) * 8; hx = 85 + Math.sin(t / 130) * 3.4; ctx.save(); ctx.beginPath(); ctx.rect(78, 43.4 - ph, 14, ph); ctx.clip(); pa('M81.6 43.4H88.4L87.6 41.6C89 40 89 38.6 87.6 37.6L85 35.4L82.4 37.6C81 38.6 81 40 82.4 41.6Z', ['#ffa35c', '#d96f26'], null, 0, 35, 43.4); for (i = 0; i < 16; i++) ln([80, 43.2 - i * 0.5, 90, 43.2 - i * 0.5], '#00000014', 0.12); ctx.restore(); }
+    var hx = 85, ph = 0; if (acting('print')) { ph = Math.min(1, (t - act.t0) / act.dur) * 8; hx = 85 + Math.sin(t / 130) * 3.4; ctx.save(); ctx.beginPath(); ctx.rect(78, 43.4 - ph, 14, ph); ctx.clip(); pa('M81.6 43.4H88.4L87.6 41.6C89 40 89 38.6 87.6 37.6L85 35.4L82.4 37.6C81 38.6 81 40 82.4 41.6Z', soft2(FILS[S.filCol][0], 0.16), null, 0, 35, 43.4); for (i = 0; i < 16; i++) ln([80, 43.2 - i * 0.5, 90, 43.2 - i * 0.5], '#00000014', 0.12); ctx.restore(); }
     rr(hx - 1.2, 32.6 + 0.4, 2.4, 2, 0.3, '#3a3d46'); po([[hx - 0.5, 35], [hx + 0.5, 35], [hx, 35.9]], '#e8b64c'); al(0.25, function () { po([[86, 31.8], [89, 31.8], [83, 45], [80, 45]], '#fff'); });
     el(89.4, 28, 2.4, 2.4, null, '#ff8a3d', 1); el(89.4, 28, 1.1, 1.1, null, '#5d6570', 0.4);
   }
 
   function garage(t) {
     var frame = Math.floor(t / 125), i;
-    floorWall('#c3c6cd', '#a9adb5', '#7f838c', '#565a62'); stone('#7f838c'); el(20, 66.4, 8, 1, '#4a4d5555');
+    floorWall('#c3c6cd', '#a9adb5', '#7f838c', '#565a62'); stone('#7f838c');
     // roller door
     rr(2, 3, 44, 35.6, 0.6, ['#767e8a', '#5a626e']); for (i = 0; i < 8; i++) rr(3.4, 4.6 + i * 4.2, 41.2, 3.9, 0.3, ['#c3cad3', '#8f98a4']); rr(21, 34.8, 6, 1, 0.5, '#4a5059'); for (i = 0; i < 4; i++) rr(6 + i * 10, 9.6, 7, 2.6, 0.3, hourKind() === 'day' ? ['#d5ecf8', '#a9cfe6'] : ['#33406a', '#1f2a4d']);
     // postcards on a corkboard
@@ -668,12 +704,12 @@
     if (!acting('drive')) { (S.car === 'audi' ? audi : jazz)(4, 46, S.carClean < 50); if (weather() === 'snow' && S.defrostDay !== dayKey()) { pa('M10 47.2C10.6 45.6 12 45 14 45H23C26 45 27.4 46 28.6 47.4C24 46.6 14 46.6 10 47.2Z', '#ffffff'); pa('M27 51.6C30 51 34 51.4 38 52.8C34 52.6 30 52.6 27 52.6Z', '#ffffff'); al(0.6, function () { pa('M8.6 52.4L11 48H20V52.4Z', '#eaf5fb'); pa('M20.4 48H24.6L31 52.4H20.4Z', '#eaf5fb'); }); } }
   }
 
-  function shopGown(id, x, y) { var p = OUTFITS[id].pal, c = p.j; at(x, y, function () { pa('M0 0C0 -0.9 0.9 -0.9 0.7 -0.1', null, '#6d7683', 0.16); ln([-1.5, 1, 0, 0.1, 1.5, 1], '#8a6a4c', 0.24); pa('M-0.7 0.7L-1.9 1.4L-2 7.4L-1.3 7.5V12H1.3V7.5L2 7.4L1.9 1.4L0.7 0.7C0.4 1.2 -0.4 1.2 -0.7 0.7Z', [shade(c, 0.16), shade(c, -0.14)], shade(c, -0.35), 0.1, 0.6, 12); ln([0, 1.4, 0, 11.6], p.w, 0.3); if (id === 6) pa('M-1 5H1L1.3 11.6H-1.3Z', '#f5f1ea'); if (id === 7) { rect(-1.3, 4, 2.6, 0.8, '#f1ecd8'); rect(-1.3, 8, 2.6, 0.8, '#3f7a55'); } if (id === 10) [4, 6.4, 8.8].forEach(function (yy) { ln([-1.3, yy, 1.3, yy], '#8e2226', 0.18); }); if (id === 4) { star5(-0.6, 4, 0.45, '#f9e08a'); star5(0.7, 7, 0.45, '#f9e08a'); star5(-0.5, 9.8, 0.45, '#f9e08a'); } if (S.owned.includes(id)) { el(0, 13.1, 0.85, 0.85, '#46a758'); ln([-0.4, 13.1, -0.1, 13.45, 0.45, 12.75], '#fff', 0.22); } }); }
+  function shopGown(id, x, y, plain) { var p = OUTFITS[id].pal, c = p.j; at(x, y, function () { pa('M0 0C0 -0.9 0.9 -0.9 0.7 -0.1', null, '#6d7683', 0.16); ln([-1.5, 1, 0, 0.1, 1.5, 1], '#8a6a4c', 0.24); pa('M-0.7 0.7L-1.9 1.4L-2 7.4L-1.3 7.5V12H1.3V7.5L2 7.4L1.9 1.4L0.7 0.7C0.4 1.2 -0.4 1.2 -0.7 0.7Z', [shade(c, 0.16), shade(c, -0.14)], shade(c, -0.35), 0.1, 0.6, 12); ln([0, 1.4, 0, 11.6], p.w, 0.3); if (id === 6) pa('M-1 5H1L1.3 11.6H-1.3Z', '#f5f1ea'); if (id === 7) { rect(-1.3, 4, 2.6, 0.8, '#f1ecd8'); rect(-1.3, 8, 2.6, 0.8, '#3f7a55'); } if (id === 10) [4, 6.4, 8.8].forEach(function (yy) { ln([-1.3, yy, 1.3, yy], '#8e2226', 0.18); }); if (id === 4) { star5(-0.6, 4, 0.45, '#f9e08a'); star5(0.7, 7, 0.45, '#f9e08a'); star5(-0.5, 9.8, 0.45, '#f9e08a'); } if (S.owned.includes(id)) { el(0, 13.1, 0.85, 0.85, '#46a758'); ln([-0.4, 13.1, -0.1, 13.45, 0.45, 12.75], '#fff', 0.22); } }); }
   function shop(t) {
     var frame = Math.floor(t / 125), i;
-    floorWall('#fce4ee', '#f3cbdc', '#f3dfe7', '#d9b3c3'); floorPat({ pat: 'tiles', c: '#fff' }, 0, FLOOR, W, H - FLOOR); al(0.35, function () { rect(0, FLOOR, W, 10, '#ffb8d4'); }); rect(0, FLOOR, W, 2, ['#00000026', '#00000000']);
+    floorWall('#fce4ee', '#f3cbdc', '#f3dfe7', '#d9b3c3'); wideFloor('tiles', { pat: 'tiles', c: '#fff' }, '#ffb8d4');
     // awning
-    for (i = 0; i < 12; i++) { var ac = i % 2 ? ['#ff5fa3', '#e02a7c'] : ['#ffffff', '#f7dfea']; rect(i * 8, 0, 8.05, 5, ac); ctx.beginPath(); ctx.arc(i * 8 + 4, 5, 4, 0, Math.PI); done(i % 2 ? '#e02a7c' : '#f7dfea', null, 0, i * 8, 5, 8, 4); } rect(0, 0, W, 1.2, '#ffffff33'); al(0.12, function () { rect(0, 9, W, 3, ['#6b1b40', '#6b1b4000']); });
+    for (i = -3; i < 23; i++) { var ac = i % 2 ? ['#ff5fa3', '#e02a7c'] : ['#ffffff', '#f7dfea']; rect(i * 8, 0, 8.05, 5, ac); ctx.beginPath(); ctx.arc(i * 8 + 4, 5, 4, 0, Math.PI); done(i % 2 ? '#e02a7c' : '#f7dfea', null, 0, i * 8, 5, 8, 4); } rect(-18, 0, 202, 1.2, '#ffffff33'); al(0.12, function () { rect(-18, 9, 202, 3, ['#6b1b40', '#6b1b4000']); });
     // clothes rack
     drop(16, 62, 13); [5.2, 26.2].forEach(function (x) { rr(x, 18, 0.8, 43.6, 0.4, ['#dfe3e8', '#8a929d', 1]); rr(x - 1.6, 61, 4, 0.9, 0.4, '#6d7683'); }); [18, 37].forEach(function (y) { rr(3.8, y, 24.6, 0.9, 0.45, ['#e9ecf0', '#8a929d']); });
     [3, 4, 5, 6, 7, 9, 10, 11, 12, 13].forEach(function (id, k) { shopGown(id, 8 + (k % 5) * 4, k < 5 ? 19.3 : 38.3); });
@@ -705,14 +741,15 @@
   function tint(sc) {
     var tod = hourKind();
     if (tod === 'day' || sc === 'shop' || sc === 'travel' || (sc === 'bedroom' && S.asleep) || (sc === 'home' && lampLit())) return;
-    ctx.globalAlpha = tod === 'night' ? 0.22 : 0.1; rect(0, 0, W, H, '#0b1030'); ctx.globalAlpha = 1;
+    ctx.globalAlpha = tod === 'night' ? 0.22 : 0.1; rect(camX - 1, 0, W + 2, H, '#0b1030'); ctx.globalAlpha = 1;
   }
 
   /* ------------------------------------------------------------------ hotspots */
   var hov = null, sel = null;
   function spots() {
     var a = [], sc = S.scene, dev = function (d) { return S.devices.includes(d); };
-    function add(id, r, icon, en, zh, ven, vzh, fn, al) { a.push({ id: id, r: r, icon: icon, en: en, zh: zh, ven: ven, vzh: vzh, fn: fn, alert: !!al }); }
+    function add(id, r, icon, en, zh, ven, vzh, fn, al, x) { a.push({ id: id, r: r, icon: icon, en: en, zh: zh, ven: ven, vzh: vzh, fn: fn, alert: !!al, x: x }); }
+    function dev2(d) { return S.furniture.includes(d); }
     if (simon || mini || ending || viva) return a;
     if (sc === 'job') { var jj = jobOf(); if (jj) add('work', [0, 0, W, H], jj.icon, jj.en, jj.zh, jobLeft() + ' min left · options', '还剩 ' + jobLeft() + ' 分钟 · 选项', function () { M.jobs(); }); return a; }
     if (!S.asleep && !acting('drive')) add('jelly', [Math.round(jx) + 3, FLOOR - SH + 1, 12, 14], '😊', 'Jelly', '金桔', 'Pat his head', '摸摸头', pat, S.mood < 25);
@@ -720,62 +757,86 @@
       var vv = visitOn(); if (vv) add('guests', vv.who.length > 1 ? [66, 40, 28, 22] : [72, 40, 16, 22], vv.icon, vv.en, vv.zh, 'Chat with them', '聊两句', function () { var l = pick(vv.lines); say(l[0], l[1], 2800); S.mood = clamp(S.mood + 2); });
       add('garden', [3, 19, 26, 11], '🪴', 'Windowsill garden', '窗台小菜园', 'Plant, water, harvest', '种菜、浇水、收获', function () { M.garden(); }, gardenAlert());
       add('window', [4, 6, 24, 18], '🪟', 'Window', '窗户', 'Look outside', '看看外面', lookOutside);
-      add('calendar', [31, 4, 12, 15], '📅', 'Calendar', '日历', 'Daily tasks & rewards', '每日任务和奖励', function () { M.daily(); }, canClaim() || S.giftDay !== dayKey());
-      if (dev('screen')) add('screen', [31, 23, 12, 9], '🖥️', 'ESP32 display', 'ESP32 小屏幕', 'Smart home panel', '智能家居面板', function () { M.hub(); });
-      if (dev('air')) add('air', [45, 27, 9, 7], '🌬️', 'Air monitor', '空气质量传感器', 'Check the air', '看看空气', airCheck, S.clean < 50);
+      add('calendar', [31, 4, 12, 15], '📅', 'Calendar', '日历', 'Daily tasks & rewards', '每日任务和奖励', need2(function () { fx('calendar'); }, function () { M.daily(); }), canClaim() || S.giftDay !== dayKey(), 40);
+      if (dev('screen')) add('screen', [31, 23, 12, 9], '🖥️', 'ESP32 display', 'ESP32 小屏幕', 'Smart home panel', '智能家居面板', need2(function () { fx('screen'); }, function () { M.hub(); }), false, 44);
+      if (dev('air')) add('air', [45, 27, 9, 7], '🌬️', 'Air monitor', '空气质量传感器', 'Check the air', '看看空气', airCheck, S.clean < 50, 52);
       add('trophies', [45, 13, 22, 11], '🏆', 'Trophy shelf', '奖杯架', 'Achievements', '成就', function () { M.badges(); });
       if (dev('light')) add('lamp', [50, 0, 11, 7], '💡', 'Smart lamp', '智能灯', lampLit() ? 'Turn off' : 'Turn on', lampLit() ? '关灯' : '开灯', soft(toggleLamp));
-      if (S.furniture.includes('shelf')) add('shelf', [70, 6, 22, 20], '📚', 'Bookshelf', '书架', 'Read a book', '看会儿书', need(readBook));
+      if (S.furniture.includes('shelf')) add('shelf', [70, 6, 22, 20], '📚', 'Bookshelf', '书架', 'Read a book', '看会儿书', need(readBook), false, 64);
       else add('poster', [72, 8, 16, 14], '🚁', 'Drone poster', '无人机海报', 'Look', '看看', function () { say("One day I'll build one like that.", '总有一天我也要造一个。'); });
-      if (dev('heater')) add('heater', [3, 31, 18, 12], '🔥', 'Heater', '电暖气', S.heater ? 'Turn off' : 'Turn on', S.heater ? '关暖气' : '开暖气', soft(toggleHeater));
+      if (dev('heater')) add('heater', [3, 31, 18, 12], '🔥', 'Heater', '电暖气', S.heater ? 'Turn off' : 'Turn on', S.heater ? '关暖气' : '开暖气', soft(toggleHeater), false, 21);
       if (S.furniture.includes('hamster')) add('hamster', [3, 45, 24, 17], '🐹', 'Hamster', '仓鼠', 'Look after him', '照顾仓鼠', function () { M.hamster(); }, hamsterLow());
       add('plant', [26, 38, 11, 24], '🌱', 'Plant', '盆栽', 'Water it', '浇浇水', waterPlant);
-      if (dev('echo')) add('echo', [65, 43, 7, 6], '🔊', 'Echo Dot', 'Echo Dot', 'Play music', '放音乐', need(function () { doPlay(GAMES_BY.music); }));
-      if (dev('plug')) add('plug', [88, 50, 6, 8], '🔌', 'Smart plug', '智能插座', S.plugOn ? 'Turn off' : 'Turn on', S.plugOn ? '关掉' : '打开', soft(togglePlug));
-      add('tv', [68, 32, 26, 16], '📺', 'TV & PS5', '电视和 PS5', 'Play', '玩一会儿', function () { M.tv(); });
+      if (dev('echo')) add('echo', [65, 43, 7, 6], '🔊', 'Echo Dot', 'Echo Dot', 'Play music and dance', '放音乐跳舞', need(echoPlay), false, 47);
+      if (dev('plug')) add('plug', [88, 50, 6, 8], '🔌', 'Smart plug', '智能插座', S.plugOn ? 'Turn off' : 'Turn on', S.plugOn ? '关掉' : '打开', soft(togglePlug), false, 76);
+      add('tv', [68, 32, 26, 16], '📺', 'TV & PS5', '电视和 PS5', 'Play', '玩一会儿', function () { M.tv(); }, false, 50);
+      add('frames', [102, 8, 47, 16], '🖼️', 'Travel photos', '旅行照片', S.visits.length + ' places so far', '去过 ' + S.visits.length + ' 个地方', function () { M.postcards(); }, false, 116);
+      add('sofa', [100, 38, 42, 22], '🛋️', 'Sofa', '沙发', 'Put his feet up', '瘫一会儿', need(function () { fx('sofa'); }), false, 113);
+      if (S.furniture.includes('box')) add('box', [147, 46, 13, 16], '📦', 'Storage boxes', '收纳盒', S.tidyDay === dayKey() ? 'Tidied today' : 'Tidy up · once a day', S.tidyDay === dayKey() ? '今天收拾过了' : '收纳整理 · 每天一次', need(function () { fx('box'); }), false, 134);
+      add('coats', [163, 23, 17, 39], '🎒', S.extras.includes('backpack') ? "Arc'teryx backpack" : 'Coat stand', S.extras.includes('backpack') ? '始祖鸟背包' : '衣帽架', S.extras.includes('backpack') ? (S.packed ? 'Packed for the next trip' : 'Pack for a trip') : 'Look', S.extras.includes('backpack') ? (S.packed ? '下次出门的东西装好了' : '收拾出门的东西') : '看看', need(function () { if (!S.extras.includes('backpack')) say("One hook is saved for an Arc'teryx backpack.", '有个钩子是留给始祖鸟背包的'); else if (S.packed) say('Already packed. Where are we going?', '早就收拾好了，去哪儿？'); else fx('backpack'); }), false, 150);
+      if (S.furniture.includes('rug')) add('rug', [30, 63.4, 36, 8], '🧶', 'Rug', '地毯', 'Roll about', '打个滚', need(function () { fx('rug'); }), false, 40);
     } else if (sc === 'bedroom') {
       add('window', [40, 6, 22, 16], '🪟', 'Window', '窗户', 'Look outside', '看看外面', lookOutside);
       add('photo', [69, 8, 14, 12], '🖼️', 'Photo album', '相册', S.album.length + ' photos', S.album.length + ' 张照片', function () { M.album(); });
       add('wardrobe', [3, 17, 24, 45], '👔', 'Wardrobe', '衣柜', 'Change clothes', '换衣服', function () { M.wardrobe(); });
       add('phone', [27, 46, 9, 16], '📱', 'Phone', '手机', 'Shopping, chats, parcels, diary', '购物、聊天、快递、日记', function () { M.phone(); }, phoneNews());
-      add('bed', [36, 44, 58, 18], '🛏️', 'Bed', '床', S.asleep ? 'Wake him up' : 'Go to sleep', S.asleep ? '叫醒他' : '睡觉', doSleep, !S.asleep && S.energy < 20);
+      add('bed', [36, 44, 58, 18], '🛏️', 'Bed', '床', S.asleep ? 'Wake him up' : 'Go to sleep', S.asleep ? '叫醒他' : '睡觉', doSleep, !S.asleep && S.energy < 20, 26);
+      add('mirror', [99, 19, 16, 43], '🪞', 'Mirror', '镜子', 'Strike a pose', '摆个造型', need(function () { fx('o' + S.outfit); }), false, 114);
+      add('poster', [121, 14, 20, 15], '🚁', 'Drone poster', '无人机海报', 'Look', '看看', flat("One day I'll build one like that.", '总有一天我也要造一个。'), false, 116);
+      add('beanbag', [120, 43, 26, 19], '🛋️', 'Beanbag', '懒人沙发', 'Sink in and scroll', '陷进去刷手机', need(function () { fx('beanbag'); }), false, 124);
     } else if (sc === 'kitchen') {
       add('medicine', [39, 8, 14, 12], '💊', 'Medicine box', '药箱', S.sick ? 'See the doctor' : 'Have a look', S.sick ? '吃药看病' : '看看', need(medicine), S.sick);
-      add('clock', [57, 7, 11, 11], '🕒', 'Clock', '挂钟', 'What time is it?', '几点了？', tellTime);
+      add('clock', [57, 7, 11, 11], '🕒', 'Clock', '挂钟', 'What time is it?', '几点了？', tellTime, false, 54);
       add('cupboard', [4, 6, 30, 14], '🫙', 'Cupboard', '橱柜', 'Open', '打开', function () { say('White vinegar with Master Kong beef noodles. Unbeatable.', '白醋配康师傅红烧牛肉面，太必了'); });
-      add('stove', [5, 32, 17, 13], '🍳', 'Stove', '灶台', 'Cook a meal', '做饭', function () { M.stove(); }, S.hunger < 25);
-      add('sink', [22, 34, 15, 12], '🚰', 'Sink', '水槽', S.dishes ? (S.furniture.includes('dishwasher') ? 'Run the dishwasher: ' : 'Wash ') + S.dishes + (S.dishes > 1 ? ' dishes' : ' dish') : 'Tidy up', S.dishes ? (S.furniture.includes('dishwasher') ? '开洗碗机：' : '洗 ') + S.dishes + ' 个碗' : '收拾一下', need(doClean), S.dishes >= 3 || S.clean < 25);
-      add('kettle', [37, 33, 12, 12], '☕', 'Kettle', '水壶', 'Coffee or tea', '咖啡还是茶', function () { M.kettle(); });
-      add('fridge', [74, 14, 20, 48], '🧊', 'Fridge', '冰箱', 'Grab a snack', '拿点吃的', function () { M.fridge(); });
+      add('stove', [5, 32, 17, 13], '🍳', 'Stove', '灶台', 'Cook a meal', '做饭', function () { M.stove(); }, S.hunger < 25, 22);
+      add('sink', [22, 34, 15, 12], '🚰', 'Sink', '水槽', S.dishes ? (S.furniture.includes('dishwasher') ? 'Run the dishwasher: ' : 'Wash ') + S.dishes + (S.dishes > 1 ? ' dishes' : ' dish') : 'Tidy up', S.dishes ? (S.furniture.includes('dishwasher') ? '开洗碗机：' : '洗 ') + S.dishes + ' 个碗' : '收拾一下', need(doClean), S.dishes >= 3 || S.clean < 25, 35);
+      add('kettle', [37, 33, 12, 12], '☕', 'Kettle', '水壶', 'Coffee or tea', '咖啡还是茶', function () { M.kettle(); }, false, 50);
+      add('fridge', [74, 14, 20, 48], '🧊', 'Fridge', '冰箱', 'Grab a snack', '拿点吃的', function () { M.fridge(); }, false, 55);
+      add('microwave', [98, 30, 18, 11], '🍿', 'Microwave', '微波炉', 'Popcorn', '来点爆米花', need(function () { if (S.hunger >= 95) return refuse("I'm full, really", '真的吃不下了'); fx('microwave'); }), false, 116);
+      add('washer', [98, 41, 18, 21], '🧺', 'Washing machine', '洗衣机', S.laundryDay === dayKey() ? 'Laundry done today' : 'Do the laundry', S.laundryDay === dayKey() ? '今天洗过衣服了' : '洗衣服', need(function () { fx('washer'); }), false, 113);
+      add('pantry', [117, 10, 28, 19], '🥫', 'Pantry shelf', '储物架', 'Costco stock', 'Costco 存货', function () { M.pantry(); }, false, 122);
+      add('table', [116, 41, 30, 21], '🍊', 'Dining table', '餐桌', 'Have a proper meal', '好好吃顿饭', function () { M.stove(); }, false, 122);
+      add('cleaning', [146, 27, 12, 35], '🧹', 'Cleaning cupboard', '清洁柜', S.supplies > 0 ? 'Mop the floor · ' + S.supplies + ' left' : 'Empty · Costco sells supplies', S.supplies > 0 ? '拖地 · 还能用 ' + S.supplies + ' 次' : '空的 · Costco 有生活用品', need(mopFloor), false, 132);
     } else if (sc === 'lab') {
       add('tray', [60, 33, 12, 11], '📮', 'Paper tray', '论文', 'Write & submit', '写论文投稿', function () { M.paper(); }, S.research >= 100 && !S.reviewAt);
-      add('monitor', [41, 26, 22, 18], '💻', 'Computer', '电脑', 'Research, shopping, email', '科研、网购、邮件', function () { M.computer(); }, !!S.mail);
+      add('monitor', [42, 26, 21, 18], '💻', 'Computer', '电脑', 'Research, shopping, email', '科研、网购、邮件', function () { M.computer(); }, !!S.mail);
       add('board', [4, 6, 30, 19], '📋', 'Whiteboard', '白板', 'Pick a project', '选课题', function () { M.projects(); });
       add('gadgets', [37, 1, 26, 26], '🎧', 'Gadget shelf', '收藏架', 'Play with gadgets', '玩收藏', function () { M.gadgets(); });
       add('drone', [64, 9, 16, 13], '🚁', 'Drone', '无人机', 'Fly it', '飞一圈', need(function () { doPlay(GAMES_BY.drone); }));
-      add('printer', [76, 29, 18, 20], '🖨️', '3D printer', '3D 打印机', 'Print something', '打印点东西', need(function () { doPlay(GAMES_BY.print); }));
+      add('printer', [76, 29, 18, 20], '🖨️', '3D printer', '3D 打印机', 'Print, change colour, nozzle', '打印、换颜色、换喷嘴', function () { M.printer(); }, false, 65);
+      if (dev2('desklamp')) add('desklamp', [36, 33, 6, 12], '🪔', 'Desk lamp', '台灯', S.deskOn ? 'Turn off' : 'Turn on · research +1', S.deskOn ? '关灯' : '开灯 · 科研 +1', need(function () { fx('desklamp'); }), false, 24);
+      add('window', [104, 6, 26, 17], '🪟', 'Window', '窗户', 'Look outside', '看看外面', lookOutside);
+      add('gbench', [101, 36, 40, 26], '🎧', 'Gadget bench', '玩具台', S.collections.length ? 'Play with your collection' : 'Nothing to play with yet', S.collections.length ? '玩一玩收藏' : '还没有收藏', function () { M.gadgets(); }, false, 112);
+      add('spools', [143, 8, 20, 26], '🧵', 'Filament rack', '耗材架', FILS[S.filCol][1] + ' · change colour', FILS[S.filCol][2] + ' · 换颜色', need(function () { if (!S.filament) return refuse('Out of filament. Bambu Lab time.', '没耗材了，得上 Bambu Lab 买'); fx('filament'); }), false, 140);
+      add('globe', [164, 32, 16, 30], '🌍', 'Globe', '地球仪', 'Spin it', '转一圈', need(function () { fx('globe'); }), false, 152);
     } else if (sc === 'workshop') {
       add('pegboard', [4, 6, 30, 18], '🧰', 'Pegboard', '洞洞板', 'Look', '看看', function () { say("I've got a brilliant idea.", '我有一个绝妙的想法'); });
       add('projects', [38, 8, 24, 14], '🗃️', 'Finished projects', '做好的项目', S.builds.length + ' built', '已做 ' + S.builds.length + ' 个', function () { M.shelf(); });
       add('esp', [44, 36, 8, 5], '🧩', 'ESP32', 'ESP32', 'Look', '看看', function () { say('Such a tiny thing can do so much.', '这么小个东西能干这么多事儿'); });
       add('bench', [30, 34, 36, 12], '🔧', 'Workbench', '工作台', 'Build something · ' + S.parts + ' parts', '做点东西 · ' + S.parts + ' 个元件', function () { M.workbench(); });
-      add('drawers', [4, 38, 22, 24], '🗄️', 'Parts drawers', '元件抽屉', S.parts + ' parts · restock', '元件 ' + S.parts + ' 个 · 进货', function () { M.store('taobao'); }, S.parts < 2);
+      add('drawers', [4, 38, 22, 24], '🗄️', 'Parts drawers', '元件抽屉', S.parts + ' parts · sort, restock', '元件 ' + S.parts + ' 个 · 整理、进货', function () { M.drawers(); }, S.parts < 2, 22);
       add('rack', [70, 12, 16, 50], '🗄️', S.devices.includes('ha') ? 'Home Assistant server' : 'Empty server rack', S.devices.includes('ha') ? 'HA 服务器' : '空机柜',
         S.devices.includes('ha') ? 'Automations' : 'Buy an HA server in the shop', S.devices.includes('ha') ? '自动化' : '去商店买 HA 服务器',
-        function () { if (S.devices.includes('ha')) { if (!S.haDown) say('My Home Assistant must stay alive.', '我的HA可不能死机'); M.ha(); } else say('This rack needs a Home Assistant server.', '这机柜得装个 HA 服务器。'); }, S.haDown);
+        function () { if (S.devices.includes('ha')) { if (!S.haDown) say('My Home Assistant must stay alive.', '我的HA可不能死机'); if (S.asleep || busy()) M.ha(); else fx('ha'); } else say('This rack needs a Home Assistant server.', '这机柜得装个 HA 服务器。'); }, S.haDown, 52);
+      add('cage', [102, 18, 42, 44], '🚁', 'Test-flight cage', '试飞笼', 'Fly the drone', '放飞无人机', need(function () { doPlay(GAMES_BY.drone); }), false, 94);
     } else if (sc === 'garage') {
       add('camera', [82, 9, 12, 13], '📷', 'Camera', '相机', 'Photo walk', '扫街拍照', need(function () { doPlay(GAMES_BY.photo); }));
-      add('toolbox', [67, 32, 14, 11], '🧰', 'Toolbox', '工具箱', 'Service the car · 30 🪙', '保养汽车 · 30 🪙', soft(serviceCar), S.serviceKm >= 1000);
+      add('toolbox', [67, 32, 14, 11], '🧰', 'Toolbox', '工具箱', 'Service the car · 30 🪙', '保养汽车 · 30 🪙', soft(serviceCar), S.serviceKm >= 1000, 50);
       add('board', [48, 6, 16, 14], '📌', 'Postcards', '明信片墙', 'Look', '看看', function () { M.postcards(); });
-      add('fuel', [69, 49, 9, 13], '⛽', 'Fuel can', '油桶', 'Refuel · 20 🪙', '加油 · 20 🪙', soft(refuel), S.fuel < 15);
-      add('bucket', [79, 53, 10, 9], '🧽', 'Bucket', '水桶', 'Wash the car · 5 🪙', '洗车 · 5 🪙', soft(washCar), S.carClean < 50);
-      add('car', [3, 44, 38, 18], '🚗', S.car === 'audi' ? 'Audi A4' : 'Honda Jazz', S.car === 'audi' ? '奥迪 A4' : '本田 Jazz', 'Drive somewhere', '开车出去', function () { M.car(); }, S.tickets > 0 || S.tyres < 60);
+      add('fuel', [69, 49, 9, 13], '⛽', 'Fuel can', '油桶', 'Refuel · 20 🪙', '加油 · 20 🪙', soft(refuel), S.fuel < 15, 50);
+      add('bucket', [79, 53, 10, 9], '🧽', 'Bucket', '水桶', 'Wash the car · 5 🪙', '洗车 · 5 🪙', soft(washCar), S.carClean < 50, 62);
+      add('car', [3, 44, 38, 18], '🚗', S.car === 'audi' ? 'Audi A4' : 'Honda Jazz', S.car === 'audi' ? '奥迪 A4' : '本田 Jazz', 'Drive somewhere', '开车出去', function () { M.car(); }, S.tickets > 0 || S.tyres < 60, 41);
+      add('carkit', [97, 3, 28, 25], '🧴', 'Car kit shelf', '汽车用品架', 'Oil, wipers, air freshener', '机油、雨刷、香薰', function () { M.carkit(); }, false, 100);
+      add('tyres', [97, 40, 23, 22], '🛞', 'Tyres', '轮胎', 'Swap to a new set', '换一套新的', function () { M.tyres(); }, false, 88);
+      add('bike', [122, 40, 31, 22], '🚴', 'Exercise bike', '自行车骑行台', 'Go for a spin', '骑一会儿', need(function () { if (S.energy < 15) return refuse('Too tired to ride', '累了，骑不动'); fx('bike'); }), false, 129);
     } else if (sc === 'shop') {
       add('devices', [31, 8, 26, 14], '💡', 'Smart home shelf', '智能家居货架', 'Buy devices', '买设备', function () { M.devices(); });
       add('furniture', [59, 8, 20, 14], '🛋️', 'Furniture', '家具', 'Buy furniture', '买家具', function () { M.furniture(); });
       add('rack', [3, 16, 26, 46], '👕', 'Clothes rack', '衣架', 'Buy outfits', '买衣服', function () { M.rack(); });
       add('counter', [55, 40, 24, 22], '🎧', 'Gadget counter', '电子产品柜台', "Today's stock", '今日上新', function () { M.counter(); });
       add('arcade', [79, 16, 16, 46], '🕹️', 'Arcade', '街机', 'Memory game', '记忆游戏', simonOpen);
+      add('decor', [99, 9, 30, 53], '🎨', 'Decorating counter', '装修柜台', 'New walls and floors', '换墙面和地板', function () { M.renovate(); });
+      add('online', [132, 11, 32, 51], '📦', 'Online orders', '网购取件柜', S.parcels.length ? S.parcels.length + ' on the way · 8 shops' : '8 online shops', S.parcels.length ? S.parcels.length + ' 件在路上 · 8 家店' : '8 家网店', function () { M.shops(); });
     } else if (sc === 'travel' && confOf(S.lastTrip)) {
       add('poster', [48, 30, 26, 30], '🧾', 'My poster', '我的海报', S.confPoster === S.lastTrip + S.confAt ? 'Done presenting' : 'Present it', S.confPoster === S.lastTrip + S.confAt ? '讲完了' : '去讲海报', function () { presentPoster(); }, S.confPoster !== S.lastTrip + S.confAt);
       add('plane', [60, 4, 34, 14], '✈️', 'Fly home', '飞回家', 'Back to Bristol', '回布里斯托', function () { goRoom('home'); say('Jet lag, my old friend.', '时差，老朋友了'); });
@@ -787,13 +848,13 @@
     return a;
   }
   function spotAt(p) { var a = spots(); for (var i = 0; i < a.length; i++) { var r = a[i].r; if (p[0] >= r[0] && p[0] < r[0] + r[2] && p[1] >= r[1] && p[1] < r[1] + r[3]) return a[i]; } return null; }
-  function curSpot() { var id = hov || sel; if (!id) return null; return spots().find(function (s) { return s.id === id; }) || null; }
+  function curSpot() { var id = hov || sel || near; if (!id) return null; return spots().find(function (s) { return s.id === id; }) || null; }
   function marks(t, list) {
     var blink = Math.floor(t / 300) % 2, bob = Math.abs(Math.sin(t / 320));
-    list.forEach(function (s) { if (s.alert) { var bx = Math.min(W - 6, s.r[0] + s.r[2] - 4), by = Math.max(8, s.r[1] - 3) - bob; glow(bx + 2.5, by + 3, 6, '#ffd23f', 0.5); icon('bang', bx, by); } });
-    var id = hov || sel, s = list.find(function (x) { return x.id === id; });
+    list.forEach(function (s) { if (s.alert) { var bx = Math.max(camX + 1, Math.min(camX + W - 6, s.r[0] + s.r[2] - 4)), by = Math.max(8, s.r[1] - 3) - bob; glow(bx + 2.5, by + 3, 6, '#ffd23f', 0.5); icon('bang', bx, by); } });
+    if (reach || (act && busy())) return; var id = hov || sel || near, s = list.find(function (x) { return x.id === id; });
     if (!s) return;
-    var g = 1 + bob * 0.5, x = Math.max(0.5, s.r[0] - g), y = Math.max(0.5, s.r[1] - g), x2 = Math.min(W - 0.5, s.r[0] + s.r[2] + g), y2 = Math.min(H - 0.5, s.r[1] + s.r[3] + g), n = Math.min(3, (x2 - x) / 3, (y2 - y) / 3);
+    var g = 1 + bob * 0.5, b = bounds(), x = Math.max(b[0] + 0.5, s.r[0] - g), y = Math.max(0.5, s.r[1] - g), x2 = Math.min(b[1] - 0.5, s.r[0] + s.r[2] + g), y2 = Math.min(H - 0.5, s.r[1] + s.r[3] + g), n = Math.min(3, (x2 - x) / 3, (y2 - y) / 3);
     var d = 'M' + x + ' ' + (y + n) + 'V' + (y + 1) + 'Q' + x + ' ' + y + ' ' + (x + 1) + ' ' + y + 'H' + (x + n) + 'M' + (x2 - n) + ' ' + y + 'H' + (x2 - 1) + 'Q' + x2 + ' ' + y + ' ' + x2 + ' ' + (y + 1) + 'V' + (y + n) + 'M' + x2 + ' ' + (y2 - n) + 'V' + (y2 - 1) + 'Q' + x2 + ' ' + y2 + ' ' + (x2 - 1) + ' ' + y2 + 'H' + (x2 - n) + 'M' + (x + n) + ' ' + y2 + 'H' + (x + 1) + 'Q' + x + ' ' + y2 + ' ' + x + ' ' + (y2 - 1) + 'V' + (y2 - n), p = new Path2D(d);
     done(null, '#1b203599', 1.1, 0, 0, 1, 1, p); done(null, blink ? '#ffe14d' : '#ffffff', 0.65, 0, 0, 1, 1, p);
   }
@@ -801,77 +862,552 @@
   /* ------------------------------------------------------------------ animation state */
   var act = null;
   var jx = 40, tx = 40, nextWander = 0, lastFrame = -1, confetti = [];
-  function start(type, dur, data) { act = { type: type, t0: performance.now(), dur: dur, data: data || {} }; tx = actX(); }
+  function start(type, dur, data) { // the action happens at one spot: he hurries there first
+    syncScene(); data = data || {}; var pl = PLACE[type], x = data.x != null ? data.x : pl && pl[S.scene] != null ? pl[S.scene] : roomy() ? jx : actX();
+    act = { type: type, t0: performance.now(), dur: dur, data: data, x: x }; if (Math.abs(x - jx) > 70) { jx = x; camSnap = true; } tx = x; goal = reach = null;
+  }
   function busy() { return act && performance.now() - act.t0 < act.dur; }
 
   function party(t, n, sp) { for (var i = 0; i < n; i++) at((i * 37 + (t / 30) * (i % 3 + 1) * 0.4 + Math.sin(t / 300 + i) * 2) % W, ((t / 1000) * (sp || 18) * (0.6 + (i % 5) / 5) + i * 23) % H, function () { ctx.scale(1, Math.cos(t / 160 + i)); rr(-0.6, -0.4, 1.2, 0.8, 0.15, ['#ff6a3d', '#ffd23f', '#57c7ff', '#7fe08a', '#ff8fb1'][i % 5]); }, 1, i + t / 500); }
+  /* ------------------------------------------------------------------ big rooms: he walks, the camera follows
+     Every room is wider than the screen. BOUNDS is [left edge, right edge] in world units, with a door at each end.
+     camX is the left edge of what the screen shows. */
+  var camX = 0, camSnap = true, walk = 0, goal = null, reach = null, near = null, idleX = 40, lastInput = -1e9, sceneWas = '', roomT = -1e9, stride = 0, facing = 0, stepping = false;
+  var openId = '', openUntil = 0, ajarV = {}, REACH = { fridge: 560, cupboard: 520, medicine: 480, wardrobe: 620, stove: 420, drawers: 460, toolbox: 420, box: 420, washer: 420, microwave: 380, arcade: 420, cleaning: 460 };
+  // where he stands for actions that belong to one place
+  var PLACE = { study: { lab: 44, workshop: 46 }, eat: { kitchen: 53 }, game: { home: 48 }, print: { lab: 65 }, clean: { kitchen: 35 }, drive: { garage: 13 }, drone: { workshop: 94 } };
+  function roomy() { return !!BOUNDS[S.scene]; }
+  function bounds() { return BOUNDS[S.scene] || [0, W]; }
+  function ez(a, b, p) { p = Math.max(0, Math.min(1, (p - a) / (b - a))); return p * p * (3 - 2 * p); }
+  function hump(a, b, p) { return p <= a || p >= b ? 0 : Math.sin((p - a) / (b - a) * Math.PI); }
+  function homeX() { return S.asleep ? 52 : (WANDER[S.scene] || [30, 46])[0] + 5; }
+  function syncScene() {
+    if (sceneWas === S.scene) return;
+    sceneWas = S.scene; jx = idleX = homeX(); goal = reach = near = null; camSnap = true; ajarV = {}; openId = ''; roomT = performance.now();
+  }
+  function frozen() { return !menu.hidden || simon || mini || viva || ending || S.scene === 'job'; }
+  function clampX(x) { var b = bounds(); return Math.max(b[0] + 3, Math.min(b[1] - 21, x)); }
+  function standAt(s) { // where to stand to use a thing: a big thing is fine to stand in front of, a small one from the side
+    if (s.x != null) return clampX(s.x);
+    var c = s.r[0] + s.r[2] / 2 - 9; return clampX(s.r[1] + s.r[3] > 40 && s.r[2] < 20 ? (jx + 9 < s.r[0] + s.r[2] / 2 ? s.r[0] - 16 : s.r[0] + s.r[2] - 2) : c);
+  }
+  function walkTo(x, fn) { goal = { x: clampX(x), fn: fn }; reach = null; }
+  function open(id, ms) { openId = id; openUntil = performance.now() + (ms || 900); }
+  function ajar(id) { return ajarV[id] || 0; }
+  function use(s) {
+    lastInput = performance.now();
+    if (S.asleep || !roomy() || s.id === 'jelly' || busy()) { s.fn(); hintUI(); return; }
+    var far = standAt(s), go = function () {
+      facing = Math.sign(s.r[0] + s.r[2] / 2 - jx - 9); idleX = jx; open(s.id, (REACH[s.id] || 260) + 700);
+      reach = { t0: performance.now(), dur: REACH[s.id] || 260, s: s, scene: S.scene };
+    };
+    if (Math.abs(far - jx) < 9) go(); else walkTo(far, go);
+  }
+  function stepMotion(now, dt) {
+    syncScene();
+    var b = bounds(), sp = 0, d; stepping = false;
+    if (frozen()) { walk = 0; goal = null; }
+    if (act && !act.ended && now - act.t0 >= act.dur) { act.ended = true; if (act.data.end && !S.asleep) act.data.end(); }
+    if (busy()) {
+      walk = 0; goal = reach = null;
+      if (act.data.step) act.data.step(act, (now - act.t0) / act.dur);
+      d = act.x - jx; if (Math.abs(d) > 0.4) { sp = Math.sign(d) * Math.min(Math.abs(d), dt * 0.09); stepping = !act.data.step; }
+      idleX = act.x; nextWander = now + 5000;
+    } else if (reach) {
+      walk = 0;
+      if (reach.scene !== S.scene) reach = null; else if (now - reach.t0 >= reach.dur) { var rs = reach.s; reach = null; rs.fn(); hintUI(); }
+      nextWander = now + 5000;
+    } else if (walk) { goal = null; sp = walk * dt * 0.036; stepping = !S.asleep; idleX = jx; nextWander = now + 7000; lastInput = now; }
+    else if (goal) {
+      d = goal.x - jx; if (Math.abs(d) <= 0.5) { var g = goal; goal = null; idleX = jx; facing = 0; if (g.fn) g.fn(); } else { sp = Math.sign(d) * Math.min(Math.abs(d), dt * 0.058); stepping = !S.asleep; }
+      nextWander = now + 6000; lastInput = now;
+    } else if (!S.asleep && !sel) {
+      if (now > nextWander) { tx = clampX(idleX + (Math.random() - 0.5) * (roomy() ? 26 : 16)); nextWander = now + 3000 + Math.random() * 5000; }
+      if (Math.abs(tx - idleX) > 14) tx = idleX;
+      d = tx - jx; if (Math.abs(d) > 0.5) { sp = Math.sign(d) * Math.min(Math.abs(d), dt * 0.008); stepping = true; }
+    }
+    if (sp) { jx += sp; if (stepping) { facing = Math.sign(sp); stride += Math.min(Math.abs(sp), dt * 0.05) * 0.62; } } else if (!reach && now - lastInput > 1500) facing = 0;
+    if (!busy()) {
+      if (roomy() && !frozen() && (walk || goal)) {
+        if (jx <= b[0] + 1.5 && sp < 0) { goRoom(besideRoom(-1), 'r'); b = bounds(); } else if (jx >= b[1] - 19.5 && sp > 0) { goRoom(besideRoom(1), 'l'); b = bounds(); }
+      }
+      jx = Math.max(b[0] + 1, Math.min(b[1] - 19, jx));
+    }
+    if (tx < b[0] || tx > b[1] - 18) tx = jx;
+    // doors of cupboards and appliances swing open and shut by themselves
+    var on = openId && (now < openUntil || (reach && reach.s.id === openId) || !menu.hidden) ? openId : ''; if (on && ajarV[on] == null) ajarV[on] = 0;
+    for (var k in ajarV) { ajarV[k] += ((k === on ? 1 : 0) - ajarV[k]) * (1 - Math.exp(-dt / 130)); if (k !== on && ajarV[k] < 0.004) delete ajarV[k]; }
+    // the camera
+    var ss = sel && !walk && !goal && !busy() && !reach ? spots().find(function (s) { return s.id === sel; }) : null;
+    var f = busy() && act.data.cam != null ? act.data.cam : busy() && act.type === 'drive' ? 24 : ss ? ss.r[0] + ss.r[2] / 2 : jx + 9 + walk * 9, to = f - W / 2;
+    if (!ss && !walk && !goal && !busy() && !camSnap && Math.abs(to - camX) < 20) to = camX;
+    to = Math.max(b[0], Math.min(b[1] - W, to)); if (!roomy()) to = 0;
+    camX = camSnap ? to : camX + (to - camX) * (1 - Math.exp(-dt / 150)); if (Math.abs(to - camX) < 0.04) camX = to; camSnap = false;
+    // the thing beside him is picked automatically, so A works right after walking
+    var nn = null;
+    if (roomy() && !sel && !hov && !busy() && !reach && !goal && now - lastInput < 9000 && !frozen()) nn = nearest();
+    if (nn !== near) { near = nn; hintUI(); }
+  }
+  function nearest() {
+    var best = null, bd = 17, c = jx + 9 + facing * 4;
+    spots().forEach(function (s) { if (s.id === 'jelly') return; var d = Math.abs(s.r[0] + s.r[2] / 2 - c) - Math.min(s.r[2] / 4, 5) - (s.alert ? 4 : 0) + (s.r[1] + s.r[3] < 36 ? 5 : 0); if (d < bd) { bd = d; best = s.id; } });
+    return best;
+  }
+  function besideRoom(dir) { var i = ROOMS.findIndex(function (r) { return r.id === S.scene; }); return ROOMS[(i + dir + ROOMS.length) % ROOMS.length].id; }
+
+  /* ---- a door at each end of the room, with the next room's picture above it */
+  function doors(t) {
+    if (!roomy()) return;
+    var b = bounds();
+    [[b[0] + 2, -1], [b[1] - 16, 1]].forEach(function (q) {
+      var x = q[0]; if (x > camX + W + 2 || x + 16 < camX - 2) return;
+      var r = ROOMS.find(function (z) { return z.id === besideRoom(q[1]); }), v = Math.max(0, Math.min(1, 1.5 - Math.abs(jx + 9 - (x + 7)) / 13)), hinge = q[1] > 0 ? x + 13 : x + 1;
+      rr(x - 0.8, 25.4, 15.6, 37, 0.5, ['#fbf6ec', '#d8ccb6'], '#00000022', 0.16);
+      rect(x + 0.8, 27, 12.4, 35, ['#fff1cf', '#e9c993']); po([[x + 0.8, 62], [x + 13.2, 62], [x + 11, 56], [x + 3, 56]], '#c99d6b'); rect(x + 3, 38, 8, 18, ['#ffffff66', '#ffffff00']);
+      leaf(hinge, 12.2, 27, 35, v * 0.86, '#a9764a', q[1] > 0 ? -1 : 1, function (f) { rr(f(0.14), 30, f(0.86) - f(0.14), 12, 0.3, '#00000018'); rr(f(0.14), 45, f(0.86) - f(0.14), 13, 0.3, '#00000018'); el(f(q[1] > 0 ? 0.14 : 0.86), 45, 0.6, 0.7, '#ffd97a'); });
+      rr(x + 2.6, 18, 8.8, 6.4, 1.4, '#00000022'); rr(x + 2.6, 17.6, 8.8, 6.4, 1.4, ['#ffffff', '#ffeccd'], '#ff9f1c', 0.3); txt(r.icon, x + 7, 21, 3.6, '#222');
+      var bob = Math.sin(t / 260) * 0.4; po(q[1] > 0 ? [[x + 12.4 + bob, 19.4], [x + 14.4 + bob, 20.9], [x + 12.4 + bob, 22.4]] : [[x + 1.6 - bob, 19.4], [x - 0.4 - bob, 20.9], [x + 1.6 - bob, 22.4]], '#ff9f1c');
+    });
+  }
+  // a door leaf: hinge x, width, top, height, how open (0..1), colour, side it opens from (1: grows right of the hinge, -1: left)
+  function leaf(hx, w, y, hh, v, c, dir, deco) {
+    var a = v * 1.95, x2 = hx + dir * w * Math.cos(a), s = Math.sin(a) * hh * 0.055, f = function (k) { return hx + (x2 - hx) * k; };
+    po([[hx, y], [x2, y - s], [x2, y + hh + s * 0.8], [hx, y + hh]], [shade(c, 0.12 - v * 0.16), shade(c, -0.08 - v * 0.16)], shade(c, -0.3), 0.16);
+    if (deco && Math.cos(a) > 0.12) deco(dir > 0 ? f : function (k) { return x2 + (hx - x2) * k; }); // deco gets x positions from the left edge (0) to the right edge (1)
+  }
+
+  /* ---- arms: he has exactly two. A pose gives the place of each hand (in his own 18 x 26 box); without one they hang down */
+  var pose = null, gait = null;
+  function limb(i, side, h) {
+    var o = OUTFITS[i].pal, j = o.j, short = i === 2 || i === 11, sx = side < 0 ? 4.7 : 13.3, sy = 15.3, L1 = 4, L2 = 4, dx = h[0] - sx, dy = h[1] - sy, d = Math.sqrt(dx * dx + dy * dy) || 0.01, m = Math.min(d, 7.85);
+    var hx = sx + dx / d * m, hy = sy + dy / d * m, q = Math.sqrt(Math.max(0, L1 * L1 - m * m / 4)), mx = (sx + hx) / 2, my = (sy + hy) / 2, px = -dy / d * q, py = dx / d * q;
+    var ex = mx + px, ey = my + py; if (side * (mx - px) + (my - py) * 0.7 > side * ex + ey * 0.7) { ex = mx - px; ey = my - py; }
+    var edge = shade(j, j < '#5' ? 0.2 : -0.28), sl = short ? 0.55 : 1;
+    function seg(c, w) { ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); done(null, c, w); }
+    if (short) { seg(SKIN2, 2.3); seg(SKIN, 1.9); ln([sx, sy, sx + (ex - sx) * 0.8, sy + (ey - sy) * 0.8], edge, 3); ln([sx, sy, sx + (ex - sx) * 0.8, sy + (ey - sy) * 0.8], j, 2.7); }
+    else { ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(ex + (hx - ex) * 0.86, ey + (hy - ey) * 0.86); done(null, edge, 2.95 * sl); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(ex + (hx - ex) * 0.84, ey + (hy - ey) * 0.84); done(null, j, 2.6 * sl); }
+    el(hx, hy, 1.08, 1.02, [SKIN, SKIN2], '#c98d6b66', 0.1);
+  }
+
+  /* ---- doors, lids and drawers that open when he uses a thing. Drawn over the room. */
+  function openings(t) {
+    var sc = S.scene, v, i;
+    if (sc === 'kitchen') {
+      if ((v = ajar('fridge')) > 0.01) {
+        rr(74.6, 31, 18.8, 29.4, 0.5, ['#fdfeff', '#d5e4ee']); glow(84, 42, 16, '#fff7cf', 0.55 * v);
+        [40, 49].forEach(function (y) { rr(75.2, y, 17.6, 0.6, 0.2, '#a9c4d3'); }); rr(75.6, 52, 16.8, 7.6, 0.5, '#bfe0ee99', '#8fb8cc', 0.16);
+        icon('apple', 76.4, 33.8); icon('milktea', 83.4, 33.8); if (S.pantry.soy > 0) for (i = 0; i < Math.min(2, S.pantry.soy); i++) carton(89.2 - i * 2.8, 34); else rr(89, 35, 2.4, 5, 0.4, soft2('#6fc3a0'));
+        if (S.pantry.cake > 0) icon('cake', 76.6, 43); else icon('beer', 77, 43); if (S.pantry.beef > 0) steakPic(86.6, 46.6, 1); for (i = 0; i < 3; i++) el(78 + i * 4.4, 56.4, 2, 1.6, ['#5fae54', '#e8703a', '#7cc46e'][i]);
+        leaf(94, 19.6, 30.8, 29.8, v, '#dfe5ea', -1, function (f) { rr(f(0.07), 34, Math.max(0.3, (f(0.12) - f(0.07))), 12, 0.3, '#79828e'); });
+        for (i = 0; i < 4; i++) { var fp = (t / 1500 + i / 4) % 1; al(0.5 * v * (1 - fp), function () { el(76 + i * 4 - fp * 3, 60 + fp * 2, 2 + fp * 2, 0.7 + fp, '#ffffff'); }); }
+      }
+      if ((v = ajar('cupboard')) > 0.01) {
+        rect(4.8, 6.8, 28.4, 12.4, ['#7a5332', '#a87a4c']); rr(4.8, 12.6, 28.4, 0.5, 0.1, '#5d3f28'); [['#e0453a', 6], ['#ffd23f', 9.4], ['#e0453a', 12.8], ['#f4f1ea', 17], ['#6d4a2e', 20.6], ['#3f86d0', 24.4], ['#e0453a', 28.4]].forEach(function (q, k) { if (k % 3 === 2) { rr(q[1], 7.6, 3, 5, 0.6, soft2(q[0])); rr(q[1] + 0.5, 9, 2, 1.6, 0.2, '#fff6dd'); } else { rr(q[1], 14, 3, 5, 0.4, soft2(q[0])); rr(q[1] + 0.4, 15.6, 2.2, 1.6, 0.2, '#fff6dd'); } }); txt('醋', 18.5, 16.5, 1.5, '#8a2a20');
+        leaf(4.6, 14.2, 7, 12, v, '#deba86', 1); leaf(33.4, 14.2, 7, 12, v, '#deba86', -1);
+      }
+      if ((v = ajar('medicine')) > 0.01) { rr(40.6, 9.6, 10.8, 8.8, 0.6, ['#dfe7ea', '#ffffff']); rr(41.6, 12, 1.8, 5.4, 0.4, soft2('#ff9f5a')); rr(44, 13, 2, 4.4, 0.4, soft2('#5fa8e0')); at(48.6, 15.2, function () { icon('pill', -2.6, -1.4); }, 0.8); leaf(51.8, 11.6, 9.2, 9.6, v, '#eceff1', -1, function (f) { rect(f(0.42), 11, f(0.58) - f(0.42), 6, '#e0453a'); rect(f(0.25), 13.2, f(0.75) - f(0.25), 1.8, '#e0453a'); }); }
+      if ((v = ajar('stove')) > 0.01 && !acting('eat')) { for (i = 0; i < 5; i++) { var fh = v * (0.9 + Math.abs(Math.sin(t / 70 + i * 2)) * 0.9); pa('M' + (8.6 + i * 2.2) + ' 43.4q-0.7 -' + (fh * 0.6).toFixed(1) + ' 0 -' + fh.toFixed(1) + 'q0.7 ' + (fh * 0.4).toFixed(1) + ' 0 ' + fh.toFixed(1) + 'Z', '#4fa8ff'); } }
+      if ((v = ajar('kettle')) > 0.01) steam(39, 37, t, 3, 8 * v);
+      if ((v = ajar('sink')) > 0.01 && !acting('use')) { rr(31.7, 39.8, 0.8, 4.2 * v, 0.3, '#8fd4f5cc'); el(32, 44, 1.6 * v, 0.4, '#d9f3ff'); }
+      if ((v = ajar('cleaning')) > 0.01) { rect(147, 28.8, 9.4, 32, ['#5d4a38', '#8a6c4e']); ln([149.4, 60, 150, 33], '#d9a35a', 0.7); pa('M147.6 60C148 55 151 55 151.6 60Z', '#7fb8e0'); for (i = 0; i < Math.min(3, S.supplies); i++) { rr(152.4, 56 - i * 6, 3.4, 4.6, 0.4, soft2(['#ff8a5a', '#57c7ff', '#6fce74'][i])); rr(153.4, 54.8 - i * 6, 1.4, 1.4, 0.3, '#fff'); } leaf(156.8, 9.8, 28.6, 32.4, v, '#c99d6b', -1); }
+    } else if (sc === 'bedroom') {
+      if ((v = ajar('wardrobe')) > 0.01) {
+        rect(5, 21, 20, 38.4, S.asleep ? '#3f2c1e' : ['#5d3f28', '#7a5436']); rr(5.4, 24, 19.2, 0.6, 0.3, '#d9dde2'); S.owned.slice(0, 8).forEach(function (id, k) { shopGown(id, 7 + k * 2.4, 25, true); }); [54, 57].forEach(function (y, k) { rr(6 + k * 7, y - 1, 6, 2.4, 0.6, soft2(['#c8373b', '#3f6fc0'][k])); });
+        leaf(4.6, 10.2, 20.6, 39, v, '#a67549', 1, function (f) { rr(f(0.14), 23, f(0.86) - f(0.14), 16, 0.3, '#00000014'); }); leaf(25.4, 10.2, 20.6, 39, v, '#a67549', -1, function (f) { rr(f(0.14), 23, f(0.86) - f(0.14), 16, 0.3, '#00000014'); });
+      }
+    } else if (sc === 'workshop') {
+      if ((v = ajar('drawers')) > 0.01) { rr(4.9, 50.2 + v, 20.2, 5.2, 0.4, '#1f3558'); at(0, v * 3, function () { rr(4.6, 50.4, 20.8, 5.4, 0.5, ['#eaf3ff', '#a9c8ee'], '#365787', 0.16); rr(12, 51.4, 6, 0.8, 0.4, '#5a80b8'); for (var q = 0; q < Math.min(12, S.parts); q++) el(6.6 + q * 1.5, 50.2 - (q % 3) * 0.5, 0.7, 0.6, ['#ff8a5a', '#ffd23f', '#4fae7a', '#e0453a', '#7a5fb0'][q % 5]); }); }
+    } else if (sc === 'garage') {
+      if ((v = ajar('toolbox')) > 0.01) { rr(68.6, 34.4, 10.8, 3.6, 0.3, '#5a1a14'); wrench(71, 30 - v * 2); at(74.6, 30.6 - v, function () { rr(-0.6, 0, 1.2, 3, 0.5, soft2('#ffb14a')); rr(-0.2, 3, 0.4, 3, 0.1, '#a7afb9'); }); ln([77, 36, 77.6, 32 - v], '#3f86d0', 0.8); at(80, 36.4, function () { rr(-12, -2, 12, 2, 0.6, ['#ff7a68', '#c93a2c']); rr(-7.4, -3.4, 3, 1.6, 0.6, null, '#8f2a22', 0.5); }, 1, v * 1.5); rr(68, 37.4, 12, 4.6, 0.6, ['#f2604f', '#b3281f']); rr(73, 38.4, 2, 1.7, 0.3, '#ffd98a'); }
+    } else if (sc === 'home') {
+      if (S.furniture.includes('box') && (v = Math.max(ajar('box'), 0)) > 0.01) { rr(149.6, 46.4, 7, 1.4, 0.2, '#6d5f45'); [['#5f86ba', 150.6], ['#e0453a', 152.6], ['#ffd23f', 154.8]].forEach(function (q, k) { rr(q[1], 46.6 - v * (1.6 + k % 2), 1.6, 3, 0.4, soft2(q[0])); }); at(157.6, 47.6, function () { rr(-8.8, -1.2, 8.8, 1.3, 0.4, soft2('#3f72c4')); }, 1, v * 1.7); rr(149, 47.8, 8, 6.2, 0.4, ['#f6f1e4', '#d9d0ba']); }
+    } else if (sc === 'lab') {
+      if ((v = ajar('desklamp')) > 0.01) glow(39.6, 38, 6 + v * 5, '#ffe39a', 0.5 * v);
+    } else if (sc === 'shop') {
+      if ((v = ajar('arcade')) > 0.01) { var cy = 38 + v * 8; el(85.6, cy, 1.2 * Math.abs(Math.cos(t / 60)) + 0.2, 1.2, ['#ffe27a', '#d99a1c']); glow(87, 28, 12, '#ff2e88', 0.5 * v); }
+    }
+  }
+  function carton(x, y) { rr(x, y + 1.4, 2.6, 4.6, 0.2, ['#ffffff', '#dfe6d8'], '#a9b793', 0.1); po([[x, y + 1.4], [x + 2.6, y + 1.4], [x + 2, y], [x + 0.6, y]], '#eef3e6', '#a9b793', 0.1); rect(x, y + 3, 2.6, 1.5, '#4fa35a'); }
+  function steakPic(x, y, s) { at(x, y, function () { pa('M0.4 1.6C0.2 0.2 2 -0.6 3.6 -0.2C5.6 0.2 6.6 1.2 5.8 2.2C5 3.2 0.8 3.2 0.4 1.6Z', ['#c9574a', '#8e2f27'], '#f4dccb', 0.35, -0.4, 3); pa('M1.6 1.2C2.6 0.6 3.8 1.8 5 1.2', null, '#f7e4d6', 0.28); }, s); }
+
+  /* ------------------------------------------------------------------ FX: every thing you can buy has its own animation and its own use
+     p runs 0..1, t is the clock, a the running action. All coordinates are in his own 18 x 26 box (floor at y = 25) except in abs().
+     back: behind him · prop: in front of his body · over: in front of his hands · abs: in room coordinates
+     pose: his two hands [[x, y], [x, y]] · o: change his face or tilt · go: what it does, at the start · end: at the end
+     f: one line for the menus · d: stats · x: where he stands, per room */
+  var KNEE = [[6, 19.6], [12, 19.6]], COL4 = ['#ff6fae', '#57c7ff', '#ffd23f', '#6fce74'];
+  function wob(t, ms, k) { return Math.sin(t / ms) * (k == null ? 1 : k); }
+  function tune(t, x, y, n, h) { for (var i = 0; i < n; i++) { var q = (t / 1700 + i / n) % 1; al(Math.sin(q * Math.PI), function () { at(x + i * 5 + Math.sin(q * 8 + i) * 1.4, y - q * (h || 14), function () { var c = ['#a06be0', '#ff6fae', '#3fa9e0', '#ff9f1c'][i % 4]; if (i % 2) { ln([0, 0, 0, -3.6, 2.2, -4.2, 2.2, -0.6], c, 0.42); el(1.6, -0.6, 0.8, 0.6, c); } else ln([0, 0, 0, -3.8, 1.3, -2.8], c, 0.42); el(-0.6, 0, 0.8, 0.6, c); }); }); } }
+  function arcs(x, y, t, c, n, r, a0, a1) { for (var i = 0; i < n; i++) { var q = (t / 1100 + i / n) % 1; al(1 - q, function () { ctx.beginPath(); ctx.arc(x, y, 0.6 + q * r, a0 == null ? 0 : a0, a1 == null ? Math.PI * 2 : a1); done(null, c, 0.4); }); } }
+  function phones(c) { pa('M3 7C2.4 -2.4 15.6 -2.4 15 7', null, '#454957', 1); rr(1.7, 5.4, 2.6, 5, 1.1, soft2(c || '#4b505e', 0.16)); rr(13.7, 5.4, 2.6, 5, 1.1, soft2(c || '#4b505e', 0.16)); }
+  function sparks(t, x, y, n, r, c) { for (var i = 0; i < n; i++) { var q = (t / 900 + i / n) % 1, w = i * 2.4; al(1 - q, function () { at(x + Math.cos(w) * r * q, y + Math.sin(w) * r * q, function () { pa('M0 -2.5C0.3 -0.8 0.8 -0.3 2.5 0C0.8 0.3 0.3 0.8 0 2.5C-0.3 0.8 -0.8 0.3 -2.5 0C-0.8 -0.3 -0.3 -0.8 0 -2.5Z', c || '#ffd94a'); }, 0.6); }); } }
+  function hold(id, s, x, y) { at(x == null ? 9 - 2 * s : x, y == null ? 13.8 : y, MINI[id], s); }
+  function screenUp(p, x, y, w, h, c, fn) { var k = ez(0, 0.14, p) * (1 - ez(0.92, 1, p)); if (k > 0.02) at(x + w / 2, y + h / 2, function () { rr(-w / 2 - 0.8, -h / 2 - 0.2, w + 1.6, h + 1.8, 1.2, '#00000033'); rr(-w / 2 - 0.8, -h / 2 - 0.8, w + 1.6, h + 1.6, 1.2, '#2b2f3a', '#ffffff', 0.3); ctx.save(); ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); ctx.clip(); ctx.translate(-w / 2, -h / 2); rect(0, 0, w, h, c); fn(); ctx.restore(); }, k); }
+  function face(o, m, closed) { o.mouth = m; if (closed) o.eyesClosed = true; }
+  function flakes(t, n, w, h, c, dx) { for (var i = 0; i < n; i++) { var q = (t / 2600 + i * 0.37) % 1; el(-10 + (i * 7.3 + (dx || 0) * q * 20) % w + Math.sin(t / 500 + i) * 0.8, -8 + q * h, 0.45 + (i % 3) * 0.15, 0.45 + (i % 3) * 0.15, c || '#ffffff'); } }
+  function wear2(id) { return S.outfit === id && !S.sick; }
+  function buff(k, h) { S.buffs[k] = Date.now() + h * HOUR; }
+  function buffed(k) { return (S.buffs[k] || 0) > Date.now(); }
+
+  var tmp = {}; // what an animation needs to remember while it plays
+  var FX = {
+    /* ---- gadgets */
+    walkman: { ms: 3600, f: ['Tape on, world off', '戴上耳机放磁带'], d: { mood: 10, energy: -1 }, say: ['Side A. The good side.', 'A 面，好听的那面'],
+      go: function () { nowPlaying(song()); }, pose: function (p, t) { return [[6.4, 19.4], [12.6, 18.6 + wob(t, 160, 0.4)]]; }, o: function (o, p, t) { face(o, 'happy', p > 0.2); o.rot = wob(t, 220, 0.05); },
+      prop: function () { phones('#ff8a3d'); ln([3.4, 10, 5, 14.6, 8, 15.4], '#33363f', 0.3); hold('walkman', 1.7, 5.6, 14.6); }, over: function (p, t) { [7.98, 10.02].forEach(function (x) { at(x, 17.07, function () { for (var i = 0; i < 3; i++) { ctx.rotate(Math.PI / 3); ln([0, -0.62, 0, 0.62], '#2b2d34', 0.18); } }, 1, t / 260); }); },
+      front: function (p, t) { tune(t, 18, 6, 3); } },
+    thinkpad: { ms: 3800, f: ['Portable work: research +3', '移动办公：研究成果 +3'], d: { mood: 4, energy: -3 }, say: ['Works anywhere. Unfortunately.', '在哪儿都能干活，可惜了'], go: function () { S.research = clamp(S.research + 3); },
+      pose: function (p, t) { return [[6.2, 18.6 + Math.abs(wob(t, 60, 0.5))], [11.8, 18.6 + Math.abs(wob(t, 74, 0.5))]]; }, o: function (o) { face(o, 'flat'); o.glint = true; },
+      over: function (p) { var k = ez(0, 0.15, p) * (1 - ez(0.93, 1, p)), hh = 6.6 * k; po([[2.6, 20.6], [15.4, 20.6], [16.2, 21.8], [1.8, 21.8]], '#2c2e34'); rr(2.8, 21 - hh, 12.4, hh, 0.5, ['#34363d', '#17181c']); if (k > 0.6) { txt('ThinkPad', 12.4, 21.4 - hh + 0.7, 1, '#9aa0aa'); el(14.4, 20.1, 0.24, 0.24, '#ff4a3a'); } },
+      front: function (p, t) { screenUp(p, 20, -4, 22, 16, ['#0f332d', '#081c1a'], function () { for (var i = 0; i < 8; i++) { var n = Math.floor(p * 26) - i * 3; if (n > 0) rr(1.6 + (i * 5 % 3) * 1.6, 1.4 + i * 1.8, Math.min(6 + (i * 7) % 11, n * 1.2), 0.9, 0.4, COL4[i % 4]); } if (Math.floor(t / 300) % 2) rect(1.6, 14.6, 1, 1.2, '#eafff6'); }); } },
+    garmin: { ms: 3800, f: ['Five minutes of jogging', '原地跑五分钟'], d: { mood: 9, energy: -6, hunger: -4 }, say: ['Closed my rings. Wait, wrong watch.', '圆环合上了，等等，不是这个表'], go: function () { S.steps += 620; toast('⌚ +620 steps · ' + S.steps + ' in total', '⌚ +620 步 · 一共 ' + S.steps + ' 步'); },
+      run: true, pose: function (p, t) { var q = wob(t, 95, 2); return [[4.4 + q * 0.6, 16.8 - Math.abs(q) * 0.5], [13.6 + q * 0.6, 16.8 - Math.abs(q) * 0.5]]; }, o: function (o) { face(o, 'open'); },
+      over: function (p, t) { var q = wob(t, 95, 2); rr(12.9 + q * 0.6, 16.6 - Math.abs(q) * 0.5, 1.5, 1.1, 0.3, '#22242b'); }, front: function (p, t) { for (var i = 0; i < 4; i++) { var q = (t / 600 + i / 4) % 1; al(1 - q, function () { el(3 - q * 5, 3 + i * 1.6 + q * 3, 0.4, 0.6, '#6fc4f5'); }); }
+        var k = ez(0, 0.14, p) * (1 - ez(0.92, 1, p)); at(30, 5, function () { rr(-4, -11, 8, 22, 1.6, '#2b2d34'); el(0, 0, 8.4, 8.4, ['#5d636e', '#22242a']); el(0, 0, 7, 7, '#0d1820'); ctx.beginPath(); ctx.arc(0, 0, 6.2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); done(null, '#4ef08a', 0.9); txt(String(Math.round(88 + p * 74)), 0, -1, 4.6, '#fff', 'center', 800); at(-0.1, 3.4, function () { icon('heart', -2.5, -2.5); }, 0.5 + 0.12 * Math.abs(wob(t, 130))); }, k); } },
+    esp32: { ms: 3400, f: ['Flash it: finds a spare part, once a day', '刷个固件：每天翻出一个备用元件'], d: { mood: 8, energy: -2 }, say: ['Blink works. Ship it.', '灯亮了，能用，收工'], go: function () { if (S.espDay !== dayKey()) { S.espDay = dayKey(); S.parts++; toast('🧩 +1 part', '🧩 元件 +1'); } },
+      pose: function () { return [[5.4, 18], [12.6, 18]]; }, o: function (o) { face(o, 'happy'); }, prop: function () { ln([9, 21, 9, 25, 2, 25], '#23252b', 0.5); hold('esp32', 1.8, 5.4, 13.6); },
+      back: function (p, t) { ctx.save(); ctx.translate(9, 8); for (var i = 0; i < 20; i++) { var w = i / 20 * Math.PI * 2, c = 'hsl(' + ((i * 18 + t / 6) % 360 | 0) + ',95%,62%)', k = ez(0.1, 0.35, p); al(k, function () { el(Math.cos(w) * 15, Math.sin(w) * 15, 1, 1, c); }); } ctx.restore(); }, over: function (p, t) { arcs(9, 13, t, '#4f9dff', 3, 9, -2.4, -0.75); if (Math.floor(t / 180) % 2) glow(12, 18.4, 2.4, '#57c7ff', 0.9); } },
+    epaper: { ms: 3600, f: ["Shows tomorrow's weather and what he needs", '显示天气和待办'], d: { mood: 6 }, say: function () { return S.dishes ? ['It says: do the dishes.', '上面写着：去洗碗'] : S.hunger < 40 ? ['It says: eat something.', '上面写着：该吃饭了'] : S.research >= 100 ? ['It says: submit the paper.', '上面写着：该投稿了'] : ['Nothing to do. My favourite forecast.', '今日无事，最爱的预报']; },
+      pose: function () { return [[2, 17.6], [16, 17.6]]; }, over: function (p, t) { rr(2.4, 12.4, 13.2, 9.2, 0.6, '#f4f2ec', '#a9a596', 0.24); var n = Math.floor(p * 12), inv = p < 0.45 && n % 2 === 0; rect(3.4, 13.3, 11.2, 7.4, inv ? '#1d1d1b' : '#e9e6da'); if (p >= 0.45 || !inv) al(p < 0.45 ? 0.25 : ez(0.45, 0.6, p), function () { var ic = { rain: '☂', snow: '❄', cloud: '☁', clear: '☀' }[S.weather] || '☀'; txt(ic, 5.8, 16, 3.6, '#1d1d1b'); txt(Math.round(S.temperature) + '°', 11, 15.8, 3.2, '#1d1d1b', 'center', 800); ln([4, 18.2, 14, 18.2], '#1d1d1b', 0.14); txt(S.dishes ? '✗ dishes' : S.hunger < 40 ? '✗ lunch' : '✓ all good', 9, 19.5, 1.7, S.dishes || S.hunger < 40 ? '#c0392b' : '#1d1d1b'); }); } },
+    nokia: { ms: 3800, f: ['Ring Mum · survives being dropped', '给老妈打电话 · 摔不坏'], d: { mood: 9 }, say: ['Dropped it. The floor broke.', '掉地上了，地板碎了'], go: function () { var m = friend('mum'); m.close = Math.min(100, m.close + 3); m.last = Date.now(); note('friend', 'rang Mum on the old Nokia', '用诺基亚给老妈打了个电话', Date.now(), 'mum'); },
+      pose: function (p) { return p < 0.55 ? [[2.4, 20.4], [14.6, 9.6]] : [[4, 8.6], [14, 8.6]]; }, o: function (o, p) { face(o, p < 0.55 ? (p * 20 | 0) % 2 ? 'open' : 'happy' : 'open'); },
+      over: function (p, t) { if (p < 0.55) { at(15, 7.4, function () { at(-2, -2, MINI.nokia, 1); }, 1.5, 0.15 + wob(t, 30, 0.03)); arcs(15.6, 6, t, '#4f9e62', 3, 7, -1, 1); } }, front: function (p, t) { if (p < 0.55) return; var q = Math.min(1, (p - 0.55) / 0.15), y = 9 + q * q * 13; at(20, y, function () { at(-2, -2, MINI.nokia, 1); }, 1.5, q * 9); if (q >= 1) { for (var i = 0; i < 8; i++) { var w = i * 0.8; ln([20, 26, 20 + Math.cos(w) * (3 + i % 3), 26 + Math.sin(w) * 1.6, 20 + Math.cos(w + 0.2) * (6 + i % 3), 26 + Math.sin(w + 0.2) * 3], '#3a2f28', 0.3); } if (p < 0.8) sparks(t, 20, 22, 6, 7, '#d9cbb0'); txt('3310', 20, 13, 2.4, '#3b6ea5', 'center', 900); } } },
+    radio: { ms: 3400, f: ['Weather report and one good song', '听天气预报和一首歌'], d: { mood: 7 }, say: function () { return { rain: ['Radio says rain. Shocking.', '广播说有雨，真意外'], snow: ['Radio says snow. Trains cancelled.', '广播说下雪，火车停运'], cloud: ['Radio says grey. All week.', '广播说阴天，阴一周'], clear: ['Radio says sun! In England!', '广播说出太阳！在英国！'] }[S.weather] || ['Shipping forecast. Soothing.', '航海天气预报，助眠']; }, go: function () { var sg = song(); setTimeout(function () { nowPlaying(sg, true); }, 1500); },
+      pose: function (p, t) { return [[4.8, 18.4], [12.6 + wob(t, 240, 0.3), 17.4]]; }, prop: function (p) { var k = ez(0.05, 0.3, p); ln([13, 14.4, 13 + 7 * k, 14.4 - 13 * k], '#c9ced6', 0.35); el(13 + 7 * k, 14.4 - 13 * k, 0.45, 0.45, '#eef1f4'); hold('radio', 2.1, 4.8, 13); }, front: function (p, t) { if (p > 0.25) arcs(20, 1.4, t, '#ff9f5a', 3, 8); } },
+    ipod: { ms: 3800, f: ['Shuffle and dance', '随机播放，跳舞'], d: { mood: 11, energy: -3 }, say: ['1,000 songs. I skip 990 of them.', '一千首歌，九百九十首都切掉'], go: function () { nowPlaying(song()); }, run: 'dance',
+      back: function (p, t) { var c = ['#8ee000', '#ff3f9a', '#00b8f0', '#ffb400', '#a04df0'][Math.floor(t / 420) % 5]; al(ez(0, 0.08, p) * (1 - ez(0.94, 1, p)) * 0.92, function () { rr(-9, -8, 36, 34, 1, c); for (var i = 0; i < 2; i++) at(i ? 24 : -6, 9 + Math.abs(wob(t, 140, 1.4)), function () { el(0, -6, 1.8, 2.1, '#111'); rr(-1.6, -4, 3.2, 7, 1.2, '#111'); ln([-1, -3, -3.4, -6 - wob(t, 140, 2)], '#111', 1); ln([1, -3, 3.4, -6 + wob(t, 140, 2)], '#111', 1); ln([-0.8, 3, -1.6, 9], '#111', 1.2); ln([0.8, 3, 1.8, 9], '#111', 1.2); ln([-1.4, -6, -1, 0, 0.4, 1], '#fff', 0.24); }); }); },
+      pose: function (p, t) { var q = wob(t, 140, 4); return [[1 - 0.6, 11 + q], [15.6, 11.6 - q]]; }, o: function (o, p, t) { face(o, 'happy'); o.rot = wob(t, 140, 0.09); o.dy = -Math.abs(wob(t, 140, 1.4)); }, over: function (p, t) { var q = wob(t, 140, 4); at(14.4, 8.6 - q, MINI.ipod, 0.95); pa('M3.4 9.4C4 14 6.6 15.6 9 16.4M14.6 9.4C14 14 11.4 15.6 9 16.4', null, '#ffffff', 0.32); ln([9, 16.4, 12, 18, 15.6, 12.4 - q], '#ffffff', 0.32); } },
+    minidisc: { ms: 3800, f: ['Record the last song he loved', '把最近爱听的歌录下来'], d: { mood: 10 }, say: function () { return S.lastSong ? ['Recorded: ' + S.lastSong + '.', '录好了：' + S.lastSong] : ['A format nobody else uses. Perfect.', '全世界没人用的格式，完美']; }, go: function () { if (!S.lastSong) S.lastSong = song()[0]; S.discs++; },
+      pose: function (p) { return [[5.4, 18.6], p < 0.35 ? [13, 14 - (0.35 - p) * 10] : [12.6, 18.6]]; }, prop: function (p, t) { hold('minidisc', 1.9, 5.2, 14); }, over: function (p, t) { if (p < 0.4) { var y = 5 + ez(0, 0.36, p) * 9; at(9, y, function () { rr(-2.4, -2.2, 4.8, 4.4, 0.4, '#8fc8ffcc', '#fff', 0.2); el(0, 0, 1.7, 1.7, ['#ff9ad0', '#8fe6ff', 1]); el(0, 0, 0.5, 0.5, '#fff'); rr(1.4, -1.2, 0.8, 2.6, 0.2, '#c9ced6'); }); } },
+      front: function (p, t) { if (p < 0.4) return; var k = ez(0.4, 0.52, p); at(9, -9, function () { rr(-6, -5, 12, 10, 1, '#dff2ffcc', '#fff', 0.3); for (var i = 0; i < 12; i++) { ctx.save(); ctx.rotate(i * Math.PI / 6 + t / 300); po([[0, 0], [4, -1.1], [4, 1.1]], 'hsla(' + i * 30 + ',90%,70%,.85)'); ctx.restore(); } el(0, 0, 1, 1, '#fff'); if (Math.floor(t / 400) % 2) { el(-4.4, -3.6, 0.5, 0.5, '#ff3a2a'); txt('REC', -2.4, -3.6, 1.4, '#c0392b'); } }, k); } },
+    discman: { ms: 3800, f: ['Anti-skip: do not move', '防震：千万别动'], d: { mood: 9 }, say: ['Do not breathe near it. It skips.', '别喘气，会跳针'], go: function () { nowPlaying(song()); },
+      pose: function (p, t) { return [[3.6, 18.6], [14.4, 18.6]]; }, o: function (o, p) { var sk = p > 0.5 && p < 0.62; face(o, sk ? 'sad' : 'happy', !sk && p > 0.15); if (sk) o.dx = Math.sin(p * 400) * 0.5; }, prop: function (p, t) { phones('#c9ced6'); ln([14.8, 10, 15.6, 14, 13, 18], '#33363f', 0.3); },
+      over: function (p, t) { var sk = p > 0.5 && p < 0.62; el(9, 19.2, 6.2, 2.5, ['#e4e8ec', '#a7afb9'], '#7f8893', 0.2); el(9, 18.8, 5.2, 2, '#33363f'); ctx.save(); ctx.translate(9, 18.8); ctx.scale(1, 0.38); for (var i = 0; i < 16; i++) { ctx.save(); ctx.rotate(i * Math.PI / 8 + (sk ? Math.floor(t / 90) % 2 * 0.2 : t / 120)); po([[0, 0], [4.8, -0.95], [4.8, 0.95]], 'hsla(' + i * 22.5 + ',80%,78%,.9)'); ctx.restore(); } el(0, 0, 1, 1, '#33363f'); ctx.restore(); if (sk) txt('skip!', 20, 12, 2.6, '#e0453a', 'center', 900); }, front: function (p, t) { if (p < 0.5 || p > 0.62) tune(t, 17, 6, 3); } },
+    gameboy: { ms: 2400, f: ['Play Snake', '玩贪吃蛇'], d: { mood: 5, energy: -1 }, say: ['One quick game.', '就玩一把'], end: function () { miniOpen('snake'); },
+      pose: function (p, t) { return [[5.2, 18 + Math.abs(wob(t, 80, 0.3))], [12.8, 18 + Math.abs(wob(t, 95, 0.3))]]; }, o: function (o) { face(o, 'happy'); }, prop: function () { hold('gameboy', 2.1, 4.8, 12.8); },
+      front: function (p) { screenUp(p, 20, -6, 22, 18, ['#c6d38a', '#a5b866'], function () { var y = 2 + ez(0.1, 0.6, p) * 7; txt('JELLY', 11, y, 4.4, '#33451c', 'center', 900); if (p > 0.62) { txt('PRESS A', 11, 14.4, 2.2, '#33451c'); } }); } },
+    kindle: { ms: 3800, f: ['A chapter before bed: energy +4', '睡前看一章：精力 +4'], d: { mood: 6, energy: 4 }, say: ['One more chapter. It is 3 am.', '再看一章，已经凌晨三点了'],
+      back: function () { glow(9, 14, 18, '#ffe9b0', 0.7); }, pose: function (p) { return [[4.6, 18.4], [(p * 4 % 1) > 0.8 ? 10.6 : 13.2, 18]]; }, o: function (o, p) { face(o, 'flat'); o.look = (p * 4 % 1) * 1.4 - 0.7; },
+      over: function (p) { rr(4.6, 11.8, 8.8, 10.4, 0.7, ['#3a3d46', '#1d1f25']); ctx.save(); ctx.beginPath(); ctx.rect(5.4, 12.6, 7.2, 8.2); ctx.clip(); rect(5.4, 12.6, 7.2, 8.2, '#f1ecdc'); var n = Math.floor(p * 4), q = p * 4 % 1, dx = q > 0.8 ? -(q - 0.8) * 5 * 7.2 : 0; for (var pg = 0; pg < 2; pg++) for (var i = 0; i < 7; i++) rr(6 + pg * 7.2 + dx, 13.3 + i * 1.05, 4 + ((n + pg) * 5 + i * 3) % 3 * 0.9, 0.42, 0.2, '#6b6557'); ctx.restore(); rr(5.4, 21.2, 7.2 * p, 0.4, 0.2, '#8fd0f5'); } },
+    rpi: { ms: 3800, f: ['Fixes Home Assistant when it is down', 'HA 死机时用它救回来'], d: { mood: 7, energy: -2 }, say: function () { return tmp.fixed ? ['And it is back online.', '救回来了，又在线了'] : ['It boots. That is already a win.', '能开机就算赢']; }, go: function () { tmp.fixed = S.haDown; if (S.haDown) { S.haDown = false; S.haRestarts++; } },
+      pose: function (p, t) { return [[4.8, 18.4], [12.4 + wob(t, 90, 0.4), 17]]; }, prop: function (p, t) { hold('rpi', 2, 5, 14); if (Math.floor(t / 110) % 3) el(6, 15.4, 0.35, 0.35, '#4ef08a'); }, front: function (p, t) { screenUp(p, 20, -5, 24, 17, '#14161c', function () { var ls = ['$ ssh pi@home', '[ OK ] network', '[ OK ] mqtt', tmp.fixed ? 'HA restarted' : 'temp 48.2°C', '100% ▇▇▇▇▇▇▇▇']; ls.forEach(function (s, i) { var n = Math.floor(p * 70 - i * 11); if (n > 0) txt(s.slice(0, n), 1.4, 2.2 + i * 2.9, 1.9, i === 0 ? '#fff' : i === 3 && tmp.fixed ? '#ffd23f' : '#4ef08a', 'left', 600); }); el(20.6, 13.6, 1.8, 1.9, '#d6264e'); po([[20.6, 12], [18.8, 10.6], [20.4, 10.8]], '#5fae54'); po([[20.6, 12], [22.4, 10.6], [20.8, 10.8]], '#5fae54'); }); } },
+    keyboard: { ms: 3600, f: ['Typing speed up: research +2 for 3 hours', '打字飞快：3 小时内每次科研 +2'], d: { mood: 8, energy: -1 }, say: ['Clack clack clack. The neighbours know.', '哒哒哒，邻居都知道我在打字'], go: function () { buff('keys', 3); },
+      pose: function (p, t) { return [[4.6 + wob(t, 130, 1), 18 - Math.abs(wob(t, 55, 0.9))], [13.4 + wob(t, 170, 1), 18 - Math.abs(wob(t, 68, 0.9))]]; }, o: function (o) { face(o, 'happy'); o.glint = true; },
+      back: function (p, t) { for (var i = 0; i < 9; i++) { var q = (t / 800 + i / 9) % 1; al(1 - q, function () { at(-3 + i * 3, 15 - Math.sin(q * 2.6) * 17, function () { rr(-1.3, -1.3, 2.6, 2.6, 0.5, ['#ffffff', '#d5d9e0'], '#a9b0ba', 0.12); txt('QWERTYJLZ'[i], 0, 0.1, 1.5, COL4[i % 4]); }, 1, q * 5 + i); }); } }, over: function (p, t) { rr(0.2, 18.8, 17.6, 4.4, 0.7, soft2('#3a3f4b')); for (var r = 0; r < 3; r++) for (var c = 0; c < 12; c++) { var up = (c * 5 + r * 3 + Math.floor(t / 70)) % 11 === 0; rr(0.9 + c * 1.37, 19.3 + r * 1.2 + (up ? 0.3 : 0), 1.15, 0.95, 0.2, 'hsl(' + ((c * 26 + r * 20 + t / 7) % 360 | 0) + ',85%,' + (up ? 82 : 62) + '%)'); } } },
+    scope: { ms: 3800, f: ['Builds fail less while you own it', '有它在，做项目更容易成功'], d: { mood: 8, energy: -2 }, say: ['A clean square wave. Beautiful.', '多干净的方波，太美了'],
+      pose: function (p, t) { return [[4.4, 18], [15.8, 14 + wob(t, 200, 0.4)]]; }, prop: function () { hold('scope', 1.5, 2.4, 15); }, over: function (p, t) { ln([15.8, 14, 17.6, 11.4], '#23252b', 0.7); ln([17.6, 11.4, 18.2, 10.4], '#c9ced6', 0.3); },
+      front: function (p, t) { screenUp(p, 21, -5, 24, 16, ['#0d2a3a', '#071722'], function () { var i; for (i = 1; i < 6; i++) { ln([i * 4, 0, i * 4, 16], '#ffffff1f', 0.12); if (i < 4) ln([0, i * 4, 24, i * 4], '#ffffff1f', 0.12); } var m = Math.floor(p * 3.99); ctx.beginPath(); for (i = 0; i <= 96; i++) { var x = i / 4, w = x * 1.1 - t / 160, y = m === 0 ? (Math.sin(i * 12.9) * 43758.5 % 1) * 3 : m === 1 ? Math.sin(w) * 4.5 : m === 2 ? Math.sin(w) * 3.6 + Math.sin(w * 3) * 1.4 : Math.sin(w) > 0 ? 4 : -4; ctx.lineTo(x, 8 - y); } done(null, m === 3 ? '#4ef08a' : '#ffe14d', 0.45); txt(['noise', 'sine', '+3f', 'square'][m], 3.4, 1.8, 1.8, '#9fd4ff'); }); } },
+    cassette: { ms: 3800, f: ['Make a mixtape for a friend', '给朋友录盘磁带'], d: { mood: 10 }, say: function () { var f = FRIENDS_BY_ID(tmp.mix); return ['A mixtape for ' + f[1] + '.', '给' + f[2] + '录一盘']; }, go: function () { tmp.mix = lonelyFriend(); var o = friend(tmp.mix); o.close = Math.min(100, o.close + 4); },
+      pose: function (p, t) { return [[0.8, 11 - Math.abs(wob(t, 180, 2))], [15, 16]]; }, o: function (o, p, t) { face(o, 'happy'); o.rot = wob(t, 180, 0.07); }, front: function (p, t) { at(26, 25.6, function () { rr(-9, -11, 18, 11, 0.8, soft2('#4a3a30', 0.14)); rr(-8, -10, 16, 5.6, 0.4, ['#f3e6c8', '#d9c89c']); [-4, 4].forEach(function (x, k) { el(x, -7.2, 2.4 - k * 0.5 + p * (k ? 0.8 : -0.8), 2.4 - k * 0.5 + p * (k ? 0.8 : -0.8), '#3a2a22'); at(x, -7.2, function () { for (var i = 0; i < 3; i++) { ctx.rotate(Math.PI * 2 / 3); ln([0, 0, 0, 1.1], '#fff', 0.4); } }, 1, t / 300); }); [-6, 1].forEach(function (x, k) { rr(x, -3.8, 5.4, 3, 0.3, '#fff3cf'); var a = -0.9 + Math.abs(wob(t, 90 + k * 37)) * 1.8; ln([x + 2.7, -1, x + 2.7 + Math.sin(a) * 2.2, -1 - Math.cos(a) * 2.2], '#c0392b', 0.24); }); if (Math.floor(t / 400) % 2) el(8, -9.2, 0.5, 0.5, '#ff3a2a'); }); tune(t, 20, 11, 3, 12); } },
+    polaroid: { ms: 4000, f: ['An instant photo for the album', '拍一张放进相册'], d: { mood: 9 }, say: ['Shake it. You are not supposed to, but still.', '甩一甩，其实不该甩，但就是想甩'], go: function () { snap('walk', 'Instant photo at home', '在家拍的拍立得'); },
+      pose: function (p, t) { return p < 0.3 ? [[4.8, 9.6], [13.2, 9.6]] : [[3, 19.6], [15.6, 11 + wob(t, 60, p < 0.75 ? 1.6 : 0)]]; }, o: function (o, p) { face(o, 'happy'); if (p < 0.3) o.look = 0; },
+      over: function (p, t) { if (p < 0.3) hold('polaroid', 2.2, 4.6, 5); else { hold('polaroid', 1.4, -0.4, 16); var k = ez(0.3, 0.42, p), dv = ez(0.5, 0.9, p); at(17.4, 8.6 + wob(t, 60, p < 0.75 ? 1.6 : 0), function () { rr(-4, -4.4, 8, 9.4, 0.4, '#fff', '#cfcac0', 0.14); rect(-3.2, -3.6, 6.4, 6, '#4a5560'); al(dv, function () { ctx.save(); ctx.beginPath(); ctx.rect(-3.2, -3.6, 6.4, 6); ctx.clip(); rect(-3.2, -3.6, 6.4, 6, ['#8fd0f5', '#ffe6b8']); at(-2.3, -3, function () { drawSpriteHead(); }, 0.26); ctx.restore(); }); }, k, 0.12); } }, front: function (p) { if (p > 0.24 && p < 0.32) al(1 - (p - 0.24) / 0.08, function () { rect(-60, -50, 140, 90, '#fff'); }); } },
+    flipper: { ms: 3800, f: ['Flips a random device at home', '随机控制家里一个电器'], d: { mood: 9, energy: -1 }, say: function () { return tmp.flip ? ['Hehe. That was me. ' + tmp.flip[0], '嘿嘿，是我干的。' + tmp.flip[1]] : ['Nothing to hack yet. Buy a smart plug.', '家里没东西可控制，先买个智能插座']; },
+      go: function () { var a = []; if (S.devices.includes('light')) a.push(function () { var on = !lampLit(); S.lamp = on ? 100 : 0; S.autoLight = false; tmp.flip = on ? ['Lamp on.', '灯开了。'] : ['Lamp off.', '灯关了。']; }); if (S.devices.includes('plug')) a.push(function () { S.plugOn = !S.plugOn; tmp.flip = S.plugOn ? ['TV on.', '电视开了。'] : ['TV off.', '电视关了。']; }); tmp.flip = null; if (a.length) pick(a)(); },
+      pose: function (p) { return [[5, 18.4], [12.8, 17.6]]; }, prop: function () { hold('flipper', 2.1, 4.8, 13); }, over: function (p, t) { arcs(14.6, 15.6, t, '#ff8a3d', 3, 10, -0.8, 0.8); }, front: function (p, t) { var q = p * 2.2 % 1, x = 18 + q * 22, y = 14 - Math.sin(q * Math.PI) * 17; pa('M14 24.6C20 22.8 26 26 32 24.4S42 24 46 25V28H14Z', '#5fc0f0aa'); at(x, y, function () { pa('M-5 0.6C-3.4 -2.6 1.6 -3.2 4.4 -0.8L6.4 -0.2L4.4 0.8C1.6 2.4 -2 2 -5 0.6Z', ['#ff9a4a', '#e06a1a'], null, 0, -3, 2.2); po([[-0.6, -2.2], [0.4, -4.6], [1.6, -2]], '#e06a1a'); po([[-4.8, 0.5], [-7.4, -1.4], [-6.4, 0.7], [-7.4, 2.4]], '#e06a1a'); el(3.2, -0.7, 0.4, 0.4, '#fff'); el(3.3, -0.7, 0.2, 0.2, '#222'); }, 1, (q - 0.5) * 2); } },
+    espscreen: { ms: 3600, f: ['A tiny desk buddy: tells you his needs', '桌面小伙伴：告诉你他缺什么'], d: { mood: 9 }, say: function () { var k = ['hunger', 'mood', 'energy', 'clean'].sort(function (a, b) { return S[a] - S[b]; })[0]; return ['It says ' + NAMES[k][0] + ' is lowest: ' + Math.round(S[k]) + '%.', '它说' + NAMES[k][1] + '最低：' + Math.round(S[k]) + '%']; },
+      pose: function () { return [[4.6, 18.6], [13.4, 18.6]]; }, o: function (o) { face(o, 'happy'); }, over: function (p, t) { rr(3.6, 11.8, 10.8, 8.4, 0.9, soft2('#353940')); ctx.save(); ctx.beginPath(); ctx.rect(4.4, 12.6, 9.2, 6.6); ctx.clip(); rect(4.4, 12.6, 9.2, 6.6, ['#123c46', '#0a232a']); var b = Math.floor(t / 130) % 14 === 0 ? 0.15 : 1; if (p < 0.6) { var lx = wob(t, 380, 0.8); [7, 11].forEach(function (x) { rr(x - 1.1 + lx, 15.4 - 1.4 * b, 2.2, 2.8 * b, 0.8, '#5fe6d0'); }); pa('M8.2 17.6C8.6 18.3 9.4 18.3 9.8 17.6', null, '#5fe6d0', 0.3); } else ['hunger', 'mood', 'energy', 'clean'].forEach(function (k, i) { var hh = 5 * S[k] / 100 * ez(0.6, 0.75, p); rr(5.3 + i * 2.1, 18.8 - hh, 1.5, hh, 0.3, COL4[i]); }); ctx.restore(); }, front: function (p, t) { if (p < 0.6) at(17, 8 - (t / 900 % 1) * 5, function () { icon('heart', -2.5, -2.5); }, 0.6); } },
+    /* ---- smart home */
+    light: { ms: 1500, pose: function (p) { var k = hump(0, 1, p); return [[2.6, 20], [14.6, 19 - k * 12]]; }, o: function (o, p) { o.mouth = 'happy'; o.look = 0.6; }, abs: function (p, t) { var on = lampLit(); if (on) { arcs(55.5, 6, t, '#ffe9a0', 3, 18); for (var i = 0; i < 6; i++) { var w = i * 1.05 + t / 700; al(1 - p, function () { ln([55.5 + Math.cos(w) * 4, 7 + Math.sin(w) * 4, 55.5 + Math.cos(w) * (6 + p * 8), 7 + Math.sin(w) * (6 + p * 8)], '#ffd94a', 0.5); }); } } else steam(55, 8, t, 2, 5); } },
+    heater: { ms: 3000, x: { home: 21 }, pose: function (p, t) { return S.heater ? [[0.4, 15.4 + wob(t, 90, 0.35)], [4.4, 16.6 - wob(t, 90, 0.35)]] : [[4.6, 13.4], [13.4, 13.4]]; }, o: function (o, p, t) { o.look = -0.7; if (S.heater) face(o, 'happy', p > 0.4); else { o.mouth = 'open'; o.dx = Math.sin(t / 25) * 0.35; } },
+      back: function () { if (S.heater) glow(2, 14, 20, '#ff8a4a', 0.6); }, front: function (p, t) { if (S.heater) for (var i = 0; i < 4; i++) { var q = (t / 1300 + i / 4) % 1; al(Math.sin(q * Math.PI), function () { pa('M0 0c-1.4 -1.4 1.4 -2.4 0 -4', null, '#ff7a3a', 0.6); }); ctx.save(); ctx.translate(-14 + q * 14, 8 + i * 3); al(Math.sin(q * Math.PI) * 0.8, function () { pa('M0 0c1.4 -1 2.4 1 3.8 0', null, '#ff9a5a', 0.5); }); ctx.restore(); } else { rr(4.6, 12.4, 8.8, 2.4, 1.1, soft2('#d2493c')); rr(10.8, 13.6, 2, 5, 0.8, soft2('#d2493c')); for (var k = 0; k < 2; k++) { var q2 = (t / 1000 + k / 2) % 1; al(0.7 * (1 - q2), function () { el(9 + q2 * 5, 11.6 - q2 * 2, 1 + q2 * 1.6, 0.7 + q2, '#ffffff'); }); } } } },
+    echo: { ms: 3800, x: { home: 47 }, d: { mood: 12, energy: -2 }, run: 'dance', say: function () { return ['♪ ' + (tmp.sg || song())[2], '♪ ' + (tmp.sg || song())[2]]; }, go: function () { tmp.sg = song(); S.lastSong = tmp.sg[0]; S.plays++; daily().play++; earn(3); var g = tmp.sg; setTimeout(function () { nowPlaying(g); }, 900); },
+      pose: function (p, t) { var q = Math.floor(t / 260) % 2; return q ? [[0, 8], [16, 19]] : [[2, 19], [18, 8]]; }, o: function (o, p, t) { face(o, 'happy'); o.dy = -Math.abs(wob(t, 130, 1.2)); o.rot = wob(t, 260, 0.06); }, abs: function (p, t) { arcs(67.4, 45, t, '#55cce5', 4, 12); for (var i = 0; i < 10; i++) { var w = i / 10 * Math.PI * 2 + t / 300; glow(67.4 + Math.cos(w) * 3, 44.8 + Math.sin(w) * 1, 1.4, i % 3 ? '#3fd0ff' : '#ffffff', 0.9); } at(66, 42, function () { tune(t, 0, 0, 4, 26); }); al(0.35, function () { for (var k = 0; k < 4; k++) { var a = t / 900 + k * 1.57; el(48 + Math.cos(a) * 22, 66 + Math.sin(a) * 3, 4, 1.4, COL4[k]); } }); } },
+    screen: { ms: 2000, x: { home: 44 }, end: function () { M.hub(); }, pose: function (p, t) { return [[2.6, 20], [-3 + 2 + (p * 3 % 1 < 0.3 ? 1 : 0), 10]]; }, o: function (o) { o.look = -0.7; },
+      abs: function (p, t) { var k = ez(0, 0.2, p); at(37, 27.5, function () { rr(-13, -10, 26, 20, 1.6, soft2('#353940'), '#ffffff', 0.3); ctx.save(); ctx.beginPath(); ctx.rect(-11.6, -8.6, 23.2, 17.2); ctx.clip(); rect(-12, -9, 24, 18, ['#1f8574', '#0d3b34']); var pg = p * 3, n = Math.min(2, Math.floor(pg)), sl = n < 2 ? ez(0.7, 1, pg - n) : 0; ctx.translate(-(n + sl) * 23.2, 0); txt(S.temperature.toFixed(1) + '°', 0, -1.4, 7, '#d8fff5', 'center', 800); txt(L2('Living room', '客厅温度'), 0, 4.4, 2.2, '#9fe6d6'); at(23.2, 0, function () { el(0, -1.6, 4, 4, lampLit() ? '#ffe27a' : '#3f6a62'); if (lampLit()) glow(0, -1.6, 9, '#ffe27a', 0.6); rr(-1.6, 1.8, 3.2, 2.4, 0.5, '#c9ced6'); txt(L2('Lights', '灯光'), 0, 6, 2.2, '#9fe6d6'); }); at(46.4, 0, function () { for (var i = 0; i < 8; i++) { var hh = 3 + Math.abs(Math.sin(i * 1.7 + t / 600)) * 7; rr(-9 + i * 2.3, 4 - hh, 1.5, hh, 0.5, i % 2 ? '#5fe6d0' : '#ffd23f'); } txt(L2('Energy', '用电'), 0, 6, 2.2, '#9fe6d6'); }); ctx.restore(); }, 0.38 + 0.62 * k); } },
+    air: { ms: 3200, x: { home: 52 }, d: { mood: 2 }, go: function () { if (S.clean < 50) S.clean = clamp(S.clean + 8); }, pose: function (p, t) { return S.clean >= 50 ? [[3.6, 14], [14.4, 14]] : [[2.6, 20], [10.6, 10.8]]; }, o: function (o, p) { if (S.clean >= 50) { face(o, 'happy', true); o.sy = 1 + hump(0.1, 0.7, p) * 0.03; } else o.mouth = 'sad'; },
+      abs: function (p, t) { var good = S.clean >= 50, i; for (i = 0; i < 18; i++) { var q = (t / 1800 + i / 18) % 1, a = i * 2.1 + q * 5, r = (1 - q) * 24; al(q, function () { el(49.7 + Math.cos(a) * r, 30.4 + Math.sin(a) * r * 0.6, 0.5, 0.5, good ? '#6fce9a' : '#c98f3a'); }); } var k = ez(0, 0.15, p) * (1 - ez(0.92, 1, p)); at(49.7, 16, function () { el(0, 0, 9, 9, '#ffffff', '#c9ced6', 0.4); ['#46c06f', '#ffd23f', '#e0453a'].forEach(function (c, n) { ctx.beginPath(); ctx.arc(0, 1.6, 6.4, Math.PI * (1 + n / 3), Math.PI * (1 + (n + 1) / 3)); done(null, c, 1.6); }); var w = -Math.PI / 2 + (good ? -0.95 : 0.85) * ez(0.15, 0.5, p) + wob(t, 90, 0.05); ln([0, 1.6, Math.cos(w) * 5, 1.6 + Math.sin(w) * 5], '#23252b', 0.5); txt(good ? 'CO₂ 480' : 'TVOC 912', 0, 5.4, 1.9, '#33363f'); }, k); } },
+    plug: { ms: 2200, x: { home: 76 }, pose: function (p) { return [[2.8, 20], [p < 0.3 ? 15.6 : 14.4, p < 0.3 ? 17.8 : 12]]; }, o: function (o, p) { o.mouth = p < 0.3 ? 'flat' : 'open'; }, abs: function (p, t) { var q; if (p < 0.35) { sparks(t, 91.4, 53, 5, 6, '#ffe14d'); pa('M89 48L91.6 44.6L91 47.4H93.4L90.6 51.6L91.4 48.6Z', '#ffd23f', '#b8860b', 0.16); } q = ez(0.1, 0.45, p); if (q < 1) { glow(91.4 - q * 12, 51 - Math.sin(q * 2) * 6, 3.4, '#57c7ff', 0.9); } ctx.save(); ctx.beginPath(); ctx.rect(69.4, 32.8, 18.4, 11.8); ctx.clip(); if (S.plugOn && p > 0.4 && p < 0.8) { for (var i = 0; i < 90; i++) rect(69.4 + (i * 7.7 + t) % 18.4, 32.8 + (i * 3.3 + t / 3) % 11.8, 1.2, 0.4, i % 2 ? '#ffffff' : '#1b1b22'); } if (!S.plugOn && p < 0.7) { var k = 1 - ez(0.3, 0.7, p); rect(69.4, 32.8, 18.4, 11.8, '#0d1016'); el(78.6, 38.7, 9 * k + 0.2, Math.max(0.12, 0.3 * k), '#ffffff'); } ctx.restore(); } },
+    ha: { ms: 2000, x: { workshop: 52 }, end: function () { M.ha(); }, pose: function (p, t) { return [[2.6, 20], [16.6, 12 + wob(t, 120, 0.5)]]; }, o: function (o) { o.look = 0.7; o.mouth = S.haDown ? 'sad' : 'happy'; },
+      abs: function (p, t) { var k = ez(0, 0.2, p) * (1 - ez(0.93, 1, p)), bad = S.haDown; at(58, 14, function () { po([[0, -8], [9, -1], [6.6, -1], [6.6, 7], [-6.6, 7], [-6.6, -1], [-9, -1]], bad ? ['#e0503f', '#8f2a22'] : ['#4fc3f7', '#1f8fd0']); [[0, -3], [-3.4, 2.4], [3.4, 1.4]].forEach(function (q) { ln([0, 5.4, q[0] * 0.5, 2.6, q[0], q[1]], '#fff', 0.6); el(q[0], q[1], 1.2, 1.2, null, '#fff', 0.5); }); }, k); for (var i = 0; i < 6; i++) { var q = (t / 700 + i / 6) % 1; el(72 - q * 12, 24 + i * 5 - q * (12 + i * 4), 0.6, 0.6, bad ? '#ff5a4a' : COL4[i % 4]); } } },
+    /* ---- furniture */
+    shelf: { ms: 3400, x: { home: 64 }, d: { mood: 6, energy: -2 }, say: function () { return pick([['Fugui, you poor thing. — To Live', '福贵儿，你好惨 ——《活着》'], ['One tree becomes a forest. — The Secrets of Plants', '独木成林 ——《植物的奥秘》'], ["How's the Elephant's Foot doing now? — Chernobyl", '大象腿现在怎么样了 ——《切尔诺贝利》']]); },
+      pose: function (p) { return p < 0.28 ? [[2.6, 20], [15, 8]] : [[3.4, 19.4], [14.6, 19.4]]; }, o: function (o, p) { o.mouth = p < 0.3 ? 'flat' : 'happy'; o.look = p < 0.28 ? 0.7 : wob(p, 0.03, 0.5); }, over: function (p, t) { if (p < 0.3) return; var k = ez(0.3, 0.38, p); at(9, 15.4, function () { pa('M0 0.8C-2 -0.2 -5 -0.2 -6.8 0.4V7C-5 6.4 -2 6.4 0 7.4C2 6.4 5 6.4 6.8 7V0.4C5 -0.2 2 -0.2 0 0.8Z', ['#c9605a', '#8e3530'], null, 0, 0, 7.4); pa('M0 1.1C-1.8 0.3 -4.6 0.3 -6.2 0.8V0.2C-4.6 -0.5 -1.8 -0.5 0 0.5C1.8 -0.5 4.6 -0.5 6.2 0.2V0.8C4.6 0.3 1.8 0.3 0 1.1Z', '#fbf8ef'); ln([0, 0.9, 0, 7.2], '#5a1f1b', 0.25); var q = (t / 900) % 1; if (q < 0.5) { var w = Math.cos(q * 2 * Math.PI) * 6; po([[0, 0.4], [w, -0.2 - Math.sin(q * 2 * Math.PI) * 2.4], [w, 5.6 - Math.sin(q * 2 * Math.PI) * 2.4], [0, 6.6]], '#fffdf4', '#d9d2bd', 0.1); } }, k); }, abs: function (p, t) { if (p < 0.3) { var q = ez(0.08, 0.3, p); at(79 - q * 7, 12 + q * 34, function () { rr(-1, -3, 2, 6, 0.3, soft2('#c9605a')); }, 1 + q * 0.5, -q * 1.4); } }, front: function (p, t) { if (p > 0.4) for (var i = 0; i < 3; i++) { var q = (t / 1900 + i / 3) % 1; al(Math.sin(q * Math.PI), function () { txt(['字', 'A', '…'][i], 4 + i * 5 + wob(t + i * 500, 400), 14 - q * 18, 3, '#a9794d'); }); } } },
+    rug: { ms: 3400, x: { home: 40 }, d: { mood: 7, energy: 3 }, f: ['Roll about on it', '在上面打滚'], say: ['Do not judge me. It is a good rug.', '别笑，这地毯真的舒服'], pose: function () { return [[-1.4, 11], [19.4, 11]]; }, o: function (o, p) { var k = ez(0, 0.12, p) * (1 - ez(0.88, 1, p)), r = p < 0.5 ? ez(0.12, 0.5, p) : 1 - ez(0.5, 0.88, p); face(o, 'happy', p > 0.12 && p < 0.88); o.rot = -Math.PI / 2 * k; o.dy = -0.8 * k; o.dx = -1 * k + r * 12; o.spin = r * Math.PI * 2; o.flat = k; }, front: function (p, t) { sparks(t, 9, 20, 3, 9, '#ff9ac0'); } },
+    box: { ms: 3000, x: { home: 134 }, f: ['Tidy up: Tidy +15, once a day', '收纳整理：整洁 +15，每天一次'], d: { mood: 3 }, say: function () { return tmp.tid ? ['Everything in its box.', '全都收进盒子里了'] : ['Already tidied today. Just admiring it.', '今天收拾过了，欣赏一下']; }, go: function () { tmp.tid = S.tidyDay !== dayKey(); if (tmp.tid) { S.tidyDay = dayKey(); S.clean = clamp(S.clean + 15); } open('box', 2700); }, pose: function (p, t) { var q = p * 4 % 1; return [[4 + q * 6, 19 - Math.sin(q * 3) * 8], [10 + q * 6, 19 - Math.sin(q * 3) * 8]]; }, o: function (o) { o.look = 0.7; o.mouth = 'happy'; },
+      abs: function (p, t) { for (var i = 0; i < 5; i++) { var q = (p * 5 - i) / 1.2; if (q <= 0 || q >= 1) continue; at(140 + q * 13, 56 - Math.sin(q * Math.PI) * 26 - q * 9, function () { if (i === 0) el(0, 0, 2, 2, soft2('#e0453a')); else if (i === 1) rr(-2.4, -1.4, 4.8, 2.8, 0.4, soft2('#5f86ba')); else if (i === 2) at(-2, -2, MINI.nokia, 1); else if (i === 3) pa('M-2 -2L2 -2L1.4 2.4H-1.4Z', soft2('#6fce74')); else star5(0, 0, 2.2, '#ffd23f'); }, 1, q * 6); } } },
+    desklamp: { ms: 2400, x: { lab: 24 }, d: { mood: 2 }, go: function () { S.deskOn = !S.deskOn; toast(S.deskOn ? 'Desk lamp on · research +1' : 'Desk lamp off', S.deskOn ? '台灯开了 · 科研 +1' : '台灯关了'); }, pose: function (p) { return [[2.6, 20], [p < 0.4 ? 16.6 : 14, p < 0.4 ? 14 : 18]]; }, o: function (o) { o.look = 0.7; }, abs: function (p, t) { if (S.deskOn) { var s = ez(0.2, 0.5, p); al(0.55, function () { po([[38, 37], [41.6, 36.4], [42 + 20 * s, 62], [38 - 16 * s, 62]], ['#ffefb8', '#ffefb800']); }); for (var i = 0; i < 2; i++) { var a = t / (170 + i * 40) + i * 2; at(40 + Math.cos(a) * 5, 33 + Math.sin(a * 1.3) * 3, function () { var f = Math.abs(wob(t, 30)); el(-0.6, 0, 0.7 * f + 0.1, 0.6, '#d9c9a5'); el(0.6, 0, 0.7 * f + 0.1, 0.6, '#d9c9a5'); el(0, 0, 0.2, 0.5, '#5a4a3a'); }); } } else if (p < 0.5) glow(39.6, 38, 8 * (1 - p * 2) + 0.1, '#ffe39a', 0.8); } },
+    dishwasher: { ms: 4200, x: { kitchen: 38 }, say: ['Best 150 coins I ever spent.', '花得最值的 150 金币'], pose: function (p) { var q = p * 6 % 1; return p < 0.4 ? [[2 - q * 3, 19 - Math.sin(q * 3) * 6], [6 - q * 3, 20 - Math.sin(q * 3) * 6]] : [[4, 13.6], [14, 13.6]]; }, o: function (o, p) { o.look = p < 0.4 ? -0.8 : 0; o.mouth = 'happy'; },
+      abs: function (p, t) { var i, dr = ez(0, 0.1, p) * (1 - ez(0.4, 0.5, p)) + ez(0.9, 0.96, p) * 0.4; rr(28, 49.8, 9.2, 9.4, 0.3, '#2b333c'); if (p > 0.45) { ctx.save(); ctx.beginPath(); ctx.rect(28, 49.8, 9.2, 9.4); ctx.clip(); rect(28, 49.8, 9.2, 9.4, ['#9fdcf7', '#4f9ed0']); at(32.6, 54.6, function () { for (i = 0; i < 10; i++) { ctx.rotate(Math.PI / 5); ln([0, 0, 1.6, 2.6, 1, 6], '#ffffffaa', 0.3); } }, 1, t / 160); for (i = 0; i < 8; i++) { var q = (t / 700 + i / 8) % 1; el(28.6 + i * 1.1, 59 - q * 9, 0.5, 0.5, '#ffffffcc'); } ctx.restore(); } [51.6, 55.4].forEach(function (y) { for (i = 0; i < 4; i++) if (p * 10 > i + (y > 53 ? 1 : 0)) el(29.6 + i * 2, y, 0.5, 1.5, '#ffffff', '#c3cad2', 0.12); });
+        if (dr > 0.02) po([[27.4, 59.6], [37.8, 59.6], [37.8 + dr * 2, 59.6 + dr * 5], [27.4 - dr * 2, 59.6 + dr * 5]], ['#f1f3f5', '#aab1ba'], '#8a9099', 0.16); if (dr < 0.98) al(1 - dr, function () { rr(27.4, 49.6, 10.4, 10, 0.4, p > 0.45 ? '#f1f3f544' : ['#f1f3f5', '#c6cbd1'], '#a3a9b1', 0.16); });
+        for (i = 0; i < 3; i++) { var k = p * 7.5 - i; if (k > 0 && k < 1) at(33 - k * 1, 41 - Math.sin(k * Math.PI) * 7 + k * 12, function () { icon('dish', -3.5, -1); }, 1, k * 5); } if (p > 0.88) steam(29, 50, t, 5, 16); } },
+    hFood: { ms: 2600, x: { home: 22 }, pose: function (p, t) { return [[3, 18], [-1 + wob(t, 60, 0.4), 9]]; }, o: function (o) { o.look = -0.8; o.mouth = 'happy'; }, over: function (p, t) { at(-2.2, 7.4 + wob(t, 60, 0.4), function () { rr(-2, -2.6, 4, 5.2, 0.5, ['#ffd98a', '#e8a93a']); el(0, 0, 1.1, 1.1, '#7a4a1c'); for (var i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); el(0, -1.5, 0.35, 0.6, '#ffef9a'); } }, 1, -1.9); }, abs: function (p, t) { for (var i = 0; i < 10; i++) { var q = (t / 700 + i / 10) % 1; el(20 - q * 1 + (i % 3) * 0.7, 45 + q * q * 11, 0.35, 0.6, i % 2 ? '#3a2a22' : '#d9a34a'); } } },
+    hWater: { ms: 2600, x: { home: -11 }, pose: function (p) { return [[12.6, 9.6], [17.8, 8.6]]; }, o: function (o) { o.look = 0.8; }, abs: function (p, t) { at(6, 40, function () { pa('M-3 -3H4L3.4 3.4H-2.4Z', ['#e8f6ffcc', '#9fd4f0cc'], '#7fb4d0', 0.2, -3, 3.4); }, 1, 0.9 + hump(0, 1, p) * 0.3); rr(5.8, 42, 1.1, 5, 0.4, '#7cc8f0'); var h = 5 * ez(0.1, 0.9, p); rr(5.55, 52.4 - h, 1.6, h, 0.4, '#5fb6e6'); for (var i = 0; i < 3; i++) { var q = (t / 600 + i / 3) % 1; el(6.1 + i * 0.3, 52 - q * h, 0.25, 0.25, '#e4f7ff'); } } },
+    hClean: { ms: 2800, x: { home: 22 }, pose: function (p, t) { return [[0 + wob(t, 80, 2.2), 17], [13, 19]]; }, o: function (o) { o.look = -0.8; }, abs: function (p, t) { var x = 15 + wob(t, 80, 5); at(x, 56, function () { rr(-0.5, -9, 1, 7, 0.4, soft2('#c98a50')); rr(-2.4, -2.4, 4.8, 1.8, 0.4, soft2('#3f86d0')); for (var i = 0; i < 6; i++) ln([-2 + i * 0.8, -0.6, -2.2 + i * 0.85, 1.6], '#ffd98a', 0.3); }, 1, wob(t, 80, 0.25)); for (var i = 0; i < 8; i++) { var q = (t / 700 + i / 8) % 1; al(0.7 * (1 - q), function () { el(9 + i * 1.8, 57 - q * 8, 0.6 + q, 0.5 + q * 0.8, '#e4cf9e'); }); } if (p > 0.7) sparks(t, 15, 53, 6, 9); } },
+    /* ---- outfits: each one has a move of its own */
+    o0: { ms: 2600, say: ['Black jacket. Never fails.', '黑夹克，永不出错'], pose: function (p) { return p < 0.5 ? [[6.4, 13.6], [11.6, 13.6]] : [[2.6, 20], [12.4, 12]]; }, o: function (o, p) { face(o, 'happy'); if (p < 0.4) o.sx = Math.cos(p / 0.4 * Math.PI * 2); }, over: function (p) { var y = -12 + ez(0.4, 0.62, p) * 18.4; if (p > 0.4) { rr(4.2, y, 4.3, 3, 0.9, ['#2b2d34', '#0b0c10']); rr(9.5, y, 4.3, 3, 0.9, ['#2b2d34', '#0b0c10']); ln([8.4, y + 0.9, 9.6, y + 0.9], '#0b0c10', 0.5); if (p > 0.62) { var g = ez(0.62, 0.8, p); po([[4.6 + g * 7, y + 0.2], [5.6 + g * 7, y + 0.2], [4.8 + g * 7, y + 2.8], [3.9 + g * 7, y + 2.8]], '#ffffffaa'); } } }, front: function (p, t) { if (p > 0.62) sparks(t, 9, 7, 4, 12); } },
+    o1: { ms: 2800, say: ['Bring it on, British wind.', '来吧，英国的妖风'], pose: function (p, t) { return [[2.2, 19.6], [14.2, 4.8 - wob(t, 60, 0.3)]]; }, o: function (o, p, t) { o.rot = -0.12 + wob(t, 110, 0.03); o.mouth = 'open'; }, front: function (p, t) { for (var i = 0; i < 9; i++) { var q = (t / 520 + i * 0.31) % 1, y = -4 + i * 3.4; al(Math.sin(q * Math.PI), function () { ctx.beginPath(); ctx.moveTo(32 - q * 50, y); ctx.quadraticCurveTo(37 - q * 50, y - 2, 42 - q * 50, y); done(null, '#ffffff', 0.5); if (i % 3 === 0) at(30 - q * 50, y + 2, function () { pa('M0 0C0.8 -1.6 2.6 -1.6 3.4 0C2.6 1 0.8 1 0 0Z', '#d98a3a'); }, 1, t / 90); }); } } },
+    o2: { ms: 3000, say: ['Summer: two weeks, blink and you miss it.', '英国的夏天就两周，眨眼就没'], pose: function (p, t) { return [[2.4, 20], [12.6, 12 + Math.abs(wob(t, 200, 0.8))]]; }, o: function (o, p) { o.mouth = (p * 8 | 0) % 2 ? 'open' : 'happy'; }, over: function (p, t) { at(12.6, 9.4 + Math.abs(wob(t, 200, 0.8)), function () { rr(-0.3, 0, 0.6, 3.4, 0.2, '#e8cf9e'); rr(-1.5, -4.4 + p * 3, 3, 4.6 - p * 3, 1.2, ['#ff8a5a', '#ff4f7a']); }); }, back: function (p, t) { at(26, -3, function () { glow(0, 0, 14, '#fff3b0', 0.9); el(0, 0, 4, 4, ['#ffe27a', '#ffb52e']); for (var i = 0; i < 10; i++) { ctx.rotate(Math.PI / 5); po([[-0.6, -5], [0.6, -5], [0, -8]], '#ffc53f'); } }, 1, t / 900); } },
+    o3: { ms: 3400, perk: ['Research +2 while worn', '穿着做科研 +2'], say: ['For science. Mostly for the photo.', '为了科学，主要为了拍照'], pose: function (p) { return [[4, 17], [14 - ez(0.15, 0.3, p) * 3.6, 14 - ez(0.15, 0.3, p) * 3]]; }, o: function (o, p) { o.mouth = p > 0.7 ? 'open' : 'flat'; o.glint = true; }, over: function (p, t) { function flask(x, y, c, lv, r) { at(x, y, function () { pa('M-0.8 -5H0.8V-2.4L3.2 2.4C3.5 3.2 3.1 3.6 2.6 3.6H-2.6C-3.1 3.6 -3.5 3.2 -3.2 2.4L-0.8 -2.4Z', '#ffffff66', '#9fb4c4', 0.24); pa('M-' + (0.8 + lv * 1.4) + ' ' + (2.4 - lv * 3.4) + 'H' + (0.8 + lv * 1.4) + 'L3 2.6C3.2 3.2 3 3.4 2.6 3.4H-2.6C-3 3.4 -3.2 3.2 -3 2.6Z', c); }, 1, r); } var k = ez(0.2, 0.6, p); flask(4, 17.4, k > 0.5 ? '#a06be0' : '#57c7ff', 0.4 + k * 0.5, 0); flask(14.4 - ez(0.15, 0.3, p) * 3.6, 11.6 - ez(0.15, 0.3, p) * 3, '#ff6fae', 0.9 - k * 0.8, -1.9 * ez(0.15, 0.3, p) * (1 - ez(0.62, 0.75, p))); if (p > 0.3 && p < 0.62) rr(5.4, 9.6, 0.7, 5, 0.3, '#ff6fae'); for (var i = 0; i < 6; i++) { var q = (t / 800 + i / 6) % 1; if (p > 0.35) al(1 - q, function () { el(3 + i * 0.5 + wob(t + i * 300, 200, 0.6), 12 - q * 12, 0.6 + q, 0.6 + q, '#d8b4ff'); }); } if (p > 0.7) al(1 - ez(0.75, 1, p), function () { for (var j = 0; j < 6; j++) el(4 + Math.cos(j) * 5 * p, 8 + Math.sin(j) * 4 * p, 3, 2.6, '#b78bffaa'); }); } },
+    o4: { ms: 3200, perk: ['Sleep restores more', '穿着睡觉恢复更多'], say: ['Work from bed. The dream.', '床上办公，人生理想'], pose: function (p) { var k = hump(0.05, 0.55, p); return [[2.4 - k * 2, 19 - k * 14], [15.6 + k * 2, 19 - k * 14]]; }, o: function (o, p) { face(o, p < 0.55 ? 'open' : 'flat', true); o.dy = -hump(0.05, 0.55, p) * 0.6; o.rot = ez(0.6, 0.9, p) * 0.14; }, back: function (p, t) { for (var i = 0; i < 8; i++) al(0.4 + 0.6 * Math.abs(wob(t + i * 400, 400)), function () { star5(-8 + i * 5, -6 + (i * 7) % 11, 1.1, '#ffe27a'); }); at(26, -4, function () { el(0, 0, 3.6, 3.6, '#fff0bd'); el(1.6, -0.8, 3, 3, '#8a78ba'); }); }, front: function (p, t) { if (p > 0.5) for (var i = 0; i < 3; i++) { var q = (t / 1500 + i / 3) % 1; al(Math.sin(q * Math.PI), function () { icon('z', 14 + q * 8, 4 - q * 13); }); } } },
+    o5: { ms: 3000, perk: ['Jobs pay 20% more', '穿着上班工资 +20%'], say: ['Liu. Doctor Liu. Almost.', '刘，刘博士，差一点'], back: function () { al(0.5, function () { po([[4, -30], [14, -30], [26, 25], [-8, 25]], ['#fff6cf', '#fff6cf66']); }); el(9, 25.4, 17, 2.4, '#fff6cf88'); }, pose: function (p) { return p < 0.45 ? [[7.6, 14.4], [10.6, 14.6]] : [[7.6, 18], [15.8, 12.6]]; }, o: function (o, p) { face(o, 'happy'); var b = hump(0.72, 1, p); o.rot = b * 0.28; o.dy = b * 1.2; }, over: function (p) { if (p > 0.45 && p < 0.99) at(17.4, 10.6, function () { rr(-3, -2, 6, 4, 0.3, '#fffdf4', '#cbbf9e', 0.16); txt('DR LIU?', 0, -0.4, 1.3, '#2c384c', 'center', 900); ln([-1.8, 0.9, 1.8, 0.9], '#e8b64c', 0.2); }, ez(0.45, 0.55, p), 0.1); }, front: function (p, t) { if (p > 0.4) sparks(t, 17, 10, 3, 6, '#fff'); } },
+    o6: { ms: 3200, perk: ['Home stays tidy longer', '穿着时家里脏得更慢'], say: ['Not a word. To anyone.', '一个字都不许往外说'], go: function () { S.clean = clamp(S.clean + 2); }, pose: function (p, t) { return [[2, 19.4], [14 + wob(t, 100, 2.4), 9 + wob(t, 170, 2)]]; }, o: function (o, p, t) { face(o, p < 0.7 ? 'flat' : 'happy'); o.blush = true; }, over: function (p, t) { at(14 + wob(t, 100, 2.4), 8.4 + wob(t, 170, 2), function () { rr(-0.3, -3, 0.6, 5, 0.2, '#6b4a33'); for (var i = 0; i < 9; i++) { var a = -Math.PI * i / 8; el(Math.cos(a) * 2, -5 + Math.sin(a) * 2.6, 1.3, 1.1, i % 2 ? '#fff' : '#f1ddea'); } el(0, -5, 1.8, 2.2, '#fff'); }, 1, 0.5 + wob(t, 100, 0.4)); }, front: function (p, t) { for (var i = 0; i < 7; i++) { var q = (t / 900 + i / 7) % 1; al(0.7 * (1 - q), function () { el(16 + Math.cos(i * 2) * q * 9, 3 + Math.sin(i * 2) * q * 7, 0.7 + q * 1.4, 0.6 + q, '#cfc6bd'); }); } if (p > 0.6) sparks(t, 20, 4, 5, 9); } },
+    o7: { ms: 3400, perk: ['Never cold', '穿着不怕冷'], say: ['Merry Christmas, whatever month it is.', '管它几月，圣诞快乐'], pose: function (p, t) { return [[2.6, 18.6], [15.4, 10 + wob(t, 90, 1.2)]]; }, o: function (o, p, t) { face(o, 'happy'); o.dy = -Math.abs(wob(t, 180, 0.8)); }, back: function (p, t) { flakes(t, 18, 40, 34, '#ffffff'); }, over: function (p, t) { at(15.6, 7.6 + wob(t, 90, 1.2), function () { pa('M-2.4 1.6C-2 -2.6 2 -2.6 2.4 1.6Z', ['#ffe07a', '#d99a1c'], null, 0, -2, 1.6); rr(-2.8, 1.4, 5.6, 0.7, 0.3, '#f5c84a'); el(0, 2.5, 0.6, 0.6, '#a86a10'); po([[0, -2], [-2, -3.2], [-2, -1]], '#d8232f'); po([[0, -2], [2, -3.2], [2, -1]], '#d8232f'); }, 1, wob(t, 90, 0.35)); }, front: function (p, t) { var k = ez(0.25, 0.4, p), o = ez(0.6, 0.7, p); at(25, 25.6, function () { rr(-4, -6.4, 8, 6.4, 0.4, soft2('#3f8a55')); rr(-0.7, -6.4, 1.4, 6.4, 0, '#e8b64c'); if (o > 0) { sparks(t, 0, -9, 6, 9 * o); at(0, -9 - o * 3, function () { icon('heart', -2.5, -2.5); }, 1 + wob(t, 150, 0.1)); } at(-4.2, -6.2 - o * 4, function () { rr(0, -1.6, 8.4, 1.8, 0.3, soft2('#c8323c')); }, 1, -o * 0.7); }, k); } },
+    o8: { ms: 3200, perk: ['Road trips cost 5 less energy', '穿着自驾，精力少花 5'], say: ['Water beads. Look at the beading!', '看这水珠！看这荷叶效应！'], pose: function (p) { return [[-0.6, 12], [18.6, 12]]; }, o: function (o, p, t) { face(o, 'happy'); o.look = wob(t, 500, 0.8); }, front: function (p, t) { for (var i = 0; i < 16; i++) { var q = (t / 480 + i * 0.29) % 1, x = -8 + (i * 5.3) % 36, on = x > 1 && x < 17, top = on ? 3 + Math.abs(x - 9) * 0.6 : 25; if (q < 0.7) { var y = -14 + (top + 14) * q / 0.7; ln([x, y, x - 0.3, y - 2.4], '#8fd0f5', 0.35); } else { var s = (q - 0.7) / 0.3; al(1 - s, function () { [-1, 1].forEach(function (d) { el(x + d * s * 3.4, top - Math.sin(s * 2.4) * 2.6, 0.45, 0.45, '#bfe6fb'); }); }); } } at(26, 4, function () { ctx.scale(ez(0.4, 0.5, p), ez(0.4, 0.5, p)); rr(-7.4, -2.6, 14.8, 5.2, 1, '#1b231f'); txt('GORE-TEX-ish', 0, 0.1, 2, '#e8e8e4', 'center', 800); }); } },
+    o9: { ms: 3600, perk: ['Mood drops more slowly', '穿着心情掉得更慢'], say: ['Lo-fi beats to do nothing to.', '适合什么都不干的 lo-fi'], back: function (p, t) { at(24, 4, function () { el(0, 0, 7.4, 7.4, ['#2b2d34', '#0f1014']); [6, 5, 4].forEach(function (r) { el(0, 0, r, r, null, '#ffffff1c', 0.16); }); el(0, 0, 2.6, 2.6, '#b78bff'); po([[-0.6, -7], [0.8, -7], [0.4, -3], [-0.4, -3]], '#ffffff22'); el(0, 0, 0.5, 0.5, '#fff'); }, ez(0, 0.15, p) * (1 - ez(0.92, 1, p)), t / 500); }, pose: function () { return [[6.6, 19.2], [11.4, 19.2]]; }, o: function (o, p, t) { face(o, 'flat', true); o.rot = wob(t, 420, 0.08); }, over: function (p) { var k = ez(0.05, 0.25, p); at(9, 12, function () { ctx.scale(1, k); pa('M-6.6 0C-8.4 -8 -5 -12.8 0 -12.8C5 -12.8 8.4 -8 6.6 0L4.9 -0.6C6.4 -6 4.6 -9.6 0 -9.8C-4.6 -9.6 -6.4 -6 -4.9 -0.6Z', ['#a3a8b0', '#777d87'], '#6b717b', 0.16, -12.8, 0); }); }, front: function (p, t) { tune(t, 0, -4, 2, 8); } },
+    o10: { ms: 3000, perk: ['Energy drains more slowly', '穿着精力掉得更慢'], say: ['I am the Michelin man now.', '我现在是米其林轮胎人'], pose: function () { return [[-0.4, 14.4], [18.4, 14.4]]; }, o: function (o, p) { o.puff = 1 + ez(0.1, 0.45, p) * 0.32 - ez(0.8, 0.95, p) * 0.32; o.mouth = p < 0.45 ? 'open' : 'happy'; o.dy = p > 0.45 && p < 0.8 ? -Math.abs(Math.sin((p - 0.45) * 26)) * 3 : 0; }, front: function (p, t) { for (var i = 0; i < 3; i++) { var q = (t / 900 + i / 3) % 1; al(0.8 * (1 - q), function () { el(12 + q * 9, 11 - q * 2, 1 + q * 2, 0.8 + q * 1.3, '#ffffff'); }); } if (p > 0.8) for (i = 0; i < 6; i++) { var k = (p - 0.8) * 5; at(9 + Math.cos(i) * k * 16, 14 + Math.sin(i * 2) * k * 8, function () { pa('M0 0C1 -1.4 3 -1.6 4 -0.6C3 0.4 1 0.6 0 0Z', '#ffffff', '#d5d9e0', 0.1); }, 1, i + k); } } },
+    o11: { ms: 3600, perk: ['Games lift his mood +5 more', '穿着玩耍心情多 +5'], d: { energy: -2 }, say: ["It's coming home. Any decade now.", '足球要回家了，再等几十年'], run: 'kick', pose: function (p, t) { var q = wob(t, 210, 2); return [[-0.4, 14 + q], [18.4, 14 - q]]; }, o: function (o, p, t) { face(o, 'happy'); o.look = 0.4; }, front: function (p, t) { var n = Math.floor(t / 660), q = t / 660 % 1, y = 22 - Math.sin(q * Math.PI) * (n % 3 === 2 ? 28 : 17), x = 15 + wob(t, 900, 1.2); at(x, y, function () { el(0, 0, 2.1, 2.1, ['#ffffff', '#d5d9de'], '#8a9099', 0.14); for (var i = 0; i < 5; i++) { ctx.rotate(Math.PI * 0.4); po([[-0.5, -2], [0.5, -2], [0, -1.2]], '#23252b'); } po([[0, -0.8], [0.76, -0.25], [0.47, 0.65], [-0.47, 0.65], [-0.76, -0.25]], '#23252b'); }, 1, t / 170); al(0.3, function () { el(x, 25.5, 2 - Math.sin(q * Math.PI), 0.4, '#000'); }); txt(String(Math.floor(p * 5.4) + 1), 25, 6, 5, '#d7263d', 'center', 900); } },
+    o12: { ms: 3600, perk: ['Put it on each day for a red packet: +8 coins', '每天穿一次领红包：+8 金币'], say: ['Wishing you wealth. Now, my red packet?', '恭喜发财，红包拿来'], go: function () { if (S.hongbao !== dayKey()) { S.hongbao = dayKey(); earn(8); toast('🧧 +8 🪙', '🧧 +8 🪙'); } }, pose: function (p, t) { return [[7.8, 16 + wob(t, 120, 0.5)], [10.2, 16.4 + wob(t, 120, 0.5)]]; }, o: function (o, p, t) { face(o, 'happy', true); o.dy = Math.abs(wob(t, 240, 0.7)); }, front: function (p, t) { for (var i = 0; i < 9; i++) { var q = (t / 1500 + i * 0.27) % 1; at(-10 + i * 4.8, -14 + q * 40, function () { if (i % 3 === 0) { rr(-1.8, -2.4, 3.6, 4.8, 0.4, soft2('#d6262b')); el(0, -0.6, 0.9, 0.9, '#ffd97a'); } else { ctx.scale(Math.cos(t / 110 + i), 1); el(0, 0, 1.2, 1.2, ['#ffe27a', '#d99a1c']); } }, 1, wob(t + i * 300, 300, 0.3)); } var n = 8, k = Math.floor(p * 11); ln([27, -8, 27, 14], '#c0392b', 0.24); for (i = 0; i < n; i++) if (i < n - k) { at(27 + (i % 2 ? 1.2 : -1.2), -6 + i * 2.6, function () { rr(-1, -1.1, 2, 2.2, 0.3, soft2('#d6262b')); rect(-1, -1.1, 2, 0.4, '#ffd23f'); }, 1, i % 2 ? 0.5 : -0.5); } if (k < n) { glow(27, 15 - k * 2.6, 6, '#ffb03a', 0.8); sparks(t * 2, 27, 15 - k * 2.6, 6, 7); } } },
+    o13: { ms: 3400, perk: ['Rainy trips feel good', '雨天自驾也开心'], say: ['Puddles are free entertainment.', '水坑是免费的娱乐设施'], run: 'jump', pose: function (p, t) { var j = Math.abs(Math.sin(p * Math.PI * 4)); return [[0.4, 18 - j * 9], [17.6, 18 - j * 9]]; }, o: function (o, p) { o.dy = -Math.abs(Math.sin(p * Math.PI * 4)) * 8; face(o, 'happy'); }, back: function (p, t) { el(9, 25.6, 15, 2.4, ['#7cc4ea', '#4f94c4']); el(6, 25.2, 6, 0.8, '#ffffff55'); for (var i = 0; i < 14; i++) { var q = (t / 520 + i * 0.31) % 1; ln([-10 + i * 2.9, -14 + q * 38, -10.4 + i * 2.9, -11.6 + q * 38], '#bfe2f5', 0.28); } }, front: function (p) { var q = p * 4 % 1; if (p > 0.1) for (var i = 0; i < 8; i++) { var a = Math.PI * (0.1 + i * 0.115), r = q * 15; al(1 - q, function () { el(9 - Math.cos(a) * r, 25 - Math.sin(a) * r * 0.8 + q * q * 8, 0.8, 1, '#8fd0f0'); }); } } },
+    backpack: { ms: 3800, x: { home: 158 }, f: ['Packed bag: next road trip +8 mood', '收拾背包：下次自驾心情 +8'], d: { mood: 4 }, say: ['Snacks first. Then everything else.', '先装零食，再装别的'], go: function () { S.packed = true; }, pose: function (p, t) { var q = p * 5 % 1; return p < 0.75 ? [[4.6, 19 - Math.sin(q * 3.1) * 4], [13.4, 19 - Math.sin(q * 3.1) * 4]] : [[6.4, 15], [11.6, 15]]; }, o: function (o, p) { face(o, 'happy'); if (p > 0.78) o.dy = -hump(0.78, 0.95, p) * 3; }, back: function (p) { if (p > 0.75) rr(0.6, 11.6, 16.8, 11, 3, ['#5d7b9e', '#3d5470']); }, over: function (p) { if (p > 0.75) { ln([5.4, 14, 5.1, 20], '#8ba5c2', 0.9); ln([12.6, 14, 12.9, 20], '#8ba5c2', 0.9); } },
+      front: function (p, t) { if (p > 0.75) return; at(24, 25.4, function () { rr(-5.4, -11, 10.8, 11, 3, ['#6b8bb0', '#3d5470'], '#2b3f57', 0.2); rr(-3.6, -5.4, 7.2, 4.4, 1, ['#5d7b9e', '#46607e'], '#2b3f57', 0.16); pa('M-1.6 -11C-1.6 -13 1.6 -13 1.6 -11', null, '#2b3f57', 0.6); el(0, -11, 4, 1, '#23303f'); }); for (var i = 0; i < 5; i++) { var q = p * 7 - i; if (q > 0 && q < 1.1) at(10 + q * 13, 12 - Math.sin(Math.min(1, q) * Math.PI) * 15 + q * 2, function () { if (i === 0) carton(-1.3, -3); else if (i === 1) icon('camera', -3.3, -2.4); else if (i === 2) icon('apple', -3, -3); else if (i === 3) rr(-2.6, -1.6, 5.2, 3.2, 1.2, soft2('#e0503f')); else { rr(-2.4, -3, 4.8, 6, 0.3, '#f7f0dc', '#c9b98e', 0.16); ln([-1.4, -1.6, 1, 0, -0.6, 2], '#e0453a', 0.3); } }, 1, q * 5); } } },
+    /* ---- supplies, printer, car */
+    supplies: { ms: 3600, x: { kitchen: 128 }, say: ['Smells like lemon and regret.', '柠檬味的，和后悔的味道'], pose: function (p, t) { var q = wob(t, 230, 2); return [[7 + q, 14], [11 + q, 17.6]]; }, o: function (o, p, t) { o.mouth = 'happy'; o.rot = wob(t, 230, 0.04); }, over: function (p, t) { var q = wob(t, 230, 6); ln([8 + q * 0.3, 11, 10 + q, 24], '#d9a35a', 0.8); pa('M' + (6 + q) + ' 25.6C' + (7 + q) + ' 22.6 ' + (13 + q) + ' 22.6 ' + (14 + q) + ' 25.6Z', ['#9fd0f0', '#5f9fd0']); }, front: function (p, t) { for (var i = 0; i < 12; i++) { var q = (t / 1200 + i / 12) % 1; al(1 - q, function () { el(-6 + i * 2.8, 25 - q * 12, 0.7 + (i % 3) * 0.4, 0.7 + (i % 3) * 0.4, '#e8f8ff99', '#fff', 0.14); }); } al(0.5 * p, function () { rr(-10, 25, 40, 4, 2, '#ffffff66'); }); if (p > 0.5) sparks(t, 9, 26, 6, 18); } },
+    filament: { ms: 3400, x: { lab: 64 }, f: ['Change the colour he prints in', '换一种打印颜色'], d: { mood: 4 }, go: function () { S.filCol = (S.filCol + 1) % FILS.length; }, say: function () { return ['Now printing in ' + FILS[S.filCol][1] + '.', '换成' + FILS[S.filCol][2] + '打印']; }, pose: function (p, t) { return [[4.6, 17], [14.4, 14 - ez(0.2, 0.6, p) * 5]]; }, o: function (o) { o.look = 0.7; }, over: function (p, t) { at(4.6, 16.6, function () { spool(0, 0, 4, FILS[S.filCol][0], t / 200); }); }, abs: function (p, t) { var c = FILS[S.filCol][0], k = ez(0.15, 0.7, p); ctx.beginPath(); for (var i = 0; i <= 30 * k; i++) { var q = i / 30; ctx.lineTo(70 + q * 15, 52 - Math.sin(q * Math.PI * 0.9) * 30 - q * 14 + Math.sin(i / 3 + t / 200) * 0.5); } done(null, c, 0.6); if (p > 0.7) { glow(85, 36, 4, '#ff8a3d', 0.9); ln([85, 36, 85 + wob(t, 200, 0.3), 36 + (p - 0.7) * 24], c, 0.5); } } },
+    nozzle: { ms: 3400, x: { lab: 64 }, f: ['Prints fail far less', '打印几乎不翻车'], d: { mood: 4 }, say: ['Hardened steel. Harder than my deadlines.', '硬化钢，比我的截止日期还硬'], pose: function (p, t) { return [[2.6, 19], [15.8, 11 + wob(t, 120, 0.7)]]; }, o: function (o) { o.glint = true; o.look = 0.7; }, over: function (p, t) { at(16.4, 10 + wob(t, 120, 0.7), function () { wrench(0, -5); }, 0.8, 0.8 + wob(t, 240, 0.7)); }, abs: function (p, t) { var k = ez(0, 0.18, p) * (1 - ez(0.92, 1, p)); at(85, 18, function () { el(0, 0, 8, 8, '#ffffffee', '#8a9099', 0.6); pa('M-2.4 -4H2.4V-1H3.4V1.2L0.8 4.6H-0.8L-3.4 1.2V-1H-2.4Z', p > 0.45 ? ['#8d96a4', '#3f4652'] : ['#f0c25a', '#b07f1c'], '#5d4a1c', 0.14, -4, 4.6); [-3, -2].forEach(function (y) { ln([-2.4, y, 2.4, y + 0.4], '#00000033', 0.2); }); if (p > 0.45) sparks(t, 0, 0, 5, 8); ln([-5.6, 5.8, -9, 10], '#8a9099', 1.4); }, k); } },
+    service: { ms: 3800, x: { garage: 40 }, pose: function (p) { return [[-3.4 + 3, 12], [3.6, 12.6]]; }, o: function (o) { o.look = -0.8; }, abs: function (p, t) { var k = ez(0, 0.15, p) * (1 - ez(0.9, 1, p)); at(27, 52, function () { po([[0, 0], [11, 1.8], [11.4, 3], [0.6, 1.4]], S.car === 'audi' ? ['#dde1e6', '#8a919b'] : ['#bfe2f5', '#7fb0cc'], '#5d6570', 0.14); }, 1, -0.85 * k); if (k > 0.4) { rr(28.6, 50.4, 9.4, 3, 0.4, '#23252b'); rr(30, 49.8, 3, 2, 0.3, '#5d6570'); rr(34, 49.9, 2.4, 1.8, 0.3, '#e0a21e'); } var o = tmp.oil; at(38, 44, function () { if (o) { rr(-2.4, -3, 4.8, 6, 0.8, ['#3f86d0', '#1f4f8a']); rr(1.2, -4.2, 1.4, 1.4, 0.3, '#ffd23f'); txt('OIL', 0, 0.2, 1.8, '#fff', 'center', 900); } else wrench(0, -5); }, 1, o ? -1.9 * ez(0.2, 0.35, p) : 1.6 + wob(t, 130, 0.6)); if (o && p > 0.32 && p < 0.88) { ln([35.4, 43.8, 34.8, 46, 34.8, 50.4], '#d99a1c', 0.8); } if (p > 0.6) sparks(t, 33, 48, 4, 7); } },
+    fuel: { ms: 3200, x: { garage: 40 }, pose: function (p) { return [[1.6, 14], [8, 15.4]]; }, o: function (o) { o.look = -0.8; }, abs: function (p, t) { at(8, 50, function () { var k = ez(0.05, 0.25, p); pa('M' + (32 - k * 6) + ' 3C24 -8 8 -9 3 0', null, '#23252b', 0.9); rr(1.4, -0.6, 3.4, 1.8, 0.5, soft2('#3f9b4b')); for (var i = 0; i < 4; i++) { var q = (t / 500 + i / 4) % 1; el(26 - q * 22, -5 - Math.sin(q * Math.PI) * 2.6, 0.7, 0.5, '#ffd98a'); } }); var k = ez(0, 0.15, p) * (1 - ez(0.93, 1, p)); at(22, 30, function () { rr(-10, -6, 20, 12, 1, ['#23252b', '#0f1014'], '#ffffff', 0.3); ctx.beginPath(); ctx.arc(0, 4, 7.4, Math.PI * 1.1, Math.PI * 1.9); done(null, '#5d6570', 0.8); var a = Math.PI * (1.1 + 0.8 * ez(0.2, 0.85, p)); ln([0, 4, Math.cos(a) * 6.6, 4 + Math.sin(a) * 6.6], '#ff5a3a', 0.6); txt('E', -7.6, 3, 2, '#fff'); txt('F', 7.6, 3, 2, '#4ef08a'); }, k); } },
+    wash: { ms: 3800, x: { garage: 38 }, step: function (a, p) { a.x = 38 - Math.abs(Math.sin(p * Math.PI * 1.5)) * 30; }, run: 'walk', pose: function (p, t) { return [[1 + wob(t, 70, 2.4), 14 + wob(t, 110, 1.6)], [8 + wob(t, 90, 2.4), 16 - wob(t, 110, 1.6)]]; }, o: function (o) { face(o, 'happy'); }, over: function (p, t) { at(1 + wob(t, 70, 2.4), 14 + wob(t, 110, 1.6), function () { rr(-1.8, -1.2, 3.6, 2.2, 0.6, ['#ffe07a', '#e8b02a']); }); }, abs: function (p, t) { var i; for (i = 0; i < 26; i++) { var up = Math.min(1, p * 2.6 - (i % 13) / 13); if (up > 0 && p < 0.72) { el(5 + (i * 6.1) % 35, 50 + (i * 3.7) % 9, 1.7 * up, 1.4 * up, '#ffffffdd', '#cfeaf7', 0.12); } } if (p >= 0.66) { for (i = 0; i < 12; i++) { var q = (t / 420 + i / 12) % 1; ln([4 + i * 3.2, 42 + q * 18, 3.6 + i * 3.2, 44.6 + q * 18], '#7cc8f0', 0.4); } sparks(t, 22, 50, 7, 18); } } },
+    wipers: { ms: 3000, x: { garage: 40 }, f: ['Clear view on rainy trips', '雨天开车看得清'], d: { mood: 4 }, say: ['Swish. Not a single streak.', '刷一下，一点水痕都没有'], pose: function () { return [[1, 11], [15.4, 19.6]]; }, o: function (o) { o.look = -0.8; }, abs: function (p, t) { var k = ez(0, 0.14, p) * (1 - ez(0.93, 1, p)); at(24, 28, function () { pa('M-17 10L-12 -9H12L17 10Z', ['#8fb4cc', '#3f5a70'], '#23252b', 0.9, -9, 10); ctx.save(); ctx.beginPath(); ctx.moveTo(-16, 9.4); ctx.lineTo(-11.6, -8.4); ctx.lineTo(11.6, -8.4); ctx.lineTo(16, 9.4); ctx.clip(); var a = -1.2 + (0.5 - 0.5 * Math.cos(t / 330)) * 2.2; for (var i = 0; i < 40; i++) { var x = -15 + (i * 7.9) % 30, y = -8 + (i * 4.3 + t / 300) % 17; el(x, y, 0.5, 0.7, '#e4f4fbcc'); } [-7, 5].forEach(function (x) { al(0.35, function () { ctx.beginPath(); ctx.moveTo(x, 10); ctx.arc(x, 10, 14, -Math.PI / 2 - 1.2, -Math.PI / 2 + a); ctx.closePath(); done('#dff3fc'); }); ln([x, 10, x + Math.sin(a) * 14, 10 - Math.cos(a) * 14], '#14161b', 0.9); }); ctx.restore(); }, k); } },
+    fresh: { ms: 3200, x: { garage: 40 }, f: ['Smells nice: trips lift his mood more', '车里香香的，出门心情更好'], d: { mood: 5 }, say: ['Peach. My car is basically a perfume shop.', '桃子味的，车里跟香水店似的'], pose: function (p, t) { return [[3, 12.6], [15, 19]]; }, o: function (o, p) { face(o, 'happy', true); o.dy = -hump(0.1, 0.9, p) * 1; }, over: function (p, t) { at(3, 11.6, function () { ln([0, 0, 0, 3], '#fff', 0.24); at(0, 5.4, function () { el(0, 0, 2.6, 2.6, ['#ffb0c4', '#ff6f8f']); pa('M0 -2.4C-0.6 -1 -0.6 0.8 0 2.4', null, '#e0506f', 0.24); pa('M0 -2.4C0.8 -4 2.6 -4 3 -3.2C2.4 -2.2 1 -2 0 -2.4Z', '#6fbf6a'); }); }, 1, wob(t, 260, 0.5)); }, front: function (p, t) { for (var i = 0; i < 6; i++) { var q = (t / 1600 + i / 6) % 1; al(Math.sin(q * Math.PI) * 0.9, function () { at(-4 + i * 4 + wob(t + i * 700, 300, 2), 14 - q * 22, function () { if (i % 2) icon('heart', -2.5, -2.5); else { for (var k = 0; k < 5; k++) { ctx.rotate(Math.PI * 0.4); el(0, -1.4, 0.9, 1.2, '#ffb0c8'); } el(0, 0, 0.7, 0.7, '#ffe27a'); } }, 0.6, q * 2); }); } } },
+    tyres: { ms: 4200, x: { garage: 38 }, pose: function (p, t) { return p < 0.35 || p > 0.65 ? [[1, 17 + wob(t, 100, 1.2)], [6, 19 + wob(t, 100, 1.2)]] : [[-0.6, 17], [7, 20]]; }, o: function (o) { o.look = -0.8; }, abs: function (p, t) { var up = ez(0, 0.18, p) * (1 - ez(0.85, 1, p)); at(4, 46 - up * 3, function () { }, 1); po([[18, 62], [28, 62], [26, 58 - up * 2], [20, 58 - up * 2]], '#e0453a'); ln([20, 61, 26, 58 - up * 2], '#8f2a22', 0.5); var out = ez(0.25, 0.42, p), inn = ez(0.5, 0.68, p); if (p < 0.5) wheel(31.7 + out * 20, 59.1, 3, out * 8); if (p > 0.45) { wheel(31.7 + (1 - inn) * 20, 59.1, 3, -(1 - inn) * 8); if (inn > 0.9) sparks(t, 31.7, 58, 5, 7); } txt({ michelin: 'MICHELIN', yokohama: 'YOKOHAMA' }[S.tyreBrand] || '', 32, 40, 3, '#1f4f9a', 'center', 900); } },
+    rev: { ms: 2800, x: { garage: 41 }, d: { mood: 6 }, go: function () { S.fuel = Math.max(0, S.fuel - 1); }, say: function () { return S.car === 'audi' ? ['Listen to that. Sorry, neighbours.', '听听这声浪，邻居对不起了'] : ['It is a hybrid. It goes: …', '混动车，声音是：……']; }, pose: function (p) { return S.car === 'audi' ? [[-0.6, 7], [18.6, 7]] : [[2.8, 13], [15.4, 19]]; }, o: function (o) { face(o, S.car === 'audi' ? 'open' : 'flat'); }, abs: function (p, t) { var a = S.car === 'audi', i; for (i = 0; i < 6; i++) { var q = (t / (a ? 380 : 1300) + i / 6) % 1; al((a ? 0.75 : 0.3) * (1 - q), function () { el(3 - q * 12, 59 - q * 4 + wob(t + i * 90, 70, 0.6), 1 + q * 3.4, 0.9 + q * 2.4, a ? '#8d929b' : '#ffffff'); }); } if (a) { txt('VROOM', 22, 34 + wob(t, 40, 0.6), 5 + hump(0, 1, p) * 3, '#e0453a', 'center', 900); if (p > 0.4 && p < 0.7) { po([[3, 59], [-6, 57.4 + wob(t, 30)], [-3, 59.4], [-7, 61]], ['#ffd23f', '#ff6a3d']); } } else { txt('…', 22, 36, 5, '#5fae54'); at(22, 41, function () { pa('M0 0C2 -3 5 -3 6 -2.4C5 0.4 2 1.4 0 0Z', '#5fae54'); }); } } },
+    parts: { ms: 3400, x: { workshop: 22 }, d: { mood: 4 }, say: ['Resistors with resistors. Order in the universe.', '电阻归电阻，宇宙恢复了秩序'], go: function () { open('drawers', 3200); }, pose: function (p, t) { return [[-0.4, 14 + wob(t, 130, 1.6)], [5, 14 - wob(t, 130, 1.6)]]; }, o: function (o) { o.look = -0.8; o.mouth = 'happy'; }, abs: function (p, t) { for (var i = 0; i < 12; i++) { var q = (p * 14 - i) / 2; if (q <= 0 || q >= 1) continue; at(24 - q * (6 + i), 44 - Math.sin(q * Math.PI) * 14 + q * 8, function () { if (i % 3 === 0) { ln([-2, 0, 2, 0], '#c9ced6', 0.24); rr(-1.1, -0.5, 2.2, 1, 0.4, '#e8cf9e'); rect(-0.6, -0.5, 0.3, 1, '#c0392b'); rect(0.2, -0.5, 0.3, 1, '#3f6fc0'); } else if (i % 3 === 1) { el(0, -0.4, 0.9, 1.1, COL4[i % 4]); ln([-0.4, 0.6, -0.4, 2.4], '#c9ced6', 0.2); ln([0.4, 0.6, 0.4, 2], '#c9ced6', 0.2); } else { rr(-1.6, -0.8, 3.2, 1.6, 0.2, '#23252b'); for (var k = 0; k < 4; k++) { rect(-1.3 + k * 0.8, 0.8, 0.3, 0.6, '#c9ced6'); rect(-1.3 + k * 0.8, -1.4, 0.3, 0.6, '#c9ced6'); } } }, 1, q * 7); } } },
+    /* ---- garden */
+    sow: { ms: 2800, x: { home: 24 }, ladder: true, pose: function (p, t) { return [[-0.6 + wob(t, 150, 1.2), 8.6], [13.6, 18]]; }, o: function (o) { o.look = -0.6; o.mouth = 'happy'; }, abs: function (p, t) { for (var i = 0; i < 7; i++) { var q = (t / 600 + i / 7) % 1; el(21.4 + (i % 4) * 0.8, 24 + q * q * 3, 0.4, 0.55, '#d9b06a'); } var k = ez(0.6, 0.95, p); [9.5, 22.5].forEach(function (x) { if (k > 0) { ln([x, 26.4, x, 26.4 - k * 2.4], '#5fae54', 0.4); el(x - 0.8, 26 - k * 2.4, 0.9 * k, 0.45 * k, '#7cc46e'); el(x + 0.8, 26 - k * 2.4, 0.9 * k, 0.45 * k, '#7cc46e'); } }); } },
+    water: { ms: 2800, pose: function (p) { return tmp.pot ? [[-0.4, 9], [6, 11]] : [[0, 15], [6, 16]]; }, o: function (o) { o.look = -0.8; o.mouth = 'happy'; }, front: function (p, t) { var y = tmp.pot ? 7 : 13; at(0, y, function () { pa('M-3 -2H3L2.6 3H-2.6Z', ['#6fc3a0', '#3f8f70'], null, 0, -2, 3); ln([-2.8, 1, -6.4, -2], '#3f8f70', 0.8); po([[-7.4, -1.6], [-6, -3], [-5.6, -1.6]], '#6fc3a0'); pa('M3 -1.4C5.4 -1.4 5.4 2 2.8 2', null, '#3f8f70', 0.6); }, 1, -0.5 * ez(0, 0.2, p) * (1 - ez(0.85, 1, p))); if (p > 0.15 && p < 0.88) for (var i = 0; i < 9; i++) { var q = (t / 480 + i / 9) % 1; el(-6 - (i % 3) * 1.2 - q * 2, y + 1 + q * q * 12, 0.32, 0.6, '#6fc4f0'); } if (p > 0.6) at(-8, y + 6, function () { icon('heart', -2.5, -2.5 - (p - 0.6) * 10); }, 0.6); } },
+    harvest: { ms: 3000, x: { home: 26 }, ladder: true, pose: function (p, t) { var q = p * 4 % 1; return [[1, 4 + q * 9], [13, 18.6]]; }, o: function (o) { face(o, 'happy'); o.look = -0.4; }, over: function () { pa('M8 18H18L17 23.6H9Z', ['#d9a35a', '#a9763a'], '#7d5636', 0.16, 18, 23.6); [19.6, 21.4].forEach(function (y) { ln([8.4, y, 17.6, y], '#7d563688', 0.2); }); pa('M8.4 18C8.8 12.4 17.2 12.4 17.6 18', null, '#7d5636', 0.5); }, front: function (p, t) { for (var i = 0; i < 6; i++) { var q = p * 7 - i; if (q > 0 && q < 1) at(-2 + q * 15, 2 - Math.sin(q * Math.PI) * 9 + q * 15, function () { txt(tmp.crop || '🌶️', 0, 0, 4.4, '#222'); }, 1, q * 6); else if (q >= 1) txt(tmp.crop || '🌶️', 10 + (i % 4) * 2, 17.4 - (i > 3 ? 1.4 : 0), 3, '#222'); } } },
+    /* ---- things that were always at home */
+    window: { ms: 2600, pose: function (p) { return [[2.6, 20], [14.3, 6.6]]; }, o: function (o, p) { face(o, 'happy', p > 0.3 && p < 0.8); }, front: function (p, t) { for (var i = 0; i < 8; i++) { var q = (t / 900 + i / 8) % 1, w = S.weather; al(Math.sin(q * Math.PI), function () { var x = -9 + i * 5 + q * 6, y = -10 + q * 22; if (w === 'snow') el(x, y, 0.8, 0.8, '#fff'); else if (w === 'rain') el(x, y, 0.4, 0.8, '#7cc4ea'); else if (w === 'clear') star5(x, y, 0.9, '#ffe27a'); else pa('M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'c1.6 -1.2 3 1.2 4.6 0', null, '#ffffff', 0.4); }); } } },
+    clock: { ms: 2200, x: { kitchen: 54 }, pose: function (p) { return [[4, 19.4], [12.6, 12]]; }, o: function (o) { o.mouth = 'flat'; }, abs: function (p, t) { var k = 1 + hump(0, 1, p) * 0.7; at(62.5, 13 + hump(0, 1, p) * 3, function () { el(0, 0, 5, 5, soft2('#5d6570')); el(0, 0, 4.3, 4.3, '#fff'); var d = new Date(), f = (1 - ez(0, 0.7, p)) * -12, m = d.getMinutes() / 60 * Math.PI * 2 + f, h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2 + f / 12; for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; el(Math.sin(a) * 3.6, Math.cos(a) * 3.6, 0.2, 0.2, '#4a4e57'); } ln([0, 0, Math.sin(h) * 2, -Math.cos(h) * 2], '#22242b', 0.5); ln([0, 0, Math.sin(m) * 3.1, -Math.cos(m) * 3.1], '#22242b', 0.35); el(0, 0, 0.4, 0.4, '#e0453a'); [-3, 3].forEach(function (x) { el(x, -4.6, 1.6, 1.4, soft2('#e0453a')); }); }, k, p < 0.8 ? wob(t, 28, 0.06) : 0); arcs(62.5, 14, t, '#ff9f1c', 2, 13); } },
+    washer: { ms: 4400, x: { kitchen: 113 }, f: ['Laundry: Tidy +12, once a day', '洗衣服：整洁 +12，每天一次'], d: { mood: 3 }, say: function () { return tmp.wsh ? ['One sock down. As always.', '又少了一只袜子，老样子'] : ['Already did a load today. Watching it anyway.', '今天洗过了，就想看它转']; }, go: function () { tmp.wsh = S.laundryDay !== dayKey(); if (tmp.wsh) { S.laundryDay = dayKey(); S.clean = clamp(S.clean + 12); } }, pose: function (p) { return p < 0.3 ? [[-1 + 1, 16], [5, 16]] : [[4, 14], [14, 14]]; }, o: function (o, p, t) { o.look = -0.8; if (p > 0.3) { face(o, 'flat'); o.rot = wob(t, 160, 0.05); } }, abs: function (p, t) { var i; if (p < 0.3) for (i = 0; i < 3; i++) { var q = p * 11 - i; if (q > 0 && q < 1) at(117 - q * 11, 48 - Math.sin(q * 3.1) * 9 + q * 6, function () { pa('M-3 -2L-1 -3H1L3 -2L2 0L1.6 -0.4V3H-1.6V-0.4L-2 0Z', soft2(['#3f6fc0', '#e0453a', '#ffd23f'][i])); }, 1, q * 5); } } },
+    microwave: { ms: 3600, x: { kitchen: 116 }, f: ['Popcorn: hunger +8, mood +6', '爆米花：饱腹 +8，心情 +6'], d: { hunger: 8, mood: 6 }, say: ['Ding! Popcorn.', '叮！爆米花好了'], pose: function (p) { return p < 0.65 ? [[1, 12], [15.4, 19.4]] : [[5, 18], [p * 30 % 2 > 1 ? 9.4 : 12.6, p * 30 % 2 > 1 ? 13 : 17]]; }, o: function (o, p) { o.look = p < 0.65 ? -0.8 : 0; o.mouth = p < 0.65 ? 'flat' : (p * 30 | 0) % 2 ? 'open' : 'happy'; }, over: function (p) { if (p > 0.65) { pa('M4.6 16.4H13.4L12.6 23H5.4Z', '#ffffff'); [5.6, 8.2, 10.8].forEach(function (x) { rect(x, 16.6, 1.3, 6.2, '#e0453a'); }); for (var i = 0; i < 9; i++) el(5 + i, 16 - (i % 3) * 0.7, 1, 0.9, i % 2 ? '#fff6d6' : '#ffe9a8'); } }, abs: function (p, t) { if (p < 0.65) { glow(106, 36, 7, '#ffd98a', 0.9); at(105, 38, function () { ctx.scale(Math.cos(t / 260) * 0.5 + 0.6, 1); rr(-2, -3 - p * 3, 4, 4 + p * 3, 0.4, '#fff'); rect(-1, -3 - p * 3, 0.8, 4 + p * 3, '#e0453a'); }); txt('0:0' + Math.max(0, 7 - Math.floor(p * 11)), 112.7, 32.7, 1.7, '#4ef08a'); } else if (p < 0.8) { txt('DING!', 107, 25, 4, '#ff9f1c', 'center', 900); for (var i = 0; i < 8; i++) { var q = (p - 0.65) * 6.6; el(106 + Math.cos(i) * q * 12, 34 - Math.abs(Math.sin(i * 2)) * q * 14 + q * q * 12, 1, 0.9, '#fff3c4'); } } } },
+    sofa: { ms: 4200, x: { home: 113 }, f: ['Put his feet up: energy +5', '瘫一会儿：精力 +5'], d: { mood: 3 }, go: function () { if (S.sofaDay !== dayKey() + S.scene + new Date().getHours()) { S.sofaDay = dayKey() + S.scene + new Date().getHours(); S.energy = clamp(S.energy + 5); } }, say: ['Five minutes. Fine, fifty.', '就躺五分钟，好吧，五十分钟'], sit: true, pose: function (p) { return [[-2.6, 12.4], [20.6, 12.4]]; }, o: function (o, p) { face(o, 'happy', p > 0.3); var k = ez(0, 0.12, p) * (1 - ez(0.92, 1, p)); o.dy = -5 * k - hump(0, 0.14, p) * 3; o.rot = -0.1 * k; }, front: function (p, t) { if (p > 0.35) for (var i = 0; i < 2; i++) { var q = (t / 1700 + i / 2) % 1; al(Math.sin(q * Math.PI), function () { icon('z', 15 + q * 6, -4 - q * 9); }); } } },
+    beanbag: { ms: 3800, x: { bedroom: 124 }, d: { mood: 6 }, f: ['Sink in and scroll', '陷进去刷手机'], say: ['Three hours of cat videos. Research.', '刷了三小时猫片，算科研'], sit: true, pose: function (p, t) { return [[6.4, 15], [11.6, 14.6 + Math.abs(wob(t, 110, 0.6))]]; }, o: function (o, p) { var k = ez(0, 0.14, p) * (1 - ez(0.92, 1, p)); o.dy = 2.4 * k - hump(0, 0.14, p) * 6; face(o, (p * 6 | 0) % 2 ? 'happy' : 'flat'); }, over: function (p, t) { rr(7, 10.6, 4, 6.4, 0.6, '#1d1f24'); el(9, 12, 0.7, 0.7, '#4b4f59'); }, front: function (p, t) { for (var i = 0; i < 3; i++) { var q = (t / 1300 + i / 3) % 1; al(1 - q, function () { txt(['🐱', '❤️', '😂'][i], 14 + i * 3 + wob(t + i * 400, 260), 8 - q * 18, 3.4, '#222'); }); } } },
+    bike: { ms: 4200, x: { garage: 129 }, f: ['Spin class: energy down, mood up', '骑车：精力 -8，心情 +12'], d: { mood: 12, energy: -8, hunger: -5 }, say: ['Ten kilometres. Zero metres.', '骑了十公里，前进零米'], go: function () { S.rides++; }, run: 'ride', pose: function () { return [[13.6, 15.6], [16.6, 15.6]]; }, o: function (o, p, t) { o.dy = -7 * ez(0, 0.1, p) * (1 - ez(0.93, 1, p)) - Math.abs(wob(t, 90, 0.3)); o.rot = 0.1; face(o, 'open'); o.look = 0.7; }, front: function (p, t) { for (var i = 0; i < 6; i++) { var q = (t / 300 + i * 0.29) % 1; al(1 - q, function () { ln([-2 - q * 14, 2 + i * 4, -8 - q * 14, 2 + i * 4], '#ffffff', 0.5); }); } }, abs: function (p, t) { [128.4, 147.6].forEach(function (x) { wheel(x, 56.6, 5.2, t / 60); }); } },
+    globe: { ms: 3000, x: { lab: 152 }, d: { mood: 4 }, f: ['Spin it, point, dream', '转一圈，指一个地方'], say: function () { var c = pick(TRIPS); return ['Next trip: ' + c.en + '?', '下一站：' + c.zh + '？']; }, pose: function (p, t) { return p < 0.6 ? [[2.6, 20], [17 + wob(t, 90, 1), 12]] : [[2.6, 20], [18, 11]]; }, o: function (o) { o.look = 0.8; }, abs: function (p, t) { if (p > 0.6) at(172, 41, function () { pa('M0 0C-2 -3 -2.4 -5 0 -5.6C2.4 -5 2 -3 0 0Z', ['#ff5a4a', '#c0242a'], null, 0, -5.6, 0); el(0, -3.6, 0.8, 0.8, '#fff'); }, 1 + hump(0.6, 0.8, p)); } },
+    calendar: { ms: 900, x: { home: 40 }, pose: function () { return [[-0.6, 7], [14.4, 19]]; }, o: function (o) { o.look = -0.7; }, end: function () { M.daily(); }, abs: function (p) { var q = ez(0.1, 0.9, p); at(37 + q * 16, 13 + Math.sin(q * 5) * 6 + q * 20, function () { rr(-4.4, -4, 8.8, 8, 0.4, '#fffdf6', '#d9d2bd', 0.12); txt(String(new Date(Date.now() - DAY).getDate()), 0, 0, 4, '#a9aeb8', 'center', 800); }, 1 - q * 0.3, q * 5); } },
+    /* ---- something just arrived */
+    unbox: { ms: 3000, pose: function (p, t) { return p < 0.4 ? [[4 + wob(t, 60, 0.5), 18.6], [14 + wob(t, 60, 0.5), 18.6]] : [[0, 6], [18, 6]]; }, o: function (o, p) { face(o, p < 0.4 ? 'flat' : 'happy'); if (p > 0.4) o.dy = -Math.abs(Math.sin((p - 0.4) * 16)) * 2; }, front: function (p, t, a) { var o = ez(0.32, 0.5, p), jig = p < 0.32 ? wob(t, 35, 0.5) : 0; if (o > 0) { glow(9, 14, 22, '#ffe9a0', o * 0.8); for (var i = 0; i < 10; i++) { var w = -Math.PI * i / 9; ln([9 + Math.cos(w) * 9, 9 + Math.sin(w) * 8, 9 + Math.cos(w) * (13 + wob(t + i * 90, 100, 1.4)), 9 + Math.sin(w) * 12], COL4[i % 4], 0.6); } } at(9 + jig, 25.6, function () { rr(-6.4, -8, 12.8, 8, 0.4, ['#e4bd84', '#bd8c50'], '#8a6334', 0.16); rect(-0.9, -8, 1.8, 8, '#f4e3c2'); po([[-6.4, -8], [0, -8], [-3 - o * 6, -8 - o * 4]], '#d9ab6e'); po([[6.4, -8], [0, -8], [3 + o * 6, -8 - o * 4]], '#d9ab6e'); }); if (o > 0) txt(a.data.icon || '🎁', 9, 16 - o * 12 + wob(t, 260, 0.6), 4 + o * 6, '#222'); } },
+    look: { ms: 2600, pose: function (p, t) { return [[2.6, 20], [13, 9 + wob(t, 200, 0.3)]]; }, o: function (o, p) { face(o, 'open'); o.look = p * 2 - 1; }, front: function (p, t) { var x = -46 + p * 92; at(x, 3, function () { rr(-1, 21.4, 34, 1.2, 0.5, '#e4e7ec'); audi(-3, 6, false); sparks(t, 16, 12, 5, 12, '#fff'); rr(9, 0, 14, 5, 0.6, '#d7263d'); txt('£££', 16, 2.6, 3, '#fff', 'center', 900); }, 0.8); }, say: ['Just looking. Not buying.', '进去看看，不买'] },
+    reno: { ms: 3400, run: 'walk', step: function (a, p) { a.x = a.data.cam - 46 + p * 78; }, pose: function (p, t, a) { return a.data.kind === 'w' ? [[2.6, 19], [15.6, 9 + wob(t, 120, 5)]] : [[8, 19.4], [13, 20.6 + wob(t, 90, 1)]]; }, o: function (o) { face(o, 'happy'); o.look = 0.7; }, over: function (p, t, a) { if (a.data.kind === 'w') renoTool(a.data.id, 16, 8 + wob(t, 120, 5), t); else renoTool(a.data.id, 14, 22, t); }, front: function (p, t, a) { for (var i = 0; i < 6; i++) { var q = (t / 700 + i / 6) % 1; al(1 - q, function () { el(17 + q * 6, 4 + i * 4 + q * 6, 0.7, 0.7, a.data.c || '#fff'); }); } } }
+  };
+  FX.waterPot = Object.assign({}, FX.water, { x: { home: 24 }, ladder: true });
+  var FILS = [['#ff8a3d', 'orange', '橙色'], ['#57c7ff', 'sky blue', '天蓝色'], ['#ff6fae', 'pink', '粉色'], ['#6fce74', 'green', '绿色'], ['#b78bff', 'purple', '紫色'], ['#ffd23f', 'gold', '金色']];
+  function L2(en, zh) { return isZh() ? zh : en; }
+  function spool(x, y, r, c, rot) { el(x, y, r, r, '#e9ebee', '#9aa0aa', 0.16); el(x, y, r * 0.84, r * 0.84, soft2(c)); el(x, y, r * 0.42, r * 0.42, '#f4f5f7'); at(x, y, function () { for (var i = 0; i < 3; i++) { ctx.rotate(Math.PI * 2 / 3); ln([0, r * 0.45, 0, r * 0.95], '#ffffffaa', 0.24); } }, 1, rot || 0); el(x, y, r * 0.16, r * 0.16, '#5d6570'); }
+  function drawSpriteHead() { drawSprite(S.outfit, 0, 0); glasses(0, 0, false, false); mouth(0, 0, 'happy'); }
+  function FRIENDS_BY_ID(id) { return FRIENDS.find(function (f) { return f[0] === id; }) || FRIENDS[0]; }
+  function renoTool(id, x, y, t) { at(x, y, function () {
+    if (id === 'cream' || id === 'navy') { ln([0, 1, 0, -3, 2.6, -3, 2.6, -5], '#5d6570', 0.5); rr(-1.4, -7.6, 8, 3, 1.4, id === 'navy' ? soft2('#34466b') : ['#fffdf4', '#e4d8bd']); }
+    else if (id === 'stripe' || id === 'dots') { rr(-1, -9, 5, 13, 1.6, id === 'dots' ? soft2('#dfeaf5') : soft2('#f6e6d8'), '#b9a58e', 0.16); for (var i = 0; i < 4; i++) { if (id === 'dots') el(1.4, -7 + i * 3, 0.7, 0.7, '#8fb0d0'); else rect(0.2 + i, -8.6, 0.4, 12, '#ecd0bc'); } }
+    else if (id === 'sakura') { ln([-2, 2, 3, -6, 8, -8], '#7a5a48', 0.8); for (var j = 0; j < 6; j++) at(j * 1.6 - 1, -j * 1.7 + wob(t + j * 200, 200, 0.4), function () { for (var k = 0; k < 5; k++) { ctx.rotate(Math.PI * 0.4); el(0, -1, 0.7, 0.9, '#ff9fc0'); } el(0, 0, 0.4, 0.4, '#fff3b8'); }, 1, j); }
+    else if (id === 'brick') { po([[-1, 0], [4, -3], [5, 1]], '#c9ced6', '#8a9099', 0.16); ln([-1, 0, -3, 1], '#a9794d', 0.9); rr(3, -8 + wob(t, 90, 0.5), 7, 3, 0.3, soft2('#b5684e')); }
+    else if (id === 'oak') { at(0, 0, function () { hammer(0, -9); }, 0.9, 0.6 + wob(t, 80, 0.7)); rr(2, 2, 14, 2, 0.2, soft2('#c9a27a')); }
+    else if (id === 'tile') { rr(0, 0, 7, 1.4, 0.2, '#ffffff', '#c4c4be', 0.2); rr(5, -2, 5, 5, 0.4, '#9fdcf7aa'); }
+    else if (id === 'check') { for (var q = 0; q < 3; q++) { ctx.save(); ctx.translate(2 + q * 5, 1 - q); ctx.scale(1, Math.cos(t / 160 + q)); rr(-2.2, -2.2, 4.4, 4.4, 0.2, q % 2 ? '#f0f0ec' : '#2b2d34', '#888', 0.12); ctx.restore(); } }
+    else if (id === 'carpet') { el(5, 0, 4, 4, ['#a7a9b3', '#73757e'], '#5d5f68', 0.2); at(5, 0, function () { ctx.beginPath(); for (var i = 0; i < 30; i++) ctx.lineTo(Math.cos(i / 3) * i * 0.12, Math.sin(i / 3) * i * 0.12); done(null, '#5d5f68', 0.3); }, 1, t / 120); }
+    else if (id === 'herring') { for (var h = 0; h < 3; h++) at(4 + h * 4, -h * 2 + wob(t + h * 300, 160, 1), function () { rr(-0.9, -3.4, 1.8, 6.8, 0.2, soft2('#b88a5c'), '#9c7148', 0.14); }, 1, h % 2 ? 0.8 : -0.8); }
+    else { ln([0, 1, 0, -3, 2.6, -3, 2.6, -5], '#5d6570', 0.5); rr(-1.4, -7.6, 8, 3, 1.4, '#e4e7ec'); }
+  }); }
+  function lineOf(f) { return typeof f.say === 'function' ? f.say() : f.say; }
+  // play one of the animations above. Inside an open menu only the effect happens.
+  function fx(k, data) {
+    var f = FX[k]; if (!f) return; data = data || {}; data.k = k; syncScene();
+    if (f.x && f.x[S.scene] != null) data.x = clampX(f.x[S.scene]); if (f.step) data.step = f.step; if (f.end) data.end = f.end;
+    if (menu.hidden && !S.asleep) start('use', f.ms, data);
+    if (f.d) apply(f.d); if (f.go) f.go(); var s = lineOf(f); if (s) say(s[0], s[1], 3000);
+  }
+  function useGadget(id) {
+    if (!S.gadgetUsed.includes(id)) S.gadgetUsed.push(id);
+    if (id === 'camera') return doPlay(GAMES_BY.photo); if (id === 'ps5') return doPlay(GAMES_BY.game); if (id === 'printer') return doPlay(GAMES_BY.print);
+    if (S.sick) return refuse("Feeling off. I'm dying.", '不得劲了，要死了');
+    if (S.energy < 8) return refuse('Too tired to play', '累了，玩不动');
+    fx(id, S.scene === 'lab' ? { x: 112 } : {});
+  }
+  function gadgetLine(id) { return id === 'camera' ? ['A photo walk for the album', '扫街拍照存进相册'] : id === 'ps5' ? ['Mood +25 on the big screen', '大屏开玩，心情 +25'] : id === 'printer' ? ['Uses one roll of colour', '打印一个小玩意'] : (FX[id] || {}).f; }
+  function acting2(k) { return busy() && act.type === 'use' && act.data.k === k; }
+  function perk(i) { var f = FX['o' + i]; return f && f.perk; }
+  function cosy() { var n = 0; RENO_ROOMS.forEach(function (r) { var d = decorOf(r); if (d.w) n++; if (d.f) n++; }); return n; }
+
+  /* ---- the new half of every room (x > 96) */
+  var wallPics = {};
+  function wallPic(id) { if (!wallPics[id]) { var t = TRIPS.find(function (x) { return x.id === id; }); wallPics[id] = t ? postcard(t) : null; } return wallPics[id]; }
+  function pictureFrame(x, y, w, hh, id, c) { rr(x + 0.5, y + 0.7, w, hh, 0.3, '#00000022'); rr(x, y, w, hh, 0.3, soft2(c || '#8a5f3f')); rect(x + 0.8, y + 0.8, w - 1.6, hh - 1.6, '#fffdf6'); var p = id && wallPic(id); if (p) ctx.drawImage(p, x + 1.3, y + 1.3, w - 2.6, hh - 2.6); else { rect(x + 1.3, y + 1.3, w - 2.6, hh - 2.6, ['#cfe6f5', '#f3e6cf']); pa('M' + (x + 1.3) + ' ' + (y + hh - 1.3) + 'v-3l3 -3 2.4 2 2 -1.4 2.4 3v2.4z', '#8fb88a'); } }
+  var EXT = {
+    home: function (t) {
+      var vs = S.visits.slice(-3); [[103, 13], [119, 9], [135, 13]].forEach(function (q, i) { pictureFrame(q[0], q[1], i === 1 ? 14 : 13, i === 1 ? 11 : 9.6, vs[i], ['#8a5f3f', '#3a3d46', '#c99d6b'][i]); });
+      // sofa
+      drop(121, 62, 21); [103.6, 136.6].forEach(function (x) { rr(x, 59, 1.8, 3, 0.3, '#5d3f28'); }); rr(102, 38, 38, 18, 3, ['#7fb3a8', '#4f8a80']); [103.4, 121.2].forEach(function (x) { rr(x, 39.4, 17.4, 13, 2.2, ['#8fc4b8', '#5f9a90'], '#3f7a70', 0.12); }); rr(102.6, 50.4, 36.8, 5.4, 1.6, ['#9fd0c4', '#5f9a90']); ln([121, 50.8, 121, 55.4], '#3f7a70', 0.16); rr(101.4, 54.8, 39.2, 4.8, 1, ['#5f9a90', '#41786e']); [99.6, 137.4].forEach(function (x) { rr(x, 43.6, 5, 16, 2.2, ['#8fc4b8', '#4f8a80']); });
+      at(107.4, 46, function () { rr(-3, -3, 6, 6, 1.2, soft2('#ffb347')); star5(0, 0, 1.6, '#fff3cf'); }, 1, 0.2); at(134.4, 46, function () { rr(-3, -3, 6, 6, 1.2, soft2('#e85b6c')); }, 1, -0.2);
+      // coat stand by the front door
+      drop(172, 62, 5); rr(171.4, 24, 1.2, 37, 0.5, soft2('#7d5636')); pa('M167.4 61.6L172 58L176.6 61.6', null, '#7d5636', 1.1); [[-4, 27], [4, 27], [-3.4, 32], [3.4, 32]].forEach(function (q) { pa('M172 ' + (q[1] + 2) + 'Q' + (172 + q[0] * 0.8) + ' ' + (q[1] + 2.4) + ' ' + (172 + q[0]) + ' ' + q[1], null, '#7d5636', 0.7); }); el(172, 24, 1.1, 1.1, '#a9794d');
+      rr(174.6, 27.4, 2, 12, 0.9, soft2('#d2493c')); rr(176, 28.4, 1.6, 9, 0.7, soft2('#b83b30')); ln([169.4, 33, 169, 46], '#2f4f86', 1.6); pa('M169 46v2.4q0 1.4 -1.2 1.2', null, '#a9794d', 0.5);
+      if (S.extras.includes('backpack') && !acting2('backpack')) at(168, 34, function () { pa('M-1.6 0C-1.6 -4 1.6 -4 1.6 0', null, '#2b3f57', 0.6); rr(-4.4, -0.4, 8.8, 10.4, 2.6, ['#6b8bb0', '#3d5470'], '#2b3f57', 0.2); rr(-3, 4.6, 6, 4, 0.9, ['#5d7b9e', '#46607e'], '#2b3f57', 0.16); if (S.packed) { rr(1.4, -2.4, 1.8, 3.4, 0.4, '#8fe0c0'); el(-1.4, -0.8, 1.3, 1.3, '#e0503f'); } }, 1, Math.sin(t / 1300) * 0.03);
+      drop(160, 62, 5); [156.6, 161.2].forEach(function (x, i) { pa('M' + x + ' 61.6h3.8v-1.4q-1 -0.4 -1.6 -1.6h-2.2z', soft2(i ? '#e9e6da' : '#2b2d34')); });
+    },
+    bedroom: function (t) {
+      var dark = S.asleep || hourKind() === 'night', i;
+      ctx.beginPath(); ctx.moveTo(96, 6); for (i = 0; i < 4; i++) ctx.quadraticCurveTo(103 + i * 13, 11, 109 + i * 13, 6); done(null, '#5d5470', 0.24); for (i = 0; i < 12; i++) { var lx = 98.6 + i * 4.3, ly = 7.4 + Math.abs(Math.sin((lx - 96) / 13 * Math.PI)) * 1.6, on = (i + Math.floor(t / 700)) % 3; if (dark && on) glow(lx, ly + 0.6, 3, '#ffd98a', 0.8); el(lx, ly + 0.6, 0.55, 0.75, on ? '#ffe7a8' : '#d9b98a'); }
+      // a full-length mirror that really shows him
+      drop(107, 62, 7.4); rr(100, 20, 14, 41.4, 2.4, soft2('#c99d6b')); ctx.save(); ctx.beginPath(); ctx.rect(101.4, 21.6, 11.2, 38); ctx.clip(); rect(101.4, 21.6, 11.2, 38, dark ? ['#3f4870', '#2b3252'] : ['#eaf4f8', '#c3d6e0']); if (!S.asleep && Math.abs(jx - 100) < 32) at(98 + (jx - 106) * 0.25, 34.4, function () { al(0.8, function () { drawSprite(S.outfit, 0, 0); glasses(0, 0, false, false); mouth(0, 0, 'happy'); }); }, 0.92); al(0.35, function () { po([[104, 21.6], [107, 21.6], [102.6, 60], [100, 60]], '#fff'); }); ctx.restore();
+      pictureFrame(122, 15, 18, 13, null, '#3a3d46'); rect(123.3, 16.3, 15.4, 10.4, ['#33468a', '#7a5fae']); icon('drone', 126.5, 19.4); 
+      drop(133, 62, 12); pa('M121 60C119 52 124 44 132 43.6C140 43.6 147 51 145 60C143 62.6 123 62.6 121 60Z', dark ? ['#7a5a86', '#4f3a5c'] : ['#e59ab4', '#b86a8a'], null, 0, 43, 62); pa('M124 57C126 51 130 48 134 47.6M137 48C140 50 142 54 142 58', null, '#ffffff33', 0.4);
+      drop(117, 62, 2.4); rr(115.4, 55, 4, 6.6, 0.6, soft2('#8a7ac0')); at(117.4, 55, function () { ln([0, 0, 0, -5], '#4f8f47', 0.4); [-1, 1].forEach(function (d) { pa(d > 0 ? 'M0 -2C2 -5 4 -5 4.4 -4.4C3.4 -2.4 1.6 -1.4 0 -2Z' : 'M0 -3C-2 -6 -4 -6 -4.4 -5.4C-3.4 -3.4 -1.6 -2.4 0 -3Z', '#6fbf6a'); }); });
+    },
+    kitchen: function (t) {
+      var i, wash = acting2('washer') && (t - act.t0) / act.dur > 0.3, mw = acting2('microwave');
+      // pantry shelf: this is where Costco things wait
+      plank(118, 17, 26, 1.2, '#b98a5a'); plank(118, 27, 26, 1.2, '#b98a5a'); var n = Math.min(6, S.pantry.soy || 0); for (i = 0; i < n; i++) carton(119 + i * 3, 11); if (S.pantry.cake > 0) { rr(138, 12.4, 5.4, 4.6, 0.3, '#ffffff', '#ccd0d8', 0.12); rr(140.2, 12.4, 1, 4.6, 0, '#e85b6c'); }
+      for (i = 0; i < Math.min(3, S.pantry.beef || 0); i++) { rr(119 + i * 6.4, 24, 5.8, 3, 0.4, '#f4f4f2', '#c9ced6', 0.12); steakPic(119.4 + i * 6.4, 24.4, 0.76); } [['#e0453a', 138.6], ['#ffd23f', 141]].forEach(function (q) { rr(q[1], 22.6, 2, 4.4, 0.4, soft2(q[0])); });
+      if (!n && !S.pantry.cake) txt('COSTCO', 131, 14, 2.4, '#c9b28a', 'center', 800);
+      // washing machine with a microwave on top
+      drop(107, 62, 9); var jig = wash ? Math.sin(t / 26) * 0.25 : 0; at(jig, 0, function () {
+        rr(99.4, 41, 15, 20.6, 0.8, ['#ffffff', '#cfd4da'], '#a9b0b8', 0.14); rr(99.4, 41, 15, 3.8, 0.8, '#e2e6ea'); el(111.6, 42.9, 1, 1, soft2('#8a929d')); rr(101, 42, 5, 1.8, 0.3, '#2b2d34'); txt(wash ? '1400' : 'ECO', 103.5, 42.95, 1.2, '#4ef08a');
+        el(106.9, 53, 5.6, 5.6, ['#c9ced6', '#8a929d']); el(106.9, 53, 4.5, 4.5, ['#3f5a70', '#1f2f3f']); if (wash) { ctx.save(); ctx.beginPath(); ctx.arc(106.9, 53, 4.4, 0, 7); ctx.clip(); rect(102, 53.6 + Math.sin(t / 90) * 0.4, 10, 6, '#7cc4eacc'); for (i = 0; i < 4; i++) { var a = t / 170 + i * 1.57; rr(105.4 + Math.cos(a) * 2.4, 51.8 + Math.sin(a) * 2.4, 3, 2.4, 1, ['#3f6fc0', '#e0453a', '#ffd23f', '#ffffff'][i]); } for (i = 0; i < 8; i++) el(103 + i, 51 + Math.sin(t / 130 + i) * 0.8, 0.7, 0.7, '#ffffffcc'); ctx.restore(); } po([[103.8, 50.4], [105.4, 49.4], [104, 55]], '#ffffff44');
+      });
+      var v = ajar('washer'); if (v > 0.02 && !wash) { el(106.9, 53, 4.4, 4.4, '#1f2f3f'); el(106.9 - 5.4 * v - 0.2, 53, 5.4 * Math.abs(Math.cos(v * 1.5)) + 0.5, 5.4, '#dfe8eecc', '#a9b0b8', 0.6); }
+      rr(99, 30.4, 16, 10.2, 0.6, ['#4b4f59', '#25272e']); rr(100, 31.4, 10.4, 8, 0.4, mw ? ['#ffe9a8', '#e8a93a'] : ['#2b3038', '#14161b']); rr(111.2, 31.6, 3.2, 2.2, 0.2, '#0f2a1c'); if (!mw) txt(('0' + new Date().getHours()).slice(-2) + ':' + ('0' + new Date().getMinutes()).slice(-2), 112.8, 32.75, 1.15, '#4ef08a'); for (i = 0; i < 6; i++) el(111.9 + (i % 3) * 0.95, 35.2 + Math.floor(i / 3) * 1.1, 0.35, 0.35, '#8a929d'); rr(111.3, 38, 3, 1.2, 0.3, '#8a929d');
+      v = ajar('microwave'); if (v > 0.02 && !mw) { rr(100, 31.4, 10.4, 8, 0.4, ['#fff0c0', '#c99d5a']); el(105.2, 38.4, 4, 0.6, '#ffffffaa'); leaf(99.8, 10.8, 31, 9, v, '#33363f', 1); }
+      // dining table
+      drop(131, 62, 14); [121.4, 138.8].forEach(function (x) { rr(x, 50, 1.8, 12, 0.4, soft2('#8a6240')); }); box(118, 47.6, 26, 2.6, '#c99d6b', 0.7); [116, 140.4].forEach(function (x) { rr(x, 54, 6, 1.6, 0.6, soft2('#d8784a')); rr(x + 0.6, 55.6, 0.9, 6.4, 0.3, '#6b4a33'); rr(x + 4.4, 55.6, 0.9, 6.4, 0.3, '#6b4a33'); }); bowl('#5f9fd0', 126.4, 43.4, 9); el(128.6, 42.8, 1.8, 1.7, ['#ff9a4a', '#e0701a']); el(131.6, 42.4, 1.9, 1.8, ['#ffb347', '#e88a1a']); el(133.6, 43, 1.6, 1.5, ['#6fce74', '#3f8a4a']);
+      // cleaning cupboard
+      drop(152, 62, 6); rr(146.6, 28, 10.8, 33.6, 0.5, soft2('#b98a5a')); rr(147.4, 29, 9.2, 31.4, 0.3, ['#d9b080', '#c1935f'], '#8a6240', 0.14); rr(148.4, 43, 0.7, 4, 0.3, '#e4e7ea'); el(152, 36, 2.4, 2.4, '#ffffff55'); pa('M152 33.6c1.6 2 2 3 1.2 4.2s-2 1 -2.6 0s0 -2.2 1.4 -4.2z', '#5fb6e6');
+    },
+    lab: function (t) {
+      var i, frame = Math.floor(t / 125);
+      windowAt(104, 6, 26, 16, t);
+      // gadget bench: this is where he plays with his collection
+      drop(121, 62, 19); [104, 136].forEach(function (x) { rr(x, 46, 2, 15.8, 0.4, ['#5d646f', '#363b44']); }); box(101, 44, 39, 2.4, '#c99d6b', 0.6); rr(104, 47, 12, 5, 0.4, soft2('#b98a5a')); rr(108.6, 49, 3, 0.6, 0.3, '#e8cf9e');
+      S.collections.slice(-6).forEach(function (id, n) { if (MINI[id] && !acting2(id)) at(103 + n * 6.2, 39.4 + (n % 2) * 0.2, MINI[id], 1.15); }); if (!S.collections.length) { rr(114, 41, 12, 3, 0.4, '#ffffff66'); txt('?', 120, 42.6, 2, '#8a6a4c'); }
+      // filament on the wall
+      pegs(144, 9, 18, 24, '#d9c6a4'); FILS.forEach(function (f, n) { var x = 148.6 + (n % 2) * 8.8, y = 13.6 + Math.floor(n / 2) * 7.4, have = n < Math.min(6, S.filament); al(have ? 1 : 0.25, function () { spool(x, y, 3.2, f[0], n === S.filCol ? t / 1500 : n); }); if (n === S.filCol) el(x, y, 3.6, 3.6, null, '#ffffff', 0.4); });
+      drop(153, 62, 9.6); box(144.6, 46, 17, 15.6, '#6d7683', 0.6); [47.6, 54.6].forEach(function (y) { rr(145.8, y, 14.6, 6, 0.4, soft2('#808a98')); rr(151.6, y + 1.2, 3.2, 0.6, 0.3, '#d3d9e0'); }); if (S.nozzle) at(148, 42, function () { rr(-1.6, 2.6, 3.4, 1.2, 0.3, '#23252b'); pa('M-1.2 -1H1.2V0.6H1.7V1.4L0.4 2.8H-0.4L-1.7 1.4V0.6H-1.2Z', ['#a9b1bb', '#4b515d'], null, 0, -1, 2.8); }); printedToy(154.6, 45.8, FILS[S.filCol][0]);
+      // globe
+      drop(172, 62, 6.4); rr(171.4, 48, 1.2, 12, 0.4, soft2('#8a6240')); pa('M167.6 61.6Q172 57.6 176.4 61.6Z', soft2('#8a6240')); pa('M172 48.6A8.4 8.4 0 0 0 176.4 33.4', null, '#c99d3a', 0.8); el(172, 40.6, 6.6, 6.6, ['#7cc4ea', '#2f78b0']); ctx.save(); ctx.beginPath(); ctx.arc(172, 40.6, 6.5, 0, 7); ctx.clip(); var gs = t / (acting2('globe') ? Math.max(40, 40 + 900 * ez(0.3, 0.6, (t - act.t0) / act.dur)) : 2600); [[0, -2.6, 2.6, 1.8], [2.2, 1.6, 1.4, 2.4], [7, -1.6, 3.4, 2], [9, 2.6, 1.6, 1], [13, 0, 2, 2.6]].forEach(function (q) { var gx = (q[0] + gs) % 18 - 9; el(172 + gx, 40.6 + q[1], q[2], q[3], '#6fbf6a'); }); ctx.restore(); el(169.6, 37.8, 1.8, 1.4, '#ffffff44');
+      if (frame % 40 < 2) el(120, 14, 0.2, 0.2, '#fff');
+    },
+    workshop: function (t) {
+      var i, x; // netted cage for test flights
+      drop(123, 62, 21); rr(103, 20, 40, 41.6, 0.8, '#e6eef444', '#5d6570', 0.7); ctx.save(); ctx.beginPath(); ctx.rect(103, 20, 40, 41.6); ctx.clip(); for (i = -8; i < 26; i++) { ln([103 + i * 3.4, 20, 113 + i * 3.4 + 10, 62], '#7d879344', 0.16); ln([123 + i * 3.4, 20, 103 + i * 3.4, 62], '#7d879344', 0.16); } ctx.restore();
+      rr(108, 58.6, 10, 3, 0.4, ['#3a3d46', '#1d1f25']); txt('H', 113, 60, 2, '#ffd23f', 'center', 900); if (!acting('drone')) { var dy = Math.sin(t / 600) * 2; at(123 + Math.sin(t / 1300) * 9, 40 + dy, function () { icon('drone', -4.5, -2, 1, t); }, 1.1, Math.cos(t / 1300) * 0.1); } [103, 122.4, 142].forEach(function (q) { rr(q - 0.5, 19.6, 1, 42, 0.3, ['#8a929d', '#5d6570', 1]); });
+      rr(108, 8, 30, 7.6, 0.8, ['#23252b', '#14161b']); txt('TEST FLIGHTS', 123, 10.6, 2.6, '#ffd23f', 'center', 900); txt((S.crashFree || S.plays) + ' ok', 123, 13.6, 2, '#4ef08a', 'center', 700); for (i = 0; i < 3; i++) { x = 98 + i * 0.4; rr(x, 57 - i * 5, 4.4, 4.6, 0.4, soft2(['#c99d6b', '#6f98d0', '#b98a5a'][i])); }
+    },
+    garage: function (t) {
+      var i; // parts he bought for the car
+      plank(98, 15, 26, 1.2, '#8a929d'); plank(98, 27, 26, 1.2, '#8a929d'); for (i = 0; i < Math.min(4, S.oil); i++) at(101.4 + i * 4.4, 11.4, function () { rr(-1.9, -2.6, 3.8, 6.2, 0.6, ['#3f86d0', '#1f4f8a']); rr(0.4, -3.6, 1.2, 1.2, 0.3, '#ffd23f'); rr(-1.3, -0.6, 2.6, 2, 0.2, '#fff'); }); if (!S.oil) txt('OIL', 104, 13.4, 2, '#8f949d'); if (S.wipers > 0) [0, 1].forEach(function (k) { ln([119 + k * 2, 14.6, 121 + k * 2, 5], '#17181c', 0.7); }); if (S.freshUntil > Date.now()) at(103, 21, function () { ln([0, -4.6, 0, -2], '#fff', 0.2); el(0, 0, 2.2, 2.2, ['#ffb0c4', '#ff6f8f']); pa('M0 -2C0.8 -3.4 2 -3.4 2.4 -2.8C2 -2 1 -1.8 0 -2Z', '#6fbf6a'); }, 1, Math.sin(t / 700) * 0.2); [['#ffb14a', 109], ['#6fce74', 113], ['#b78bff', 117]].forEach(function (q) { rr(q[1], 22, 2.8, 5, 0.5, soft2(q[0])); rr(q[1] + 0.8, 20.8, 1.2, 1.4, 0.2, '#e9ebee'); });
+      drop(109, 62, 11); [[104, 57], [114, 57], [109, 48.6]].forEach(function (q) { el(q[0], q[1], 5, 5, ['#3a3d46', '#17181c']); el(q[0], q[1], 2.7, 2.7, ['#dfe3e8', '#8a929d']); el(q[0], q[1], 0.7, 0.7, '#3a3d46'); }); if (S.tyreBrand) txt(S.tyreBrand.toUpperCase(), 109, 41.4, 2, '#1f4f9a', 'center', 900);
+      // bike on a trainer
+      drop(138, 62, 14); if (!acting2('bike')) { wheel(128.4, 56.6, 5.2); wheel(147.6, 56.6, 5.2); } var fr = '#e0503f'; ln([128.4, 56.6, 135.6, 56.6, 144, 46.6, 133.6, 46.6, 128.4, 56.6], fr, 1); ln([135.6, 56.6, 133, 43.6], fr, 1); ln([147.6, 56.6, 143.6, 43.6], fr, 1); rr(130, 42.4, 6, 1.6, 0.8, '#17181c'); pa('M143.4 43.6L145.4 42.6C147.6 42.4 147.4 45.4 145.8 45.4', null, '#23252b', 0.8); el(135.6, 56.6, 1.5, 1.5, '#8a929d'); var pd = acting2('bike') ? t / 110 : 0.6; ln([135.6 - Math.cos(pd) * 2.6, 56.6 - Math.sin(pd) * 2.6, 135.6 + Math.cos(pd) * 2.6, 56.6 + Math.sin(pd) * 2.6], '#23252b', 0.6);
+      rr(130, 12, 20, 15, 0.4, '#14161b'); rect(130.8, 12.8, 18.4, 13.4, ['#ff8a5a', '#7a3f8f']); po([[130.8, 26.2], [137, 18], [141, 22.4], [144.4, 19], [149.2, 26.2]], '#3b2566'); ln([134, 26.2, 140, 23.6, 146, 26.2], '#ffe14d', 0.3); txt('RIDE', 140, 15.6, 2.6, '#fff', 'center', 900);
+    },
+    shop: function (t) {
+      var i; // decorating counter
+      rr(100, 10, 28, 4, 0.8, soft2('#57b7ff', 0.12)); txt('DECORATING', 114, 12.1, 2.4, '#fff', 'center', 900); WALLS.forEach(function (w, k) { var x = 101 + (k % 6) * 4.5; rr(x, 17, 4, 10, 0.3, soft2(w.c), '#00000022', 0.12); if (w.pc) for (i = 0; i < 4; i++) el(x + 1 + (i % 2) * 2, 19 + i * 2, 0.5, 0.5, w.pc); el(x + 2, 16.6, 0.4, 0.4, '#8a6a4c'); }); FLOORS.forEach(function (f, k) { rr(102 + k * 5, 30, 4.4, 5, 0.3, soft2(f.c), f.line, 0.14); ln([102.4 + k * 5, 32.4, 106 + k * 5, 32.4], f.pc, 0.3); });
+      drop(114, 62, 14); box(101, 45, 26, 16.6, '#8fb8dc', 0.6); [['#ff6fae', 105], ['#ffd23f', 112], ['#6fce74', 119]].forEach(function (q) { rr(q[1], 39.6, 5.4, 5.4, 0.6, ['#f1f3f5', '#aab1ba']); rr(q[1], 41.4, 5.4, 2, 0, q[0]); el(q[1] + 2.7, 39.7, 2.7, 0.6, q[0]); });
+      // parcel lockers for everything ordered online
+      drop(148, 62, 16); rr(133, 12, 30, 49.6, 0.8, ['#ffcf4a', '#e8a01e']); rr(134.4, 14, 27.2, 6, 0.6, '#2b2d34'); txt('ONLINE · 📦 ' + S.parcels.length, 148, 17.2, 2.8, '#ffe14d', 'center', 800); for (i = 0; i < 12; i++) { var lx = 134.6 + (i % 3) * 9.2, ly = 22 + Math.floor(i / 3) * 9.6, p = S.parcels[i]; rr(lx, ly, 8.4, 8.8, 0.4, p ? ['#fff3cf', '#f0d68e'] : ['#f7b93a', '#dd9a1c'], '#a86a10', 0.14); if (p) txt(p.icon || '📦', lx + 4.2, ly + 4.6 + Math.sin(t / 300 + i) * 0.3, 4.4, '#222'); else rr(lx + 6.6, ly + 3.4, 0.7, 2, 0.3, '#8a5a10'); }
+    }
+  };
+  function printedToy(x, y, c) { at(x, y, function () { pa('M-2.4 0H2.4L1.8 -1.4C2.8 -2.4 2.8 -3.4 1.8 -4L0 -5.6L-1.8 -4C-2.8 -3.4 -2.8 -2.4 -1.8 -1.4Z', soft2(c, 0.12), null, 0, -5.6, 0); el(-0.8, -3, 0.35, 0.4, '#23252b'); el(0.8, -3, 0.35, 0.4, '#23252b'); }); }
+
+  /* ---- cooking and eating: first he gets it (fridge, stove or kettle), then he eats it, each kind of food in its own way */
+  var FROM = { apple: 'fridge', cake: 'fridge', soy: 'fridge', milktea: 'fridge', beer: 'fridge', veg: 'fridge', csoy: 'fridge', ccake: 'fridge', coffee: 'kettle', tea: 'kettle' };
+  var EATX = { fridge: 55, kettle: 50, stove: 22 };
+  function drawEat(a, p, t, x, y, o) {
+    var id = a.data.id || a.data.icon, src = a.data.src, prep = src ? 0.36 : 0, q = Math.max(0, (p - prep) / (1 - prep)), keep = 1 - Math.min(1, q * 1.1), chew = Math.floor(t / 180) % 2;
+    var liquid = /coffee|tea|soy|beer/.test(id), k = Math.abs(Math.sin(q * Math.PI * 4));
+    if (p < prep) {
+      var r = p / prep; o.look = src === 'fridge' ? 0.8 : -0.8; o.pose = src === 'fridge' ? [[2.6, 19.6], [16.6, 14]] : src === 'kettle' ? [[-0.6, 11.4], [5, 16.4]] : [[-0.4, 11 + Math.sin(t / 110)], [4.4, 16]];
+      o.front = function () { if (src === 'kettle') { at(0, 11, function () { pa('M-4 4L-3 -1.6C-2.6 -3.4 2.6 -3.4 3 -1.6L4 4Z', ['#f2604f', '#b3281f'], null, 0, -3, 4); pa('M-3.4 -0.6L-5.6 -1.8', null, '#c23a30', 1); rr(-3, -3.6, 6, 0.9, 0.4, '#2b2d34'); }, 1, -0.7 * hump(0.1, 0.98, r)); if (r > 0.2 && r < 0.9) ln([-5.6, 12, -5.8, 19], id === 'coffee' ? '#6b4423' : '#cfe0a0', 0.6); at(-9, 18, function () { icon(a.data.icon, 0, 0); }); steam(-8, 17, t, 3, 9); } if (src === 'stove') { ln([-0.4, 11 + Math.sin(t / 110), -2, 4], '#8a929d', 0.6); el(-2.2, 3.4 + Math.sin(t / 110) * 0.6, 1.4, 0.8, '#c9ced6'); } };
+      return;
+    }
+    o.mouth = chew ? 'open' : 'happy';
+    if (id === 'veg') { o.mouth = 'sad'; }
+    if (liquid) { var up = ez(0, 0.2, k), hx = 12.6 - up * 1.4, hy = 17 - up * 4.2; o.pose = [[2.6, 20], [hx, hy]]; if (up > 0.7) { o.mouth = 'flat'; o.eyesClosed = true; } o.rot = -0.05 * up; o.over = function () { at(hx, hy - 1, function () { if (id === 'csoy') { carton(-1.3, -4.6); ln([0.6, -4, -0.8, -7], '#ff7fae', 0.4); } else icon(a.data.icon, -2.6, -3); }, 1.25, -0.5 * up); }; }
+    else if (id === 'apple') { o.pose = [[2.6, 20], [11.6, 13.4 - k * 1]]; o.over = function () { icon('apple', 8.8, 8.6 - k * 1, Math.max(0.2, keep)); if (chew) for (var i = 0; i < 4; i++) el(7 + i * 1.5, 13 + i % 2 + (t / 90 % 3), 0.35, 0.3, '#fff3d6'); }; }
+    else if (id === 'cake' || id === 'ccake') { var big = id === 'ccake', lit = big && q < 0.35; if (lit) o.mouth = q > 0.2 ? 'open' : 'happy'; o.pose = [[5.4, 19.4], [lit ? 13 : 11.6, lit ? 19 : 18 - k * 5.6]]; o.over = function () { at(3.6, 14.4, function () { if (big) { rr(-1.6, 0.4, 13, 5.4, 0.8, ['#fff8f0', '#f1d9d9']); rr(-1.6, 2.4, 13, 0.9, 0, '#e85b6c'); [0.4, 3.6, 6.8, 10].forEach(function (cx, i) { if (!lit && keep < 0.75 - i * 0.2) { rr(cx - 2, 0.3, 3.2, 5.6, 0.3, '#f6dba6'); } else el(cx, 0.2, 0.9, 0.9, '#e0344f'); }); rr(4.6, -3, 0.7, 3.2, 0.2, '#57c7ff'); if (lit && q < 0.24) { glow(5, -4, 4, '#ffd23f', 0.8); pa('M5 -5.6c1 1.4 0.8 2.4 0 2.4s-1 -1 0 -2.4z', '#ff9f1c'); } else if (q < 0.5) steam(5, -4, t, 2, 5); } else { el(4, 6, 5.4, 1, '#fff', '#c9ced6', 0.14); icon('cake', 1, 0, Math.max(0.15, keep)); } }); if (!lit) { ln([11.6, 18 - k * 5.6, 9.8, 15 - k * 4], '#c9ced6', 0.45); } }; }
+    else if (id === 'steak') { o.pose = [[5, 17.4 + Math.sin(t / 90) * 0.8], [12.6, 17.2 - k * 4]]; o.over = function () { el(9, 21.4, 7, 1.8, ['#4b4f59', '#23252b']); at(5.4, 19.4, function () { ctx.beginPath(); ctx.rect(0, -2, 7.4 * Math.max(0.15, keep), 8); ctx.clip(); steakPic(0, 0, 1.15); }); ln([5, 17.4, 7, 20.4], '#dfe3e8', 0.5); ln([12.6, 17.2 - k * 4, 11, 20 - k * 6], '#dfe3e8', 0.4); steam(6, 18, t, 4, 10); for (var i = 0; i < 5; i++) { var s = (t / 300 + i / 5) % 1; el(5 + i * 2, 20 - Math.sin(s * 3) * 2.4, 0.22, 0.22, '#ffb03a'); } }; }
+    else if (id === 'hotpot') { o.pose = [[4, 19.4], [12.4, 18 - k * 5]]; o.over = function () { rr(1.4, 19, 15.2, 5, 1.6, ['#c9ced6', '#7f8893']); el(9, 19.2, 7.4, 1.7, '#8a929d'); ctx.beginPath(); ctx.ellipse(9, 19.2, 6.8, 1.4, 0, Math.PI / 2, Math.PI * 1.5); done('#d8372a'); ctx.beginPath(); ctx.ellipse(9, 19.2, 6.8, 1.4, 0, -Math.PI / 2, Math.PI / 2); done('#f4e6c4'); for (var i = 0; i < 7; i++) { var b = Math.abs(Math.sin(t / 130 + i * 2)); el(4 + i * 1.7, 19.2, 0.6 * b, 0.4 * b, i < 3 ? '#ff8a6a' : '#fff'); } [0, 0.7].forEach(function (d) { ln([12.4 + d, 18 - k * 5, 10 + d, 20.6 - k * 7], '#a9794d', 0.3); }); el(10.2, 20 - k * 7, 1.2, 0.7, '#e9b393'); steam(3, 17, t, 6, 13); }; }
+    else { o.pose = [[5.6, 18.4], [12.4, 17 - k * 3.6]]; o.over = function () { icon(a.data.icon, 3, 14.2, Math.max(0.3, keep)); [0, 0.7].forEach(function (d) { ln([12.4 + d, 17 - k * 3.6, 8.6 + d * 0.6, 15.4 - k * 3.4], '#a9794d', 0.3); }); if (k > 0.3) el(8.6, 15 - k * 3.2, 0.9, 0.6, '#e9b393'); steam(5, 13, t, 3, 8); }; }
+  }
+
   function draw(t) {
     if (simon) { drawSimon(t); return; }
     if (ending) { if (t - ending.t0 < 7000) { drawEnding(t); return; } ending = null; hintUI(); }
     if (viva) { if (t - viva.t0 < 7000) { drawViva(t); return; } viva = null; graduate(); hintUI(); }
     if (mini) { drawMini(t); return; }
-    var sc = S.scene, list = spots();
+    syncScene(); var cam = camX, list = spots(); camX = Math.round(cam * HD) / HD;
+    ctx.save(); ctx.translate(-camX, 0); try { drawRoom(t, S.scene, list); } finally { ctx.restore(); camX = cam; }
+    var fade = 1 - (t - roomT) / 260; if (fade > 0) al(fade * 0.75, function () { rect(0, 0, W, H, '#14101c'); });
+  }
+  function drawRoom(t, sc, list) {
     if (sc === 'job') { jobScene(t); marks(t, list); return; }
-    (DRAW[sc] || home)(t);
+    (DRAW[sc] || home)(t); if (EXT[sc]) EXT[sc](t); doors(t); openings(t);
     if (S.asleep) { if (sc === 'bedroom') sleeper(t); tint(sc); marks(t, list); return; }
-    var a = busy() ? act : null, el0 = a ? t - a.t0 : 0, frame = Math.floor(t / 125);
-    var x = jx, y = FLOOR - SH + 1, walking = !a && Math.abs(tx - jx) > 0.5;
-    var o = { mouth: S.sick || S.mood < 30 ? 'sad' : S.mood >= 60 ? 'happy' : 'flat', glint: frame % 40 < 2, blink: frame % 32 === 0 };
-    y += walking ? -Math.abs(Math.sin(t / 130)) * 0.9 : Math.sin(t / 700) * 0.12;
-    if (a && a.type === 'no') x += Math.sin(t / 40) * 0.8;
-    if (a && a.type === 'eat') o.mouth = frame % 3 ? 'open' : 'flat';
-    if (a && /pat|game|drone|photo|grad|spin|pill|read/.test(a.type)) o.mouth = 'happy';
-    if (a && a.type === 'pat') o.blush = true;
-    if (a && a.type === 'no') o.mouth = 'sad';
-    if (!(a && a.type === 'drive')) drawJelly(x, y, o);
-    if (sc === 'home' && visitOn()) visitDraw(t);
-
+    var a = busy() ? act : null, e = a ? t - a.t0 : 0, p = a ? Math.max(0, Math.min(1, e / a.dur)) : 0, frame = Math.floor(t / 125), i, f = a && a.type === 'use' ? FX[a.data.k] : null;
+    var x = jx, y = FLOOR - SH + 1;
+    var o = { mouth: S.sick || S.mood < 30 ? 'sad' : S.mood >= 60 ? 'happy' : 'flat', glint: frame % 40 < 2, blink: frame % 32 === 0, look: facing * 0.9 };
+    if (stepping) { o.gait = { k: 'walk', ph: stride }; o.dy = -Math.abs(Math.sin(stride)) * 0.7; } else o.dy = Math.sin(t / 700) * 0.12;
+    if (reach) { var rk = Math.min(1, (t - reach.t0) / 200), rs = reach.s.r, side = facing || 1, ry = Math.max(8, Math.min(18, rs[1] + rs[3] / 2 - y)); o.pose = side > 0 ? [[2.6, 20], [15.6 + rk * 3, 20 - rk * (20 - ry)]] : [[2.4 - rk * 3, 20 - rk * (20 - ry)], [15.4, 20]]; }
     if (a) {
-      var p = el0 / a.dur, i;
-      if (a.type === 'eat') {
-        var keep = 1 - Math.min(p * 1.15, 1); if (keep > 0) { icon(a.data.icon, x + 14, y + 12, keep); el(x + 15.4, y + 18.3, 1.1, 0.9, [SKIN, SKIN2]); }
-      } else if (a.type === 'pill') {
-        if (p < 0.5) icon('pill', x + 14, y + 14);
-        else for (i = 0; i < 3; i++) at(x - 2 + i * 11, y + ((i * 7) % 5), function () { icon('spark', -2.5, -2.5); }, 0.6 + 0.5 * Math.abs(Math.sin(t / 200 + i)));
-      } else if (a.type === 'game') {
-        icon('pad', x + 4, y + 18); el(x + 4.6, y + 21, 1, 0.9, [SKIN, SKIN2]); el(x + 13.4, y + 21, 1, 0.9, [SKIN, SKIN2]);
-      } else if (a.type === 'read') {
-        at(x + 9, y + 16, function () { pa('M0 0.8C-2 -0.2 -5 -0.2 -6.8 0.4V7C-5 6.4 -2 6.4 0 7.4C2 6.4 5 6.4 6.8 7V0.4C5 -0.2 2 -0.2 0 0.8Z', ['#5f8fd0', '#345fa0'], null, 0, 0, 7.4); pa('M0 1.1C-1.8 0.3 -4.6 0.3 -6.2 0.8V0.2C-4.6 -0.5 -1.8 -0.5 0 0.5C1.8 -0.5 4.6 -0.5 6.2 0.2V0.8C4.6 0.3 1.8 0.3 0 1.1Z', '#fbf8ef'); ln([0, 0.9, 0, 7.2], '#28497c', 0.25); rr(1.6, 2.4, 3.6, 1.8, 0.2, '#ffffff33'); rr(-5.2, 2.4, 3.6, 0.4, 0.2, '#ffffff55'); }); el(x + 2.8, y + 20.4, 1, 1, [SKIN, SKIN2]); el(x + 15.2, y + 20.4, 1, 1, [SKIN, SKIN2]);
-      } else if (a.type === 'photo') {
-        icon('camera', x + 5.7, y + 16.4); el(x + 5.6, y + 20, 1, 1, [SKIN, SKIN2]); el(x + 12.6, y + 20, 1, 1, [SKIN, SKIN2]);
-        if (el0 > 900 && el0 < 1160) al(1 - (el0 - 900) / 260, function () { rect(0, 0, W, H, '#ffffff'); });
-        if (el0 >= 1060) { var k = Math.min(1, (el0 - 1060) / 250); at(69, 20 - (1 - k) * 6, function () { rr(-9.4, -9.4, 19, 21, 0.4, '#00000033'); rr(-9.6, -10, 19, 21, 0.4, ['#ffffff', '#ece9df']); ctx.save(); ctx.beginPath(); ctx.rect(-8, -8.4, 15.8, 13.4); ctx.clip(); rect(-8, -8.4, 16, 14, ['#7cc3ef', '#e4f5fc']); el(4.4, -5, 1.5, 1.5, '#ffd94a'); pa('M-8 1C-5 -2 -2 -1 0 0.6C3 -1.6 6 -1 8 0.4V6H-8Z', ['#7cc46e', '#3f8a4a'], null, 0, -2, 6); ctx.restore(); }, 1, 0.05); }
-      } else if (a.type === 'drone') {
-        var dx = 8 + (W - 28) * (0.5 + 0.5 * Math.sin(el0 / 520)), dy = 10 + 4 * Math.sin(el0 / 230); at(dx + 4.5, dy + 2, function () { icon('drone', -4.5, -2, 1, t); }, 1.2, Math.cos(el0 / 520) * 0.14); rr(x + 5, y + 18.4, 8, 2.6, 0.7, ['#4b4f59', '#23252b']); el(x + 7, y + 19.5, 0.6, 0.5, '#8d939f'); el(x + 11, y + 19.5, 0.6, 0.5, '#8d939f'); ln([x + 9, y + 18.4, x + 9, y + 16], '#8d939f', 0.24); el(x + 4.8, y + 20, 1, 0.9, [SKIN, SKIN2]); el(x + 13.2, y + 20, 1, 0.9, [SKIN, SKIN2]);
-      } else if (a.type === 'drive') {
-        var cx = sc === 'travel' ? -38 + Math.min(1, p * 1.2) * 94 : 4 + p * 100; for (i = 0; i < 3; i++) { var sp = ((t / 500) + i / 3) % 1; al(0.4 * (1 - sp), function () { el(cx - 2 - sp * 6, 58.6 - sp * 2, 0.8 + sp * 1.4, 0.7 + sp, '#ffffff'); }); }
-        (S.car === 'audi' && sc !== 'travel' ? audi : jazz)(cx, 46 - Math.abs(Math.sin(t / 90)) * 0.25, S.carClean < 50);
-      } else if (a.type === 'music') {
-        pa('M' + (x + 3) + ' ' + (y + 7) + 'C' + (x + 2.4) + ' ' + (y - 2.4) + ' ' + (x + 15.6) + ' ' + (y - 2.4) + ' ' + (x + 15) + ' ' + (y + 7), null, '#454957', 1); rr(x + 1.7, y + 5.4, 2.6, 5, 1.1, ['#646a7c', '#33363f']); rr(x + 13.7, y + 5.4, 2.6, 5, 1.1, ['#646a7c', '#33363f']);
-        for (i = 0; i < 3; i++) { var np = (p * 2 + i / 3) % 1; al(Math.sin(np * Math.PI), function () { at(x + 6 + i * 6 + Math.sin(np * 8) * 1.4, y - 1 - np * 13, function () { var nc = ['#a06be0', '#ff6fae', '#3fa9e0'][i]; ln([0, 0, 0, -3.6, 2.2, -4.2, 2.2, -0.6], nc, 0.42); el(-0.6, 0, 0.8, 0.6, nc); el(1.6, -0.6, 0.8, 0.6, nc); }); }); }
-      } else if (a.type === 'grad') {
-        icon('cap', x + 3, y - 2.6); confetti.forEach(function (c, n) { var cy = (c.y + c.v * el0 / 1000) % H; at(c.x + 2 * Math.sin(el0 / 200 + c.x), cy, function () { ctx.scale(1, Math.cos(t / 150 + n)); rr(-0.8, -0.5, 1.6, 1, 0.15, c.c); }, 1, n); });
-      } else if (a.type === 'clean') {
-        for (i = 0; i < 3; i++) at(x - 3 + i * 12, y + 4 + (el0 / 60 + i * 8) % 18, function () { icon('spark', -2.5, -2.5); }, 0.5 + 0.5 * Math.abs(Math.sin(t / 180 + i)));
-      } else if (a.type === 'spin') {
-        for (i = 0; i < 6; i++) { var sa = t / 260 + i * Math.PI / 3; at(x + 9 + Math.cos(sa) * 13, y + 12 + Math.sin(sa) * 9, function () { icon('spark', -2.5, -2.5); }, 0.8); }
-      } else if (a.type === 'pat') {
-        for (i = 0; i < 3; i++) { var hp2 = (p + i / 3) % 1; al(1 - hp2, function () { at(x + 4 + i * 5 + Math.sin(hp2 * 7 + i) * 1.4, y - 1 - hp2 * 13, function () { icon('heart', -2.5, -2.5); }, 0.8 + hp2 * 0.4); }); }
-      }
+      if (!stepping) o.look = 0;
+      if (a.type === 'no') { o.dx = Math.sin(t / 40) * 0.8; o.mouth = 'sad'; o.pose = [[2.6 + Math.sin(t / 50) * 1.4, 12], [15.4 + Math.sin(t / 50) * 1.4, 12]]; }
+      if (/pat|game|drone|photo|grad|spin|pill/.test(a.type)) o.mouth = 'happy';
+      if (a.type === 'pat') o.blush = true;
+      if (a.type === 'eat') drawEat(a, p, t, x, y, o);
+      if (f) { if (f.run) o.gait = { k: f.run === true ? 'run' : f.run, ph: t / (f.run === 'ride' ? 110 : f.run === 'walk' ? 130 : 95), p: p }; if (f.sit) o.gait = { k: 'sit', p: ez(0, 0.14, p) * (1 - ez(0.92, 1, p)) }; if (f.pose && !stepping) o.pose = f.pose(p, t, a); if (f.o) f.o(o, p, t, a); if (f.ladder) o.dy = -22 * ez(0, 0.12, p) * (1 - ez(0.92, 1, p)); }
+      if (!stepping) poses(a, p, t, o, x, y);
     }
+    if (f && !stepping) {
+      if (f.ladder) at(x + 9, FLOOR, function () { var up = ez(0, 0.12, p) * (1 - ez(0.92, 1, p)); ctx.scale(1, Math.max(0.05, up)); ln([-6, 0, -3.6, -21.6], '#d9a35a', 1.1); ln([6, 0, 3.6, -21.6], '#d9a35a', 1.1); for (var n = 0; n < 4; n++) ln([-5.4 + n * 0.55, -3 - n * 5, 5.4 - n * 0.55, -3 - n * 5], '#b9803a', 0.9); rr(-5.4, -22.2, 10.8, 1.4, 0.4, soft2('#e8b46a')); });
+      if (f.back) at(x, y, function () { f.back(p, t, a); });
+      o.prop = f.prop ? function () { f.prop(p, t, a); } : null; o.over = f.over ? function () { f.over(p, t, a); } : null;
+    }
+    if (a && a.type === 'drive') driveScene(t, a, p, sc); else drawJelly(x + (o.dx || 0), y + (o.dy || 0), o);
+    if (o.front) at(x, y, o.front);
+    if (sc === 'home' && visitOn()) visitDraw(t);
+    if (f && !stepping) { if (f.abs) f.abs(p, t, a); if (f.front) at(x, y, function () { f.front(p, t, a); }); }
+    if (a && !stepping) flourish(a, p, e, t, x, y, frame, sc);
     tint(sc); marks(t, list);
+  }
+  // hands for the older actions, so every prop is really held
+  function poses(a, p, t, o, x, y) {
+    var ty = a.type;
+    if (ty === 'game') { o.pose = [[5, 19 + Math.sin(t / 60) * 0.3], [13, 19 + Math.sin(t / 74) * 0.3]]; o.rot = Math.sin(t / 340) * 0.07; o.dy = Math.sin(t / 170) > 0.8 ? -1.6 : 0; o.look = 0.8; o.over = function () { icon('pad', 4, 17.4); }; }
+    else if (ty === 'photo') { var up = ez(0, 0.15, p) * (1 - ez(0.5, 0.65, p)); o.pose = [[5, 19 - up * 8.4], [13, 19 - up * 8.4]]; o.over = function () { icon('camera', 5.7, 15.6 - up * 8.6); }; }
+    else if (ty === 'drone') { o.pose = [[5, 18.8], [13, 18.8]]; o.look = Math.sin((t - a.t0) / 520); o.over = function () { rr(5, 17.4, 8, 2.8, 0.7, ['#4b4f59', '#23252b']); el(7 + Math.sin(t / 200) * 0.2, 18.5, 0.6, 0.5, '#8d939f'); el(11, 18.5 + Math.sin(t / 160) * 0.2, 0.6, 0.5, '#8d939f'); ln([9, 17.4, 9, 14.8], '#8d939f', 0.24); }; }
+    else if (ty === 'music') { o.pose = [[1.4, 18 + wob(t, 220, 1)], [17, 13.4 - wob(t, 220, 1.6)]]; o.rot = Math.sin(t / 220) * 0.06; o.eyesClosed = true; o.mouth = 'happy'; o.prop = function () { phones('#4b505e'); }; }
+    else if (ty === 'study') { o.pose = [[5.4, 17.6 + Math.abs(Math.sin(t / 60)) * 0.7], [12.6, 17.6 + Math.abs(Math.sin(t / 74)) * 0.7]]; o.glint = true; }
+    else if (ty === 'print') { o.pose = [[2.6, 20], [16.4, 13 + Math.sin(t / 200) * 0.6]]; o.look = 0.8; }
+    else if (ty === 'clean') { o.look = -0.8; o.pose = [[-0.4 + Math.sin(t / 80) * 1.2, 13 + Math.cos(t / 80)], [6, 14.6]]; o.over = function () { rr(-2.4 + Math.sin(t / 80) * 1.2, 11.6 + Math.cos(t / 80), 3.6, 2.2, 0.6, ['#ffe07a', '#6fce74']); at(3.4, 11, function () { icon('dish', 0, 0); }, 1, 0.8); }; }
+    else if (ty === 'pill') { var g = p < 0.5; o.pose = [[2.6, 20], g ? [13, 14 - p * 5] : [15.6, 7]]; o.over = function () { if (g) icon('pill', 9.4, 10.4 - p * 5); }; if (!g) o.dy = -Math.abs(Math.sin(p * 18)) * 2; else o.mouth = 'open'; }
+    else if (ty === 'spin') o.sx = Math.cos(p * Math.PI * 4);
+    else if (ty === 'grad') { o.pose = [[0, 8 + Math.sin(t / 130)], [18, 8 - Math.sin(t / 130)]]; o.dy = -Math.abs(Math.sin(t / 170)) * 2.4; }
+  }
+  // the car: the roller door goes up, the car turns into the street and drives off; coming home from a trip it rolls in
+  function driveScene(t, a, p, sc) {
+    var car = S.car === 'audi' && sc !== 'travel' ? audi : jazz, i, cx;
+    if (sc !== 'garage') { cx = -38 + Math.min(1, p * 1.2) * 94; for (i = 0; i < 3; i++) { var sp = ((t / 500) + i / 3) % 1; al(0.4 * (1 - sp), function () { el(cx - 2 - sp * 6, 58.6 - sp * 2, 0.8 + sp * 1.4, 0.7 + sp, '#ffffff'); }); } car(cx, 46 - Math.abs(Math.sin(t / 90)) * 0.25, S.carClean < 50); return; }
+    var up = ez(0, 0.22, p) * (1 - ez(0.84, 1, p)), away = ez(0.2, 0.5, p), go = p < 0.5 ? 0 : (p - 0.5) / 0.3, tod = hourKind(), hh = 35 * up;
+    ctx.save(); ctx.beginPath(); ctx.rect(3.4, 38.6 - hh, 41.2, hh); ctx.clip(); rect(3, 3, 42, 36, tod === 'night' ? ['#101a3c', '#33437a'] : tod === 'dusk' ? ['#5f6fb0', '#ffb272'] : ['#6fbdf0', '#d6f0fc']); for (i = 0; i < 6; i++) { rect(3 + i * 7.4, 16 + (i * 5) % 4, 7, 16, ['#c98f72', '#d8b48f', '#a9bccb', '#c7a18a', '#b8c4a8', '#d3a98c'][i]); rr(5 + i * 7.4, 20, 2.6, 3, 0.2, '#ffe9a8'); } rect(3, 29, 42, 10, ['#7d828b', '#5d626b']); for (i = 0; i < 5; i++) rect(4 + i * 9, 34, 5, 0.6, '#f7e9b4');
+    ctx.restore();
+    ctx.save(); if (away > 0.5) { ctx.beginPath(); ctx.rect(3.4, 3, 41.2, 36); ctx.clip(); }
+    if (go < 1) at(4 + away * 6 + go * 44, 46 - away * 16.6 - Math.abs(Math.sin(t / 90)) * 0.2, function () { car(0, 0, S.carClean < 50); for (i = 0; i < 3; i++) { var s = ((t / 400) + i / 3) % 1; al(0.5 * (1 - s), function () { el(-2 - s * 7, 12.6 - s * 2, 0.9 + s * 1.8, 0.8 + s, '#ffffff'); }); } }, 1 - away * 0.42);
+    ctx.restore();
+  }
+  function flourish(a, p, e, t, x, y, frame, sc) {
+    var i, ty = a.type;
+    if (ty === 'pill') { if (p >= 0.5) for (i = 0; i < 3; i++) at(x - 2 + i * 11, y + ((i * 7) % 5), function () { icon('spark', -2.5, -2.5); }, 0.6 + 0.5 * Math.abs(Math.sin(t / 200 + i))); }
+    else if (ty === 'photo') {
+      if (e > 900 && e < 1160) al(1 - (e - 900) / 260, function () { rect(camX, 0, W, H, '#ffffff'); });
+      if (e >= 1060) { var k = Math.min(1, (e - 1060) / 250), px = Math.min(camX + 84, x + 34); at(px, 20 - (1 - k) * 6, function () { rr(-9.4, -9.4, 19, 21, 0.4, '#00000033'); rr(-9.6, -10, 19, 21, 0.4, ['#ffffff', '#ece9df']); ctx.save(); ctx.beginPath(); ctx.rect(-8, -8.4, 15.8, 13.4); ctx.clip(); rect(-8, -8.4, 16, 14, ['#7cc3ef', '#e4f5fc']); el(4.4, -5, 1.5, 1.5, '#ffd94a'); pa('M-8 1C-5 -2 -2 -1 0 0.6C3 -1.6 6 -1 8 0.4V6H-8Z', ['#7cc46e', '#3f8a4a'], null, 0, -2, 6); ctx.restore(); }, 1, 0.05); }
+    } else if (ty === 'drone') { var dx = camX + 8 + (W - 28) * (0.5 + 0.5 * Math.sin(e / 520)), dy = 10 + 4 * Math.sin(e / 230); if (e > 1500 && e < 2100) dy += Math.sin((e - 1500) / 600 * Math.PI) * 8; at(dx + 4.5, dy + 2, function () { icon('drone', -4.5, -2, 1, t); }, 1.2, Math.cos(e / 520) * 0.14 + (e > 1500 && e < 2100 ? (e - 1500) / 600 * Math.PI * 2 : 0)); }
+    else if (ty === 'music') at(x, y, function () { tune(t, 4, -2, 3); });
+    else if (ty === 'grad') { icon('cap', x + 3, y - 2.6 - Math.abs(Math.sin(t / 170)) * 2.4); confetti.forEach(function (c, n) { var cy = (c.y + c.v * e / 1000) % H; at(camX + c.x + 2 * Math.sin(e / 200 + c.x), cy, function () { ctx.scale(1, Math.cos(t / 150 + n)); rr(-0.8, -0.5, 1.6, 1, 0.15, c.c); }, 1, n); }); }
+    else if (ty === 'clean') { rr(31.7, 39.8, 0.8, 4.2, 0.3, '#8fd4f5cc'); }
+    else if (ty === 'spin') { for (i = 0; i < 6; i++) { var sa = t / 260 + i * Math.PI / 3; at(x + 9 + Math.cos(sa) * 13, y + 12 + Math.sin(sa) * 9, function () { icon('spark', -2.5, -2.5); }, 0.8); } }
+    else if (ty === 'pat') { for (i = 0; i < 3; i++) { var hp2 = (p + i / 3) % 1; al(1 - hp2, function () { at(x + 4 + i * 5 + Math.sin(hp2 * 7 + i) * 1.4, y - 1 - hp2 * 13, function () { icon('heart', -2.5, -2.5); }, 0.8 + hp2 * 0.4); }); } }
+    else if (ty === 'print') { for (i = 0; i < 3; i++) { var q = (t / 900 + i / 3) % 1; al(1 - q, function () { el(85 + Math.sin(t / 130) * 3.4, 34 - q * 6, 0.5 + q, 0.4 + q, '#ffffff'); }); } if (p > 0.8) at(85, 41, function () { printedToy(0, 0, FILS[S.filCol][0]); }, 1 + (p - 0.8) * 3); }
+    else if (ty === 'study') { for (i = 0; i < 4; i++) { var s2 = (t / 1300 + i / 4) % 1; al(Math.sin(s2 * Math.PI), function () { txt(['{ }', 'Σ', '∂x', '✓'][i], x + 2 + i * 5, y - 1 - s2 * 11, 2.6, COL4[i], 'center', 800); }); } }
+    else if (ty === 'eat' && a.data.src && p < 0.36) { var r = p / 0.36; if (a.data.src === 'fridge') { var g = ez(0.35, 1, r); if (r > 0.3) at(84 - g * (84 - x - 14), 42 + g * (y + 13 - 42) - Math.sin(g * Math.PI) * 6, function () { if (a.data.id === 'csoy') carton(-1.3, -3); else icon(a.data.icon, -3, -3); }, 1 + g * 0.2); } else if (a.data.src === 'stove') { for (i = 0; i < 4; i++) { var w = i * 1.3 + t / 220; el(13.5 + Math.cos(w) * 5, 33 - Math.abs(Math.sin(w)) * 5, 0.9, 0.7, ['#5fae54', '#e0453a', '#e9b393', '#ffd23f'][i]); } if (r > 0.8) at(13.5 + (r - 0.8) * 5 * (x - 4), 32, function () { icon(a.data.icon, -4, -2); }); } }
   }
 
   function needsAttention() { return S.sick || S.dishes >= 3 || S.hunger < 25 || S.mood < 25 || S.energy < 20 || S.clean < 25; }
 
   function loop(now) {
     var dt = Math.min(now - (loop.prev || now), 100); loop.prev = now;
-    var wr = WANDER[S.scene] || [30, 46];
-    if (!busy() && !S.asleep) {
-      if (now > nextWander || tx < wr[0] || tx > wr[1]) { tx = wr[0] + Math.random() * (wr[1] - wr[0]); nextWander = now + 3000 + Math.random() * 5000; }
-      if (jx < wr[0] - 14 || jx > wr[1] + 14) jx = tx;
-      var d = tx - jx; if (Math.abs(d) > 0.5) jx += Math.sign(d) * Math.min(Math.abs(d), dt * 0.008);
-    } else if (busy()) { jx = actX(); }
+    stepMotion(now, dt);
     if (now - lastFrame >= 32 || now < lastFrame) { lastFrame = now; draw(now); } // about 30 pictures a second
     requestAnimationFrame(loop);
   }
@@ -992,13 +1528,13 @@
 
   function doFeed(o) {
     if (o.id === 'pill') {
-      S.sick = false; start('pill', 1800); apply({ mood: 5, hunger: Math.max(0, Math.ceil(25-S.hunger)), clean: Math.max(0, Math.ceil(25-S.clean)) }); if(S.dishes>=5) S.dishes=4; say('Feeling better already 💊', '感觉好多了 💊'); return;
+      S.sick = false; start('pill', 2400); apply({ mood: 5, hunger: Math.max(0, Math.ceil(25-S.hunger)), clean: Math.max(0, Math.ceil(25-S.clean)) }); if(S.dishes>=5) S.dishes=4; say('Feeling better already 💊', '感觉好多了 💊'); return;
     }
     if (o.id === 'veg') { S.vegRefused++; return refuse(o.say[0][0], o.say[0][1]); }
     if (o.pantry && !(S.pantry[o.pantry] > 0)) return refuse('All gone. Time for a Costco run.', '吃完了，得去趟 Costco');
     if (o.id === 'tea' && S.energy >= 95) return refuse('Already buzzing ⚡', '已经很精神了 ⚡');
     if (['coffee', 'beer', 'tea'].indexOf(o.id) < 0 && S.hunger >= 95) return refuse("I'm full, really", '真的吃不下了');
-    S.scene='kitchen'; S.meals++; S.meatStreak++; daily().feed++; start('eat', 2200, { icon: o.icon }); apply(o.d); note('eat', o.en, o.zh);
+    S.scene='kitchen'; S.meals++; S.meatStreak++; daily().feed++; var src = FROM[o.id] || (o.dish ? 'stove' : ''); start('eat', src ? 4200 : 2600, { id: o.id, icon: o.icon, src: src, x: src ? EATX[src] : null }); if (src) open(src, 1500); apply(o.d); note('eat', o.en, o.zh);
     if (o.pantry) S.pantry[o.pantry]--;
     var line = pick(o.say); say(line[0], line[1]);
     if (o.id === 'cake' || o.id === 'ccake') { var cd = dayKey(); if (S.cakeDay !== cd) { S.cakeDay = cd; S.cakes = 0; } S.cakes++; if (S.cakes >= 3 && chance(0.5)) catchCold(Date.now(), ['ate far too much cake and felt rough', '蛋糕吃太多，整个人不舒服了']); }
@@ -1008,11 +1544,11 @@
     if (S.sick) return refuse("Feeling off. I'm dying.", '不得劲了，要死了');
     if (S.energy < 15) return refuse('Too tired to play', '累了，玩不动');
     if(o.id==='print'&&S.filament<=0)return refuse('Out of filament. Bambu Lab time.', '没耗材了，得上 Bambu Lab 买');
-    if(o.id==='drive'&&!driveCar(12))return; if(o.id==='drive')defrost(); if(o.room)S.scene=o.room; S.plays++; daily().play++; earn(3); start(o.animation || o.id, o.id === 'drone' ? 3200 : 2600); apply(o.d);
+    if(o.id==='drive'&&!driveCar(12))return; if(o.id==='drive')defrost(); if(o.room&&!(o.id==='drone'&&S.scene==='workshop'))S.scene=o.room; S.plays++; daily().play++; earn(3); start(o.animation || o.id, o.id === 'drone' ? 4200 : o.id === 'drive' ? 5200 : o.id === 'print' ? 4200 : 3200); apply(o.d); if (S.outfit === 11) S.mood = clamp(S.mood + 5);
     var line = o.id === 'drive' ? carLine(12) : pick(o.say);
     if (o.id === 'music') { var sg = song(); line = ['♪ ' + sg[2], '♪ ' + sg[2]]; S.lastSong = sg[0]; setTimeout(function () { nowPlaying(sg); }, 900); }
     if (o.id === 'drive' && chance(0.5)) { var rs = song(); setTimeout(function () { nowPlaying(rs, true); }, 1200); }
-    if (o.id === 'print') { S.filament--; if (chance(0.25)) line = ['Six hours of printing. Wrong dimensions.', '打印了六个小时，发现尺寸错了']; }
+    if (o.id === 'print') { S.filament--; if (chance(S.nozzle ? 0.05 : 0.25)) line = ['Six hours of printing. Wrong dimensions.', '打印了六个小时，发现尺寸错了']; }
     if (o.id === 'photo') { var tr = S.scene === 'travel' && TRIPS.find(function (x) { return x.id === S.lastTrip; }); if (tr) snap('trip', tr.en, tr.zh, tr.id); else if (S.scene === 'travel' && confOf(S.lastTrip)) snap('conf', confOf(S.lastTrip).en, confOf(S.lastTrip).zh, confOf(S.lastTrip).id); else snap('walk', pick(['Clifton', 'Harbourside', 'Stokes Croft', 'Gloucester Road']), pick(['克利夫顿', '港口', '斯托克斯克罗夫特', '格洛斯特路'])); }
     if (o.id === 'drive' || o.id === 'photo') { S.lastOut = Date.now(); if (o.id === 'drive') S.lastDrive = S.lastOut; note('out', o.id === 'drive' ? 'went for a drive' : 'went on a photo walk', o.id === 'drive' ? '开车出去转了一圈' : '出门扫街拍了照'); }
     say(line[0], line[1]);
@@ -1032,7 +1568,7 @@
     if (hourKind() === 'day') S.dayRefuseStreak = 0;
     var r = studyCore(Date.now(), false);
     daily().study++; earn(8); S.scene = 'lab';
-    start('study', 2600); apply({ phd: r.gain, energy: -10, hunger: -6, mood: -3 });
+    start('study', 3200); apply({ phd: r.gain, energy: -10, hunger: -6, mood: -3 });
     if (Date.now() < S.deadlineUntil && chance(0.3)) say('Oh no oh no oh no.', '坏了坏了坏了'); else say(r.line[0], r.line[1]);
     if (S.phd >= 100) vivaDay();
   }
@@ -1054,12 +1590,12 @@
   }
   function doClean() {
     if (S.dishes === 0 && S.clean >= 95) return say('Already tidy', '已经很干净了');
-    start('clean', 1500);
+    if (S.furniture.includes('dishwasher') && S.dishes) fx('dishwasher'); else start('clean', 2600);
     S.dishes = 0; S.cleans++; earn(4);
     apply({ clean: Math.round(100 - S.clean), mood: 3 }); S.clean=100; say('Sparkling ✨', '干干净净 ✨');
   }
   function doWear() {
-    S.outfit = S.owned[(S.owned.indexOf(S.outfit) + 1) % S.owned.length]; start('spin', 800);
+    S.outfit = S.owned[(S.owned.indexOf(S.outfit) + 1) % S.owned.length]; fx('o' + S.outfit);
     var o = OUTFITS[S.outfit]; say(o.en, o.zh); save();
   }
   var lastPat = 0;
@@ -1536,7 +2072,7 @@
     if (t < S.netDownUntil) { if (!quiet) say("No internet. What's even the point?", '没网我还活啥'); return false; }
     if (unique(it) && (owns(it) || pending(it))) return false;
     if (S.coins < price) { if (!quiet) say("Looking is free.", '看看又不花钱'); note('event', 'window-shopped at ' + sh.en, '在' + zhName(sh.zh) + '上逛了逛，没钱', t); return false; }
-    if (it.kind === 'look') { S.mood = clamp(S.mood + 5); S.lastOut = t; note('out', 'popped into the car dealer, just looking', '去 4S 店看了看，不买', t); if (!quiet) say('Just looking. Not buying.', '进去看看，不买'); return true; }
+    if (it.kind === 'look') { S.mood = clamp(S.mood + 5); S.lastOut = t; note('out', 'popped into the car dealer, just looking', '去 4S 店看了看，不买', t); if (!quiet) { closeMenu(); fx('look'); } return true; }
     spend(price, t);
     var due = t + (sh.eta[0] + Math.random() * (sh.eta[1] - sh.eta[0])) * 60000;
     S.parcels.push({ kind: it.kind, id: it.id, en: it.en, zh: it.zh, icon: it.icon, due: due, post: !!sh.post, shop: it.shop });
@@ -1563,7 +2099,7 @@
     else if (p.kind === 'pantry') S.pantry.beef = (S.pantry.beef || 0) + 3;
     else if (p.kind === 'soy') S.pantry.soy = (S.pantry.soy || 0) + 6;
     else if (p.kind === 'cake') S.pantry.cake = (S.pantry.cake || 0) + 4;
-    else if (p.kind === 'supplies') { S.clean = 100; }
+    else if (p.kind === 'supplies') { S.clean = 100; S.supplies = (S.supplies || 0) + 3; }
     else if (p.kind === 'filament') S.filament += 6;
     else if (p.kind === 'nozzle') S.nozzle = true;
     else if (p.kind === 'oil') S.oil++;
@@ -1583,7 +2119,7 @@
       }
       S.parcels.splice(S.parcels.indexOf(p), 1); receive(p, t); S.mood = clamp(S.mood + 15);
       note('parcel', p.en, p.zh, t);
-      if (!quiet && !S.asleep) { var l = pick([['My baby has arrived!', '我的宝贝儿到了'], ['Best moment of the day.', '今天最快乐的时候']]); say(l[0], l[1]); toast('📦 ' + p.en + ' · mood +15', '📦 ' + p.zh + ' · 心情 +15'); }
+      if (!quiet && !S.asleep) { var l = pick([['My baby has arrived!', '我的宝贝儿到了'], ['Best moment of the day.', '今天最快乐的时候']]); say(l[0], l[1]); toast('📦 ' + p.en + ' · mood +15', '📦 ' + p.zh + ' · 心情 +15'); if (menu.hidden && !busy() && !S.job && !simon && !mini && !viva && !ending && S.scene !== 'travel') fx('unbox', { icon: p.icon, end: p.kind === 'gadget' && FX[p.id] && p.id !== 'gameboy' ? function () { if (!S.job && !S.asleep) fx(p.id); } : null }); }
     });
     S.priceDrops = S.priceDrops.filter(function (d) {
       if (t < d.at) return true;
@@ -1611,13 +2147,13 @@
     t = t || Date.now();
     if (S.parts < b[3]) { if (!quiet) say('Out of parts. Taobao time.', '元件不够了，得上淘宝进货'); return false; }
     S.parts -= b[3]; S.energy = clamp(S.energy - 8); S.hunger = clamp(S.hunger - 3);
-    var ok = chance(0.7 + 0.1 * P.hands), again = S.builds.includes(b[0]);
+    var ok = chance(0.7 + 0.1 * P.hands + (S.collections.includes('scope') ? 0.12 : 0)), again = S.builds.includes(b[0]);
     if (ok) {
       if (!again) S.builds.push(b[0]); S.buildCount++; S.mood = clamp(S.mood + 10);
       note('build', 'built ' + an(lc(b[1])) + (again ? ' (v2)' : '') + ' at the workbench', '在工作台做了一个' + b[2] + (again ? '（v2）' : ''), t);
     } else { S.mood = clamp(S.mood - 4); note('build', 'tried to build ' + an(lc(b[1])) + ', it died', '想做个' + b[2] + '，结果没成', t); }
     if (!quiet) {
-      S.scene = 'workshop'; start('study', 2600);
+      S.scene = 'workshop'; start('study', 3200);
       var l = ok ? pick([['Such a tiny thing can do so much.', '这么小个东西能干这么多事儿'], ['Never do manually what can be automated.', '能自动的事情绝对不手动']]) : ['It was working a minute ago!', '不是，刚才还好使呢'];
       say(l[0], l[1]); toast(ok ? '🔧 ' + b[1] + ' done' : '💥 ' + b[1] + ' failed', ok ? '🔧 ' + b[2] + ' 做好了' : '💥 ' + b[2] + ' 失败了');
     }
@@ -1724,7 +2260,7 @@
   function studyCore(t, auto) {
     var h = hourAt(t), gain = auto ? 4 + Math.floor(Math.random() * 3) : 8 + Math.floor(Math.random() * 5);
     if (t < S.deadlineUntil) gain = Math.round(gain * 1.5);
-    if (S.furniture.includes('desklamp')) gain += 1;
+    if (S.furniture.includes('desklamp') && S.deskOn) gain += 1; if (S.outfit === 3) gain += 2; if (buffed('keys')) gain += 2;
     S.studies++; S.research = clamp(S.research + gain);
     if (h < 6) S.nightStudy++;
     var p = curProject(), failed = chance(0.16);
@@ -1796,7 +2332,7 @@
     else if (S.mood < 75 && S.energy >= 30) { S.mood = clamp(S.mood + 10); S.energy = clamp(S.energy - 4); S.hunger = clamp(S.hunger - 2); msg = ['A little music break.', '听会儿音乐。']; anim = 'music'; }
     else return;
     S.autoCount++; S.lastAuto = time;
-    if (!quiet) { if (room) S.scene = room; if (anim) start(anim, 2200, anim === 'eat' ? { icon: 'rice' } : {}); if (msg) say(msg[0], msg[1]); save(); }
+    if (!quiet) { if (room) S.scene = room; if (anim) start(anim, 2600, anim === 'eat' ? { icon: 'rice', id: 'rice' } : {}); if (msg) say(msg[0], msg[1]); save(); }
   }
 
   /* ------------------------------------------------------------------ little canvases: avatars and postcards */
@@ -1932,38 +2468,38 @@
   function nowPlaying(sg, radio) { var who = sg[1] ? ' · ' + sg[1] : ''; toast((radio ? '📻 On the radio: ' : '🎧 Now playing: ') + sg[0] + who, (radio ? '📻 车载电台：' : '🎧 正在听：') + sg[0] + who); }
   var GAMES_BY = {}; GAMES.forEach(function (g) { GAMES_BY[g.id] = g; });
   function need(fn) { return function () { if (S.job) return say('At work. Later.', '在上班呢，等会儿'); if (S.asleep) return say(ASLEEP[0], ASLEEP[1]); if (busy()) return; fn(); render(); save(); }; }
+  function need2(fn, now) { return function () { if (S.asleep || S.job || busy()) return now(); fn(); render(); save(); }; } // an animation first, then the panel
   function soft(fn) { return function () { fn(); render(); save(); }; }
   function canClaim() { var d = daily(); return !d.claimed && d.feed >= 2 && d.study >= 2 && d.play >= 1; }
   function hamsterLow() { return S.furniture.includes('hamster') && (S.hamsterFood < 30 || S.hamsterWater < 30 || S.hamsterClean < 30); }
   function lampLit() { return S.devices.includes('light') && (S.lamp > 0 || (S.autoLight && hourKind() !== 'day')); }
-  function toggleLamp() { var on = !lampLit(); S.lamp = on ? 100 : 0; S.autoLight = false; toast(on ? 'Light on' : 'Light off', on ? '开灯' : '关灯'); }
+  function toggleLamp() { var on = !lampLit(); S.lamp = on ? 100 : 0; S.autoLight = false; toast(on ? 'Light on' : 'Light off', on ? '开灯' : '关灯'); if (S.scene === 'home') fx('light'); }
   function toggleHeater() {
     if (!S.heater && S.coins <= 0) return say('No coins left for the electricity…', '没钱交电费了……');
     S.heater = !S.heater; toast(S.heater ? 'Heater on · 2 🪙 an hour' : 'Heater off', S.heater ? '暖气开了 · 每小时 2 🪙' : '暖气关了');
+    if (S.scene === 'home') fx('heater');
     if (S.heater) say("I'm warm, and my electricity meter is happy.", '暖和是暖和，电表也挺开心'); else say("I'll just put another layer on.", '穿个衣服得了');
   }
   // the smart plug powers the TV, which wakes up on this photo
   var tvPic = new Image(); tvPic.src = 'assets/img/pocket-tv.jpg';
-  function togglePlug() { S.plugOn = !S.plugOn; toast(S.plugOn ? '📺 Plug on: the TV wakes up on… this' : 'Plug off', S.plugOn ? '📺 插座打开：电视一亮就是……这张' : '插座关闭'); }
+  function togglePlug() { S.plugOn = !S.plugOn; toast(S.plugOn ? '📺 Plug on: the TV wakes up on… this' : 'Plug off', S.plugOn ? '📺 插座打开：电视一亮就是……这张' : '插座关闭'); if (S.scene === 'home') fx('plug'); }
   function defrost() { if (weather() === 'snow' && S.defrostDay !== dayKey()) { S.defrostDay = dayKey(); S.energy = clamp(S.energy - 3); setTimeout(function () { toast('❄️ Scraped the ice off the windscreen first', '❄️ 先给挡风玻璃除了霜'); }, 700); } }
   function lookOutside() {
+    if (!busy()) fx('window');
     var w = weather(), tod = hourKind();
     if (w === 'snow') { var sn = pick([['Snow! The whole of Bristol will grind to a halt.', '下雪了！布里斯托又要全城瘫痪了'], ['Snow. Have to defrost the car before driving.', '下雪了，开车前得先除霜']]); return say(sn[0], sn[1]); }
     var l = tod === 'night' ? ['Stars are out. Research time?', '星星出来了，该搞科研了？'] : tod === 'dusk' ? ['Pretty sunset tonight.', '今天的晚霞真好看。'] :
             w === 'rain' ? ['Bristol rain, as usual.', '布里斯托又下雨了。'] : w === 'cloud' ? ['Grey sky. Classic UK.', '阴天，经典英国。'] : ['Sunny! Perfect for a photo walk.', '大晴天，适合扫街拍照！'];
     say(l[0], l[1]);
   }
-  function tellTime() { var s = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); say("It's " + s, '现在 ' + s); }
-  function airCheck() { var l = S.clean >= 50 ? ['Air quality: good.', '空气质量：良好。'] : ['Why is the TVOC so high again?', 'TVOC咋又这么高']; say(l[0], l[1]); }
+  function tellTime() { if (!busy()) fx('clock'); var s = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); say("It's " + s, '现在 ' + s); }
+  function airCheck() { if (!busy()) fx('air'); var l = S.clean >= 50 ? ['Air quality: good.', '空气质量：良好。'] : ['Why is the TVOC so high again?', 'TVOC咋又这么高']; say(l[0], l[1]); }
   function waterPlant() {
     var age = Math.floor((Date.now() - S.born) / DAY) + 1;
     if (S.plantDay === dayKey()) return say('Already watered today.', '今天已经浇过水了。');
-    S.plantDay = dayKey(); S.mood = clamp(S.mood + 3); say('Day ' + age + ' together. It keeps growing!', '在一起的第 ' + age + ' 天，它还在长！'); render(); save();
+    S.plantDay = dayKey(); S.mood = clamp(S.mood + 3); tmp.pot = false; fx('water', { x: 37 }); say('Day ' + age + ' together. It keeps growing!', '在一起的第 ' + age + ' 天，它还在长！'); render(); save();
   }
-  function readBook() {
-    start('read', 2000); apply({ mood: 6, energy: -2 });
-    var l = pick([['Fugui, you poor thing. — To Live', '福贵儿，你好惨 ——《活着》'], ['One tree becomes a forest. — The Secrets of Plants', '独木成林 ——《植物的奥秘》'], ["How's the Elephant's Foot doing now? — Chernobyl", '大象腿现在怎么样了 ——《切尔诺贝利》']]); say(l[0], l[1]);
-  }
+  function readBook() { fx('shelf'); }
   function medicine() { if (!S.sick) return say("I'm not sick, why would I take medicine?", '我没病吃什么药'); gpMenu(); }
   function catchCold(t, why, quiet) { if (S.sick) return; S.sick = true; S.sickAt = t || Date.now(); S.colds = (S.colds || 0) + 1; note('event', why[0], why[1], t); if (!quiet) say("I think I'm coming down with something.", '感觉我要感冒了', 3200); }
   function gpMenu() {
@@ -1978,18 +2514,18 @@
   function refuel() {
     if (S.fuel >= 100) return say('The tank is full.', '油是满的。');
     if (S.coins < 20) return say('Need 20 coins to refuel.', '加油要 20 金币。');
-    spend(20); S.fuel = 100; toast('⛽ Fuel 100%', '⛽ 油量 100%');
+    spend(20); S.fuel = 100; fx('fuel'); toast('⛽ Fuel 100%', '⛽ 油量 100%');
   }
   function washCar() {
     if (S.carClean >= 100) return say('Already shiny.', '已经很干净了。');
     if (S.coins < 5) return say('Need 5 coins.', '洗车要 5 金币。');
-    spend(5); S.carClean = 100; toast('🧽 Shiny!', '🧽 洗干净了！'); say('Dirty outside is fine. Clean inside is a must.', '外面可以脏，里面必须干净');
+    spend(5); S.carClean = 100; fx('wash'); toast('🧽 Shiny!', '🧽 洗干净了！'); say('Dirty outside is fine. Clean inside is a must.', '外面可以脏，里面必须干净');
   }
   function serviceCar() {
     if (!S.serviceKm) return say('Just had a service.', '刚保养过。');
     var cost = S.oil > 0 ? 10 : 30;
     if (S.coins < cost) return say('A service costs ' + cost + ' coins.', '保养要 ' + cost + ' 金币。');
-    if (S.oil > 0) S.oil--; spend(cost); S.serviceKm = 0; toast('🔧 Serviced · ' + cost + ' 🪙', '🔧 保养完成 · ' + cost + ' 🪙');
+    tmp.oil = S.oil > 0; if (S.oil > 0) S.oil--; spend(cost); if (S.scene === 'garage') { closeMenu(); fx('service'); } S.serviceKm = 0; toast('🔧 Serviced · ' + cost + ' 🪙', '🔧 保养完成 · ' + cost + ' 🪙');
   }
   function hamsterCare(k) {
     S[k] = 100;
@@ -1998,7 +2534,7 @@
       S.hamsterStreak = S.hamsterDay === yesterday ? S.hamsterStreak + 1 : 1; S.hamsterDay = dayKey(); S.hamsterCareDays++; note('hamster', 'looked after Guyukao', '照顾谷雨靠');
     }
   }
-  function wear(i) { S.outfit = i; if (!S.asleep) { start('spin', 800); say(OUTFITS[i].en, OUTFITS[i].zh); } }
+  function wear(i, back) { S.outfit = i; if (!S.asleep) { var pk = perk(i); closeMenu(); fx('o' + i, back ? { end: again(back) } : {}); if (pk) toast('👔 ' + pk[0], '👔 ' + pk[1]); } }
   var INTRO = {
     forestdean: ['Forest of Dean. Trees all the way down.', '迪恩森林，全是树'], bourton: ['Bourton-on-the-Water. Tiny bridges, lots of ducks.', '水上伯顿，小桥好多，鸭子更多'], exeter: ['Exeter Cathedral. Quiet and very old.', '埃克塞特大教堂，安静又古老'], bournemouth: ['Bournemouth beach. Miles of sand.', '伯恩茅斯海滩，沙滩好长'], newforest: ['New Forest ponies just wander about. Do not feed them.', '新森林的小马到处溜达，不能喂'], oxford: ['Oxford. Dreaming spires everywhere.', '牛津，到处都是梦幻尖塔'], highclere: ['Highclere Castle. Feeling very Downton Abbey.', '海克利尔城堡，唐顿庄园的感觉'], cambridge: ['Punting past King\'s College. Trying not to fall in.', '在国王学院前撑篙，努力别掉下去'], altontowers: ['Alton Towers! Screaming is allowed.', '奥尔顿塔主题乐园！可以尖叫'], nottingham: ['Nottingham. Robin Hood says hi.', '诺丁汉，罗宾汉向你问好'], liverpool: ['Liverpool waterfront. The Liver Birds are watching.', '利物浦码头，利物鸟在盯着我'], blackpool: ['Blackpool Tower. Chips by the sea.', '黑潭塔，海边吃薯条'], leeds: ['Leeds. Big town hall, bigger shopping arcades.', '利兹，市政厅好大，商场拱廊更大'], durham: ['Durham Cathedral over the river. Hogwarts vibes.', '达勒姆大教堂在河上面，霍格沃茨既视感'], newcastle: ['The Tyne Bridge! Like a little Sydney Harbour.', '泰恩桥！像个小号悉尼海港大桥'], llangollen: ['Walking over the aqueduct. Do not look down.', '走过水道桥，千万别往下看'], portmeirion: ['Portmeirion. Did I accidentally drive to Italy?', '波特梅里恩，我是不是开到意大利了'], llandudno: ['Llandudno pier and the Great Orme. Proper Victorian seaside.', '兰迪德诺栈桥和大奥姆角，正宗维多利亚海滨'], anglesey: ['South Stack lighthouse on Anglesey. Windy.', '安格尔西岛的南栈灯塔，风好大'], edinburgh: ['Edinburgh Castle up on the rock. Very dramatic.', '爱丁堡城堡立在岩石上，好有气势'], glasgow: ['Glasgow. The Clyde is wide and the people are friendly.', '格拉斯哥，克莱德河好宽，人也热情'], lochlomond: ['Loch Lomond. The bonnie banks are real.', '罗蒙湖，湖光山色真的美'],
     bristol: ['The suspension bridge never gets old.', '克利夫顿吊桥怎么看都不腻'], costco: ['Trolley the size of my car.', '这购物车比我车还大'], ikea: ['In for one lamp, out with a trolley.', '进去买个灯，出来一车东西'],
@@ -2027,6 +2563,7 @@
     var need = t.km * .12, stops = need > S.fuel && t.km >= 300 ? Math.ceil((need - S.fuel) / 90) : 0, f0 = S.fuel;
     if (stops && !S.cheat && S.coins < stops * 20) return refuse('Need ' + stops * 20 + ' coins for fuel stops', '路上要加油，得 ' + stops * 20 + ' 金币');
     S.fuel += stops * 90; if (!driveCar(t.km)) { S.fuel = f0; return; } S.fuel = Math.min(100, S.fuel); if (stops) spend(stops * 20); defrost();
+    var pk = S.packed, coat = S.outfit === 8 ? 5 : 0; S.packed = false;
     S.scene = 'travel'; S.lastTrip = t.id; hov = sel = null; if (!S.visits.includes(t.id)) { S.visits.push(t.id); earn(10); setTimeout(function () { regionCheck(false); }, 5200); }
     snap('trip', t.en, t.zh, t.id);
     S.lastOut = S.lastDrive = Date.now(); if (t.id === 'costco') S.costco++;
@@ -2037,10 +2574,10 @@
       var lo = friend('gaoqi'); lo.close = Math.min(100, lo.close + 15); lo.last = Date.now();
       S.chat.unshift({ t: lo.last, f: 'gaoqi', en: 'Drove to Reading to see Liam', zh: '开车去雷丁找李阿母' }); S.chat = S.chat.slice(0, 80);
       note('friend', 'drove to Reading to see Liam', '开车去雷丁找了李阿母', lo.last, 'gaoqi');
-      apply({ mood: 30, energy: -20, hunger: -12 }); start('drive', 3200); say('Reading! Off to find Liam.', '到雷丁了，找李阿母去！', 3200); return;
+      apply({ mood: 30, energy: -20, hunger: -12 }); S.energy = clamp(S.energy + coat); if (pk) S.mood = clamp(S.mood + 8); start('drive', 3200); say('Reading! Off to find Liam.', '到雷丁了，找李阿母去！', 3200); return;
     }
     var car = S.car === 'audi' ? ['the Audi', '奥迪'] : ['the Jazz', 'Jazz']; note('out', 'drove ' + car[0] + ' to ' + t.en, '开' + car[1] + '去了趟' + t.zh);
-    apply(far ? { mood: 30, energy: -35, hunger: -20 } : { mood: 20, energy: -15, hunger: -10 }); start('drive', 3200); if (S.freshUntil > Date.now()) S.mood = clamp(S.mood + 5);
+    apply(far ? { mood: 30, energy: -35, hunger: -20 } : { mood: 20, energy: -15, hunger: -10 }); S.energy = clamp(S.energy + coat); if (pk) S.mood = clamp(S.mood + 8); if (S.outfit === 13 && weather() === 'rain') S.mood = clamp(S.mood + 5); start('drive', 3200); if (S.freshUntil > Date.now()) S.mood = clamp(S.mood + 5);
     if (t.id === 'causeway') say('Drove up to Cairnryan and took the ferry over.', '开到凯恩莱恩，坐渡轮过去的');
     else if (stops) say('Stopped for fuel ' + stops + (stops > 1 ? ' times' : ' time') + ' on the way.', '路上加了 ' + stops + ' 次油');
     else if (weather() === 'rain' && chance(0.7)) { if (S.wipers > 0) { S.wipers--; S.mood = clamp(S.mood + 5); say('New wiper blades. Crystal clear in the rain.', '新雨刷就是好使，下雨也看得清清楚楚'); } else { S.mood = clamp(S.mood - 4); say("These wipers just smear everything.", '这破雨刷刮不干净啊，得换了'); } }
@@ -2211,13 +2748,13 @@
     var items = [];
     S.garden.forEach(function (g, k) {
       if (!g.kind) Object.keys(SEEDS).forEach(function (kind) { var sd = SEEDS[kind]; items.push({ icon: sd[2], en: 'Plant ' + sd[0].toLowerCase() + ' (pot ' + (k + 1) + ')', zh: '在 ' + (k + 1) + ' 号盆种' + sd[1], sub: ['Seeds 5 🪙', '种子 5 🪙'], disabled: !S.cheat && S.coins < 5, awake: false,
-        act: function () { spend(5); var now = Date.now(); S.garden[k] = { kind: kind, planted: now, water: now, grown: now, stage: 0 }; note('event', 'planted ' + sd[0].toLowerCase() + ' on the windowsill', '在窗台种了' + sd[1]); say('Grow, little ones.', '快快长大'); render(); save(); M.garden(); } }); });
+        act: function () { spend(5); var now = Date.now(); S.garden[k] = { kind: kind, planted: now, water: now, grown: now, stage: 0 }; note('event', 'planted ' + sd[0].toLowerCase() + ' on the windowsill', '在窗台种了' + sd[1]); closeMenu(); fx('sow', { end: again(M.garden) }); say('Grow, little ones.', '快快长大'); render(); save(); } }); });
       else { var sd = SEEDS[g.kind], ready = g.stage >= 3;
         items.push({ icon: sd[2], en: sd[0] + (ready ? ' · ready!' : ' · stage ' + (g.stage + 1) + '/4'), zh: sd[1] + (ready ? ' · 可以收了！' : ' · 第 ' + (g.stage + 1) + '/4 阶段'), sub: ready ? ['Harvest', '收获'] : g.dry ? ['Thirsty! Water me', '渴了！快浇水'] : ['Water', '浇水'], on: ready, bar: ready ? 100 : (g.stage / 3) * 100, awake: false,
           act: function () {
-            if (ready) { var key = g.kind === 'chili' ? 'chili' : 'scallion'; S.pantry[key] = (S.pantry[key] || 0) + 3; S.garden[k] = {}; S.harvests = (S.harvests || 0) + 1; postMe(g.kind === 'chili' ? '🌶️ Home-grown chillies. Farmer era.' : '🧅 Home-grown spring onions. Farmer era.', g.kind === 'chili' ? '🌶️ 自己种的辣椒，农场主上线' : '🧅 自己种的葱，农场主上线'); note('event', 'harvested home-grown ' + sd[0].toLowerCase(), '收获了自己种的' + sd[1]); say('Home-grown! Three meals worth, check the stove.', '自己种的！够做三顿，去灶台看看'); }
+            if (ready) { tmp.crop = sd[2]; var key = g.kind === 'chili' ? 'chili' : 'scallion'; S.pantry[key] = (S.pantry[key] || 0) + 3; S.garden[k] = {}; S.harvests = (S.harvests || 0) + 1; postMe(g.kind === 'chili' ? '🌶️ Home-grown chillies. Farmer era.' : '🧅 Home-grown spring onions. Farmer era.', g.kind === 'chili' ? '🌶️ 自己种的辣椒，农场主上线' : '🧅 自己种的葱，农场主上线'); note('event', 'harvested home-grown ' + sd[0].toLowerCase(), '收获了自己种的' + sd[1]); say('Home-grown! Three meals worth, check the stove.', '自己种的！够做三顿，去灶台看看'); }
             else { g.water = Date.now(); g.dry = false; S.mood = clamp(S.mood + 2); say('Watered.', '浇好水了'); }
-            render(); save(); M.garden(); } }); }
+            tmp.pot = true; closeMenu(); fx(ready ? 'harvest' : 'waterPot', { end: again(M.garden) }); render(); save(); } }); }
     });
     showMenu({ fn: M.garden, icon: '🪴', en: 'Windowsill garden', zh: '窗台小菜园', info: [L('Water once a day; they grow every 12 hours and are ready after four stages.', '每天浇一次水，每 12 小时长一截，长满四个阶段就能收。')], items: items });
   };
@@ -2226,7 +2763,7 @@
     if (hamsterNap() && chance(0.4)) say('Shh. Guyukao sleeps all day and parties all night.', '嘘，谷雨靠白天睡觉，晚上才开始蹦迪');
     showMenu({ fn: M.hamster, icon: '🐹', en: 'Hamster', zh: '仓鼠', info: [L('Care streak: ' + S.hamsterStreak + ' days. Hamsters here never die.', '连续照顾 ' + S.hamsterStreak + ' 天。这里的仓鼠不会死。'), hamsterNap() ? L('Asleep until about 7pm.', '在睡觉，大概晚上七点才醒。') : L('Awake and running laps.', '醒着，在跑圈。')],
       items: [['hamsterFood', '🌻', 'Feed', '喂食'], ['hamsterWater', '💧', 'Fresh water', '换水'], ['hamsterClean', '🧹', 'Clean the cage', '清理笼子']].map(function (a) {
-        return { icon: a[1], en: a[2], zh: a[3], sub: [Math.round(S[a[0]]) + '%', Math.round(S[a[0]]) + '%'], bar: S[a[0]], disabled: S[a[0]] >= 99, awake: false, act: function () { hamsterCare(a[0]); } };
+        return { icon: a[1], en: a[2], zh: a[3], sub: [Math.round(S[a[0]]) + '%', Math.round(S[a[0]]) + '%'], bar: S[a[0]], disabled: S[a[0]] >= 99, awake: false, act: function () { hamsterCare(a[0]); closeMenu(); fx({ hamsterFood: 'hFood', hamsterWater: 'hWater', hamsterClean: 'hClean' }[a[0]], { end: again(M.hamster) }); } };
       }) });
   };
   M.hub = function () {
@@ -2236,7 +2773,7 @@
       if (id === 'light') items.push({ icon: '💡', en: d[1], zh: d[2], sub: lit ? ['On', '开'] : ['Off', '关'], on: lit, awake: false, act: toggleLamp });
       else if (id === 'heater') items.push({ icon: '🔥', en: d[1], zh: d[2], sub: S.heater ? ['On', '开'] : ['Off', '关'], on: S.heater, awake: false, act: toggleHeater });
       else if (id === 'plug') items.push({ icon: '🔌', en: d[1], zh: d[2], sub: S.plugOn ? ['On', '开'] : ['Off', '关'], on: S.plugOn, awake: false, act: togglePlug });
-      else if (id === 'echo') items.push({ icon: '🔊', en: 'Play music', zh: '放音乐', sub: ['Echo Dot', 'Echo Dot'], close: true, act: function () { doPlay(GAMES_BY.music); } });
+      else if (id === 'echo') items.push({ icon: '🔊', en: 'Play music', zh: '放音乐', sub: ['Echo Dot', 'Echo Dot'], close: true, act: echoPlay });
       else if (id === 'air') items.push({ icon: '🌬️', en: d[1], zh: d[2], sub: S.clean >= 50 ? ['Air: good', '空气良好'] : ['TVOC high', 'TVOC 偏高'] });
       else if (id === 'ha') items.push({ icon: '🗄️', en: 'Home Assistant', zh: 'Home Assistant', sub: S.haDown ? ['Crashed!', '死机了！'] : ['Automations', '自动化'], on: !S.haDown, awake: false, act: function () { M.ha(); } });
     });
@@ -2247,7 +2784,7 @@
   };
   M.wardrobe = function () {
     var items = S.owned.slice().sort(function (a, b) { return a - b; }).map(function (i) {
-      return { canvas: avatar(i), en: OUTFITS[i].en, zh: OUTFITS[i].zh, sub: S.outfit === i ? ['Wearing', '穿着中'] : ['Wear', '换上'], on: S.outfit === i, close: true, awake: false, act: function () { wear(i); } };
+      return { canvas: avatar(i), en: OUTFITS[i].en, zh: OUTFITS[i].zh, sub: perk(i) || (S.outfit === i ? ['Wearing', '穿着中'] : ['Wear', '换上']), on: S.outfit === i, close: true, awake: false, act: function () { wear(i); } };
     });
     items.push(goShop());
     showMenu({ fn: M.wardrobe, icon: '👔', en: 'Wardrobe', zh: '衣柜', items: items });
@@ -2271,9 +2808,7 @@
   };
   M.gadgets = function () {
     var items = COLLECT.filter(function (c) { return S.collections.includes(c[0]); }).map(function (c) {
-      return { icon: GADGET_ICON[c[0]] || '📦', en: c[1], zh: c[2], d: { mood: 8, energy: -2 }, close: true,
-        act: function () { if (!S.gadgetUsed.includes(c[0])) S.gadgetUsed.push(c[0]); start(c[0] === 'printer' ? 'print' : c[0] === 'ps5' ? 'game' : c[0] === 'camera' ? 'photo' : 'music', 2200); apply({ mood: 8, energy: -2 });
-          if (c[0] === 'esp32' || c[0] === 'espscreen') say('Such a tiny thing can do so much.', '这么小个东西能干这么多事儿'); } };
+      return { icon: GADGET_ICON[c[0]] || '📦', en: c[1], zh: c[2], sub: gadgetLine(c[0]), close: true, act: function () { useGadget(c[0]); } };
     });
     items.unshift({ icon: '🐍', en: 'Snake on the Game Boy', zh: 'Game Boy 贪吃蛇', sub: [S.collections.includes('gameboy') ? 'Best ' + S.snakeBest : 'Borrowed from Ben · best ' + S.snakeBest, S.collections.includes('gameboy') ? '最高 ' + S.snakeBest : '找本借的 · 最高 ' + S.snakeBest], awake: true, act: function () { miniOpen('snake'); } });
     items.push(goShop());
@@ -2286,6 +2821,7 @@
       { icon: '🛞', en: 'Tyre pressure', zh: '检查胎压', sub: [Math.round(S.tyres) + '%', Math.round(S.tyres) + '%'], bar: S.tyres, act: function () { if (S.tyres < 85) { say('Is the tyre pressure a bit low?', '这胎压是不是有点低'); S.tyres = 100; toast('🛞 Pumped up', '🛞 打好气了'); } else say('Pressure looks fine.', '胎压正常。'); } },
       { icon: '🛞', en: 'New tyres', zh: '换轮胎', sub: [Math.round(S.tyreKm) + ' km on these', '这套跑了 ' + Math.round(S.tyreKm) + ' 公里'], awake: false, act: function () { M.tyres(); } },
       { icon: '⚖️', en: 'Appeal a ticket', zh: '申诉罚单', sub: [S.tickets + ' ticket' + (S.tickets === 1 ? '' : 's') + ' · POPLA', S.tickets + ' 张罚单 · POPLA'], disabled: !S.tickets, act: appeal }];
+    items.push({ icon: '🔑', en: 'Rev the engine', zh: '轰一脚油门', sub: S.car === 'audi' ? ['Vroom', '听声浪'] : ['It is a hybrid', '混动，没声'], disabled: S.scene !== 'garage', close: true, act: function () { fx('rev'); } });
     items.push({ icon: '🗺️', en: 'Road trip', zh: '自驾游', sub: [S.visits.length + '/' + TRIPS.length + ' places', '去过 ' + S.visits.length + '/' + TRIPS.length], awake: false, act: function () { M.regions(M.car); } });
     showMenu({ fn: M.car, icon: '🚗', en: S.car === 'audi' ? 'Audi A4' : 'Honda Jazz e:HEV', zh: S.car === 'audi' ? '奥迪 A4' : '本田 Jazz e:HEV', cls: 'cards', items: items,
       info: ['⛽ ' + Math.round(S.fuel) + '% · 🧽 ' + Math.round(S.carClean) + '% · 🔧 ' + Math.max(0, Math.round(100 - S.serviceKm / 10)) + '% · ' + L(S.mileage.toLocaleString() + ' km', S.mileage.toLocaleString() + ' 公里')] });
@@ -2326,8 +2862,8 @@
         sub: on ? ['In use', '使用中'] : owned ? ['Owned · use', '已拥有 · 换上'] : [o.price + ' 🪙', o.price + ' 🪙'], on: on, dim: !owned, disabled: !owned && !S.cheat && S.coins < o.price, awake: false,
         act: function () {
           if (!owned) { spend(o.price); S.decorOwned.push(key); note('buy', 'redecorated the ' + r.en.toLowerCase() + ': ' + o.en.toLowerCase(), '给' + r.zh + '装修：' + o.zh); toast('-' + o.price + ' 🪙', '-' + o.price + ' 🪙'); }
-          d[kind] = o ? o.id : ''; if (!S.asleep) { goRoom(room); start('spin', 800); var ln = pick(RENO_LINES); say(ln[0], ln[1]); }
-          render(); save(); self();
+          var was = decorOf(room); d[kind] = o ? o.id : ''; if (on) return self(); if (!S.asleep && !S.job) { goRoom(room); jx = 20; camSnap = true; fx('reno', { cam: 48, x: 2, kind: kind, id: o ? o.id : 'plain', c: o ? o.c : '#fff', from: was }); var ln = pick(RENO_LINES); say(ln[0], ln[1]); }
+          render(); save();
         } };
     }
     var items = [tile('w', null)].concat(WALLS.map(function (o) { return tile('w', o); }), [tile('f', null)], FLOORS.map(function (o) { return tile('f', o); }));
@@ -2365,7 +2901,7 @@
   }
   function finishJob(t, quiet, early) {
     var j = jobOf(); if (!j) { S.job = null; return; }
-    var frac = early ? Math.min(1, (t - S.job.t0) / (S.job.until - S.job.t0)) : 1, pay = Math.round(j.pay * frac * (early ? 0.5 : 1));
+    var frac = early ? Math.min(1, (t - S.job.t0) / (S.job.until - S.job.t0)) : 1, pay = Math.round(j.pay * frac * (early ? 0.5 : 1) * (S.outfit === 5 ? 1.2 : 1));
     earn(pay); S.jobs = (S.jobs || 0) + (early ? 0 : 1);
     Object.keys(j.d).forEach(function (k) { S[k] = clamp(S[k] + Math.round(j.d[k] * (early ? frac : 1))); });
     note('work', (early ? 'left a shift early: ' : 'worked a shift: ') + j.en.charAt(0).toLowerCase() + j.en.slice(1) + ' (+' + pay + ' coins)', (early ? '提前下班：' : '打了份工：') + j.zh + '（+' + pay + ' 金币）', t);
@@ -2406,7 +2942,7 @@
       var fixed = p > 0.62, lc = fixed ? '#4ef08a' : (frame % 4 < 2 ? '#ff5a4a' : '#5a1f1f'); glow(86.4, 25.6, 2, lc, 0.6); el(86.4, 25.4, 0.6, 0.6, lc);
       ctx.save(); ctx.beginPath(); ctx.rect(62.4, 48.4, 23.2, 10.2); ctx.clip(); for (i = 0; i < 8; i++) at(64.6 + i * 2.8, 57.4 - (i % 2) * 1.2, function () { rr(-1.4, -1.4, 2.8, 2.8, 0.5, ['#ffffff', '#cfeafa'], '#a9d3ea', 0.12); }, 1, i * 0.7); if (fixed) for (k = 0; k < 6; k++) at(64.6 + k * 4, 47 + (t / 110 + k * 3.1) % 12, function () { rr(-1.3, -1.3, 2.6, 2.6, 0.5, ['#ffffff', '#d5eefb'], '#a9d3ea', 0.12); }, 1, t / 300 + k); ctx.restore();
       if (!fixed) { for (i = 0; i < 6; i++) { var q = (t / 420 + i / 6) % 1, an = i * 1.05 + 0.4; al(1 - q, function () { ln([67 + Math.cos(an) * q * 4, 37 + Math.sin(an) * q * 4, 67 + Math.cos(an) * (q * 4 + 1.2), 37 + Math.sin(an) * (q * 4 + 1.2)], '#ffd94a', 0.35); }); } glow(67, 37, 4, '#fff3b0', 0.5); } else o.mouth = 'happy';
-      drawJelly(x, y, o); at(x + 16, y + 19.4, function () { rr(-0.4, -0.6, 7, 1.2, 0.5, ['#c3cad2', '#7d8691']); pa('M6 -1.9L7.4 -0.7V0.7L6 1.9H8.4C9.6 1 9.6 -1 8.4 -1.9Z', ['#c3cad2', '#7d8691'], null, 0, -2, 2); el(0, 0, 1, 0.95, [SKIN, SKIN2]); }, 1, fixed ? -0.3 : -0.5 + Math.sin(t / 110) * 0.18);
+      o.pose = [[2.6, 20], [15.6, 18.6]]; drawJelly(x, y, o); at(x + 16, y + 19.4, function () { rr(-0.4, -0.6, 7, 1.2, 0.5, ['#c3cad2', '#7d8691']); pa('M6 -1.9L7.4 -0.7V0.7L6 1.9H8.4C9.6 1 9.6 -1 8.4 -1.9Z', ['#c3cad2', '#7d8691'], null, 0, -2, 2); }, 1, fixed ? -0.3 : -0.5 + Math.sin(t / 110) * 0.18);
     } else if (id === 'port') {
       rect(0, 0, W, FLOOR, ['#7fbbe6', '#dcebf5']); for (i = 0; i < 3; i++) el(18 + i * 30, 10 + (i % 2) * 6, 6, 1.4, '#ffffffaa'); rect(0, 28, W, 13, ['#4b84ad', '#2f5d82']); for (i = 0; i < 12; i++) rr((i * 9.3 + t / 500) % W, 30 + (i * 3.1) % 9, 4, 0.3, 0.15, '#ffffff77');
       pa('M60 28L62.6 33H90L94 27H84V24H76V27Z', ['#c9483c', '#7d231c'], null, 0, 24, 33); rr(77, 20, 7, 5, 0.3, '#f4f6f8'); for (i = 0; i < 3; i++) rr(64 + i * 4, 23.6, 3.6, 3.6, 0.2, soft2(['#3f86d0', '#e8b02a', '#3f9b4b'][i]));
@@ -2424,13 +2960,13 @@
       rect(0, FLOOR, W, H - FLOOR, ['#8d929c', '#62666f']); rect(0, FLOOR, W, 0.6, '#d5d8dd'); for (i = 0; i < 9; i++) rr(i * 11.4 + 1, 67, 6.4, 0.7, 0.2, '#f7e9b4');
       jazz(58, 46, S.carClean < 50);
       var walk = Math.min(1, p / 0.7), pxw = walk * 24; if (p < 0.8) { person(pxw, 47 - (walk < 1 ? Math.abs(Math.sin(t / 130)) * 0.5 : 0), '#4a3322', '#d2513f', '#33415c'); at(pxw - 4.4, 53, function () { rr(1, -3, 1.6, 3, 0.3, null, '#8a9099', 0.3); rr(0, 0, 3.8, 6.6, 0.6, ['#5f6b80', '#363f50']); ln([1.2, 0.8, 1.2, 5.8], '#2a3140', 0.2); ln([2.6, 0.8, 2.6, 5.8], '#2a3140', 0.2); el(0.8, 7.2, 0.5, 0.5, '#17181d'); el(3, 7.2, 0.5, 0.5, '#17181d'); }); }
-      o.mouth = p >= 0.7 ? 'happy' : 'flat'; drawJelly(34, y, o); rr(49.4, y - 2, 0.9, 23, 0.4, soft2('#b58a5c')); rr(41.8, y - 9.6, 16, 8.4, 0.6, ['#ffffff', '#e6e8ec'], '#aeb5bf', 0.2); txt('WELCOME', 49.8, y - 6.8, 2.4, '#2f4a7a', 'center', 800); txt('to Bristol', 49.8, y - 3.7, 2, '#d2513f', 'center', 600); el(49.8, y + 20.4, 1.05, 1, [SKIN, SKIN2]);
+      o.mouth = p >= 0.7 ? 'happy' : 'flat'; o.pose = [[2.6, 20], [15.6, 19]]; drawJelly(34, y, o); rr(49.4, y - 2, 0.9, 23, 0.4, soft2('#b58a5c')); rr(41.8, y - 9.6, 16, 8.4, 0.6, ['#ffffff', '#e6e8ec'], '#aeb5bf', 0.2); txt('WELCOME', 49.8, y - 6.8, 2.4, '#2f4a7a', 'center', 800); txt('to Bristol', 49.8, y - 3.7, 2, '#d2513f', 'center', 600);
     } else if (id === 'milktea') {
       floorWall('#fff4df', '#f3dcb0', '#d9c3a5', '#c2a986'); boards('#d9b98f');
       rr(8, 6, 38, 15, 0.8, ['#3f6b55', '#274536'], '#a9794d', 0.7); txt('BUBBLE TEA', 27, 8.3, 2, '#fff3d0', 'center', 800); for (i = 0; i < 4; i++) { var mc = ['#d9ab7c', '#f2a3c0', '#9fd58a', '#7a5230'][i]; at(11.2 + i * 9, 10.6, function () { ln([3.6, 0.6, 4.4, -1.2], '#ff7fae', 0.4); pa('M0.2 0.4H5L4.4 7.4H0.8Z', '#ffffffcc'); pa('M0.45 2.8H4.8L4.4 7.2H0.8Z', soft2(mc, 0.12), null, 0, 2.6, 7.2); for (k = 0; k < 4; k++) el(1.3 + k * 0.85, 6.7 - (k % 2) * 0.5, 0.36, 0.36, '#2d1d18'); rr(0, 0, 5.2, 0.8, 0.4, '#fff'); }); }
       plank(54, 12, 36, 1.5, '#a9794d'); for (i = 0; i < 6; i++) { var sc = ['#e0453a', '#ffd23f', '#7fd8ff', '#8ef08e', '#ff9fc0', '#c99a6b'][i]; rr(56 + i * 5.6, 5, 3.4, 7, 0.8, soft2(sc, 0.14)); rr(56.8 + i * 5.6, 3.6, 1.8, 1.6, 0.3, '#fff'); rr(56.4 + i * 5.6, 7.4, 2.6, 2.4, 0.3, '#ffffffaa'); }
-      y -= 8; o.mouth = frame % 16 < 8 ? 'happy' : 'flat'; drawJelly(x, y, o);
-      at(x + 17.4, y + 17, function () { rr(-2, -4, 4, 8.4, 0.7, ['#eef1f4', '#8d96a2', 1]); rr(-1.7, -5.8, 3.4, 2.2, 0.8, ['#c3cad2', '#7d8691']); rr(-0.6, -6.6, 1.2, 1, 0.4, '#8d96a2'); rr(-1.4, -3.2, 0.6, 6.6, 0.3, '#ffffffbb'); el(-1.6, 1.4, 1, 1, [SKIN, SKIN2]); }, 1, Math.sin(t / 70) * 0.28);
+      y -= 8; o.mouth = frame % 16 < 8 ? 'happy' : 'flat'; o.pose = [[2.6, 20], [16, 18 + Math.sin(t / 70) * 0.8]]; drawJelly(x, y, o);
+      at(x + 17.4, y + 17, function () { rr(-2, -4, 4, 8.4, 0.7, ['#eef1f4', '#8d96a2', 1]); rr(-1.7, -5.8, 3.4, 2.2, 0.8, ['#c3cad2', '#7d8691']); rr(-0.6, -6.6, 1.2, 1, 0.4, '#8d96a2'); rr(-1.4, -3.2, 0.6, 6.6, 0.3, '#ffffffbb'); }, 1, Math.sin(t / 70) * 0.28);
       rect(0, 50, W, 12, ['#fbc6d6', '#e79db6']); for (i = 0; i < 12; i++) rr(i * 8 + 1.2, 52, 5.8, 8, 0.6, ['#fdd7e2', '#f3b3c7']); rr(-1, 47.6, W + 2, 2.8, 0.5, ['#ffffff', '#e6e2e4']); rect(0, 50.3, W, 0.9, '#00000018');
       for (k = 0; k < 3; k++) { var fl = ((t / 125 + k * 5) % 16) / 2; at(62 + k * 10, 39, function () { ln([4.6, 1, 6, -4], '#ff6fae', 0.8); pa('M0 0H7.4L6.5 8.8H0.9Z', '#ffffff99', '#ffffff', 0.2); if (fl > 0.3) { ctx.save(); ctx.beginPath(); ctx.rect(-1, 8.7 - fl, 10, fl); ctx.clip(); pa('M0.2 0H7.2L6.4 8.7H1Z', ['#e7c49c', '#bd8a5c'], null, 0, 0, 8.8); ctx.restore(); } for (i = 0; i < 7; i++) el(1.7 + (i % 4) * 1.3, 8 - Math.floor(i / 4) * 0.9, 0.55, 0.55, ['#4a322a', '#1d120e']); rr(-0.3, -0.6, 8, 1, 0.5, '#ffffffee'); }); }
     } else if (id === 'cq') {
@@ -2439,22 +2975,22 @@
       rr(28, 17, 40, 7.4, 0.6, ['#3a2020', '#1f0f0f'], '#e8b64c', 0.4); txt('重庆火锅', 48, 20.9, 4.6, '#ffce6a', 'center', 800);
       [[4, 2], [66, 1]].forEach(function (tb) { var tx0 = tb[0]; [tx0 + 2, tx0 + 24].forEach(function (q) { rr(q - 2.4, 50.6, 4.8, 1.2, 0.4, soft2('#a85a3c')); rr(q - 1.8, 51.6, 0.8, 10.4, 0.2, '#5a3526'); rr(q + 1, 51.6, 0.8, 10.4, 0.2, '#5a3526'); }); person(tx0 - 1, 37, '#222226', tb[1] === 2 ? '#5f86ba' : '#3f9b4b', '#2f3440'); person(tx0 + 21, 37, '#6b4423', '#d2a93f', '#2f3440'); drop(tx0 + 13, 62, 13); [3, 21].forEach(function (q) { rr(tx0 + q, 50, 2, 12, 0.3, '#4a3322'); }); box(tx0, 48, 26, 2.8, '#8a5f3c', 0.5);
         pa('M' + (tx0 + 6.6) + ' 44H' + (tx0 + 19.4) + 'L' + (tx0 + 18.4) + ' 48H' + (tx0 + 7.6) + 'Z', ['#e2e6ea', '#8d95a0'], null, 0, 44, 48); el(tx0 + 13, 44, 6.4, 1, ['#e8402a', '#a81c12']); for (i = 0; i < 6; i++) el(tx0 + 8.6 + i * 1.7, 43.9 + (i % 2) * 0.4, 0.45, 0.25, i % 3 ? '#7a0f0a' : '#ffc53f'); steam(tx0 + 10, 42.6, t, 4, 9); });
-      var wx = 30 + 11 + 11 * Math.sin(t / 900); wx = Math.round(wx * 10) / 10; o.mouth = 'happy'; drawJelly(wx, y - Math.abs(Math.sin(t / 130)) * 0.6, o);
-      at(wx + 12, y + 14, function () { el(5, 0.6, 5.6, 0.9, ['#c9d0d8', '#7d8691']); el(3, -0.2, 1.9, 0.7, '#fff'); el(3, -0.5, 1.4, 0.5, '#e8b28f'); el(7.4, -0.2, 1.9, 0.7, '#fff'); el(7.4, -0.5, 1.4, 0.5, '#d23b1f'); el(4.4, 1.8, 1.1, 0.9, [SKIN, SKIN2]); });
+      var wx = 30 + 11 + 11 * Math.sin(t / 900); wx = Math.round(wx * 10) / 10; o.mouth = 'happy'; o.gait = { k: 'walk', ph: t / 130 }; o.pose = [[2.6, 20], [16.2, 15.4]]; drawJelly(wx, y - Math.abs(Math.sin(t / 130)) * 0.6, o);
+      at(wx + 12, y + 14, function () { el(5, 0.6, 5.6, 0.9, ['#c9d0d8', '#7d8691']); el(3, -0.2, 1.9, 0.7, '#fff'); el(3, -0.5, 1.4, 0.5, '#e8b28f'); el(7.4, -0.2, 1.9, 0.7, '#fff'); el(7.4, -0.5, 1.4, 0.5, '#d23b1f'); });
     } else if (id === 'clean') {
       floorWall('#ecf1f5', '#cfd8df', '#dccfb8', '#bfae93'); boards('#d9c39f'); windowAt(6, 6, 22, 16, t);
       rr(36.4, 8.6, 14, 10, 0.4, '#0000001c'); rr(36, 8, 14, 10, 0.4, ['#ffffff', '#e4e7ea']); rect(37.6, 9.6, 10.8, 6.8, ['#bfe6f5', '#eaf6e0']); pa('M37.6 16.4V14C40 11.6 42 13.6 44 12.6C46 11.6 47.4 13 48.4 13.4V16.4Z', '#7cc06a');
       drop(76, 62, 17); [61.4, 88.6].forEach(function (q) { rr(q, 57, 1.8, 5, 0.4, '#4a3a32'); }); rr(60, 38, 32, 14, 2.2, ['#9fb4d6', '#7189b0']); ln([76, 39.4, 76, 48], '#617aa3', 0.24); rr(61.6, 46.6, 14.2, 6, 1.4, ['#aabfdf', '#8198bd']); rr(76.2, 46.6, 14.2, 6, 1.4, ['#aabfdf', '#8198bd']); rr(58.6, 44, 4.4, 14, 1.8, ['#93aace', '#647da6']); rr(89, 44, 4.4, 14, 1.8, ['#93aace', '#647da6']); rr(61, 52, 30, 6, 0.8, ['#8199c0', '#647da6']); at(66, 45, function () { rr(-3, -3, 6, 6, 1.2, ['#ffd9a0', '#eba95c']); }, 1, 0.3);
       drop(10, 62, 4.8); pa('M6.4 51C6.4 46.6 13.6 46.6 13.6 51', null, '#a9b1bb', 0.3); pa('M6 52H14L13.2 61.2C13.1 61.8 12.8 62 12.3 62H7.7C7.2 62 6.9 61.8 6.8 61.2Z', ['#4fa3dc', '#23689e'], null, 0, 52, 62); el(10, 52, 4.1, 0.9, '#dff3fc'); [[8, 51.4], [10, 50.9], [12, 51.4]].forEach(function (q) { el(q[0], q[1], 1.1, 0.9, '#ffffffee'); });
       for (k = 0; k < 6; k++) if (p < (k + 1) / 7) { el(20 + k * 12, 65 + (k % 2) * 3, 2.4, 0.7, '#8a7a5a99'); el(21.4 + k * 12, 64.6 + (k % 2) * 3, 0.8, 0.3, '#6f6146aa'); }
-      var mx = 20 + 18 * (0.5 + 0.5 * Math.sin(t / 700)); o.mouth = p > 0.85 ? 'happy' : 'flat'; drawJelly(mx, y, o);
-      var mr = Math.cos(t / 700) * 0.12; at(mx + 16.4, y + 26, function () { rr(-0.4, -20, 0.8, 19, 0.4, ['#cf9a66', '#a8774d', 1]); rr(-2.2, -1.6, 4.4, 1, 0.4, '#4fa3dc'); for (i = 0; i < 7; i++) pa('M' + (-1.8 + i * 0.6) + ' -0.8Q' + (-2.6 + i * 0.86) + ' 0.6 ' + (-3 + i) + ' 1.6', null, i % 2 ? '#ffffff' : '#dfe4ea', 0.75); el(0, -6.6, 1, 0.95, [SKIN, SKIN2]); }, 1, mr);
+      var mx = 20 + 18 * (0.5 + 0.5 * Math.sin(t / 700)); o.mouth = p > 0.85 ? 'happy' : 'flat'; o.pose = [[11.4, 17.4], [15.8, 19.2]]; drawJelly(mx, y, o);
+      var mr = Math.cos(t / 700) * 0.12; at(mx + 16.4, y + 26, function () { rr(-0.4, -20, 0.8, 19, 0.4, ['#cf9a66', '#a8774d', 1]); rr(-2.2, -1.6, 4.4, 1, 0.4, '#4fa3dc'); for (i = 0; i < 7; i++) pa('M' + (-1.8 + i * 0.6) + ' -0.8Q' + (-2.6 + i * 0.86) + ' 0.6 ' + (-3 + i) + ' 1.6', null, i % 2 ? '#ffffff' : '#dfe4ea', 0.75); }, 1, mr);
       for (i = 0; i < 2; i++) at(mx + 23 + i * 5, 57 - i * 5, function () { icon('spark', -2.5, -2.5); }, 0.7 * Math.abs(Math.sin(t / 260 + i * 1.5)) + 0.05);
     } else {
       floorWall('#e9edf0', '#cfd5da', '#b3bbc4', '#8f98a2'); boards('#b7aa9a');
       rr(4.5, 5.6, 52, 26, 0.6, '#0000001f'); rr(4, 5, 52, 26, 0.6, ['#c3c9d1', '#969eaa']); rr(5, 6, 50, 24, 0.3, ['#ffffff', '#eef1f5']); txt('Reinforcement learning', 8, 9.4, 2.5, '#2f5fb3', 'left', 700); txt('Q(s,a) ← r + γ max Q(s′,a′)', 8, 13.2, 2.1, '#33363f', 'left', 600); txt('deadline: Friday!', 8, 16.6, 2, '#e0453a', 'left', 700); rr(8, 20, 7, 4, 0.6, null, '#2f5fb3', 0.3); txt('agent', 11.5, 22.1, 1.7, '#2f5fb3'); rr(20, 20, 7, 4, 0.6, null, '#3f9b4b', 0.3); txt('env', 23.5, 22.1, 1.7, '#3f9b4b'); ln([15.4, 21.2, 19.6, 21.2], '#33363f', 0.24); ln([18.8, 20.7, 19.6, 21.2, 18.8, 21.7], '#33363f', 0.24); ln([19.6, 23, 15.4, 23], '#33363f', 0.24); ln([16.2, 22.5, 15.4, 23, 16.2, 23.5], '#33363f', 0.24);
       ln([32, 18, 32, 27, 53, 27], '#6a717c', 0.28); ctx.beginPath(); for (i = 0; i <= 40; i++) ctx.lineTo(32.6 + i * 0.5, 26 - 7 * (1 - Math.exp(-i / 11)) - Math.sin(i * 1.7) * 0.5); done(null, '#3f9b4b', 0.38); txt('reward', 49, 16.8, 1.7, '#3f9b4b');
-      o.mouth = frame % 24 < 12 ? 'happy' : 'flat'; ln([66.4, y + 17, 60.4, y + 12.6 + Math.sin(t / 400)], OUTFITS[S.outfit].pal.j, 2.2); ln([60.4, y + 12.6 + Math.sin(t / 400), 55.4, y + 8 + Math.sin(t / 400) * 2], '#4a4e57', 0.35); el(60.2, y + 12.6 + Math.sin(t / 400), 1.1, 1, [SKIN, SKIN2]); drawJelly(64, y, o);
+      o.mouth = frame % 24 < 12 ? 'happy' : 'flat'; ln([60.4, y + 12.6 + Math.sin(t / 400), 55.4, y + 8 + Math.sin(t / 400) * 2], '#4a4e57', 0.35); o.pose = [[-3, 12.8 + Math.sin(t / 400)], [15.4, 20]]; drawJelly(64, y, o);
       var hairs = ['#222226', '#6b4423', '#c9a342', '#222226', '#8a4030', '#3a2b22'], shirts = ['#5f86ba', '#d2513f', '#3f9b4b', '#8a78ba', '#e0a33a', '#3a4152'];
       var asker = Math.floor(t / 1500) % 6, bulb = Math.floor(t / 750) % 2;
       for (k = 0; k < 6; k++) at(6 + k * 10, 62, function () { if (k === asker) { ln([3, -1, 4.2, -7], shirts[k], 1.5); el(4.3, -7.6, 0.8, 0.8, SKIN); } pa('M-4.2 2.6C-4.2 -0.6 -2.6 -1.9 0 -1.9C2.6 -1.9 4.2 -0.6 4.2 2.6Z', soft2(shirts[k], 0.12), null, 0, -2, 2.6); el(-2.6, -4.8, 0.5, 0.8, SKIN2); el(2.6, -4.8, 0.5, 0.8, SKIN2); el(0, -5, 2.7, 3, [shade(hairs[k], 0.18), hairs[k]]); });
@@ -2472,9 +3008,9 @@
   M.rack = function () {
     showMenu({ fn: M.rack, icon: '👕', en: 'Clothes', zh: '衣服', items: SHOP.filter(function (s) { return s.kind === 'outfit'; }).map(function (s) {
       var owned = S.owned.includes(s.id);
-      return { canvas: avatar(s.id), en: s.en, zh: s.zh, sub: owned ? (S.outfit === s.id ? ['Wearing', '穿着中'] : ['Owned · wear', '已拥有 · 换上']) : [s.price + ' 🪙', s.price + ' 🪙'],
+      return { canvas: avatar(s.id), en: s.en, zh: s.zh, sub: owned ? (S.outfit === s.id ? ['Wearing', '穿着中'] : ['Owned · wear', '已拥有 · 换上']) : [s.price + ' 🪙 · ' + (perk(s.id) || ['', ''])[0], s.price + ' 🪙 · ' + (perk(s.id) || ['', ''])[1]],
         on: S.outfit === s.id, dim: !owned, disabled: !owned && S.coins < s.price, awake: false,
-        act: function () { if (!S.owned.includes(s.id)) { if (S.coins < s.price) return; spend(s.price); S.owned.push(s.id); toast('-' + s.price + ' 🪙', '-' + s.price + ' 🪙'); } wear(s.id); } };
+        act: function () { if (!S.owned.includes(s.id)) { if (S.coins < s.price) return; spend(s.price); S.owned.push(s.id); toast('-' + s.price + ' 🪙', '-' + s.price + ' 🪙'); } wear(s.id, M.rack); } };
     }) });
   };
   M.devices = function () {
@@ -2482,14 +3018,14 @@
       items: DEVICES.map(function (d) {
         var owned = S.devices.includes(d[0]);
         return { icon: DEV_ICON[d[0]], en: d[1], zh: d[2], sub: owned ? ['Installed', '已安装'] : [d[3] + ' 🪙', d[3] + ' 🪙'], on: owned, disabled: owned || S.coins < d[3], awake: false,
-          act: function () { if (!S.devices.includes(d[0]) && S.coins >= d[3]) { spend(d[3]); S.devices.push(d[0]); toast('Installed: ' + d[1], '装好了：' + d[2]); if (d[0] === 'screen') say('Bought it. No idea what for yet.', '买是买了，还没想好干啥'); if (d[0] === 'ha') say('My Home Assistant must stay alive.', '我的HA可不能死机'); } } };
+          act: function () { if (!S.devices.includes(d[0]) && S.coins >= d[3]) { spend(d[3]); S.devices.push(d[0]); toast('Installed: ' + d[1], '装好了：' + d[2]); if (d[0] === 'screen') say('Bought it. No idea what for yet.', '买是买了，还没想好干啥'); if (d[0] === 'ha') say('My Home Assistant must stay alive.', '我的HA可不能死机'); showBuy('', { icon: DEV_ICON[d[0]] }, M.devices); } } };
       }) });
   };
   M.furniture = function () {
     showMenu({ fn: M.furniture, icon: '🛋️', en: 'Furniture', zh: '家具', items: SHOP.filter(function (s) { return s.kind === 'furniture'; }).map(function (s) {
       var owned = S.furniture.includes(s.id);
       return { icon: { shelf: '📚', rug: '🧶', hamster: '🐹' }[s.id] || '🛋️', en: s.en, zh: s.zh, sub: owned ? ['In the living room', '已摆进客厅'] : [s.price + ' 🪙', s.price + ' 🪙'], on: owned, disabled: owned || S.coins < s.price, awake: false,
-        act: function () { if (!S.furniture.includes(s.id) && S.coins >= s.price) { spend(s.price); S.furniture.push(s.id); if (s.id === 'hamster') say('Guyukao moved into the living room 🐹', '有只谷雨靠搬进客厅啦 🐹'); else toast('Delivered: ' + s.en, '送到了：' + s.zh); } } };
+        act: function () { if (!S.furniture.includes(s.id) && S.coins >= s.price) { spend(s.price); S.furniture.push(s.id); if (s.id === 'hamster') say('Guyukao moved into the living room 🐹', '有只谷雨靠搬进客厅啦 🐹'); else toast('Delivered: ' + s.en, '送到了：' + s.zh); showBuy('', { icon: { shelf: '📚', rug: '🧶', hamster: '🐹' }[s.id] }, M.furniture); } } };
     }) });
   };
   M.counter = function () {
@@ -2497,21 +3033,61 @@
     showMenu({ fn: M.counter, icon: '🎧', en: "Today's stock", zh: '今日上新', info: st.length ? [L('Bought gadgets go on the shelf in the study.', '买了会放到书房的收藏架上。')] : [L('Sold out for today. Come back tomorrow.', '今天卖完了，明天再来。')],
       items: st.map(function (id) {
         var c = COLLECT.find(function (x) { return x[0] === id; });
-        return { icon: GADGET_ICON[id] || '📦', en: c[1], zh: c[2], sub: [c[3] + ' 🪙', c[3] + ' 🪙'], disabled: S.coins < c[3], awake: false,
-          act: function () { if (S.coins >= c[3] && !S.collections.includes(id)) { spend(c[3]); S.collections.push(id); S.gadgetBuys++; S.mood = clamp(S.mood + 8); note('buy', 'bought ' + c[1] + ' at the gadget counter', '在电子产品柜台买了' + c[2]); var gl = pick([['This will definitely be useful someday.', '这个以后肯定能用上'], ['What am I even going to do with this?', '这玩意儿买回来能干啥呢'], ['Buy it first, figure it out later.', '先买回来再研究']]); say(gl[0], gl[1]); } } };
+        return { icon: GADGET_ICON[id] || '📦', en: c[1], zh: c[2], sub: [c[3] + ' 🪙 · ' + gadgetLine(id)[0], c[3] + ' 🪙 · ' + gadgetLine(id)[1]], disabled: S.coins < c[3], awake: false,
+          act: function () { if (S.coins >= c[3] && !S.collections.includes(id)) { spend(c[3]); S.collections.push(id); S.gadgetBuys++; S.mood = clamp(S.mood + 8); note('buy', 'bought ' + c[1] + ' at the gadget counter', '在电子产品柜台买了' + c[2]); var gl = pick([['This will definitely be useful someday.', '这个以后肯定能用上'], ['What am I even going to do with this?', '这玩意儿买回来能干啥呢'], ['Buy it first, figure it out later.', '先买回来再研究']]); say(gl[0], gl[1]); showBuy(id, { icon: GADGET_ICON[id] }, M.counter); } } };
       }) });
   };
+  /* ---- menus for the new corners of the rooms */
+  function again(menuFn) { var sc = S.scene; return function () { if (menu.hidden && S.scene === sc && !walk && !goal && !reach && !S.asleep && !S.job) menuFn(); }; } // after the animation, back to the shop counter
+  function showBuy(k, o, menuFn) { if (S.asleep || S.job) return; closeMenu(); var d = { icon: o && o.icon, end: menuFn ? again(menuFn) : null }; if (FX[k]) fx(k, d); else fx('unbox', d); }
+  function flat(en, zh) { return function () { say(en, zh); }; }
+  M.pantry = function () {
+    var items = foodTiles(['csoy', 'ccake', 'steak']); items.forEach(function (f, k) { var n = S.pantry[['soy', 'cake', 'beef'][k]] || 0; f.sub = [n + ' left', '还剩 ' + n + ' 份']; f.disabled = !n; });
+    items.push({ icon: '🏬', en: 'Costco run', zh: '去 Costco 进货', awake: false, act: function () { M.store('costco', M.pantry); } });
+    showMenu({ fn: M.pantry, icon: '🥫', en: 'Pantry', zh: '储物架', cols: 2, items: items });
+  };
+  M.printer = function () {
+    var c = FILS[S.filCol];
+    showMenu({ fn: M.printer, icon: '🖨️', en: '3D printer', zh: '3D 打印机', cols: 2, info: [L('Filament for ' + S.filament + ' prints · colour: ' + c[1] + ' · ' + (S.nozzle ? 'hardened nozzle: 1 in 20 fails' : 'stock nozzle: 1 in 4 fails'), '耗材还能打 ' + S.filament + ' 次 · 颜色：' + c[2] + ' · ' + (S.nozzle ? '硬化钢喷嘴：20 次坏 1 次' : '原装喷嘴：4 次坏 1 次'))], items: [
+      { icon: '🛠️', en: 'Print something', zh: '打印点东西', d: GAMES_BY.print.d, close: true, act: function () { doPlay(GAMES_BY.print); } },
+      { icon: '🧵', en: 'Change the spool', zh: '换一卷颜色', sub: ['Next: ' + FILS[(S.filCol + 1) % FILS.length][1], '下一个：' + FILS[(S.filCol + 1) % FILS.length][2]], disabled: !S.filament, close: true, act: function () { fx('filament'); } },
+      { icon: '🔩', en: S.nozzle ? 'Polish the nozzle' : 'Hardened nozzle', zh: S.nozzle ? '保养喷嘴' : '硬化钢喷嘴', sub: S.nozzle ? ['Prints fail far less', '几乎不翻车'] : ['Buy at Bambu Lab', '去 Bambu Lab 买'], close: S.nozzle, act: function () { if (S.nozzle) fx('nozzle'); else M.store('bambu', M.printer); } },
+      { icon: '🛒', en: 'Bambu Lab', zh: 'Bambu Lab', awake: false, act: function () { M.store('bambu', M.printer); } }] });
+  };
+  M.carkit = function () {
+    var fresh2 = S.freshUntil > Date.now();
+    showMenu({ fn: M.carkit, icon: '🧴', en: 'Car kit', zh: '汽车用品架', cols: 2, info: [L('Things from Halfords for the car.', '从 Halfords 买的汽车用品。')], items: [
+      { icon: '🛢️', en: 'Oil change', zh: '换机油', sub: [S.oil + ' bottles · service costs 10 🪙', S.oil + ' 瓶 · 保养只要 10 🪙'], disabled: !S.oil, close: true, act: serviceCar },
+      { icon: '🌧️', en: 'Test the wipers', zh: '试试雨刷', sub: S.wipers > 0 ? ['Good for ' + S.wipers + ' rainy trips', '还能用 ' + S.wipers + ' 次雨天'] : ['Buy at Halfords', '去 Halfords 买'], disabled: !(S.wipers > 0), close: true, act: function () { fx('wipers'); } },
+      { icon: '🍑', en: 'Air freshener', zh: '汽车香薰', sub: fresh2 ? [Math.ceil((S.freshUntil - Date.now()) / DAY) + ' days left', '还能香 ' + Math.ceil((S.freshUntil - Date.now()) / DAY) + ' 天'] : ['Buy at Halfords', '去 Halfords 买'], disabled: !fresh2, close: true, act: function () { fx('fresh'); } },
+      { icon: '🛒', en: 'Halfords', zh: 'Halfords', awake: false, act: function () { M.store('halfords', M.carkit); } }] });
+  };
+  M.drawers = function () {
+    showMenu({ fn: M.drawers, icon: '🗄️', en: 'Parts drawers · ' + S.parts, zh: '元件抽屉 · ' + S.parts, cols: 2, items: [
+      { icon: '🔌', en: 'Sort the parts', zh: '整理元件', sub: ['Mood +4', '心情 +4'], disabled: !S.parts, close: true, act: function () { fx('parts'); } },
+      { icon: '🧧', en: 'Restock on Taobao', zh: '上淘宝进货', awake: false, act: function () { M.store('taobao', M.drawers); } }] });
+  };
+  function mopFloor() {
+    if (!(S.supplies > 0)) return say('Out of cleaning stuff. Costco time.', '清洁用品用完了，得去 Costco');
+    if (S.clean >= 98) return say('The floor is shining already.', '地板已经能照镜子了');
+    S.supplies--; fx('supplies'); apply({ clean: Math.min(35, Math.ceil(100 - S.clean)), mood: 2 });
+  }
+  function echoPlay() {
+    if (S.scene !== 'home') return doPlay(GAMES_BY.music);
+    if (S.sick) return refuse("Feeling off. I'm dying.", '不得劲了，要死了'); if (S.energy < 15) return refuse('Too tired to play', '累了，玩不动'); fx('echo');
+  }
   M.map = function (back) {
     showMenu({ fn: function () { M.map(back); }, back: back, icon: '🗺️', en: 'Map', zh: '地图', cols: 3,
       items: ROOMS.map(function (r) { var al = roomAlert(r.id); return { icon: r.icon, en: r.en, zh: r.zh, sub: al ? ['Needs you!', '需要你！'] : r.id === S.scene ? ['You are here', '你在这里'] : null, on: r.id === S.scene, awake: false, act: function () { goRoom(r.id); } }; }) });
   };
   M.help = function (back) {
     showMenu({ fn: function () { M.help(back); }, back: back, icon: '❓', en: 'How to play', zh: '怎么玩', items: [], info: [
-      L('◀ ▶ walk to another room. ▲ ▼ pick a thing, A uses it. Or just tap things on the screen.', '◀ ▶ 去别的房间，▲ ▼ 选东西，A 使用。也可以直接点屏幕上的东西。'),
+      L('Hold ◀ ▶ to walk. Rooms are wider than the screen, and the doors at both ends lead to the next room. A uses the thing beside him, ▲ ▼ picks another. Or just tap things: he walks over by himself.', '按住 ◀ ▶ 走路。房间比屏幕宽，走到两头的门就进下一个房间。A 使用身边的东西，▲ ▼ 换一个。也可以直接点屏幕上的东西，他会自己走过去。'),
       L('B goes back, or pats his head. MAP jumps to any room, MENU has today\'s tasks and achievements.', 'B 返回，或者摸摸头。「地图」直接去任意房间，「菜单」里有每日任务和成就。'),
       L('A yellow ! means something needs you: dirty dishes, an empty stomach, a finished paper…', '黄色的 ! 表示有事要做：脏碗、肚子饿、论文写完了……'),
       L('Kitchen: food and the sink. Study: research (only at night) and papers. Garage: road trips. Shop: spend your coins.', '厨房吃饭洗碗；书房做科研（只在晚上）和投稿；车库自驾游；商店花金币。'),
       L('He has a life of his own: he shops, calls friends, builds things in the workshop and keeps a diary. Check his phone (bedroom, or MENU) to see what he got up to.', '他有自己的生活：会网购、联系朋友、在工作间捣鼓电子项目，每天写日记。看看他的手机（卧室床头或「菜单」）就知道他都干了啥。'),
+      L('Everything he buys has its own animation and its own use: gadgets are on the bench in the study, clothes have perks, car things are on the shelf in the garage.', '买到的每样东西都有自己的动画和用处：电子产品在书房的玩具台，衣服各有加成，汽车用品在车库的架子上。'),
       L('Keyboard: arrow keys, Z or Enter = A, X or Esc = B.', '键盘：方向键，Z 或回车 = A，X 或 Esc = B。')] });
   };
   
@@ -2866,7 +3442,7 @@
       [54, 75].forEach(function (x) { rr(x, 36, 8, 8, 0.4, ['#d9f1fb', '#8fc4e0'], '#ffffff', 0.8); ln([x + 4, 36, x + 4, 44], '#fff', 0.5); ln([x, 40, x + 8, 40], '#fff', 0.5); rr(x - 0.8, 44.6, 9.6, 1.6, 0.4, soft2('#8a5f3c')); for (i = 0; i < 5; i++) { el(x + 0.8 + i * 1.7, 44.2, 1, 0.8, '#5fae54'); el(x + 0.8 + i * 1.7, 43.6, 0.6, 0.6, ['#ff6f91', '#ffd23f', '#ffffff'][i % 3]); } }); rr(64.6, 44, 7.6, 14, 0.6, soft2('#3f72a5'), '#fff', 0.6); rr(66.2, 46, 4.4, 4, 0.4, '#cfe8f5'); el(70.8, 52, 0.45, 0.45, '#ffd23f'); po([[64, 58], [73, 58], [77, 66], [62, 66]], '#d9c9a5');
       rr(90.6, 44, 1.2, 15, 0.3, soft2('#8a5f3c')); rr(85.6, 38.6, 11, 6.4, 0.5, ['#f2604f', '#b3281f'], '#fff', 0.4); txt('SOLD', 91, 42, 3.2, '#fff', 'center', 900);
     }
-    drawJelly(ending.k === 'car' ? 14 : 24, FLOOR - SH + 1 - Math.abs(Math.sin(t / 240)) * 1.8, { mouth: 'happy', glint: Math.floor(t / 125) % 20 < 2, blink: false });
+    drawJelly(ending.k === 'car' ? 14 : 24, FLOOR - SH + 1 - Math.abs(Math.sin(t / 240)) * 1.8, { mouth: 'happy', glint: Math.floor(t / 125) % 20 < 2, blink: false, pose: ending.k === 'house' ? [[2.6, 20], [16.6, 15]] : null });
     if (ending.k === 'house') at(41.4, 52, function () { glow(2, 0, 5, '#ffe27a', 0.7); el(0, 0, 1.7, 1.7, null, '#ffc61f', 0.8); ln([1.7, 0, 6, 0, 6, 1.6], '#ffc61f', 0.75); ln([4.4, 0, 4.4, 1.2], '#ffc61f', 0.7); }, 1, -0.4);
     party(t, 40); rr(18, 5.6, 60, 10.4, 5, '#00000026'); rr(18, 5, 60, 10.4, 5, ['#ffe27a', '#ffb42e'], '#ffffff', 0.6); txt(ending.k === 'car' ? (isZh() ? '新车到啦！' : 'NEW CAR DAY!') : (isZh() ? '我有家啦！' : 'HOME SWEET HOME'), 48, 10.4, 5, '#7a3a06', 'center', 900);
   }
@@ -3227,7 +3803,7 @@
   M.tyres = function () {
     say('Michelin or Yokohama?', '米其林还是横滨呢');
     showMenu({ fn: M.tyres, back: M.car, icon: '🛞', en: 'New tyres', zh: '换轮胎', cols: 2, items: [['michelin', 'Michelin', '米其林', 80], ['yokohama', 'Yokohama', '横滨', 60]].map(function (t) {
-      return { icon: '🛞', en: t[1], zh: t[2], sub: [t[3] + ' 🪙', t[3] + ' 🪙'], disabled: S.coins < t[3], close: true, act: function () { spend(t[3]); S.tyreKm = 0; S.tyres = 100; S.tyreBrand = t[0]; toast('🛞 ' + t[1], '🛞 ' + t[2]); } };
+      return { icon: '🛞', en: t[1], zh: t[2], sub: [t[3] + ' 🪙', t[3] + ' 🪙'], disabled: S.coins < t[3], close: true, act: function () { spend(t[3]); S.tyreKm = 0; S.tyres = 100; S.tyreBrand = t[0]; if (S.scene === 'garage') fx('tyres'); toast('🛞 ' + t[1], '🛞 ' + t[2]); } };
     }) });
   };
   function appeal() {
@@ -3273,12 +3849,12 @@
     if (id === 'garage') return S.fuel < 15 || S.serviceKm >= 1000;
     return false;
   }
-  function goRoom(id) {
+  function goRoom(id, side) { // side: which door he comes in by ('l' or 'r')
     if (S.job) { closeMenu(); return say('At work. Can leave in ' + jobLeft() + ' min.', '在上班呢，还有 ' + jobLeft() + ' 分钟才下班'); }
     closeMenu(); if (simon) simonStop(); if (mini) miniStop();
     if (S.scene === id) return;
     S.scene = id; hov = sel = null; act = null;
-    var wr = WANDER[id] || [30, 46]; jx = tx = (wr[0] + wr[1]) / 2;
+    syncScene(); var b = bounds(); if (side) jx = side === 'l' ? b[0] + 4 : b[1] - 22; idleX = tx = jx; lastInput = performance.now();
     roomUI(); hintUI(); save();
   }
   function stepRoom(dir) {
@@ -3298,15 +3874,14 @@
     else if (mini) html = miniText();
     else if (viva || ending) html = '🎉';
     else if (!menu.hidden) html = L('◀ ▶ ▲ ▼ choose · A pick · B back', '◀ ▶ ▲ ▼ 选择 · A 确定 · B 返回');
-    else { var s = curSpot(); html = s ? '<b>' + s.icon + ' ' + L(s.en, s.zh) + '</b> · ' + L(s.ven, s.vzh) + ' <kbd>A</kbd>' : L('Tap things in the room · ◀ ▶ change room', '点房间里的东西互动 · ◀ ▶ 换房间'); }
+    else { var s = curSpot(); html = s ? '<b>' + s.icon + ' ' + L(s.en, s.zh) + '</b> · ' + L(s.ven, s.vzh) + ' <kbd>A</kbd>' : roomy() ? L('Hold ◀ ▶ to walk · tap things to use them', '按住 ◀ ▶ 走路 · 点东西互动') : L('Tap things to use them · ◀ ▶ leave', '点东西互动 · ◀ ▶ 离开'); }
     if (hintEl._h !== html) { hintEl.innerHTML = html; hintEl._h = html; }
   }
-  function cycleSel(dir) {
-    var a = spots(); if (!a.length) return;
-    var i = a.findIndex(function (s) { return s.id === (hov || sel); });
-    sel = a[(i < 0 ? (dir > 0 ? 0 : a.length - 1) : (i + dir + a.length) % a.length)].id; hov = null; hintUI();
+  function cycleSel(dir) { // from the thing beside him to the next one along the room
+    var a = spots().filter(function (s) { return s.id !== 'jelly' || !roomy(); }).sort(function (p, q) { return p.r[0] + p.r[2] / 2 - q.r[0] - q.r[2] / 2; }); if (!a.length) return;
+    var id = hov || sel || near || nearest(), i = a.findIndex(function (s) { return s.id === id; }), fresh2 = !hov && !sel && i >= 0 && !near;
+    sel = a[i < 0 ? 0 : fresh2 ? i : (i + dir + a.length) % a.length].id; hov = near = null; goal = null; walk = 0; hintUI();
   }
-  function use(s) { s.fn(); hintUI(); }
 
   /* ------------------------------------------------------------------ the arcade: a Simon-style memory game, played with the D-pad */
   var simon = null, simonTok = 0;
@@ -3352,6 +3927,7 @@
 
   /* ------------------------------------------------------------------ controls: D-pad, A/B, MAP/MENU, keyboard, tapping the screen */
   function pad(k) {
+    if ((k === 'prev' || k === 'next') && !viva && !ending) { if (simon) simonStop(); if (mini) miniStop(); closeMenu(); return stepRoom(k === 'prev' ? -1 : 1); }
     if (mini) return miniPad(k);
     if (viva || ending) return;
     if (simon) {
@@ -3366,25 +3942,40 @@
       if (k === 'a') { var el = document.activeElement; if (menu.contains(el) && el.tagName === 'BUTTON') el.click(); else { var f = focusables(); if (f[0]) f[0].focus(); } return; }
       return menuMove(k);
     }
-    if (k === 'left' || k === 'right') return stepRoom(k === 'left' ? -1 : 1);
+    if (k === 'prev' || k === 'next') return stepRoom(k === 'prev' ? -1 : 1);
+    if (k === 'left' || k === 'right') { if (!roomy()) return stepRoom(k === 'left' ? -1 : 1); return nudge(k === 'left' ? -1 : 1); }
     if (k === 'up' || k === 'down') return cycleSel(k === 'up' ? -1 : 1);
-    if (k === 'a') { var s = curSpot(); if (s) use(s); else cycleSel(1); return; }
-    if (k === 'b') { if (sel || hov) { sel = hov = null; hintUI(); return; } return pat(); }
+    if (k === 'a') { var s = curSpot(); if (s) use(s); else { var n = roomy() && nearest(); if (n) use(spots().find(function (z) { return z.id === n; })); else cycleSel(1); } return; }
+    if (k === 'b') { if (goal) { goal = null; return; } if (sel || hov) { sel = hov = null; hintUI(); return; } return pat(); }
     if (k === 'start') return M.start();
     if (k === 'select') return M.map();
   }
+  function canWalk() { return roomy() && !frozen() && !busy(); }
+  function nudge(dir) { if (!canWalk()) return; sel = hov = null; walkTo(jx + dir * 9); goal.nudge = true; }
+  function walkOn(dir) { if (!canWalk()) return false; sel = hov = null; goal = reach = null; walk = dir; hintUI(); return true; }
   root.querySelectorAll('[data-pad]').forEach(function (b) {
-    b.addEventListener('click', function () { pad(b.dataset.pad); });
+    var k = b.dataset.pad, dir = k === 'left' ? -1 : k === 'right' ? 1 : 0, t0 = 0, held = false;
+    if (dir) { // hold to keep walking, tap for a few steps
+      b.addEventListener('pointerdown', function (e) { if (e.button) return; t0 = performance.now(); held = walkOn(dir); if (held) try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, function () { if (walk === dir) walk = 0; }); });
+      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    }
+    b.addEventListener('click', function () { if (dir && held) { held = false; if (performance.now() - t0 < 180) nudge(dir); return; } pad(k); });
   });
+  var walkKey = '';
+  function keyStop() { if (walkKey) { walkKey = ''; walk = 0; } }
+  root.addEventListener('keyup', function (e) { if (KEYS[e.key] === walkKey) keyStop(); });
+  window.addEventListener('blur', function () { keyStop(); walk = 0; });
   var KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'b', Backspace: 'b', x: 'b', X: 'b', z: 'a', Z: 'a', Enter: 'a', ' ': 'a', m: 'start', M: 'start' };
   root.addEventListener('keydown', function (e) {
     var k = KEYS[e.key];
     if (!k || e.altKey || e.ctrlKey || e.metaKey || !e.target.closest('.pj-device')) return;
     if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'BUTTON' && !e.target.dataset.pad) return; // let real buttons click themselves
-    e.preventDefault(); pad(k);
+    e.preventDefault(); if ((k === 'left' || k === 'right') && !simon && !mini && menu.hidden && roomy()) { if (!e.repeat || !walk) if (walkOn(k === 'left' ? -1 : 1)) walkKey = k; return; }
+    pad(k);
   });
   window.pocketJellyCheat = toggleCheat; // the site terminal's hidden "ojbk" command calls this
-  function worldPt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+  function worldPt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W + (simon || mini || !roomy() ? 0 : camX), (e.clientY - r.top) / r.height * H]; }
   cv.addEventListener('pointermove', function (e) {
     var p = worldPt(e);
     if (simon) { cv.style.cursor = padAt(p) >= 0 ? 'pointer' : 'default'; return; }
@@ -3399,11 +3990,11 @@
     if (viva || ending) return;
     if (simon) { var i = padAt(p); if (i >= 0) simonPress(i); else if (simon.phase === 'ready' || simon.phase === 'done') simonStart(); return; }
     var s = spotAt(p);
-    if (s) { sel = s.id; use(s); }
+    if (s) { if (s.id !== 'jelly') sel = s.id; use(s); } else if (canWalk() && p[1] > 40) { sel = null; walkTo(p[0] - 9); }
   });
   root.querySelector('.pj-reset').addEventListener('click', function () {
     if (!confirm(isZh() ? '确定要重新开始吗？口袋金桔会回到第一天。' : 'Start over? Pocket Jelly goes back to day one.')) return;
-    S = fresh(); act = null; closeMenu(); if (simon) simonStop(); if (mini) miniStop(); hov = sel = null; lastPat = 0; jx = tx = 40; save(); render(); say("Hi! I'm Pocket Jelly 👋", '你好！我是口袋金桔 👋');
+    S = fresh(); act = null; closeMenu(); if (simon) simonStop(); if (mini) miniStop(); hov = sel = null; lastPat = 0; sceneWas = ''; walk = 0; syncScene(); save(); render(); say("Hi! I'm Pocket Jelly 👋", '你好！我是口袋金桔 👋');
   });
 
 
@@ -3486,7 +4077,7 @@
   personaUI(); logUI();
   Object.keys(CHATS).forEach(function (id) { if (live(id)) pump(id); });
   render(); save();
-  if (firstVisit) say("Hi! I'm Pocket Jelly 👋 Tap things in my home!", '你好！我是口袋金桔 👋 点点我家里的东西吧！', 4000);
+  if (firstVisit) say("Hi! I'm Pocket Jelly 👋 Hold ◀ ▶ to walk me around!", '你好！我是口袋金桔 👋 按住 ◀ ▶ 带我走走吧！', 4000);
   else if (S.asleep) say(ASLEEP[0], ASLEEP[1]);
   else if (away > 2 * DAY) say('Hello? Did you forget about me?', '人呢？把我忘了？', 3600);
   else if (away > HOUR) say("Yo babe, you're back!", '哟宝贝儿，你回来啦！', 3200);
