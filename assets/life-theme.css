@@ -707,3 +707,34 @@ html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 2
 /* Games: "in development" sticker on a card that can already be tried */
 .game-card { position: relative; }
 .gc-wip { position: absolute; top: 14px; left: 14px; padding: 7px 13px; background: var(--sun); color: #15131c; font: 800 14px/1.2 var(--sans); border-radius: 6px; box-shadow: 3px 3px 0 #15131c; transform: rotate(-3deg); }
+
+/* Road to Skye: the boot and road trouble */
+.rt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rt-grid > * { height: 54px; border-radius: 8px; }
+.rt-grid > i { border: 1.5px dashed var(--line-2); }
+.rt-item { position: relative; display: grid; place-items: center; padding: 0; border: 2px solid var(--line-2); background: #ffffff10; color: var(--ink); font: inherit; font-size: 23px; line-height: 1; }
+button.rt-item { cursor: pointer; }
+.rt-item.s2 { grid-column: span 2; }
+.rt-item small { position: absolute; right: 5px; bottom: 4px; margin: 0; font: 700 11px/1 var(--sans); color: var(--ink-2); }
+.rt-item.lug { background: #9fcbe822; border-style: dashed; }
+.rt-item:is(button):hover, .rt-item.on { border-color: var(--kq, #ff9f1c); background: #ff9f1c22; }
+.rt-boot p { margin: 10px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.rt-boot p b { color: var(--ink); }
+.rt-boot-acts { display: flex; gap: 8px; margin-top: 8px; }
+.rt-boot-acts button { font: 600 13px var(--sans); color: #1d1a24; background: #9fcbe8; border: 0; border-radius: 99px; padding: 6px 13px; cursor: pointer; }
+.rt-boot-acts button:last-child { color: var(--ink-2); background: #ffffff14; }
+.rt-perk { font-style: normal; cursor: help; }
+.rt-fight h3 small { font: 600 13px var(--sans); color: var(--muted); margin-left: 6px; }
+.rt-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }
+.rt-tok { width: 50px; height: 50px; padding: 0; border: 3px solid transparent; border-radius: 12px; font-size: 23px; line-height: 1; background: #ffffff14; color: inherit; transition: transform .12s, opacity .12s; }
+.rt-tok.k-fuel { background: #ffd23f3d; } .rt-tok.k-money { background: #3ddc973d; } .rt-tok.k-energy { background: #4cc9f03d; } .rt-tok.k-car { background: #ff8fab3d; }
+.rt-tok.hot { border-color: var(--cherry, #ff5964); }
+.rt-tok.ok { cursor: pointer; transform: translateY(-3px); box-shadow: 0 5px 0 var(--kq, #ff9f1c); }
+.rt-tok.aim { background: var(--kq, #ff9f1c); transform: translateY(-6px); }
+.rt-tok:focus-visible, .rt-item:focus-visible { outline: 3px solid var(--sky, #4cc9f0); outline-offset: 2px; }
+.rt-hint { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.rt-hint b { color: var(--ink); }
+.rt-act.on { border-color: var(--kq, #ff9f1c); background: #ff9f1c22; }
+.rt-endturn { margin-top: 12px; padding-top: 12px; border-top: 2px dashed var(--line-2); }
+@media (max-width: 480px) { .rt-tok { width: 44px; height: 44px; font-size: 20px; } .rt-row { gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { .rt-tok { transition: none; } }

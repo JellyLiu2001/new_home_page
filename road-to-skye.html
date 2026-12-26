@@ -15,7 +15,7 @@
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
 <link rel="stylesheet" href="assets/style.css?v=63">
-<link rel="stylesheet" href="assets/life-theme.css?v=41">
+<link rel="stylesheet" href="assets/life-theme.css?v=42">
 </head>
 <body class="page-games page-road" data-site="life">
 
@@ -55,6 +55,10 @@
         <h3><span lang="en">Map</span><span lang="zh">地图</span> <small><span lang="en">tap a glowing town</span><span lang="zh">点亮起来的地方</span></small></h3>
         <div class="rt-map"></div>
       </div>
+      <div class="rt-box">
+        <h3><span lang="en">The boot</span><span lang="zh">后备厢</span> <small class="rt-boot-n">0/8</small></h3>
+        <div class="rt-boot"></div>
+      </div>
       <details class="rt-box" open>
         <summary><span lang="en">Postcards</span><span lang="zh">明信片</span> <small class="rt-cards-n">0</small></summary>
         <div class="rt-cards"></div>
@@ -69,7 +73,10 @@
           <li><span lang="en">Get from Bristol to the ceilidh on the Isle of Skye before 20:00 on day 5.</span><span lang="zh">在第 5 天 20:00 之前，从布里斯托开到斯凯岛的凯利舞会。</span></li>
           <li><span lang="en">At each stop: see the sight (you get that town's postcard), visit a transport museum, eat, refuel, take an odd job, or stay the night.</span><span lang="zh">每到一站：去看景点（得到那座城市的明信片）、逛交通博物馆、吃饭、加油、打零工，或者住下来。</span></li>
           <li><span lang="en">Watch the fuel, money, energy, mood and the car. Run out of fuel or break the car and you need a tow.</span><span lang="zh">留意油量、钱、精力、心情和车况。没油或者车坏了，就得叫拖车。</span></li>
-          <li><span lang="en">Hitchhikers wait in some towns. Each one has a skill and a place to get to. There are only three spare seats.</span><span lang="zh">有些城市会有人搭车，每个人都有一项本领和要去的地方。车里只有三个空座。</span></li>
+          <li><span lang="en">Hitchhikers wait in some towns. Each one has a skill and a place to get to. There are only three spare seats, and their luggage goes in the boot.</span><span lang="zh">有些城市会有人搭车，每个人都有一项本领和要去的地方。车里只有三个空座，行李还要占后备厢。</span></li>
+          <li><span lang="en">Road trouble (sheep, storms, a very slow caravan) is played in turns. Pick a move, then tap an icon: the move clears it and its neighbours to the right. You get two moves a turn. Icons with a red edge bite when the turn ends.</span><span lang="zh">路上的麻烦（羊群、暴雨、开得很慢的房车）是回合制的。先选一招，再点一个图标：会把它和右边相邻的一起清掉。每回合能出两招，红框的图标会在回合结束时发作。</span></li>
+          <li><span lang="en">Passengers and the things in the boot give you extra moves. Petrol station shops sell useful things, but space is tight.</span><span lang="zh">乘客和后备厢里的东西会给你更多招数。加油站小店有卖有用的东西，不过地方有限。</span></li>
+          <li><span lang="en">Every trouble gives experience, more if nothing gets through. Every 4 points teaches you something new.</span><span lang="zh">每次麻烦都会给经验，毫发无伤给得更多。每 4 点可以学一项新本领。</span></li>
           <li><span lang="en">Your trip saves in this browser. The postcards are the ones in my showcase; the hitchhikers are made up.</span><span lang="zh">进度会存在这个浏览器里。明信片就是我陈列馆里的那些；搭车的人都是虚构的。</span></li>
         </ul>
       </details>
@@ -111,7 +118,7 @@
 <script src="assets/jelly.js?v=3"></script>
 <script src="assets/seasons.js?v=2"></script>
 <script src="assets/main.js?v=20"></script>
-<script src="assets/roadtrip.js?v=2"></script>
+<script src="assets/roadtrip.js?v=3"></script>
 <script src="assets/fun.js?v=25"></script>
 </body>
 </html>

@@ -200,3 +200,12 @@ with mood, coins spent and PhD progress, readable from the side list, the calend
 friends in `FRIENDS` (names only: the game invents nothing about real people), workshop projects in `BUILDS`.
 New achievements are hidden (5th field of a `BADGES` entry) until unlocked. While catching up on time away, `simNow`
 holds the simulated clock so each day's spending and diary land on the right date.
+
+## Road to Skye (`road-to-skye.html`, `assets/roadtrip.js`)
+
+A road trip from Bristol to Skye, saved in `localStorage` (`road-to-skye-v1`; `upgrade()` fills in fields older saves lack).
+- **Road trouble** (`TR`): a row of icons (`KIND`: fuel, money, energy, car). Two moves a turn (`moves()`); a move clears the tapped icon and
+  its neighbours to the right (`reach()`); the first two icons bite when the turn ends. A new trouble needs a `TR` entry and a drawing in `DRAW.ev`.
+- **Boot** (`ITEM`, `LUG`): 8 spaces shared by things from petrol station shops and passengers' luggage. Keep `size` at 1 or 2 so the grid always packs.
+- **Experience** (`PERK`): 2 for a trouble without a scratch, 1 otherwise; every `XPL` (4) points buys one skill at the next stop.
+- `EV` holds the gentle two-choice events. `?rtdebug` exposes `window.__rt` (`__rt.trouble('sheep')` starts a trouble).

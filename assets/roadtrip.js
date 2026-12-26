@@ -121,11 +121,11 @@
   // ------------------------------------------------------------------ state
   var S;
   function fresh() {
-    return { day: 1, hour: 9, node: 'bristol', fuel: 24, money: 160, energy: 100, mood: 70, car: 85, miles: 0,
-      seen: { bristol: 1 }, cards: [], museums: [], pax: [], delivered: [], jobsDay: {}, ate: 0, log: [], weather: 'sun', over: null, momUsed: 0, events: {}, slept: 0 };
+    return upgrade({ day: 1, hour: 9, node: 'bristol', fuel: 24, money: 160, energy: 100, mood: 70, car: 85, miles: 0,
+      seen: { bristol: 1 }, cards: [], museums: [], pax: [], delivered: [], jobsDay: {}, ate: 0, log: [], weather: 'sun', over: null, momUsed: 0, events: {}, slept: 0 });
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  function load() { try { var j = JSON.parse(localStorage.getItem(KEY)); if (j && j.node && N[j.node]) return j; } catch (e) {} return null; }
+  function load() { try { var j = JSON.parse(localStorage.getItem(KEY)); if (j && j.node && N[j.node]) return upgrade(j); } catch (e) {} return null; }
   function log(en, zh) { S.log.unshift({ d: S.day, en: en, zh: zh }); S.log = S.log.slice(0, 40); }
   function has(skill) { return S.pax.some(function (p) { return PAX[p].skill === skill; }); }
   function dayWeather() {
@@ -748,6 +748,9 @@
       if (id === 'chippy') { var vx = ax(220); R(vx, 82, 60, 30, '#fffdf6'); R(vx, 82, 60, 6, '#2a7ad0'); R(vx + 10, 92, 30, 12, '#e8c84a'); TX('CHIPS', vx + 25, 98, '#c8323a', 7); C(vx + 12, 112, 5, '#222'); C(vx + 48, 112, 5, '#222'); puff(vx + 40, 80, t, 3, '#fff'); }
       if (id === 'camera') { var kx = ax(230); R(kx, 70, 4, 47, '#888'); R(kx - 6, 62, 16, 14, '#f4c81a'); R(kx - 3, 66, 6, 6, '#222'); if (p > 0.6 && Math.floor(t / 150) % 6 === 0) { g.globalAlpha = 0.7; R(0, 0, W, H, '#fff'); g.globalAlpha = 1; } }
       if (id === 'pass') { tractor(ax(200), RY + 10); board(250, 78, 34, 22, '#fffdf6', [T('PASSING', '会车'), T('PLACE', '点')], '#1b1c21'); }
+      if (id === 'caravan') { var vx2 = ax(200); R(vx2, RY - 24, 48, 28, '#fbf8ee'); R(vx2, RY - 8, 48, 4, '#c98a5a'); R(vx2 + 8, RY - 19, 14, 9, '#9fc8d8'); R(vx2 + 30, RY - 20, 9, 22, '#e6e0d0'); C(vx2 + 24, RY + 6, 5, '#222'); R(vx2 + 48, RY + 1, 8, 2, '#555'); R(vx2 + 56, RY - 6, 40, 11, '#a83a3a'); R(vx2 + 62, RY - 16, 24, 11, '#a83a3a'); R(vx2 + 65, RY - 14, 18, 7, '#2c3d4e'); C(vx2 + 65, RY + 6, 5, '#222'); C(vx2 + 87, RY + 6, 5, '#222'); R(vx2, RY - 4, 3, 3, '#e0453c'); puff(vx2 - 2, RY + 2, t, 2, '#aaa'); }
+      if (id === 'stag') { var dx = ax(215), dy = RY + 16, nod = Math.sin(t / 900) > 0.6 ? 2 : 0; R(dx, dy - 24, 28, 12, '#8a4f2a'); R(dx + 1, dy - 13, 3, 13, '#6e3d20'); R(dx + 7, dy - 13, 3, 13, '#7a4526'); R(dx + 19, dy - 13, 3, 13, '#6e3d20'); R(dx + 25, dy - 13, 3, 13, '#7a4526'); R(dx + 26, dy - 22, 4, 5, '#e8d6b8'); R(dx - 5, dy - 34 + nod, 8, 15, '#7a4526'); R(dx - 12, dy - 37 + nod, 11, 7, '#8a4f2a'); R(dx - 13, dy - 34 + nod, 3, 3, '#222'); R(dx - 7, dy - 36 + nod, 1, 1, '#111'); [[-4, -10], [1, 10]].forEach(function (h) { var hx2 = dx + h[0], hy2 = dy - 38 + nod, w2 = h[1]; L(hx2, hy2, hx2 + w2, hy2 - 14, '#e8dcc0', 2); L(hx2 + w2 * 0.4, hy2 - 6, hx2 + w2 * 0.1, hy2 - 14, '#e8dcc0', 1.5); L(hx2 + w2 * 0.8, hy2 - 11, hx2 + w2 * 1.5, hy2 - 13, '#e8dcc0', 1.5); }); }
+      if (id === 'fog') { for (var fo = 0; fo < 7; fo++) { g.globalAlpha = 0.2 * seg(p, 0, 0.8); R(0, 40 + fo * 14, W, 60, '#dfe5ea'); } for (var fb = 0; fb < 9; fb++) { g.globalAlpha = 0.22 * seg(p, 0, 0.8); var fw = 90 + fb * 37 % 80, fx2 = ((fb * 97 + t * (0.006 + fb % 3 * 0.005)) % (W + 200)) - 180, fy = 58 + fb * 9; R(fx2, fy, fw, 7, '#f4f7f8'); R(fx2 + 14, fy - 4, fw - 34, 4, '#f4f7f8'); R(fx2 + 22, fy + 7, fw - 40, 4, '#f4f7f8'); } g.globalAlpha = 1; }
       if (id === 'services') board(ax(220), 50, 70, 34, '#2a5ab0', [T('Services', '服务区'), '2 m', '⛽ ☕ 🍔']);
       if (id === 'storm') { rainFx(t, true); if (Math.floor(t / 90) % 23 === 0) { g.globalAlpha = 0.8; R(0, 0, W, H, '#fff'); g.globalAlpha = 1; } L(250, 0, 240, 30, '#fff8', 2); }
       if (id === 'singalong') notes(carX + 30, RY - 14, t, 6);
@@ -827,6 +830,8 @@
     else if (A) DRAW[A.k](Math.min(1, (t - A.t0) / A.dur), t, A.d);
     else if (curLeg) driveScene(t);
     else stopScene(t);
+    pops = pops.filter(function (o) { return t - o.t < 1300; });
+    pops.forEach(function (o) { var q = (t - o.t) / 1300; if (q < 0) return; g.globalAlpha = Math.min(1, (1 - q) * 2); TXo(o.s, 100 + o.x * 0.6, RY - 24 - q * 26, o.c, 12); g.globalAlpha = 1; });
     requestAnimationFrame(frame);
   }
   cv.addEventListener('click', function () { if (A && !A.ended) endAnim(A); });
@@ -840,7 +845,7 @@
   }
   function paintHud() {
     var w = { sun: '☀️', cloud: '⛅', rain: '🌧️' }[S.weather];
-    hud.innerHTML = '<div class="rt-top"><b>' + T('Day ', '第 ') + S.day + T('', ' 天') + '</b><span>' + clock(S.hour % 24) + ' ' + w + '</span><span class="rt-money">' + money(S.money) + '</span>' +
+    hud.innerHTML = '<div class="rt-top"><b>' + T('Day ', '第 ') + S.day + T('', ' 天') + '</b><span>' + clock(S.hour % 24) + ' ' + w + '</span><span class="rt-money">' + money(S.money) + '</span><span title="' + T('Driving experience', '驾驶经验') + '">🎓 ' + (S.xp % XPL) + '/' + XPL + (S.perks.length ? ' ' + S.perks.map(function (k) { return '<i class="rt-perk" title="' + esc(B(PERK[k]) + T(': ', '：') + B(PERK[k].d)) + '">' + PERK[k].i + '</i>'; }).join('') : '') + '</span>' +
       '<span class="rt-dl">' + T('Ceilidh: day ' + LAST + ', 20:00', '舞会：第 ' + LAST + ' 天 20:00') + '</span></div>' +
       bar('fuel', S.fuel, 40, '⛽', 'Fuel', '油量', 20) + bar('energy', S.energy, 100, '⚡', 'Energy', '精力', 25) +
       bar('mood', S.mood, 100, '💛', 'Mood', '心情', 25) + bar('car', S.car, 100, '🔧', 'Car', '车况', 30) +
@@ -884,7 +889,7 @@
       p.addEventListener('click', go); p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     });
   }
-  function paint() { paintHud(); paintSide(); paintMap(); }
+  function paint() { paintHud(); paintSide(); paintMap(); paintBoot(); }
   function show(html) { panel.innerHTML = html; }
   function btn(id, label, sub, dis) { return '<button type="button" class="rt-act" data-a="' + id + '"' + (dis ? ' disabled' : '') + '><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
   function wire(map) { Array.prototype.forEach.call(panel.querySelectorAll('[data-a]'), function (b) { var f = map[b.getAttribute('data-a')]; if (f) b.onclick = f; }); }
@@ -901,11 +906,13 @@
     if (!late && !S['sight_' + here]) { acts.push(btn('sight', T('See ', '去看') + esc(B(n.sight)), T('1.5 h · postcard', '1.5 小时 · 得到明信片'))); map.sight = sight; }
     if (!late && n.museum && S.museums.indexOf(n.museum) < 0) { var m = MUSEUMS[n.museum]; acts.push(btn('museum', esc(B(m)), (m.fee ? money(m.fee) : T('free', '免费')) + ' · ' + T('2 h', '2 小时') + (m.detour ? ' · ' + T('extra fuel', '多耗油') : ''), S.money < m.fee)); map.museum = museum; }
     if (n.fuel) { var need = Math.ceil(40 - S.fuel); acts.push(btn('fuel', T('Fill up', '加满油'), need ? money(need * n.fuel) + ' · £' + n.fuel.toFixed(2) + '/L' : T('tank is full', '油箱是满的'), !need || S.money < 5)); map.fuel = refuel; }
+    if (points() > 0) { acts.unshift(btn('learn', '🎓 ' + T('Learn something', '学一项本领'), T('from the road so far', '这一路没白开'))); map.learn = learn; }
+    if (n.fuel && !late) { acts.push(btn('shop', T('Petrol station shop', '加油站小店'), T('things for the boot', '买点东西放后备厢'))); map.shop = function () { shop(); }; }
     if (!late) { acts.push(btn('eat', T('Eat', '吃饭'), money(mealCost) + (has('cook') ? T(' · Priya picks the place', ' · 普丽娅选的店') : ''), S.money < mealCost)); map.eat = function () { eat(mealCost); }; }
     if (!late && (S.jobsDay[here] || 0) < S.day) { acts.push(btn('job', T('Odd job', '打零工'), T('3 h · earn money', '3 小时 · 赚钱'), S.energy < 20)); map.job = job; }
     if (!late && has('fiddle')) { acts.push(btn('busk', T('Busk with Callum', '和卡勒姆街头卖艺'), T('1 h', '1 小时'))); map.busk = busk; }
     if (n.garage && S.car < 95) { var cost = Math.round((100 - S.car) * 1.6); acts.push(btn('fix', T('Garage', '修车厂'), money(cost) + ' · ' + T('car to 100', '车况修到 100'), S.money < cost)); map.fix = function () { fix(cost); }; }
-    waiting.forEach(function (k) { var p = PAX[k]; acts.push(btn('pax_' + k, T('Pick up ', '载上') + esc(B(p)), esc(B(p.job)) + ' → ' + esc(B(N[p.to])), S.pax.length >= 3)); map['pax_' + k] = function () { pickUp(k); }; });
+    waiting.forEach(function (k) { var p = PAX[k]; acts.push(btn('pax_' + k, T('Pick up ', '载上') + esc(B(p)), esc(B(p.job)) + ' → ' + esc(B(N[p.to])) + ' · ' + LUG[k][0] + ' ' + (room4(LUG[k][1]) ? T('luggage: ' + LUG[k][1], '行李 ' + LUG[k][1] + ' 格') : T('no room in the boot', '后备厢放不下')), S.pax.length >= 3 || !room4(LUG[k][1]))); map['pax_' + k] = function () { pickUp(k); }; });
     var dests = (ADJ[here] || []).slice().sort(function (a, b) { return N[a[0]].y - N[b[0]].y; }).map(function (a) {
       map['to_' + a[0]] = function () { askDrive(a[0]); };
       return '<button type="button" class="rt-dest" data-a="to_' + a[0] + '">' + (N[a[0]].y < N[here].y ? '↑ ' : '↓ ') + esc(B(N[a[0]])) + ' <small>' + a[1] + 'mi</small></button>';
@@ -970,8 +977,8 @@
     show('<div class="rt-place"><h3>' + T('Where to sleep?', '睡在哪里？') + '</h3></div><div class="rt-acts">' +
       btn('bnb', T('B&amp;B', '民宿'), money(bnb) + ' · ' + T('full energy, breakfast', '精力回满，含早餐'), S.money < bnb) +
       btn('hostel', T('Hostel', '青年旅舍'), money(hostel) + ' · ' + T('energy 85', '精力回到 85'), S.money < hostel) +
-      btn('car', T('Sleep in the Jazz', '睡在 Jazz 里'), T('free · stiff neck', '免费 · 落枕')) + btn('back', T('Not yet', '先不睡'), '') + '</div>');
-    wire({ bnb: function () { sleep(bnb, 100, 12, 'B&B'); }, hostel: function () { sleep(hostel, 85, 4, 'hostel'); }, car: function () { sleep(0, 60, -10, 'car'); }, back: function () { stop(); } });
+      btn('car', T('Sleep in the Jazz', '睡在 Jazz 里'), carry('blanket') ? T('free · under the tartan blanket', '免费 · 盖着格子毛毯') : T('free · stiff neck', '免费 · 落枕')) + btn('back', T('Not yet', '先不睡'), '') + '</div>');
+    wire({ bnb: function () { sleep(bnb, 100, 12, 'B&B'); }, hostel: function () { sleep(hostel, 85, 4, 'hostel'); }, car: function () { carry('blanket') ? sleep(0, 78, 2, 'car') : sleep(0, 60, -10, 'car'); }, back: function () { stop(); } });
   }
   function sleep(cost, energy, mood, kind) {
     var h0 = S.hour; S.money -= cost; S.day++; S.hour = kind === 'B&B' ? 8.5 : 8; S.energy = Math.max(S.energy, energy); bump('mood', mood); S.slept++;
@@ -982,24 +989,226 @@
     play('sleep', { kind: kind === 'B&B' ? 'bnb' : kind, h0: h0, cap: T('Good night…', '晚安……') }, 3600, function () { after({ sun: T('Morning. The sky is clear.', '早上好，天很晴。'), cloud: T('Morning. Grey but dry.', '早上好，阴天，但没下雨。'), rain: T('Morning. It\'s raining, obviously.', '早上好。下雨了，当然。') }[S.weather]); });
   }
 
+  // ------------------------------------------------------------------ the boot: 8 spaces, shared with everyone's luggage
+  var KIND = {
+    fuel: { i: '⛽', en: 'fuel', zh: '油', hit: 1.5, u: 'L' }, money: { i: '💷', en: 'money', zh: '钱', hit: 8, u: '£' },
+    energy: { i: '⚡', en: 'energy', zh: '精力', hit: 8, u: '' }, car: { i: '🔧', en: 'the car', zh: '车况', hit: 7, u: '' }
+  };
+  // n: how many neighbouring icons it clears; k: which kinds (none = any); uses: before it runs out; at: use it at a stop
+  var ITEM = {
+    tape: { i: '🩹', size: 1, cost: 6, uses: 2, n: 2, k: ['car'], en: 'Gaffer tape', zh: '强力胶带' },
+    wheel: { i: '🛞', size: 2, cost: 35, uses: 1, n: 9, k: ['car'], en: 'Spare wheel', zh: '备胎' },
+    jerry: { i: '⛽', size: 2, cost: 12, uses: 1, n: 9, k: ['fuel'], en: 'Jerry can', zh: '备用油桶', tip: { en: 'or pour in 5 L', zh: '也可以直接加 5 升油' }, at: function () { bump('fuel', 5); return T('Five litres in, a little on your shoes.', '倒进去五升，鞋上也洒了一点。'); } },
+    flask: { i: '🫖', size: 1, cost: 5, uses: 2, n: 2, k: ['energy'], en: 'Flask of tea', zh: '一壶热茶', tip: { en: 'or drink it: energy +12', zh: '也可以直接喝：精力 +12' }, at: function () { bump('energy', 12); return T('Still hot. Britain runs on this.', '还是烫的。英国就靠这个运转。'); } },
+    sweets: { i: '🍬', size: 1, cost: 3, uses: 1, n: 1, en: 'Bag of sweets', zh: '一袋软糖', tip: { en: 'or share it: mood +8', zh: '也可以分着吃：心情 +8' }, at: function () { bump('mood', 8); return T('The green ones go last, as always.', '绿色的照例剩到最后。'); } },
+    tin: { i: '🪙', size: 1, cost: 8, uses: 2, n: 2, k: ['money'], en: 'Tin of change', zh: '一罐零钱' },
+    vest: { i: '🦺', size: 1, cost: 14, uses: 3, n: 1, en: 'Hi-vis vest', zh: '反光背心' },
+    blanket: { i: '🧣', size: 1, cost: 15, en: 'Tartan blanket', zh: '格子毛毯', tip: { en: 'sleeping in the Jazz is much nicer', zh: '睡在车里会舒服很多' } }
+  };
+  var LUG = { nia: ['🧰', 2, 'Toolbox', '工具箱'], tom: ['🚲', 2, 'Bike in pieces', '拆开的自行车'], mei: ['📷', 1, 'Camera bag', '相机包'], priya: ['🧺', 2, 'Cool bag', '保温袋'], callum: ['🎻', 1, 'Fiddle case', '琴盒'], ted: ['🧳', 1, 'Old suitcase', '旧皮箱'], biscuit: ['🎾', 1, 'Tennis ball and blanket', '网球和小毯子'] };
+  var PERK = {
+    calm: { i: '🧘', en: 'Calm hands', zh: '沉着', d: { en: 'Steady hands clears 2 icons', zh: '「稳住方向盘」一次清 2 个' } },
+    haggle: { i: '🤝', en: 'Sweet talker', zh: '会说话', d: { en: 'new move: clears up to 3 💷', zh: '新招：最多清 3 个 💷' } },
+    ear: { i: '👂', en: 'Good ear', zh: '听声辨位', d: { en: 'new move: clears up to 3 🔧', zh: '新招：最多清 3 个 🔧' } },
+    quick: { i: '⚡', en: 'Quick thinking', zh: '反应快', d: { en: '3 moves a turn instead of 2', zh: '每回合能出 3 招，不是 2 招' } },
+    eco: { i: '🍃', en: 'Light foot', zh: '轻脚油门', d: { en: 'uses 12% less fuel', zh: '省油 12%' } },
+    owl: { i: '🦉', en: 'Night owl', zh: '夜猫子', d: { en: 'driving at night is no more tiring than by day', zh: '夜里开车不会更累' } },
+    pack: { i: '📦', en: 'Packing genius', zh: '收纳大师', d: { en: 'the boot holds 2 more', zh: '后备厢多 2 格' } }
+  };
+  var XPL = 4;
+  function perk(k) { return S.perks.indexOf(k) >= 0; }
+  function upgrade(s) { if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return s; }
+  function cap() { return perk('pack') ? 10 : 8; }
+  function used() { return S.boot.reduce(function (n, b) { return n + ITEM[b.k].size; }, 0) + S.pax.reduce(function (n, p) { return n + LUG[p][1]; }, 0); }
+  function room4(n) { return used() + n <= cap(); }
+  function carry(k) { return S.boot.some(function (b) { return b.k === k; }); }
+  function useUp(b) { if (--b.u <= 0) S.boot.splice(S.boot.indexOf(b), 1); }
+  function clears(o) { return T('clears ', '') + (o.n > 5 ? T('a whole run of ', '清一整串 ') : o.n > 1 ? T('up to ' + o.n + ' ', '最多清 ' + o.n + ' 个 ') : T('1 ', '清 1 个 ')) + (o.k ? o.k.map(function (k) { return KIND[k].i; }).join('') : T('of anything', '任意图标')); }
+  function itemInfo(k) { var it = ITEM[k], a = []; if (it.n) a.push(clears(it)); if (it.tip) a.push(B(it.tip)); return a.join(T(', ', '，')); }
+  var bootSel = null, bootBox = $('.rt-boot');
+  function paintBoot() {
+    var all = S.boot.map(function (b, i) { var it = ITEM[b.k]; return { s: it.size, h: '<button type="button" class="rt-item s' + it.size + (bootSel === b ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (bootSel === b) + '" title="' + esc(B(it)) + '" aria-label="' + esc(B(it)) + '"><span>' + it.i + '</span>' + (it.uses > 1 ? '<small>×' + b.u + '</small>' : '') + '</button>' }; })
+      .concat(S.pax.map(function (p) { var l = LUG[p], nm = B(PAX[p]) + T(': ', '：') + T(l[2], l[3]); return { s: l[1], h: '<span class="rt-item lug s' + l[1] + '" role="img" title="' + esc(nm) + '" aria-label="' + esc(nm) + '"><span>' + l[0] + '</span><small>' + esc(B(PAX[p])) + '</small></span>' }; }));
+    all.sort(function (a, b) { return b.s - a.s; });
+    var free = Math.max(0, cap() - used()), h = '<div class="rt-grid">' + all.map(function (x) { return x.h; }).join('') + new Array(free + 1).join('<i></i>') + '</div>';
+    $('.rt-boot-n').textContent = used() + '/' + cap();
+    if (bootSel && S.boot.indexOf(bootSel) < 0) bootSel = null;
+    if (bootSel) {
+      var it = ITEM[bootSel.k], idle = !curLeg && !S.over && !(A && A.cb) && !panel.querySelector('[data-a=start]');
+      h += '<p><b>' + esc(B(it)) + '</b> ' + itemInfo(bootSel.k) + '</p>' + (idle ? '<div class="rt-boot-acts">' + (it.at ? '<button type="button" data-b="use">' + T('Use now', '现在用') + '</button>' : '') + '<button type="button" data-b="drop">' + T('Leave it here', '留在这里') + '</button></div>' : '');
+    } else h += '<p class="muted">' + (S.boot.length ? T('Tap something to see what it does.', '点一下看看它有什么用。') : T('Petrol stations sell useful things.', '加油站的小店有不少有用的东西。')) + '</p>';
+    bootBox.innerHTML = h;
+    Array.prototype.forEach.call(bootBox.querySelectorAll('[data-i]'), function (b) { b.onclick = function () { var x = S.boot[+b.getAttribute('data-i')]; bootSel = bootSel === x ? null : x; paintBoot(); }; });
+    Array.prototype.forEach.call(bootBox.querySelectorAll('[data-b]'), function (b) { b.onclick = function () {
+      if (curLeg || (A && A.cb) || !bootSel) return;
+      var x = bootSel, msg = T('You leave it by the bins. Someone will want it.', '你把它放在垃圾桶旁边，会有人需要的。');
+      if (b.getAttribute('data-b') === 'use') { msg = ITEM[x.k].at(); useUp(x); } else S.boot.splice(S.boot.indexOf(x), 1);
+      bootSel = null; after(msg);
+    }; });
+  }
+  // four things on the shelf, different in each town and on each day
+  function stock() {
+    var ks = Object.keys(ITEM), seed = S.day * 7, out = [];
+    for (var i = 0; i < S.node.length; i++) seed = (seed * 31 + S.node.charCodeAt(i)) % 9973;
+    while (out.length < 4) { seed = (seed * 137 + 71) % 9973; out.push(ks.splice(seed % ks.length, 1)[0]); }
+    return out;
+  }
+  function shop(msg) {
+    var map = { back: function () { stop(); } };
+    show('<div class="rt-place"><h3>' + T('Petrol station shop', '加油站小店') + '</h3><p class="rt-msg">' + (msg || T('Sausage rolls, screenwash, and a few things worth having.', '香肠卷、玻璃水，还有几样值得带上的东西。')) + ' ' + T('Boot: ', '后备厢：') + used() + '/' + cap() + '</p></div><div class="rt-acts">' + stock().map(function (k) {
+      var it = ITEM[k];
+      map['b_' + k] = function () { S.money -= it.cost; S.boot.push({ k: k, u: it.uses || 1 }); save(); paint(); shop(T('Into the boot: ', '放进后备厢：') + B(it) + T('.', '。')); };
+      return btn('b_' + k, it.i + ' ' + esc(B(it)) + ' · ' + money(it.cost), itemInfo(k) + ' · ' + (it.size > 1 ? T(it.size + ' spaces', '占 ' + it.size + ' 格') : T('1 space', '占 1 格')), S.money < it.cost || !room4(it.size));
+    }).join('') + btn('back', T('Back to the car', '回到车上'), '') + '</div>');
+    wire(map);
+  }
+  function points() { return Math.min(Object.keys(PERK).length, Math.floor(S.xp / XPL)) - S.perks.length; }
+  function learn() {
+    var map = { back: function () { stop(); } };
+    show('<div class="rt-place"><h3>' + T('What have you learned?', '这一路学会了什么？') + '</h3><p class="rt-msg">' + T('Pick one. It stays with you for the rest of the trip.', '选一项，这趟旅行里一直有效。') + '</p></div><div class="rt-acts">' +
+      Object.keys(PERK).filter(function (k) { return !perk(k); }).map(function (k) {
+        map['p_' + k] = function () { S.perks.push(k); log('Learned: ' + PERK[k].en + '.', '学会了：' + PERK[k].zh + '。'); after(PERK[k].i + ' ' + B(PERK[k]) + T(': ', '：') + B(PERK[k].d) + T('.', '。')); };
+        return btn('p_' + k, PERK[k].i + ' ' + B(PERK[k]), B(PERK[k].d));
+      }).join('') + btn('back', T('Decide later', '以后再说'), '') + '</div>');
+    wire(map);
+  }
+
+  // ------------------------------------------------------------------ road trouble, turn by turn
+  // A row of icons is what the road wants from you. Icons with a red edge bite at the end of the turn.
+  // mix: which kinds turn up; ok / bad: how it ends, unscathed or not
+  var TR = [
+    { id: 'sheep', animal: 1, mix: ['energy', 'car', 'energy', 'fuel'], n: 5, when: function (l) { return /high|wales|lakes|moor/.test(N[l.to].r); }, nm: { en: 'Sheep', zh: '羊群' },
+      en: 'A flock of sheep has decided the road is theirs.', zh: '一群羊认定这条路是它们的。',
+      ok: { en: 'The last sheep wanders off. One stared at you the whole time.', zh: '最后一只羊走开了。有一只全程盯着你。' }, bad: { en: 'A ram headbutts the door on its way past.', zh: '一只公羊路过时用头撞了一下车门。' } },
+    { id: 'flat', mix: ['car', 'car', 'energy', 'money'], n: 5, when: function () { return true; }, nm: { en: 'Flat tyre', zh: '爆胎' },
+      en: 'A thump, then the steering pulls left. Flat tyre.', zh: '咚的一声，方向盘往左偏。爆胎了。',
+      ok: { en: 'Wheel on, nuts tight, hands black. Not bad at all.', zh: '轮子装好，螺丝拧紧，两手乌黑。干得不错。' }, bad: { en: 'Two scraped knuckles and a wobble that was not there before.', zh: '擦破两个指关节，车还多了一点以前没有的抖动。' } },
+    { id: 'roadworks', mix: ['fuel', 'energy', 'fuel', 'money'], n: 6, when: function (l) { return /city|south/.test(N[l.to].r) || /city|south/.test(N[l.from].r); }, nm: { en: 'Roadworks', zh: '修路' },
+      en: 'Roadworks. Fifty-mile-an-hour average speed cameras for as far as you can see.', zh: '修路。一眼望不到头的 50 英里限速区间测速。',
+      ok: { en: 'The cones end. Nobody was working on the roadworks.', zh: '路锥终于到头了。修路的地方一个工人都没有。' }, bad: { en: 'You crawl out the other end, older.', zh: '你慢慢爬了出来，感觉老了几岁。' } },
+    { id: 'storm', mix: ['energy', 'car', 'energy', 'car'], n: 6, when: function () { return S.weather === 'rain'; }, nm: { en: 'Storm', zh: '暴雨' },
+      en: 'The rain turns biblical. The wipers can\'t keep up.', zh: '雨下得像天漏了一样，雨刷完全刮不过来。',
+      ok: { en: 'The rain gives up before you do.', zh: '雨先认输了，你没有。' }, bad: { en: 'White knuckles, and one pothole deeper than it looked.', zh: '手心全是汗，还有一个比看起来深得多的水坑。' } },
+    { id: 'pass', mix: ['car', 'energy', 'car', 'fuel'], n: 5, when: function (l) { return N[l.to].r === 'high'; }, nm: { en: 'Tractor on a single track', zh: '单行道上的拖拉机' },
+      en: 'A single-track road. A huge tractor is coming the other way.', zh: '一条单行道，对面开来一辆巨大的拖拉机。',
+      ok: { en: 'The farmer lifts one finger off the wheel. The highest honour.', zh: '农夫从方向盘上抬了一根手指致意，这是最高礼遇。' }, bad: { en: 'A hidden ditch. The Jazz scrapes its belly.', zh: '路肩下有个暗沟，Jazz 的底盘刮了一下。' } },
+    { id: 'caravan', mix: ['fuel', 'energy', 'fuel', 'energy'], n: 6, when: function (l) { return !/city/.test(N[l.to].r) && S.hour < 20; }, nm: { en: 'Caravan', zh: '房车' },
+      en: 'A caravan doing 28 miles an hour. Eleven cars are behind it. You are number twelve.', zh: '一辆房车以 28 英里的时速慢慢开，后面跟着十一辆车。你是第十二辆。',
+      ok: { en: 'A straight, a gap, a polite wave. Past it.', zh: '一段直路，一个空当，礼貌地挥挥手，超过去了。' }, bad: { en: 'It finally turns off, into the very place you wanted to stop.', zh: '它终于拐走了，拐进的正是你本来想停的地方。' } },
+    { id: 'fog', mix: ['energy', 'energy', 'car', 'fuel'], n: 6, when: function (l) { return S.weather !== 'sun' && /high|wales|lakes|moor|coast/.test(N[l.to].r); }, nm: { en: 'Fog', zh: '大雾' },
+      en: 'Fog comes down like a curtain. You can see the bonnet, and that is all.', zh: '大雾像幕布一样落下来，只看得见自己的引擎盖。',
+      ok: { en: 'It lifts all at once, and there is a whole valley there.', zh: '雾一下子散开，眼前是一整片山谷。' }, bad: { en: 'You found the verge. With the bumper.', zh: '你找到路肩了，用保险杠找到的。' } },
+    { id: 'stag', animal: 1, mix: ['car', 'energy', 'car', 'energy'], n: 5, when: function (l) { return N[l.to].r === 'high' && (S.hour > 16 || S.hour < 10); }, nm: { en: 'Stag', zh: '马鹿' },
+      en: 'A red stag steps into the road, stops, and considers you.', zh: '一头马鹿走到路中间停下来，打量着你。',
+      ok: { en: 'It walks off uphill as if you were never there. Nobody in the car speaks for a mile.', zh: '它往山上走去，好像你从没来过。接下来一英里，车里没人说话。' }, bad: { en: 'It leaves in its own time, by way of your wing mirror.', zh: '它慢悠悠地走了，顺便带歪了你的后视镜。' } }
+  ];
+  // everyone's moves; cd: turns before it can be used again
+  var PMOVE = {
+    nia: { i: '🔧', n: 9, k: ['car'], cd: 3, en: 'Nia: "Pop the bonnet"', zh: '妮雅：“开引擎盖”' },
+    tom: { i: '🗺️', n: 3, k: ['fuel', 'energy'], cd: 2, en: 'Tom: "I know a way"', zh: '汤姆：“我认识路”' },
+    mei: { i: '📷', calm: 1, cd: 3, en: 'Mei: "Hold that light"', zh: '小美：“这个光线别动”' },
+    priya: { i: '🍛', n: 3, k: ['energy'], cd: 2, en: 'Priya: "Eat something"', zh: '普丽娅：“先吃点东西”' },
+    callum: { i: '🎻', n: 2, cd: 2, en: 'Callum: a quick reel', zh: '卡勒姆：来一段快舞曲' },
+    ted: { i: '🚂', n: 3, k: ['money', 'energy'], cd: 2, en: 'Ted: "Back in \'74…"', zh: '泰德：“七四年那会儿……”' },
+    biscuit: { i: '🐕', n: 2, cd: 2, en: 'Biscuit: woof', zh: '饼干：汪' }
+  };
+  var F = null, pops = [];
+  function moves() {
+    var m = [{ id: 'steady', i: '🚗', n: perk('calm') ? 2 : 1, cd: 1, en: 'Steady hands', zh: '稳住方向盘' }, { id: 'ease', i: '🦶', n: 3, k: ['fuel'], cd: 2, en: 'Ease off', zh: '松一点油门' }, { id: 'breath', i: '🌬️', n: 2, k: ['energy'], cd: 2, en: 'Deep breath', zh: '深呼吸' }];
+    if (perk('haggle')) m.push({ id: 'haggle', i: '🤝', n: 3, k: ['money'], cd: 2, en: 'Sweet talk', zh: '好好说话' });
+    if (perk('ear')) m.push({ id: 'ear', i: '👂', n: 3, k: ['car'], cd: 2, en: 'Good ear', zh: '听声辨位' });
+    S.pax.forEach(function (p) { var o = PMOVE[p], x = { id: p, i: o.i, n: o.n, k: o.k, cd: o.cd, calm: o.calm, en: o.en, zh: o.zh }; if (p === 'biscuit' && F.tr.animal) x.n = 9; m.push(x); });
+    S.boot.forEach(function (b, i) { var it = ITEM[b.k]; if (it.n) m.push({ id: 'i' + i, item: b, i: it.i, n: it.n, k: it.k, en: it.en, zh: it.zh }); });
+    return m;
+  }
+  function fits(m, t) { return !m.k || m.k.indexOf(t.k) >= 0; }
+  // the tapped icon and its neighbours to the right, as long as the move works on them
+  function reach(m, i) { var out = []; if (!fits(m, F.row[i])) return out; for (var j = i; j < F.row.length && out.length < m.n && fits(m, F.row[j]); j++) out.push(j); return out; }
+  function mark() { F.row.forEach(function (t, i) { t.hot = i < F.hot; }); }
+  function likely(l) { return TR.filter(function (t) { return t.when(l) && (S.trouble[t.id] || 0) < 2; }); }
+  function trouble(tr, cont) {
+    S.trouble[tr.id] = (S.trouble[tr.id] || 0) + 1;
+    var n = tr.n + Math.min(3, Math.floor((S.day - 1) / 2) + (rnd() < 0.5 ? 1 : 0)), row = [];
+    for (var i = 0; i < n; i++) row.push({ k: rnd() < 0.12 ? pick(Object.keys(KIND)) : pick(tr.mix) });
+    F = { tr: tr, row: row, hot: 2, turn: 1, left: perk('quick') ? 3 : 2, cd: {}, sel: null, lost: {}, cont: cont, calm: false, note: '' };
+    mark(); play('ev', { id: tr.id }, 1100, null, Infinity); paintFight();
+  }
+  function hurt(k) {
+    var K = KIND[k]; F.lost[k] = (F.lost[k] || 0) + 1;
+    if (k === 'money' && S.money < K.hit) bump('mood', -6); else if (k === 'car' || k === 'fuel') S[k] = Math.max(0, S[k] - K.hit); else bump(k, -K.hit);
+    pops.push({ s: '−' + (k === 'money' ? '£' + K.hit : K.hit + (k === 'fuel' ? 'L' : '')), x: 60 + rnd() * 100, t: NOW + pops.length * 160, c: k === 'money' ? '#7dffb0' : k === 'fuel' ? '#ffd166' : k === 'car' ? '#ff8fab' : '#9be7ff' });
+  }
+  function lostText(o) { return Object.keys(o).map(function (k) { var v = o[k] * KIND[k].hit; return KIND[k].i + ' −' + (k === 'money' ? '£' + v : v + (k === 'fuel' ? 'L' : '')); }).join('  '); }
+  function paintFight() {
+    var ms = moves(), sel = ms.filter(function (m) { return m.id === F.sel; })[0], map = {};
+    var row = F.row.map(function (t, i) {
+      var ok = sel && !sel.calm && fits(sel, t);
+      return '<button type="button" class="rt-tok k-' + t.k + (t.hot && !F.calm ? ' hot' : '') + (ok ? ' ok' : '') + '" data-t="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="' + B(KIND[t.k]) + (t.hot && !F.calm ? T(', about to bite', '，马上要发作') : '') + '">' + KIND[t.k].i + '</button>';
+    }).join('');
+    show('<div class="rt-place rt-event rt-fight"><h3>' + esc(B(F.tr.nm)) + ' <small>' + T('turn ', '第 ') + F.turn + T('', ' 回合') + '</small></h3><p class="rt-msg">' + (F.note || esc(B(F.tr))) + '</p>' +
+      '<div class="rt-row">' + row + '</div><p class="rt-hint">' + (sel ? T('Now tap an icon that lights up. It clears to the right.', '再点一个亮起来的图标，会从它开始往右清。') : F.left ? T('Pick a move. ', '选一招。') + (F.calm ? T('Nothing will bite this turn.', '这回合什么都不会发作。') : T('Icons with a red edge bite at the end of the turn.', '红框的图标会在回合结束时发作。')) : T('No moves left this turn.', '这回合的招用完了。')) + ' <b>' + T('Moves left: ', '还能出招：') + F.left + '</b></p></div>' +
+      '<div class="rt-acts rt-moves">' + ms.map(function (m) {
+        var wait = F.cd[m.id] || 0, dis = !F.left || wait > 0 || (m.calm ? F.calm : !F.row.some(function (t) { return fits(m, t); }));
+        map['m_' + m.id] = function () { if (m.calm) { F.calm = true; spent(m); F.note = T('Click. For a moment, everything waits.', '咔嚓。有那么一刻，一切都停下来等着。'); return paintFight(); } F.sel = F.sel === m.id ? null : m.id; paintFight(); };
+        return btn('m_' + m.id, m.i + ' ' + esc(B(m)), wait ? T('ready in ' + wait + (wait > 1 ? ' turns' : ' turn'), wait + ' 回合后可用') : m.calm ? T('nothing bites this turn', '这回合什么都不发作') : clears(m) + (m.item ? T(' · uses left: ', ' · 剩余次数：') + m.item.u : ''), dis);
+      }).join('') + '</div><div class="rt-acts rt-endturn">' + btn('end', T('End turn', '结束回合'), T('10 minutes pass', '过去 10 分钟')) + btn('plough', T('Just plough on', '硬着头皮开过去'), T('everything left bites at once', '剩下的全部立刻发作')) + '</div>');
+    map.end = endTurn;
+    map.plough = function () { F.row.forEach(function (t) { hurt(t.k); }); F.row = []; finish(); };
+    wire(map);
+    var on = panel.querySelector('[data-a="m_' + F.sel + '"]'); if (on) on.classList.add('on');
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-t]'), function (b) {
+      var i = +b.getAttribute('data-t'), lit = function (v) { if (sel) reach(sel, i).forEach(function (j) { panel.querySelector('[data-t="' + j + '"]').classList.toggle('aim', v); }); };
+      b.onmouseenter = b.onfocus = function () { lit(true); }; b.onmouseleave = b.onblur = function () { lit(false); };
+      b.onclick = function () {
+        if (!sel) return;
+        var hit = reach(sel, i); if (!hit.length) return;
+        F.row.splice(i, hit.length); spent(sel); F.note = '';
+        if (!F.row.length) return finish();
+        paintFight();
+      };
+    });
+    paintHud(); paintBoot();
+  }
+  function spent(m) { F.left--; F.sel = null; if (m.item) useUp(m.item); else F.cd[m.id] = m.cd; }
+  function endTurn() {
+    var now = {}, before = F.lost; F.lost = {};
+    if (!F.calm) F.row = F.row.filter(function (t) { if (t.hot) { hurt(t.k); return false; } return true; });
+    now = F.lost; F.lost = before; Object.keys(now).forEach(function (k) { F.lost[k] = (F.lost[k] || 0) + now[k]; });
+    S.hour += 1 / 6; F.turn++; F.left = perk('quick') ? 3 : 2; F.calm = false; F.sel = null;
+    Object.keys(F.cd).forEach(function (k) { if (F.cd[k] > 0) F.cd[k]--; });
+    F.note = Object.keys(now).length ? T('That cost you: ', '代价：') + lostText(now) : T('Nothing got through.', '一点都没让它得逞。');
+    if (!F.row.length || S.fuel <= 0 || S.car <= 0 || S.energy <= 0) return finish();
+    mark(); paintFight();
+  }
+  function finish() {
+    var f = F, clean = !Object.keys(f.lost).length, had = points(); F = null;
+    S.xp += clean ? 2 : 1; if (clean) { S.clean++; bump('mood', 10); } else bump('mood', -3);
+    log(f.tr.nm.en + (clean ? ': handled without a scratch.' : ': got past it, at a price.'), f.tr.nm.zh + (clean ? '：毫发无伤地过去了。' : '：过去了，付出了点代价。'));
+    paintHud(); paintBoot(); save();
+    show('<div class="rt-place rt-event"><h3>' + (clean ? T('Not a scratch', '毫发无伤') : T('Through it', '总算过去了')) + '</h3><p class="rt-msg">' + esc(B(clean ? f.tr.ok : f.tr.bad)) + '</p><p class="rt-tip">' + (clean ? '💛 +10' : lostText(f.lost)) + ' · ' + T('experience ', '经验 ') + '+' + (clean ? 2 : 1) + (points() > had ? '<br>🎓 ' + T('You\'ve learned something. Choose what at the next stop.', '你学到了点东西，到下一站可以选一项本领。') : '') + '</p></div><div class="rt-acts">' + btn('on', T('Keep going', '继续开'), '') + '</div>');
+    wire({ on: function () { resume(f.cont); } });
+  }
+  function resume(cont) { A = null; moving = true; show('<div class="rt-place"><h3>' + T('On the road', '在路上') + '</h3><p class="rt-msg rt-prog"><i><b></b></i><span></span></p></div>'); cont(); }
+
   // ------------------------------------------------------------------ driving
   function askDrive(to) {
     if (A && A.cb) return;
     var miles = (ADJ[S.node].find(function (a) { return a[0] === to; }) || [0, 0])[1];
     if (has('nav')) miles = Math.round(miles * 0.9);
-    var speed = SLOW[to] || SLOW[S.node] ? 36 : 50, hours = miles / speed, fuel = miles / 11;
+    var speed = SLOW[to] || SLOW[S.node] ? 36 : 50, hours = miles / speed, fuel = miles / 11 * (perk('eco') ? 0.88 : 1), risk = likely({ from: S.node, to: to });
     var night = S.hour + hours > 22;
     show('<div class="rt-place"><h3>' + esc(B(N[S.node])) + ' → ' + esc(B(N[to])) + '</h3><p class="rt-msg">' + miles + ' ' + T('miles', '英里') + ' · ' + T('about ', '大约 ') + clock(hours).replace(/^0/, '') + T(' h', ' 小时') + ' · ' + T('about ', '大约 ') + Math.round(fuel) + T(' L of fuel', ' 升油') + (has('nav') ? T(' (Tom found a shortcut)', '（汤姆找到了近路）') : '') + '</p>' +
       (fuel > S.fuel ? '<p class="rt-warn">⚠️ ' + T('You don\'t have enough fuel for this.', '油不够开到那里。') + '</p>' : '') +
       (night ? '<p class="rt-warn">🌙 ' + T('You\'ll be driving after dark.', '会开到天黑以后。') + '</p>' : '') +
       (N[to].toll ? '<p class="rt-warn">💷 ' + T('London congestion charge: £15.', '伦敦拥堵费：£15。') + '</p>' : '') +
+      (risk.length ? '<p class="rt-tip">👀 ' + T('Might meet: ', '路上可能遇到：') + risk.map(function (t) { return B(t.nm); }).join(T(', ', '、')) + '</p>' : '') +
       '</div><div class="rt-acts">' + btn('go', T('Drive', '出发'), '') + btn('back', T('Stay here', '留在这里'), '') + '</div>');
     wire({ go: function () { drive(to, miles, hours, fuel); }, back: function () { stop(); } });
   }
   var timer = null;
-  function drive(to, miles, hours, fuel) {
+  function drive(to, miles, hours, fuel, again) {
     A = null;
-    curLeg = { from: S.node, to: to, miles: miles, hours: hours, fuel: fuel, done: 0, evented: false };
+    curLeg = { from: S.node, to: to, miles: miles, hours: hours, fuel: fuel, done: 0, evented: !!again };
     moving = true; paint();
     var steps = reduce ? 6 : 24, i = 0;
     show('<div class="rt-place"><h3>' + T('On the road', '在路上') + '</h3><p class="rt-msg rt-prog"><i><b></b></i><span></span></p></div>');
@@ -1009,12 +1218,13 @@
       if (b) b.style.width = Math.round(f * 100) + '%';
       if (sp) sp.textContent = Math.round(f * miles) + ' / ' + miles + ' ' + T('miles', '英里');
       var dh = hours / steps, df = fuel / steps;
-      S.hour += dh; S.fuel -= df; S.miles += miles / steps; bump('energy', -Math.round(dh * (S.hour > 21 ? 14 : 9) * 10) / 10); S.car = clamp(S.car - miles / steps * 0.06, 0, 100);
+      S.hour += dh; S.fuel -= df; S.miles += miles / steps; bump('energy', -Math.round(dh * (S.hour > 21 && !perk('owl') ? 14 : 9) * 10) / 10); S.car = clamp(S.car - miles / steps * 0.06, 0, 100);
       paintHud();
       if (S.fuel <= 0) { S.fuel = 0; return stranded('fuel'); }
       if (S.car <= 0) return stranded('car');
       if (S.energy <= 0) { S.energy = 0; return nap(); }
       if (!curLeg.evented && f >= 0.45 && rnd() < Math.min(0.85, 0.35 + miles / 160)) { curLeg.evented = true; return roadEvent(progress); }
+      if (curLeg.evented && !curLeg.twice && miles >= 80 && f >= 0.8) { curLeg.twice = true; if (rnd() < 0.5) return roadEvent(progress); }
       if (i >= steps) return arriveAt(to);
       timer = setTimeout(progress, 200);
     };
@@ -1045,11 +1255,13 @@
     show('<div class="rt-place"><h3>' + T('Stranded', '抛锚了') + '</h3><p class="rt-msg">' + txt + '</p></div><div class="rt-acts">' +
       btn('tow', T('Call recovery', '叫道路救援'), money(cost) + ' · ' + T('towed to ', '拖到') + esc(B(N[to])), !can) +
       (has('mech') && why === 'car' ? btn('nia', T('Let Nia have a look', '让妮雅看看'), T('free · 1 h', '免费 · 1 小时')) : '') +
+      (why === 'fuel' && carry('jerry') ? btn('jerry', T('Use the jerry can', '用备用油桶'), T('free · 5 L', '免费 · 5 升')) : '') +
       (!S.momUsed ? btn('mum', T('Call Mum', '给妈妈打电话'), T('she sends £120, and a lecture', '她会转 £120，外加一顿唠叨')) : '') + '</div>' +
-      (!can && S.momUsed && !(has('mech') && why === 'car') ? '<p class="rt-warn">' + T('No money, no Mum left to call…', '没钱了，妈妈也已经打过了……') + '</p>' + '<div class="rt-acts">' + btn('end', T('That\'s the end of the road', '旅程到此结束'), '') + '</div>' : ''));
+      (!can && S.momUsed && !(has('mech') && why === 'car') && !(why === 'fuel' && carry('jerry')) ? '<p class="rt-warn">' + T('No money, no Mum left to call…', '没钱了，妈妈也已经打过了……') + '</p>' + '<div class="rt-acts">' + btn('end', T('That\'s the end of the road', '旅程到此结束'), '') + '</div>' : ''));
     wire({
       tow: function () { S.money -= cost; S.hour += 3; if (why === 'fuel') S.fuel = 6; else S.car = 35; log('Towed to ' + N[to].en + '.', '被拖车拖到了' + N[to].zh + '。'); play('tow', { cap: T('The recovery truck arrives…', '救援车来了……') }, 2800, function () { arriveAt(to); }); },
-      nia: function () { S.hour += 1; S.car = 45; log('Nia fixed the Jazz on the roadside.', '妮雅在路边修好了 Jazz。'); var lf = Math.max(0.05, 1 - (curLeg.done || 0)); moving = true; drive(to, Math.round(curLeg.miles * lf), curLeg.hours * lf, curLeg.fuel * lf); },
+      nia: function () { S.hour += 1; S.car = 45; log('Nia fixed the Jazz on the roadside.', '妮雅在路边修好了 Jazz。'); var lf = Math.max(0.05, 1 - (curLeg.done || 0)); moving = true; drive(to, Math.round(curLeg.miles * lf), curLeg.hours * lf, curLeg.fuel * lf, true); },
+      jerry: function () { useUp(S.boot.filter(function (b) { return b.k === 'jerry'; })[0]); S.fuel = 5; S.hour += 0.2; log('Saved by the jerry can.', '靠备用油桶救了一命。'); var lf = Math.max(0.05, 1 - (curLeg.done || 0)); drive(to, Math.round(curLeg.miles * lf), curLeg.hours * lf, curLeg.fuel * lf, true); },
       mum: function () { S.momUsed = 1; S.money += 120; bump('mood', -5); log('Called Mum. She sent £120.', '给妈妈打了电话，她转来 £120。'); save(); stranded(why); },
       end: function () { S.over = 'stranded'; save(); ending(); }
     });
@@ -1057,26 +1269,15 @@
   function nap() {
     clearTimeout(timer); moving = false; A = null;
     show('<div class="rt-place"><h3>' + T('Too tired to drive', '太累了，开不动了') + '</h3><p class="rt-msg">' + T('You pull into a lay-by and close your eyes for a bit.', '你把车停进路边的临时停车带，闭眼睡了一会儿。') + '</p></div><div class="rt-acts">' + btn('ok', T('Nap for 3 hours', '睡 3 小时'), '') + '</div>');
-    wire({ ok: function () { S.hour += 3; S.energy = 45; bump('mood', -8); log('Napped in a lay-by.', '在路边停车带打了个盹。'); var leg = curLeg, left = Math.max(0.05, 1 - (leg.done || 0)); S.hour -= 3; play('nap', { cap: T('Zzz…', '呼……') }, 2600, function () { S.hour += 3; moving = true; drive(leg.to, Math.round(leg.miles * left), leg.hours * left, leg.fuel * left); }); } });
+    wire({ ok: function () { S.hour += 3; S.energy = 45; bump('mood', -8); log('Napped in a lay-by.', '在路边停车带打了个盹。'); var leg = curLeg, left = Math.max(0.05, 1 - (leg.done || 0)); S.hour -= 3; play('nap', { cap: T('Zzz…', '呼……') }, 2600, function () { S.hour += 3; moving = true; drive(leg.to, Math.round(leg.miles * left), leg.hours * left, leg.fuel * left, true); }); } });
   }
 
   // ------------------------------------------------------------------ road events
   // each: when(leg) -> bool; text; options: [{label, sub, need(), run() -> message}]
   var EV = [
-    { id: 'sheep', when: function (l) { return /high|wales|lakes|moor/.test(N[l.to].r); }, en: 'A flock of sheep has decided the road is theirs.', zh: '一群羊认定这条路是它们的。',
-      o: [{ en: 'Wait patiently', zh: '耐心等', run: function () { S.hour += 0.5; bump('mood', 4); return T('Twenty minutes later, the last sheep wanders off. One stared at you the whole time.', '二十分钟后最后一只羊走开了。有一只全程盯着你。'); } },
-        { en: 'Edge through slowly', zh: '慢慢挤过去', run: function () { if (rnd() < 0.4) { S.car -= 6; return T('A ram headbutts the door. There\'s a dent now.', '一只公羊用头撞了车门，现在有个凹痕了。'); } return T('You make it through. The sheep are unimpressed.', '挤过去了，羊们不为所动。'); } },
-        { en: 'Let Biscuit sort it out', zh: '让饼干来', need: function () { return has('dog'); }, run: function () { bump('mood', 10); return T('Biscuit hops out and herds them into a field in thirty seconds. Show-off.', '饼干跳下车，三十秒就把羊赶进了田里。真会显摆。'); } }] },
-    { id: 'flat', when: function () { return true; }, en: 'A thump, then the steering pulls left. Flat tyre.', zh: '咚的一声，方向盘往左偏。爆胎了。',
-      o: [{ en: 'Change it yourself', zh: '自己换', run: function () { S.hour += 1; bump('energy', -12); bump('mood', -6); return T('Forty minutes, two scraped knuckles, one spare tyre on.', '四十分钟，擦破两个指关节，备胎装上了。'); } },
-        { en: 'Nia does it', zh: '妮雅来换', need: function () { return has('mech'); }, run: function () { S.hour += 0.3; return T('Nia has it done before you find the jack.', '你还没找到千斤顶，妮雅已经换好了。'); } },
-        { en: 'Call a mobile tyre fitter', zh: '叫上门换胎', sub: '£70', need: function () { return S.money >= 70; }, run: function () { S.money -= 70; S.hour += 1.2; return T('A man in a van arrives, says "nasty one", and fixes it.', '一个开面包车的大叔来了，说了句“这个挺惨”，然后修好了。'); } }] },
     { id: 'hitch', when: function () { return true; }, en: 'Someone on the verge holds a cardboard sign that just says "NORTH".', zh: '路边有人举着一块纸板，上面只写着“往北”。',
       o: [{ en: 'Give them a lift to the next stop', zh: '捎他一段', run: function () { var t = Math.round(10 + rnd() * 20); S.money += t; bump('mood', 8); return T('A chatty walker. She leaves £' + t + ' in the cup holder.', '一个话很多的徒步者，下车时在杯架里留了 £' + t + '。'); } },
         { en: 'Drive on', zh: '继续开', run: function () { bump('mood', -3); return T('You feel a little bad about it for the next ten miles.', '接下来十英里你都有点过意不去。'); } }] },
-    { id: 'roadworks', when: function (l) { return /city|south/.test(N[l.to].r) || /city|south/.test(N[l.from].r); }, en: 'Roadworks. Fifty-mile-an-hour average speed cameras for as far as you can see.', zh: '修路。一眼望不到头的 50 英里限速区间测速。',
-      o: [{ en: 'Sit in the queue', zh: '老老实实排队', run: function () { S.hour += 0.8; bump('mood', -6); return T('Nobody was working on the roadworks.', '修路的地方一个工人都没有。'); } },
-        { en: 'Try the back roads', zh: '走小路', run: function () { if (has('nav') || rnd() < 0.5) { S.hour += 0.2; return T('A lovely detour past thatched cottages.', '绕了一段，路过一片茅草屋，挺美的。'); } S.hour += 1.2; S.fuel -= 2; return T('The back roads were worse. Much worse.', '小路更堵。堵得多。'); } }] },
     { id: 'chippy', when: function () { return S.hour > 11 && S.hour < 21; }, en: 'A chip van in a lay-by. The smell reaches the car before the sign does.', zh: '路边停车带有辆炸薯条车，招牌还没看到，香味先飘进车里了。',
       o: [{ en: 'Stop for chips', zh: '停下来吃薯条', sub: '£8', need: function () { return S.money >= 8; }, run: function () { S.money -= 8; S.hour += 0.4; bump('energy', 12); bump('mood', 10); return T('Salt, vinegar, a wooden fork. Perfect.', '盐、醋、木叉子。完美。'); } },
         { en: 'Be strong', zh: '忍住', run: function () { bump('mood', -4); return T('You think about those chips for an hour.', '你想那份薯条想了一个小时。'); } }] },
@@ -1088,15 +1289,9 @@
         { en: 'Stop and check', zh: '停车检查', run: function () { S.hour += 0.5; S.car += 6; return has('mech') ? (S.car += 10, T('Nia tightens something and the noise stops for real.', '妮雅拧紧了什么东西，这次是真的不响了。')) : T('You find a loose heat shield and wedge it with a sock.', '你发现隔热板松了，用一只袜子塞住了。'); } }] },
     { id: 'camera', when: function () { return true; }, en: 'Was that a flash? You might have been doing 37 in a 30.', zh: '刚才是不是闪了一下？你可能在限速 30 的路上开到了 37。',
       o: [{ en: 'Slow down for the rest of the trip', zh: '接下来开慢点', run: function () { S.hour += 0.3; if (rnd() < 0.35) { S.money -= 100; log('Speeding fine: £100.', '超速罚款 £100。'); return T('A letter will arrive. £100. Ouch.', '罚单会寄到家里。£100，肉疼。'); } return T('No letter ever arrives. Lucky.', '罚单一直没来，运气不错。'); } }] },
-    { id: 'pass', when: function (l) { return N[l.to].r === 'high'; }, en: 'A single-track road. A huge tractor is coming the other way.', zh: '一条单行道，对面开来一辆巨大的拖拉机。',
-      o: [{ en: 'Reverse to the passing place', zh: '倒车到会车点', run: function () { S.hour += 0.2; bump('mood', 3); return T('The farmer lifts one finger off the wheel. The highest honour.', '农夫从方向盘上抬了一根手指致意，这是最高礼遇。'); } },
-        { en: 'Squeeze onto the verge', zh: '挤到路肩上', run: function () { if (rnd() < 0.5) { S.car -= 12; return T('A hidden ditch. The Jazz scrapes its belly.', '路肩下有个暗沟，Jazz 的底盘刮了一下。'); } return T('Just enough room. Your heart rate disagrees.', '刚好够宽。你的心跳不同意。'); } }] },
     { id: 'services', when: function () { return S.fuel < 14; }, en: 'The fuel light is on. A motorway services sign says 2 miles.', zh: '油灯亮了，路牌显示 2 英里外有服务区。',
       o: [{ en: 'Fill up 15 L (pricey)', zh: '加 15 升（很贵）', sub: '£27', need: function () { return S.money >= 27; }, run: function () { S.money -= 27; S.fuel += 15; S.hour += 0.3; return T('£1.79 a litre. Highway robbery, literally.', '每升 £1.79，名副其实的拦路抢劫。'); } },
         { en: 'Push on and hope', zh: '硬撑着开', run: function () { return T('You start driving very gently.', '你开始轻轻地踩油门。'); } }] },
-    { id: 'storm', when: function () { return S.weather === 'rain'; }, en: 'The rain turns biblical. The wipers can\'t keep up.', zh: '雨下得像天漏了一样，雨刷完全刮不过来。',
-      o: [{ en: 'Wait it out in a lay-by', zh: '停在路边等雨小', run: function () { S.hour += 1; bump('energy', 6); return T('You eat a whole packet of biscuits waiting.', '等雨的时候你吃完了一整包饼干。'); } },
-        { en: 'Crawl on with hazards on', zh: '打着双闪慢慢开', run: function () { S.hour += 0.4; bump('energy', -10); if (rnd() < 0.3) { S.car -= 8; return T('A pothole full of water was deeper than it looked.', '一个积水的坑比看起来深多了。'); } return T('White knuckles, but you make it.', '手心全是汗，但开过去了。'); } }] },
     { id: 'singalong', when: function () { return S.pax.length > 0; }, en: 'A song everyone knows comes on the radio.', zh: '电台里放了一首大家都会唱的歌。',
       o: [{ en: 'Everyone sings', zh: '一起大声唱', run: function () { bump('mood', 14); bump('energy', 5); return has('fiddle') ? T('Callum gets his fiddle out in the back. Dangerous. Glorious.', '卡勒姆在后座拿出了小提琴。很危险，但很棒。') : T('Badly, loudly, happily.', '唱得很烂，很大声，很开心。'); } },
         { en: 'Change the station', zh: '换台', run: function () { bump('mood', -4); return T('Boos from the back seat.', '后座传来一片嘘声。'); } }] },
@@ -1113,6 +1308,7 @@
   function roadEvent(cont) {
     moving = false; clearTimeout(timer);
     var pool = EV.filter(function (e) { return e.when(curLeg) && (S.events[e.id] || 0) < 2; });
+    var bad = likely(curLeg); if (bad.length && (!pool.length || rnd() < 0.6)) return trouble(pick(bad), cont);
     if (!pool.length) { moving = true; return cont(); }
     var e = pick(pool); S.events[e.id] = (S.events[e.id] || 0) + 1; play('ev', { id: e.id }, 1100, null, Infinity);
     var opts = e.o.filter(function (o) { return !o.need || o.need() || !/Nia|Biscuit|妮雅|饼干/.test(o.en + o.zh); });
@@ -1124,7 +1320,7 @@
         var r = o.run(); S.car = clamp(S.car, 0, 100); S.fuel = clamp(S.fuel, 0, 40); S.money = Math.max(-999, S.money);
         paintHud(); save();
         show('<div class="rt-place rt-event"><h3>' + T('On the way', '路上') + '</h3><p class="rt-msg">' + r + '</p></div><div class="rt-acts">' + btn('on', T('Keep going', '继续开'), '') + '</div>');
-        wire({ on: function () { A = null; moving = true; show('<div class="rt-place"><h3>' + T('On the road', '在路上') + '</h3><p class="rt-msg rt-prog"><i><b></b></i><span></span></p></div>'); cont(); } });
+        wire({ on: function () { resume(cont); } });
       };
     });
     wire(map);
@@ -1136,7 +1332,7 @@
     if (S.cards.indexOf('skye') < 0) S.cards.push('skye');
     save(); ending();
   }
-  function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + Math.round(S.mood / 5) + (S.over === 'made' ? 100 : 0) + Math.max(0, Math.round(S.money / 10)); }
+  function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + S.clean * 8 + Math.round(S.mood / 5) + (S.over === 'made' ? 100 : 0) + Math.max(0, Math.round(S.money / 10)); }
   function ending() {
     moving = false; curLeg = null; paint(); if (!A || A.k !== 'end') hold('end', { kind: S.over });
     var sc = score(), best = 0; try { best = +localStorage.getItem(BEST) || 0; if (sc > best && S.over !== 'stranded') localStorage.setItem(BEST, sc); } catch (e) {}
@@ -1149,11 +1345,12 @@
     show('<div class="rt-place rt-end"><h3>' + title + '</h3><p class="rt-msg">' + esc(body) + '</p>' +
       '<ul class="rt-score"><li>📮 ' + T('Postcards', '明信片') + ' <b>' + S.cards.length + '</b></li><li>🏛️ ' + T('Museums', '博物馆') + ' <b>' + S.museums.length + '/5</b></li>' +
       '<li>🧳 ' + T('Friends dropped off', '送到的朋友') + ' <b>' + S.delivered.length + '</b></li><li>🛣️ ' + T('Miles', '里程') + ' <b>' + Math.round(S.miles) + '</b></li>' +
+      '<li>✨ ' + T('Troubles without a scratch', '毫发无伤') + ' <b>' + S.clean + '</b></li>' +
       '<li>📅 ' + T('Days', '天数') + ' <b>' + S.day + '</b></li><li>⭐ ' + T('Score', '得分') + ' <b>' + sc + '</b>' + (best ? ' <small>(' + T('best ', '最高 ') + Math.max(best, sc) + ')</small>' : '') + '</li></ul></div>' +
       '<div class="rt-acts">' + btn('again', T('Drive again', '再开一次'), T('new trip from Bristol', '从布里斯托重新出发')) + '</div>');
     wire({ again: restart });
   }
-  function restart() { clearTimeout(timer); A = null; curLeg = null; moving = false; S = fresh(); dayWeather(); S.weather = 'sun'; log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); intro(); }
+  function restart() { clearTimeout(timer); F = null; bootSel = null; A = null; curLeg = null; moving = false; S = fresh(); dayWeather(); S.weather = 'sun'; log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); intro(); }
   function intro() {
     paint();
     show('<div class="rt-place"><h3>' + T('Road to Skye', '去斯凯岛的路') + '</h3><p class="rt-msg">' +
@@ -1166,12 +1363,12 @@
   root.querySelector('.rt-reset').addEventListener('click', function () { if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); });
 
   // re-render text when the site language changes
-  new MutationObserver(function () { if (curLeg) { paintHud(); paintSide(); paintMap(); } else if (S.over) ending(); else if (panel.querySelector('[data-a=start]')) intro(); else stop(); })
+  new MutationObserver(function () { if (curLeg) { paint(); if (F) paintFight(); } else if (S.over) ending(); else if (panel.querySelector('[data-a=start]')) intro(); else stop(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
 
   S = load();
   if (!S) { S = fresh(); log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); intro(); }
   else if (S.over) ending(); else stop(T('Welcome back. The Jazz is where you left it.', '欢迎回来，Jazz 还停在你离开的地方。'));
-  if (/[?&]rtdebug/.test(location.search)) window.__rt = { play: play, hold: hold, S: function () { return S; }, set: function (o) { for (var k in o) S[k] = o[k]; } };
+  if (/[?&]rtdebug/.test(location.search)) window.__rt = { fight: function () { return F; }, moves: moves, reach: reach, trouble: function (id) { curLeg = curLeg || { from: S.node, to: ADJ[S.node][0][0], miles: 30, hours: 1, fuel: 3, done: 0.9, evented: true }; trouble(TR.filter(function (t) { return t.id === id; })[0], function () { arriveAt(curLeg.to); }); }, play: play, hold: hold, S: function () { return S; }, set: function (o) { for (var k in o) S[k] = o[k]; } };
   requestAnimationFrame(frame);
 })();
