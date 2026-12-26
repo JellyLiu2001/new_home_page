@@ -204,12 +204,15 @@ holds the simulated clock so each day's spending and diary land on the right dat
 ## Road to Skye (`road-to-skye.html`)
 
 A road trip from Bristol to Skye. Four scripts, loaded in this order:
-- `assets/rt-art.js`: the pixel renderer (320×200, layered scenery per region, light by the hour, weather, people, the Jazz, the dashboard).
+- `assets/rt-art.js`: the pixel renderer (320×240, layered scenery per region, light by the hour, weather, people, the Jazz, the dashboard).
 - `assets/rt-sound.js`: radio tapes and effects, all made in code. Off until the visitor turns them on.
 - `assets/rt-story.js`: the words: who you are, luggage, passengers' stories, small talk, traits, garage parts, endings.
-- `assets/roadtrip.js`: map, rules, scenes (`DRAW`), saving.
+- `assets/roadtrip.js`: map, rules, scenes (`DRAW`), saving, and the controls.
 
 Notes:
+- **Controls**: all in the picture. `.rt-ui` lies over the canvas and holds real buttons placed in picture pixels (`hot(id, x, y, w, h, {...})`).
+  `place()` is a stop (roadside or high street), `paintFight()` road trouble, `show()` turns any other scene (`btn()` choices) into a note plus icons. `px()` turns an emoji into a pixel icon.
+  Choices in `TWICE` explain themselves on the first tap and happen on the second. Map, boot and travel book unfold in `.rt-sheet`.
 - The trip is saved in `localStorage` as `road-to-skye-v1` (`upgrade()` fills in fields older saves lack). Garage parts and found endings outlive a trip: `road-to-skye-meta`.
 - **Road trouble** (`TR`, `RULE`): a row of icons (`KIND`). A move (`moves()`) clears the tapped icon and its neighbours to the right (`reach()`); `bites()` says how many bite when the turn ends.
   A new trouble needs a `TR` entry, a `RULE` line and a drawing in `DRAW.ev`.
