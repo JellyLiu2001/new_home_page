@@ -1087,7 +1087,7 @@ html[data-lang="zh"] .sup .q-orig { font-size: .82em; color: var(--ink-2); font-
 .pj-reset { background: none; border: 1px solid var(--line-2); color: var(--muted); border-radius: 999px; padding: 7px 14px; font: 500 13px/1 var(--sans); cursor: pointer; }
 .pj-reset:hover { color: var(--ink); border-color: var(--ink-2); }
 @media (max-width: 960px) {
-  .pj { grid-template-columns: 1fr; gap: 40px; }
+  .pj { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .pj-device { max-width: 460px; width: 100%; margin: 0 auto; }
 }
 @media (max-width: 600px) {
@@ -1352,7 +1352,7 @@ button.pj-card:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; 
 
 @media (max-width: 1100px) { .pj-cards-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pj-cards-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 960px) {
-  .pj { grid-template-columns: 1fr; }
+  .pj { grid-template-columns: minmax(0, 1fr); }
   .pj-left { position: static; max-width: 460px; width: 100%; margin: 0 auto; }
 }
 @media (max-width: 600px) {
@@ -1692,7 +1692,7 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 .pj-side .pj-reset { align-self: flex-start; }
 
 @media (max-width: 1000px) {
-  .pj { grid-template-columns: 1fr; gap: 32px; }
+  .pj { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .pj-device { margin: 0 auto; }
   .pj-side { position: static; width: 100%; max-width: 620px; margin: 0 auto; }
 }
@@ -2053,3 +2053,19 @@ html.season-bday .jf-pet::after { content: ""; position: absolute; left: 50%; to
   .sc-shoes .like-btn i, .sc-window .like-btn i { font-size: 12px; }
   .sc-shoes .cb-tag { font-size: 8px; padding: 0 5px; }
 }
+
+/* Never let anything widen the page sideways (the tilted marquee bleeds past the edges on purpose) */
+html { overflow-x: hidden; }
+@supports (overflow: clip) { html { overflow-x: clip; } }
+
+/* very narrow phones: keep the game, the games list and the tilted marquee inside the screen */
+@media (max-width: 380px) {
+  .pj-controls { gap: 4px; }
+  .pj-dpad { grid-template-columns: repeat(3, 32px); grid-template-rows: repeat(3, 32px); }
+  .pj-sys { gap: 2px; }
+  .pj-sys button { letter-spacing: .04em; padding: 4px 2px; }
+  .pj-sys button i { width: 26px; }
+  .pj-ab { gap: 8px; }
+  .pj-ab button { width: 44px; height: 44px; }
+}
+.marquee-clip { position: relative; z-index: 2; overflow: hidden; padding: 18px 0; margin: -18px 0; }
