@@ -655,7 +655,7 @@ html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 2
 }
 @media (prefers-reduced-motion: reduce) { .arcade-bg i, [data-site="life"] .arcade .g-title h2::before { animation: none; } .arcade-bg .ab-car { left: 12%; } .sc-arcade .exhibit:hover { transform: none; } }
 .rt-about { padding-top: 24px; }
-.rt-about-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr); gap: 22px; align-items: start; }
+.rt-about-grid { max-width: 760px; }
 .rt-about-text p { margin: 0 0 14px; color: var(--ink-2); line-height: 1.8; }
 .rt-about-text b { color: var(--ink); }
 .rt-about-link { display: inline-block; font: 600 14px var(--sans); color: #1d1a24; background: #9fcbe8; padding: 8px 16px; border-radius: 99px; box-shadow: 3px 3px 0 var(--ink); text-decoration: none; transition: transform .12s; }
