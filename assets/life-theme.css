@@ -389,7 +389,7 @@ html.cmdr-mode .read-bar { background: repeating-linear-gradient(90deg, #ffd23f 
 @media (prefers-reduced-motion: reduce) { .pp-stamp { animation: none; } }
 
 /* ===== GAMES LIST (games.html) ===== */
-.game-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+.game-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 24px; }
 .game-card { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: color-mix(in srgb, var(--paper) 70%, #fff 4%); box-shadow: 0 0 0 1px #ffffff14, 0 18px 40px -22px #000; text-decoration: none; color: inherit; transition: transform .25s cubic-bezier(.2,1.4,.4,1), box-shadow .25s; }
 a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 0 1px #ffb35c66, 0 24px 50px -22px #000; }
 .game-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #1b0a2c; }
