@@ -796,4 +796,4 @@ button.rt-item { cursor: pointer; }
 /* on a phone the game gets the screen: the menu scrolls away, the picture stays, nothing floats over the buttons */
 @media (max-width: 900px) and (min-height: 640px) { body:has(#road-trip) .nav { position: relative; } .rt-stage { top: 6px; } }
 @media (max-width: 620px) { body:has(#road-trip) :is(.jf-pet, .egg-chip, .season-layer) { display: none; } }
-@media (max-width: 620px) { body:has(#road-trip) .season-note { top: auto; bottom: 18px; } }
+@media (max-width: 620px) { body:has(#road-trip) .season-note { top: auto; bottom: 100px; } }

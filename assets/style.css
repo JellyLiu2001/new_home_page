@@ -2069,3 +2069,58 @@ html { overflow-x: hidden; }
   .pj-ab button { width: 44px; height: 44px; }
 }
 .marquee-clip { position: relative; z-index: 2; overflow: hidden; padding: 18px 0; margin: -18px 0; }
+
+/* ===== Portrait phones: app-style navigation (html.m-app is set by main.js) ===== */
+.tabbar { display: none; }
+html.m-app { --tb: calc(64px + env(safe-area-inset-bottom, 0px)); }
+html.m-app body { padding-bottom: calc(var(--tb) + 8px); touch-action: pan-y pinch-zoom; }
+html.m-app .nav nav { display: none; }
+html.m-app .nav { flex-wrap: nowrap; padding-top: 10px; padding-bottom: 10px; }
+html.m-app .nav { column-gap: 12px; }
+@media (max-width: 360px) { html.m-app .nav { padding-left: 14px; padding-right: 14px; column-gap: 8px; } html.m-app .brand { min-width: 0; } }
+html.m-app .page-home .hero { padding-top: 92px; }
+html.m-app .tabbar {
+  display: flex; position: fixed; z-index: 80; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  height: 58px; padding: 0 4px; border-radius: 22px;
+  background: color-mix(in srgb, var(--bg, #0c0d10) 72%, transparent); border: 1px solid #ffffff1f;
+  backdrop-filter: saturate(1.8) blur(18px); -webkit-backdrop-filter: saturate(1.8) blur(18px);
+  box-shadow: 0 10px 30px -10px #000c, inset 0 1px 0 #ffffff14;
+}
+.tb-item {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--muted, #9aa0aa); text-decoration: none; border-radius: 16px; margin: 5px 0; -webkit-tap-highlight-color: transparent;
+  transition: color .2s, background .2s, transform .15s;
+}
+.tb-item svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tb-label { font: 600 10px/1 var(--sans); letter-spacing: -.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-item[aria-current="page"] { color: var(--accent, #ff6a3d); background: #ffffff10; }
+.tb-item[aria-current="page"] svg { stroke-width: 2.1; }
+.tb-item:active { transform: scale(.92); }
+[data-site="life"] .tb-item[aria-current="page"] { color: #ffb347; }
+/* lift things that sit at the bottom of the screen above the tab bar */
+html.m-app .jf-pet, html.m-app .spice-meter, html.m-app .odometer { bottom: calc(var(--tb) + 12px); }
+html.m-app .egg-chip { bottom: calc(var(--tb) + 20px); }
+html.m-app .egg-sheet { bottom: calc(var(--tb) + 62px); max-height: min(60vh, 520px); }
+html.m-app .egg-toast { bottom: calc(var(--tb) + 16px); }
+/* page-to-page slide, like switching apps' tabs */
+@media (orientation: portrait) and (max-width: 760px) {
+  @view-transition { navigation: auto; }
+  html.m-app .nav { view-transition-name: m-head; }
+  html.m-app .tabbar { view-transition-name: m-tabs; }
+}
+@keyframes mtInR { from { transform: translateX(100%); } }
+@keyframes mtInL { from { transform: translateX(-100%); } }
+@keyframes mtOutL { to { transform: translateX(-30%); opacity: .4; } }
+@keyframes mtOutR { to { transform: translateX(30%); opacity: .4; } }
+html:active-view-transition-type(fwd)::view-transition-new(root) { animation: mtInR .34s cubic-bezier(.2,.8,.2,1) both; }
+html:active-view-transition-type(fwd)::view-transition-old(root) { animation: mtOutL .34s cubic-bezier(.2,.8,.2,1) both; }
+html:active-view-transition-type(back)::view-transition-new(root) { animation: mtInL .34s cubic-bezier(.2,.8,.2,1) both; }
+html:active-view-transition-type(back)::view-transition-old(root) { animation: mtOutR .34s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes mtFbR { from { transform: translateX(40%); opacity: 0; } }
+@keyframes mtFbL { from { transform: translateX(-40%); opacity: 0; } }
+html.mtab-in-fwd body > :not(.nav):not(.tabbar):not(script) { animation: mtFbR .32s cubic-bezier(.2,.8,.2,1) both; }
+html.mtab-in-back body > :not(.nav):not(.tabbar):not(script) { animation: mtFbL .32s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  html[class*="mtab-in-"] body > * { animation: none !important; }
+}

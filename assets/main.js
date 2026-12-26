@@ -268,3 +268,125 @@ try {
   console.log('%c🪼 Hi, curious one.', 'font: 700 18px/1.6 Georgia, serif; color: #ff9f1c;');
   console.log('%cLooking at the source? We should talk: jinzheliu@outlook.com\n在看源代码？我们应该聊聊：jinzheliu@outlook.com\n(Or open the terminal with ~ and type: sudo hire jelly)', 'font: 13px/1.6 ui-monospace, Menlo, monospace; color: #3ddc97;');
 } catch (e) {}
+
+// ---- Portrait phones: iPhone-style bottom tab bar + swipe left/right between the top-level pages
+(function () {
+  var header = document.querySelector('.nav'), links = header && header.querySelectorAll('nav a');
+  if (!links || !links.length || !window.matchMedia) return;
+  var mq = matchMedia('(orientation: portrait) and (max-width: 760px)'), root = document.documentElement;
+  var norm = function (p) { return p.replace(/index(\.html)?$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/'; };
+  var here = norm(location.pathname);
+  var I = {
+    life: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/>',
+    gallery: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>',
+    showcase: '<path d="M3 9 12 4l9 5"/><path d="M5 9.5v8M9.7 9.5v8M14.3 9.5v8M19 9.5v8M3 20h18"/>',
+    writing: '<path d="M14.5 4.5 19.5 9.5 9 20H4v-5z"/><path d="m12.5 6.5 5 5"/>',
+    games: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="13.8" r="1"/>',
+    guestbook: '<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+    about: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
+    research: '<path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 1.5h11.8A1.3 1.3 0 0 0 19 19l-5.5-9.5v-6"/><path d="M7.5 15h9"/>',
+    experience: '<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v2M3 12.5h18"/>',
+    projects: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+    cv: '<path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M13.5 3.5V8.5h5M9 13h6M9 16.5h6"/>'
+  };
+  var key = function (a) {
+    var h = a.getAttribute('href') || '';
+    if (/#guestbook/.test(h)) return 'guestbook';
+    if (/\.pdf/.test(h)) return 'cv';
+    var k = h.replace(/^\.?\/?/, '').replace(/[\/#].*$/, '').replace(/\.html$/, '');
+    return I[k] ? k : 'projects';
+  };
+  // the pages a swipe moves between: same-site pages, not anchors on this page or files
+  var seq = [];
+  Array.prototype.forEach.call(links, function (a) {
+    if (a.target === '_blank' || a.hash || /\.pdf/.test(a.href)) return;
+    seq.push(a);
+  });
+  var cur = -1;
+  seq.forEach(function (a, i) { if (norm(a.pathname) === here) cur = i; });
+  var active = header.querySelector('nav a[aria-current="page"]');
+
+  // tab bar
+  var bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Tabs');
+  Array.prototype.forEach.call(links, function (a) {
+    var t = document.createElement('a'); t.href = a.getAttribute('href'); t.className = 'tb-item';
+    if (a.target) { t.target = a.target; t.rel = 'noopener'; }
+    var zh = a.getAttribute('data-lang-href-zh'); if (zh) t.setAttribute('data-lang-href-zh', zh);
+    if (a === active) t.setAttribute('aria-current', 'page');
+    t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[key(a)] + '</svg><span class="tb-label">' + a.innerHTML + '</span>';
+    t.addEventListener('click', function (e) {
+      if (a === active && !t.hash && !a.target) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      var j = seq.indexOf(a); if (j >= 0 && cur >= 0) dir(j > cur ? 'fwd' : 'back');
+    });
+    bar.appendChild(t);
+  });
+  document.body.appendChild(bar);
+  // keep the CV link in the right language
+  var syncLang = function () { var zhOn = root.getAttribute('data-lang') === 'zh'; bar.querySelectorAll('[data-lang-href-zh]').forEach(function (t) { var a = Array.prototype.find.call(links, function (l) { return l.getAttribute('data-lang-href-zh') === t.getAttribute('data-lang-href-zh'); }); if (a) t.href = a.href; }); };
+  new MutationObserver(syncLang).observe(root, { attributes: true, attributeFilter: ['data-lang'] });
+
+  var dir = function (d) { try { sessionStorage.setItem('mtab-dir', d); } catch (e) {} };
+  var apply = function () { root.classList.toggle('m-app', mq.matches); };
+  apply(); if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply);
+
+  // slide direction for the page that is arriving (View Transitions where supported, a CSS slide otherwise)
+  var inDir = null; try { inDir = sessionStorage.getItem('mtab-dir'); sessionStorage.removeItem('mtab-dir'); } catch (e) {}
+  addEventListener('pageswap', function (e) { var vt = e.viewTransition; if (vt) [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (pr) { if (pr && pr.catch) pr.catch(function () {}); }); });
+  addEventListener('pagereveal', function (e) { var vt = e.viewTransition; if (!vt) return; [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (pr) { if (pr && pr.catch) pr.catch(function () {}); }); if (inDir) { try { vt.types.add(inDir); } catch (x) {} } });
+  if (inDir && mq.matches && !(window.CSS && CSS.supports && CSS.supports('view-transition-name: a') && 'onpagereveal' in window)) {
+    root.classList.add('mtab-in-' + inDir); setTimeout(function () { root.classList.remove('mtab-in-' + inDir); }, 500);
+  }
+
+  if (cur < 0) return; // only the top-level pages swipe
+  // warm up the neighbours so the swipe feels instant
+  [seq[cur - 1], seq[cur + 1]].forEach(function (a) { if (!a) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l); });
+
+  var sx, sy, st, dx, lock, moving = [], W;
+  var blocked = function (el) {
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      if (n.matches('input, textarea, select, canvas, [contenteditable], .no-swipe, .tabbar, .nav')) return true;
+      var cs = getComputedStyle(n);
+      if (cs.position === 'fixed') return true; // sheets, lightboxes, pets
+      if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true;
+    }
+    return document.body.style.overflow === 'hidden' || root.classList.contains('kp-open');
+  };
+  var setX = function (x, anim) {
+    moving.forEach(function (el) { el.style.transition = anim ? 'transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s' : 'none'; el.style.transform = x ? 'translate3d(' + x + 'px,0,0)' : ''; el.style.opacity = anim && Math.abs(x) >= W ? '0' : ''; });
+  };
+  var reset = function () { moving.forEach(function (el) { el.style.transition = el.style.transform = el.style.opacity = el.style.willChange = ''; }); moving = []; };
+  addEventListener('pageshow', function () { reset(); }); // coming back from the next page (bfcache)
+  document.addEventListener('touchstart', function (e) {
+    lock = null; dx = 0;
+    if (!root.classList.contains('m-app') || e.touches.length !== 1) { lock = 'no'; return; }
+    var t = e.touches[0]; W = innerWidth;
+    if (t.clientX < 22 || t.clientX > W - 22 || blocked(e.target)) { lock = 'no'; return; } // leave the edges to the browser's own back swipe
+    sx = t.clientX; sy = t.clientY; st = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (lock === 'no' || e.touches.length !== 1) return;
+    var t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+    if (!lock) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      lock = Math.abs(mx) > Math.abs(my) * 1.4 ? 'x' : 'no';
+      if (lock !== 'x') return;
+      moving = Array.prototype.filter.call(document.body.children, function (el) { return el.tagName !== 'SCRIPT' && el !== bar && el !== header && getComputedStyle(el).position !== 'fixed'; });
+      moving.forEach(function (el) { el.style.willChange = 'transform'; });
+    }
+    var target = seq[cur + (mx < 0 ? 1 : -1)];
+    dx = target ? mx : mx * 0.25; // rubber band at the ends
+    setX(dx);
+  }, { passive: true });
+  var end = function () {
+    if (lock !== 'x') { lock = null; return; }
+    lock = null;
+    var v = Math.abs(dx) / Math.max(1, Date.now() - st), go = Math.abs(dx) > W * 0.28 || (v > 0.45 && Math.abs(dx) > 50);
+    var next = seq[cur + (dx < 0 ? 1 : -1)];
+    if (go && next) {
+      dir(dx < 0 ? 'fwd' : 'back');
+      setX(dx < 0 ? -W : W, true);
+      setTimeout(function () { location.href = next.href; }, 170);
+    } else { setX(0, true); setTimeout(reset, 260); }
+  };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+})();
