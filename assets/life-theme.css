@@ -703,3 +703,7 @@ html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 2
   .page-life .cta .btn { justify-content: center; text-align: center; padding-left: 10px; padding-right: 10px; }
   .page-life .hero-text .socials { display: none; }
 }
+
+/* Games: "in development" sticker on a card that can already be tried */
+.game-card { position: relative; }
+.gc-wip { position: absolute; top: 14px; left: 14px; padding: 7px 13px; background: var(--sun); color: #15131c; font: 800 14px/1.2 var(--sans); border-radius: 6px; box-shadow: 3px 3px 0 #15131c; transform: rotate(-3deg); }
