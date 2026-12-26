@@ -201,11 +201,20 @@ friends in `FRIENDS` (names only: the game invents nothing about real people), w
 New achievements are hidden (5th field of a `BADGES` entry) until unlocked. While catching up on time away, `simNow`
 holds the simulated clock so each day's spending and diary land on the right date.
 
-## Road to Skye (`road-to-skye.html`, `assets/roadtrip.js`)
+## Road to Skye (`road-to-skye.html`)
 
-A road trip from Bristol to Skye, saved in `localStorage` (`road-to-skye-v1`; `upgrade()` fills in fields older saves lack).
-- **Road trouble** (`TR`): a row of icons (`KIND`: fuel, money, energy, car). Two moves a turn (`moves()`); a move clears the tapped icon and
-  its neighbours to the right (`reach()`); the first two icons bite when the turn ends. A new trouble needs a `TR` entry and a drawing in `DRAW.ev`.
-- **Boot** (`ITEM`, `LUG`): 8 spaces shared by things from petrol station shops and passengers' luggage. Keep `size` at 1 or 2 so the grid always packs.
-- **Experience** (`PERK`): 2 for a trouble without a scratch, 1 otherwise; every `XPL` (4) points buys one skill at the next stop.
-- `EV` holds the gentle two-choice events. `?rtdebug` exposes `window.__rt` (`__rt.trouble('sheep')` starts a trouble).
+A road trip from Bristol to Skye. Four scripts, loaded in this order:
+- `assets/rt-art.js`: the pixel renderer (320×200, layered scenery per region, light by the hour, weather, people, the Jazz, the dashboard).
+- `assets/rt-sound.js`: radio tapes and effects, all made in code. Off until the visitor turns them on.
+- `assets/rt-story.js`: the words: who you are, luggage, passengers' stories, small talk, traits, garage parts, endings.
+- `assets/roadtrip.js`: map, rules, scenes (`DRAW`), saving.
+
+Notes:
+- The trip is saved in `localStorage` as `road-to-skye-v1` (`upgrade()` fills in fields older saves lack). Garage parts and found endings outlive a trip: `road-to-skye-meta`.
+- **Road trouble** (`TR`, `RULE`): a row of icons (`KIND`). A move (`moves()`) clears the tapped icon and its neighbours to the right (`reach()`); `bites()` says how many bite when the turn ends.
+  A new trouble needs a `TR` entry, a `RULE` line and a drawing in `DRAW.ev`.
+- **Roads** (`ROAD`, `MWAY`): motorway, country road or single track, each with its own cost.
+- **Boot** (`ITEM`, `LUG`): 8 spaces (more with a roof box). Keep `size` at 1 or 2 so the grid always packs.
+- Text drawn in the picture uses `assets/fonts/rt-pixel-*.woff2`, cut down from [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) (OFL, licence alongside) to the characters in use.
+  A new Chinese character on a sign needs the font cut again, or it falls back to the system font.
+- `?rtdebug` exposes `window.__rt` (`__rt.trouble('sheep')`, `__rt.ends('band')`).

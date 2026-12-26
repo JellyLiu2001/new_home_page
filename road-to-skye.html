@@ -15,7 +15,7 @@
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
 <link rel="stylesheet" href="assets/style.css?v=65">
-<link rel="stylesheet" href="assets/life-theme.css?v=42">
+<link rel="stylesheet" href="assets/life-theme.css?v=43">
 </head>
 <body class="page-games page-road" data-site="life">
 
@@ -44,13 +44,15 @@
   <div class="rt" id="road-trip">
     <div class="rt-main">
       <div class="rt-stage">
-        <canvas class="rt-scene" width="320" height="150" aria-hidden="true"></canvas>
+        <canvas class="rt-scene" width="320" height="200" aria-hidden="true"></canvas>
         <span class="rt-sign"></span>
+        <span class="rt-say" aria-live="off"></span>
+        <div class="rt-radio"></div>
       </div>
       <div class="rt-hud"></div>
-      <div class="rt-panel" aria-live="polite"></div>
     </div>
     <aside class="rt-side">
+      <div class="rt-panel" aria-live="polite"></div>
       <div class="rt-box rt-mapbox">
         <h3><span lang="en">Map</span><span lang="zh">地图</span> <small><span lang="en">tap a glowing town</span><span lang="zh">点亮起来的地方</span></small></h3>
         <div class="rt-map"></div>
@@ -64,20 +66,25 @@
         <div class="rt-cards"></div>
       </details>
       <details class="rt-box">
+        <summary><span lang="en">Endings</span><span lang="zh">结局册</span> <small class="rt-ends-n">0/9</small></summary>
+        <div class="rt-ends"></div>
+      </details>
+      <details class="rt-box">
         <summary><span lang="en">Travel log</span><span lang="zh">旅行日志</span></summary>
         <ul class="rt-log"></ul>
       </details>
       <details class="rt-box rt-howto">
         <summary><span lang="en">How to play</span><span lang="zh">怎么玩</span></summary>
         <ul>
-          <li><span lang="en">Get from Bristol to the ceilidh on the Isle of Skye before 20:00 on day 5.</span><span lang="zh">在第 5 天 20:00 之前，从布里斯托开到斯凯岛的凯利舞会。</span></li>
-          <li><span lang="en">At each stop: see the sight (you get that town's postcard), visit a transport museum, eat, refuel, take an odd job, or stay the night.</span><span lang="zh">每到一站：去看景点（得到那座城市的明信片）、逛交通博物馆、吃饭、加油、打零工，或者住下来。</span></li>
-          <li><span lang="en">Watch the fuel, money, energy, mood and the car. Run out of fuel or break the car and you need a tow.</span><span lang="zh">留意油量、钱、精力、心情和车况。没油或者车坏了，就得叫拖车。</span></li>
-          <li><span lang="en">Hitchhikers wait in some towns. Each one has a skill and a place to get to. There are only three spare seats, and their luggage goes in the boot.</span><span lang="zh">有些城市会有人搭车，每个人都有一项本领和要去的地方。车里只有三个空座，行李还要占后备厢。</span></li>
-          <li><span lang="en">Road trouble (sheep, storms, a very slow caravan) is played in turns. Pick a move, then tap an icon: the move clears it and its neighbours to the right. You get two moves a turn. Icons with a red edge bite when the turn ends.</span><span lang="zh">路上的麻烦（羊群、暴雨、开得很慢的房车）是回合制的。先选一招，再点一个图标：会把它和右边相邻的一起清掉。每回合能出两招，红框的图标会在回合结束时发作。</span></li>
-          <li><span lang="en">Passengers and the things in the boot give you extra moves. Petrol station shops sell useful things, but space is tight.</span><span lang="zh">乘客和后备厢里的东西会给你更多招数。加油站小店有卖有用的东西，不过地方有限。</span></li>
-          <li><span lang="en">Every trouble gives experience, more if nothing gets through. Every 4 points teaches you something new.</span><span lang="zh">每次麻烦都会给经验，毫发无伤给得更多。每 4 点可以学一项新本领。</span></li>
-          <li><span lang="en">Your trip saves in this browser. The postcards are the ones in my showcase; the hitchhikers are made up.</span><span lang="zh">进度会存在这个浏览器里。明信片就是我陈列馆里的那些；搭车的人都是虚构的。</span></li>
+          <li><span lang="en">Get from Bristol to the ceilidh on the Isle of Skye before 20:00 on day 5. Or don't: there are nine ways for this to end.</span><span lang="zh">在第 5 天 20:00 之前，从布里斯托开到斯凯岛的凯利舞会。不去也行：这趟旅行有九种结局。</span></li>
+          <li><span lang="en">Look after the fuel, money, energy, mood and the car. Motorways are fast but thirsty, country roads are tiring, single tracks are hard on the car.</span><span lang="zh">照顾好油量、钱、精力、心情和车况。高速快但费油，乡间路费精力，单行道伤车。</span></li>
+          <li><span lang="en">At each stop you can see the sight (and get that town's postcard), visit a transport museum, eat, refuel, take an odd job, watch the sunset or stay the night.</span><span lang="zh">每到一站，可以去看景点（得到那座城市的明信片）、逛交通博物馆、吃饭、加油、打零工、看日落，或者住下来。</span></li>
+          <li><span lang="en">Road trouble is played in turns. Pick a move, then tap an icon: the move clears it and its neighbours to the right. Icons with a red edge bite when the turn ends. Each kind of trouble has its own rule, shown under the title.</span><span lang="zh">路上的麻烦是回合制的。先选一招，再点一个图标：会把它和右边相邻的一起清掉。红框的图标会在回合结束时发作。每种麻烦都有自己的规则，写在标题下面。</span></li>
+          <li><span lang="en">Most moves can only be used a few times (●●○). Sleep brings them back, and a good bed brings back more. Below 30 energy you get one move fewer.</span><span lang="zh">大多数招数次数有限（●●○）。睡觉会恢复，睡得越好恢复越多。精力低于 30 时，每回合少出一招。</span></li>
+          <li><span lang="en">Hitchhikers bring a move, a bad habit and a story. The longer you travel together, the better they get. Tap a name under the bars to see more, or to say goodbye. Three spare seats, and their luggage goes in the boot.</span><span lang="zh">搭车的人会带来一招、一个坏习惯和一段故事。一起走得越久，他们越厉害。点状态栏下面的名字可以看详情，也可以道别。车里有三个空座，行李要占后备厢。</span></li>
+          <li><span lang="en">Petrol stations sell things for the boot. Garages fit parts that stay on the Jazz for every trip after this one.</span><span lang="zh">加油站小店卖能放后备厢的东西。修车厂能装改装件，装上以后每一趟都在。</span></li>
+          <li><span lang="en">The radio starts switched off. Turn it on under the picture, and look out for more tapes. I wrote the tunes in code.</span><span lang="zh">收音机默认是关的，可以在画面下面打开，路上还能捡到更多磁带。曲子都是用代码写的。</span></li>
+          <li><span lang="en">Your trip saves in this browser at every stop. The postcards are the ones in my showcase; the hitchhikers are made up.</span><span lang="zh">每到一站，进度会存在这个浏览器里。明信片就是我陈列馆里的那些；搭车的人都是虚构的。</span></li>
         </ul>
       </details>
       <button type="button" class="rt-reset"><span lang="en">Start over</span><span lang="zh">重新开始</span></button>
@@ -118,7 +125,10 @@
 <script src="assets/jelly.js?v=3"></script>
 <script src="assets/seasons.js?v=2"></script>
 <script src="assets/main.js?v=20"></script>
-<script src="assets/roadtrip.js?v=3"></script>
+<script src="assets/rt-art.js?v=1"></script>
+<script src="assets/rt-sound.js?v=1"></script>
+<script src="assets/rt-story.js?v=1"></script>
+<script src="assets/roadtrip.js?v=4"></script>
 <script src="assets/fun.js?v=25"></script>
 </body>
 </html>
