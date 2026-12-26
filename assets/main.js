@@ -192,6 +192,47 @@
     });
   });
 
+  // ---- Fold long sections on portrait screens (life home): preview + "Show more"
+  (function () {
+    var secs = document.querySelectorAll('.fold-sec');
+    if (!secs.length || !window.matchMedia) return;
+    var mq = matchMedia('(orientation: portrait) and (max-width: 1024px)');
+    var MORE = '<span lang="en">Show more</span><span lang="zh">展开</span>', LESS = '<span lang="en">Show less</span><span lang="zh">收起</span>';
+    var all = [];
+    Array.prototype.forEach.call(secs, function (sec) {
+      var head = sec.querySelector('.section-head'); if (!head) return;
+      var body = document.createElement('div'); body.className = 'fold-body'; body.id = (sec.id || 'sec') + '-fold';
+      while (head.nextSibling) body.appendChild(head.nextSibling);
+      sec.appendChild(body);
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fold-btn'; btn.setAttribute('aria-controls', body.id);
+      sec.appendChild(btn);
+      var set = function (open, scroll) {
+        sec.classList.toggle('fold-open', open); btn.setAttribute('aria-expanded', open); btn.innerHTML = open ? LESS : MORE;
+        if (!open && scroll) { var y = sec.getBoundingClientRect().top + scrollY - 80; if (y < scrollY) scrollTo({ top: y, behavior: 'smooth' }); }
+      };
+      btn.addEventListener('click', function () { set(!sec.classList.contains('fold-open'), true); });
+      sec.addEventListener('focusin', function (e) { if (e.target !== btn && !sec.classList.contains('fold-open') && sec.classList.contains('fold-on')) set(true); });
+      set(false);
+      all.push({ sec: sec, body: body, set: set });
+    });
+    var check = function () {
+      all.forEach(function (o) {
+        // only fold when it saves real space
+        o.sec.classList.remove('fold-on');
+        var on = mq.matches && o.body.scrollHeight > 520;
+        o.sec.classList.toggle('fold-on', on);
+      });
+    };
+    var openHash = function () {
+      var t = location.hash && document.getElementById(location.hash.slice(1));
+      all.forEach(function (o) { if (t && o.sec.contains(t) && o.sec.classList.contains('fold-on')) { o.set(true); setTimeout(function () { t.scrollIntoView(); }, 30); } });
+    };
+    check(); openHash();
+    if (mq.addEventListener) mq.addEventListener('change', check); else if (mq.addListener) mq.addListener(check);
+    addEventListener('load', check); addEventListener('hashchange', openHash);
+    setTimeout(check, 2500);
+  })();
+
   // ---- Lightbox: photo gallery + project screenshots (arrows stay within one group) ----
   var links = Array.prototype.slice.call(document.querySelectorAll('.gallery a, .proj-shots a, .article-body a.zoom'));
   var box = document.querySelector('.lightbox');
