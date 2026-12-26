@@ -683,3 +683,23 @@ html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 2
 .fold-sec.fold-on .fold-btn::after { content: "▾"; font-size: 13px; transition: transform .2s; }
 .fold-sec.fold-on.fold-open .fold-btn::after { transform: rotate(180deg); }
 .fold-sec.fold-on .fold-btn:hover { border-color: var(--ink); }
+
+/* Life home: shorter hero on portrait screens */
+@media (orientation: portrait) and (max-width: 1024px) {
+  .page-life .hero { padding-top: 104px; padding-bottom: 40px; gap: 26px; }
+  .page-life .hero-photo { max-width: 300px; margin: 0 auto; }
+}
+@media (orientation: portrait) and (max-width: 760px) {
+  .page-life .hero { padding-top: 112px; padding-bottom: 34px; gap: 20px; }
+  .page-life .hero-photo { max-width: 220px; }
+  .page-life .hero-photo::after { width: 90px; height: 24px; top: -10px; }
+  .page-life .badge-ring { width: 86px; height: 86px; left: auto; right: -34px; bottom: 34px; }
+  .page-life .badge-ring text { font-size: 9px; }
+  .page-life .eyebrow { margin-bottom: 10px; }
+  .page-life .hero h1 { font-size: 42px; }
+  .page-life .rotator-line { margin-top: 14px; }
+  .page-life .lede { margin-top: 14px; }
+  .page-life .cta { margin: 18px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .page-life .cta .btn { justify-content: center; text-align: center; padding-left: 10px; padding-right: 10px; }
+  .page-life .hero-text .socials { display: none; }
+}
