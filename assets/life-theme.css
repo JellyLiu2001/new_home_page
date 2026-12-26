@@ -464,14 +464,21 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .g-hall:hover .gh-n::after { margin-left: 4px; }
 .g-hall:last-child { grid-column: span 2; flex-direction: row; align-items: center; gap: 20px; }
 .g-hall:last-child .gh-ico { flex: none; width: 84px; height: 84px; border-radius: 22px; } .g-hall:last-child .gh-ico svg { width: 50px; height: 50px; }
+.gh-ico { position: relative; width: 104px; height: 104px; border-radius: 22px; }
+.gh-ico .gh-pic { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 8px; object-fit: contain; border-radius: inherit; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+.g-hall[data-cat="cards"] .gh-pic, .g-hall[data-cat="games"] .gh-pic { padding: 0; object-fit: cover; filter: none; }
+.gh-ico.has-pic svg { position: absolute; right: -10px; bottom: -10px; width: 22px; height: 22px; padding: 6px; box-sizing: content-box; background: var(--c); border: 2px solid var(--ink); border-radius: 50%; }
+.g-hall:last-child .gh-ico { width: 132px; height: 132px; border-radius: 26px; }
+.g-hall:last-child .gh-ico.has-pic svg { width: 26px; height: 26px; }
+.g-hall:hover .gh-ico { transform: rotate(-3deg) scale(1.03); }
 @media (max-width: 1000px) { .g-hub { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g-hall:last-child { grid-column: 1 / -1; } }
 @media (max-width: 700px) {
   .g-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .g-hall { padding: 16px 14px 14px; gap: 10px; border-radius: 16px; }
-  .gh-ico { width: 52px; height: 52px; border-radius: 15px; } .gh-ico svg { width: 30px; height: 30px; }
+  .gh-ico { width: 80px; height: 80px; border-radius: 18px; } .gh-ico svg { width: 30px; height: 30px; } .gh-ico.has-pic svg { width: 18px; height: 18px; padding: 5px; right: -8px; bottom: -8px; }
   .gh-no { top: 14px; right: 14px; font-size: .8rem; }
   .g-hall b { font-size: 1rem; } .gh-d { font-size: .8rem; }
-  .g-hall:last-child { gap: 14px; } .g-hall:last-child .gh-ico { width: 60px; height: 60px; border-radius: 17px; } .g-hall:last-child .gh-ico svg { width: 36px; height: 36px; }
+  .g-hall:last-child { gap: 14px; } .g-hall:last-child .gh-ico { width: 96px; height: 96px; border-radius: 20px; } .g-hall:last-child .gh-ico.has-pic svg { width: 20px; height: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .g-hub.g-in { animation: none; } .gh-ico { transition: none; } }
 
@@ -667,3 +674,4 @@ html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 2
 .rt-about-note { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); }
 @media (max-width: 900px) { .rt-about-grid { grid-template-columns: 1fr; } }
 .gc-body .gc-credit { font-size: 12.5px; font-style: italic; opacity: .85; }
+.gh-ico:not(.has-pic) svg { width: 56%; height: 56%; }

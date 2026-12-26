@@ -148,6 +148,8 @@
         if (!srcs.length) pics.innerHTML = '<span class="gh-empty"><span lang="en">Shelf being set up</span><span lang="zh">展台布置中</span></span>';
         srcs.slice(0, 1).forEach(function (src) { var im = document.createElement('img'); im.src = src; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; pics.appendChild(im); });
       }
+      var ico = h.querySelector('.gh-ico');
+      if (ico && srcs.length) { var pic = document.createElement('img'); pic.className = 'gh-pic'; pic.src = srcs[0]; pic.alt = ''; pic.decoding = 'async'; pic.draggable = false; ico.insertBefore(pic, ico.firstChild); ico.classList.add('has-pic'); }
       out.innerHTML = n ? '<span lang="en">' + n + ' on show</span><span lang="zh">' + n + ' 件展品</span>' : '<span lang="en">Coming soon</span><span lang="zh">即将上架</span>';
     });
     gButtons.forEach(function (b) {
