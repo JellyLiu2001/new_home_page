@@ -505,7 +505,7 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .rt { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr); gap: 22px; align-items: start; }
 .rt-main { display: grid; gap: 14px; min-width: 0; }
 .rt-stage { position: relative; border-radius: 18px; overflow: hidden; border: 2px solid var(--line-2); box-shadow: 6px 6px 0 var(--sky, #6fb2ea); background: #1b1d26; }
-.rt-scene { display: block; width: 100%; height: auto; aspect-ratio: 320 / 150; image-rendering: pixelated; }
+.rt-scene { display: block; width: 100%; height: auto; aspect-ratio: 320 / 200; image-rendering: pixelated; }
 .rt-sign { position: absolute; left: 12px; top: 10px; background: #1f6b3a; color: #fff; font: 700 13px var(--sans); padding: 4px 10px; border-radius: 4px; border: 2px solid #fff; box-shadow: 0 2px 0 #0006; letter-spacing: .02em; }
 .rt-hud { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding: 14px 16px; border: 2px solid var(--line-2); border-radius: 16px; background: #ffffff06; }
 .rt-top { grid-column: 1 / -1; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
@@ -707,3 +707,93 @@ html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 2
 /* Games: "in development" sticker on a card that can already be tried */
 .game-card { position: relative; }
 .gc-wip { position: absolute; top: 14px; left: 14px; padding: 7px 13px; background: var(--sun); color: #15131c; font: 800 14px/1.2 var(--sans); border-radius: 6px; box-shadow: 3px 3px 0 #15131c; transform: rotate(-3deg); }
+
+/* Road to Skye: the boot and road trouble */
+.rt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rt-grid > * { height: 54px; border-radius: 8px; }
+.rt-grid > i { border: 1.5px dashed var(--line-2); }
+.rt-item { position: relative; display: grid; place-items: center; padding: 0; border: 2px solid var(--line-2); background: #ffffff10; color: var(--ink); font: inherit; font-size: 23px; line-height: 1; }
+button.rt-item { cursor: pointer; }
+.rt-item.s2 { grid-column: span 2; }
+.rt-item small { position: absolute; right: 5px; bottom: 4px; margin: 0; font: 700 11px/1 var(--sans); color: var(--ink-2); }
+.rt-item.lug { background: #9fcbe822; border-style: dashed; }
+.rt-item:is(button):hover, .rt-item.on { border-color: var(--kq, #ff9f1c); background: #ff9f1c22; }
+.rt-boot p { margin: 10px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.rt-boot p b { color: var(--ink); }
+.rt-boot-acts { display: flex; gap: 8px; margin-top: 8px; }
+.rt-boot-acts button { font: 600 13px var(--sans); color: #1d1a24; background: #9fcbe8; border: 0; border-radius: 99px; padding: 6px 13px; cursor: pointer; }
+.rt-boot-acts button:last-child { color: var(--ink-2); background: #ffffff14; }
+.rt-perk { font-style: normal; cursor: help; }
+.rt-fight h3 small { font: 600 13px var(--sans); color: var(--muted); margin-left: 6px; }
+.rt-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }
+.rt-tok { width: 50px; height: 50px; padding: 0; border: 3px solid transparent; border-radius: 12px; font-size: 23px; line-height: 1; background: #ffffff14; color: inherit; transition: transform .12s, opacity .12s; }
+.rt-tok.k-fuel { background: #ffd23f3d; } .rt-tok.k-money { background: #3ddc973d; } .rt-tok.k-energy { background: #4cc9f03d; } .rt-tok.k-car { background: #ff8fab3d; }
+.rt-tok.hot { border-color: var(--cherry, #ff5964); }
+.rt-tok.ok { cursor: pointer; transform: translateY(-3px); box-shadow: 0 5px 0 var(--kq, #ff9f1c); }
+.rt-tok.aim { background: var(--kq, #ff9f1c); transform: translateY(-6px); }
+.rt-tok:focus-visible, .rt-item:focus-visible { outline: 3px solid var(--sky, #4cc9f0); outline-offset: 2px; }
+.rt-hint { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.rt-hint b { color: var(--ink); }
+.rt-act.on { border-color: var(--kq, #ff9f1c); background: #ff9f1c22; }
+.rt-endturn { margin-top: 12px; padding-top: 12px; border-top: 2px dashed var(--line-2); }
+@media (max-width: 480px) { .rt-tok { width: 44px; height: 44px; font-size: 20px; } .rt-row { gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { .rt-tok { transition: none; } }
+
+/* Road to Skye, second pass: pixel letters for the canvas, the radio, speech, stories, setup, endings */
+@font-face { font-family: RTPix8; src: url(fonts/rt-pixel-8.woff2) format("woff2"); }
+@font-face { font-family: RTPix10; src: url(fonts/rt-pixel-10.woff2) format("woff2"); }
+@font-face { font-family: RTPix12; src: url(fonts/rt-pixel-12.woff2) format("woff2"); }
+.rt-radio { display: flex; gap: 6px; padding: 7px 9px; background: #1a1d28; border-top: 2px solid #0d0f16; }
+.rt-radio button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 11px; border: 1.5px solid #4a5168; border-radius: 7px; background: #2c3040; color: #dfe4f2; font: 600 12.5px var(--sans); cursor: pointer; }
+.rt-radio button:hover { border-color: #ffd166; }
+.rt-radio button[aria-pressed="true"] span { color: #7dffb0; }
+.rt-say { position: absolute; left: clamp(8px, var(--at, 7%), 45%); bottom: calc(25% + 34px); max-width: 52%; padding: 7px 12px; background: #fffdf6; color: #1b1c21; font: 600 13.5px/1.45 var(--sans); border: 2px solid #1b1c21; border-radius: 4px; box-shadow: 3px 3px 0 #0006; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.rt-say.on { opacity: 1; transform: none; }
+.rt-pax button { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1.5px solid var(--line-2); border-radius: 99px; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.rt-pax button:hover { border-color: var(--ink); color: var(--ink); }
+.rt-pax em { font-style: normal; color: var(--sun, #ffd23f); letter-spacing: -1px; }
+.rt-pax .tr { border-style: dashed; cursor: help; }
+.rt-tale .rt-msg { font-size: 16px; }
+.rt-tale h3 small, .rt-lv { font: 600 14px var(--sans); color: var(--muted); }
+.rt-lv { color: var(--sun, #ffd23f); }
+.rt-traits { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.rt-traits .off { opacity: .5; }
+.rt-rule { margin: 0 0 12px; padding: 7px 11px; border-left: 3px solid var(--kq, #ff9f1c); background: #ff9f1c14; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.rt-tok { position: relative; }
+.rt-tok.hid { background: #dfe5ea22; color: var(--ink-2); font-weight: 700; }
+.rt-tok small { position: absolute; right: 2px; bottom: 2px; font: 700 11px/1 var(--sans); color: var(--ink); }
+.rt-hint em { font-style: normal; color: var(--cherry, #ff5d73); }
+.rt-cost { color: var(--cherry, #ff5d73); }
+.rt-pick { margin: 0 0 14px; padding: 0; border: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rt-pick legend { padding: 0; margin-bottom: 7px; font: 600 14px var(--sans); color: var(--ink); }
+.rt-pick button { display: grid; gap: 3px; align-content: start; padding: 10px 12px; text-align: left; border: 2px solid var(--line-2); border-radius: 12px; background: #ffffff08; color: var(--ink); font: inherit; cursor: pointer; }
+.rt-pick button b { font-size: 14px; font-weight: 600; } .rt-pick button small { font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.rt-pick button:hover { border-color: var(--ink); }
+.rt-pick button.on { border-color: var(--kq, #ff9f1c); background: #ff9f1c22; }
+.rt-albumh { margin: 18px 0 8px; font: 600 14px var(--sans); }
+.rt-album { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rt-album > div { display: grid; gap: 2px; align-content: start; padding: 9px 10px; border: 1.5px dashed var(--line-2); border-radius: 10px; color: var(--ink-2); }
+.rt-album .got { border-style: solid; background: #ffffff0a; } .rt-album .now { border-color: var(--kq, #ff9f1c); }
+.rt-album i { font: 700 20px/1.2 var(--sans); } .rt-album b { font-size: 13px; color: var(--ink); } .rt-album small { margin: 0; font-size: 11.5px; line-height: 1.4; }
+.rt-ends .rt-album { grid-template-columns: 1fr 1fr; }
+.rt-radio button:focus-visible, .rt-pick button:focus-visible, .rt-pax button:focus-visible, .rt-act:focus-visible { outline: 3px solid var(--sky, #4cc9f0); outline-offset: 2px; }
+@media (min-width: 621px) { .rt-pick p { display: none; } }
+@media (max-width: 620px) { .rt-pick { gap: 6px; } .rt-pick button { padding: 9px 8px; } .rt-pick button b { font-size: 13px; line-height: 1.35; } .rt-pick button small { display: none; } .rt-pick p { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); } .rt-album { grid-template-columns: 1fr 1fr; } .rt-say { max-width: 70%; font-size: 12.5px; padding: 5px 9px; } }
+@media (prefers-reduced-motion: reduce) { .rt-say { transition: none; } }
+/* the picture and the choices side by side, so nothing you need is below the fold */
+.rt-side > * { min-width: 0; }
+@media (min-width: 901px) { .rt { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } .rt-main { position: sticky; top: 88px; } .rt-side { position: static; } .rt-side .rt-panel { min-height: 420px; } .rt-side .rt-acts { grid-template-columns: 1fr 1fr; } .rt-pick { gap: 6px; } .rt-pick button { padding: 9px 10px; } }
+@media (max-width: 900px) and (min-height: 640px) { .rt-stage { position: sticky; top: var(--rt-top, 84px); z-index: 6; } .rt { display: block; } .rt-main { display: contents; } .rt-hud { margin-top: 14px; } .rt-side { margin-top: 14px; } }
+@media (max-width: 620px) {
+  .rt-hud { grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 10px 12px; }
+  .rt-hud .rt-pax { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .rt-hud .rt-pax > * { flex: none; }
+  .in-fight .rt-pax { display: none; }
+  .rt-radio { position: absolute; right: 6px; top: 6px; padding: 0; border: 0; background: none; } .rt-radio button { background: #1a1d28d0; min-height: 34px; } .rt-radio button span { display: none; }
+  .rt-stage { border-radius: 12px; box-shadow: 0 6px 14px #000a; }
+  .rt-panel { padding: 14px; } .rt-score { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) { .rt-stat { grid-template-columns: auto minmax(20px, 1fr) auto; gap: 7px; font-size: 12px; } .rt-dl { margin-left: auto; width: auto; font-size: 11.5px; } .rt-top { gap: 9px; } }
+/* on a phone the game gets the screen: the menu scrolls away, the picture stays, nothing floats over the buttons */
+@media (max-width: 900px) and (min-height: 640px) { body:has(#road-trip) .nav { position: relative; } .rt-stage { top: 6px; } }
+@media (max-width: 620px) { body:has(#road-trip) :is(.jf-pet, .egg-chip, .season-layer) { display: none; } }
+@media (max-width: 620px) { body:has(#road-trip) .season-note { top: auto; bottom: 100px; } }
