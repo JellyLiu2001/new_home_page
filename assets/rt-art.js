@@ -1,10 +1,10 @@
 /* Road to Skye — the pixel renderer.
-   Everything is drawn into a 320 x 200 frame in plain JS, one hard-edged pixel at a time:
+   Everything is drawn into a 320 x 240 frame in plain JS, one hard-edged pixel at a time:
    a small stand-in for the canvas API (so shapes never get soft edges), a light that changes
    through the day, scenery strips for every region, people, faces and the Jazz. */
 window.RTArt = function (cv) {
   'use strict';
-  var W = 320, H = 150, FH = 200, GY = 108, RY = 117;
+  var W = 320, H = 150, FH = 240, GY = 108, RY = 117;
   var out = cv.getContext('2d'), frame = out.createImageData(W, FH), D = frame.data;
   var E = { now: 0, hour: 12, night: false, weather: 'sun', wet: 0, tint: [1, 1, 1], shade: false, scroll: 0, sky: null };
   var BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return (v + 0.5) / 16; });
@@ -114,6 +114,7 @@ window.RTArt = function (cv) {
     b.on.forEach(function (o) { var q = o[2] && !flat ? o[2] : k; put(x0 + o[0], y0 + o[1], q[0], q[1], q[2], a); });
     return b.w;
   }
+  function wide(s, px) { return textBits(String(s), px).w; }
   function bitmap(im, w, h) {
     if (w < 1 || h < 1) return null;
     var k = im.src; if (IB[k] && IB[k].w === w && IB[k].h === h) return IB[k];
@@ -444,5 +445,5 @@ window.RTArt = function (cv) {
   function shake(dx) { if (!dx) return; var c = new Uint8ClampedArray(D); for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var i = (y * W + x) * 4, j = (y * W + clamp(x + dx, 0, W - 1)) * 4; D[i] = c[j]; D[i + 1] = c[j + 1]; D[i + 2] = c[j + 2]; } }
   function flush() { for (var i = 3; i < D.length; i += 4) D[i] = 255; out.putImageData(frame, 0, 0); g.m = [1, 0, 0, 1, 0, 0]; g.st = []; g.globalAlpha = 1; }
   if (document.fonts && document.fonts.load) Promise.all([8, 10, 12].map(function (n) { return document.fonts.load(n + 'px RTPix' + n, '斯Skye'); })).then(function () { TB = {}; }, function () {});
-  return { g: g, E: E, W: W, H: H, GY: GY, RY: RY, LOOK: LOOK, cc: cc, R: R, C: C, P: P, L: L, TX: TX, TXo: TXo, dots: dots, sky: sky, hills: hills, verge: verge, road: road, front: front, rain: rain, mist: mist, person: person, dog: dog, sheep: sheep, jazz: jazz, face: face, dash: dash, shake: shake, flush: flush, lightAt: lightAt, lerp: lerp };
+  return { wide: wide, g: g, E: E, W: W, H: H, GY: GY, RY: RY, LOOK: LOOK, cc: cc, R: R, C: C, P: P, L: L, TX: TX, TXo: TXo, dots: dots, sky: sky, hills: hills, verge: verge, road: road, front: front, rain: rain, mist: mist, person: person, dog: dog, sheep: sheep, jazz: jazz, face: face, dash: dash, shake: shake, flush: flush, lightAt: lightAt, lerp: lerp };
 };
