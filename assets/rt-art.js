@@ -486,13 +486,17 @@ window.RTArt = function (cv) {
     // lights
     function on0() { return E.night || o.lights || E.weather === 'rain' || E.tint[1] < 0.7; }
     var on = on0(); S([58.4, y + 12, 62, y + 12.6, 65.4, y + 14.6, 65.8, y + 17, 62, y + 16.6, 59.6, y + 15], 0.8, on ? '#fffbe0' : cc('#dbe7ee')); g.strokeStyle = t2; g.lineWidth = 0.4; g.beginPath(); path(soft([58.4, y + 12, 62, y + 12.6, 65.4, y + 14.6, 65.8, y + 17, 62, y + 16.6, 59.6, y + 15], 0.8)); g.stroke(); C(63.4, y + 15.2, 1.1, on ? '#ffffff' : cc('#8fa6b4')); R(59.8, y + 13, 1.4, 1, cc('#ffb84a'));
-    var tl = V.crate ? 1 : 0; S([-0.2, y + 11.4 + tl, 2.4, y + 11 + tl, 3, y + 14 + tl, 1.8, y + 17 + tl, -0.2, y + 17 + tl], 0.7, o.brake ? '#ff5a48' : on ? '#e0382e' : cc('#b8302a')); R(0.2, y + 13.6 + tl, 1.8, 0.8, o.brake || on ? '#ffd0c4' : cc('#e8b0a4')); if (o.brake) { g.globalAlpha = 0.3; C(-1, y + 14, 6, '#ff5a48'); g.globalAlpha = 1; }
+    var tc = o.brake ? '#ff5a48' : on ? '#e0382e' : cc('#b8302a'), tg = o.brake || on ? '#ffd0c4' : cc('#e8b0a4');
+    if (V.crate) { // a box truck's lamps sit on the end of the chassis, under the box
+      R(-1.4, y + 18.6, 3.6, 3.6, tr); R(-1, y + 19, 2.8, 2.8, tc); R(-0.6, y + 19.6, 1.2, 0.8, tg); R(-1, y + 21, 2.8, 0.8, cc('#ffb020'));
+      if (o.brake) { g.globalAlpha = 0.3; C(-0.8, y + 20.2, 5, '#ff5a48'); g.globalAlpha = 1; }
+    } else { S([-0.2, y + 11.4, 2.4, y + 11, 3, y + 14, 1.8, y + 17, -0.2, y + 17], 0.7, tc); R(0.2, y + 13.6, 1.8, 0.8, tg); if (o.brake) { g.globalAlpha = 0.3; C(-1, y + 14, 6, '#ff5a48'); g.globalAlpha = 1; } }
     if (f.lamps) { C(63.4, y + 21, 1.5, tr); C(63.4, y + 21, 1.1, on ? '#ffd23f' : '#c9b04a'); }
     if (f.rally) { var ly = y + V.hood[2]; R(57.6, ly + 10.4, 8, 0.8, tr); [[59.6, 8], [64, 8.8]].forEach(function (p) { C(p[0], ly + p[1], 2.4, tr); C(p[0], ly + p[1], 1.8, on ? '#fff3b0' : cc('#e8ecf2')); T(p[0], ly + p[1] - 1.6, p[0], ly + p[1] + 1.6, cc('#9aa2b0'), 0.3); }); }
     if (f.led) T(58.6, y + 11.8, 65.4, y + 14.2, '#c8f4ff', 0.8);
     if (f.amber) { var bl = Math.floor(E.now / 260) % 2; var ax = rX + (f.tent ? 36 : 45); S([ax, ty, ax, ty - 3, ax + 4, ty - 3, ax + 4, ty], 1, bl ? '#ffb020' : '#a8640a'); R(ax - 0.4, ty - 0.7, 4.8, 0.7, tr); if (bl && !o.off) { g.globalAlpha = 0.3; C(ax + 2, ty - 2, 6, '#ffb020'); g.globalAlpha = 1; } }
     y = 0;
-    if (o.hazard && Math.floor(E.now / 350) % 2) { R(0, 12, 2.4, 2.4, '#ffb020'); R(61.6, 12.6, 2.6, 2.2, '#ffb020'); g.globalAlpha = 0.3; C(0, 13, 6, '#ffb020'); C(64, 13, 6, '#ffb020'); g.globalAlpha = 1; }
+    if (o.hazard && Math.floor(E.now / 350) % 2) { var hy = V.crate ? 20.6 : 12; R(V.crate ? -1 : 0, hy, V.crate ? 2.8 : 2.4, V.crate ? 1.4 : 2.4, '#ffb020'); R(61.6, 12.6, 2.6, 2.2, '#ffb020'); g.globalAlpha = 0.3; C(0, hy + 1, 6, '#ffb020'); C(64, 13, 6, '#ffb020'); g.globalAlpha = 1; }
     [[13, 0], [52, 1]].forEach(function (w) {
       var u = w[0], v = 22.4, fl = o.flat && !w[1], rim = cc(f.alloy ? '#f0c040' : f.ecotyre ? '#9be0a4' : f.winter ? '#e8f4ff' : f.runflat ? '#5a606e' : f.tyres ? '#eef1f5' : '#c2cad2'), rd = cc(f.alloy ? '#9a7414' : '#7c858f'), a0 = o.spin || 0, r = f.mud ? 3.4 : f.alloy ? 4.7 : 4.1, n, a, i;
       g.fillStyle = cc('#17181d'); g.beginPath(); g.ellipse(u, v + (fl ? 1.6 : 0), 6.3, fl ? 4.5 : 6.1, 0, 0, 7); g.fill(); if (!fl) A(u, v, 5.2, 0, 7, cc('#33363f'), 0.4);
