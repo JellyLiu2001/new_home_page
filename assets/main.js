@@ -58,16 +58,17 @@
     var words = el.getAttribute('data-words').split('|');
     if (reduce || words.length < 2) return;
     var w = 0, i = words[0].length, deleting = true;
+    var sl = document.body.getAttribute('data-site') === 'pro' ? 1.7 : 1; // the work site moves more calmly
     function tick() {
       var word = words[w];
       if (deleting) {
         i--; el.textContent = word.slice(0, i);
         if (i <= 0) { deleting = false; w = (w + 1) % words.length; }
-        setTimeout(tick, 32);
+        setTimeout(tick, 32 * sl);
       } else {
         word = words[w]; i++; el.textContent = word.slice(0, i);
-        if (i >= word.length) { deleting = true; setTimeout(tick, 2400); }
-        else setTimeout(tick, 60);
+        if (i >= word.length) { deleting = true; setTimeout(tick, 2400 * sl); }
+        else setTimeout(tick, 60 * sl);
       }
     }
     setTimeout(tick, 2600);
@@ -83,7 +84,7 @@
         var el = e.target, to = parseFloat(el.dataset.to), dec = parseInt(el.dataset.dec || '0', 10), t0 = null;
         function step(ts) {
           if (!t0) t0 = ts;
-          var k = Math.min(1, (ts - t0) / 1400), v = to * (1 - Math.pow(1 - k, 3));
+          var k = Math.min(1, (ts - t0) / (document.body.getAttribute('data-site') === 'pro' ? 2400 : 1400)), v = to * (1 - Math.pow(1 - k, 3));
           el.textContent = v.toFixed(dec);
           if (k < 1) requestAnimationFrame(step);
         }

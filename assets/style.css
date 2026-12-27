@@ -2134,3 +2134,23 @@ html.mtab-in-back body > :not(.nav):not(.tabbar):not(script) { animation: mtFbL 
   [data-site="life"] .nav nav a { padding: 10px 11px; font-size: 15.5px; }
   [data-site="life"] .brand .cn { display: none; }
 }
+
+/* Work site: everything moves more calmly */
+[data-site="pro"] .aurora i { animation-duration: 30s; }
+[data-site="pro"] .marquee-track { animation-duration: 70s; }
+[data-site="pro"] .badge-ring svg { animation-duration: 32s; }
+[data-site="pro"] .live-dot { animation-duration: 3.2s; }
+.page-home[data-site="pro"] .hero h1 em { animation-duration: 12s; }
+[data-site="pro"] .scroll-cue::after { animation-duration: 3s; }
+[data-site="pro"] .rotator { animation-duration: 1.6s; }
+[data-site="pro"] .b-radio .dial i { animation-duration: 1.8s; }
+[data-site="pro"] .ear-flow line, [data-site="pro"] .ear-waves path { animation-duration: 5s; }
+[data-site="pro"] .q-arm { animation-duration: 8s; }
+[data-site="pro"] .q-blur { animation-duration: 1.6s; }
+[data-site="pro"] .d-led { animation-duration: 2s; }
+[data-site="pro"] .reveal { transition-duration: 1.1s; }
+[data-site="pro"] .b-card.reveal.in, [data-site="pro"] .tile.reveal.in, [data-site="pro"] .press-item.reveal.in { transition-duration: 1.1s, .5s, .5s, .5s; }
+/* Research: smaller project diagrams */
+.ear-fig { width: 100%; max-width: 340px; justify-self: center; margin-inline: auto; }
+@media (max-width: 960px) { .ear-fig { max-width: 300px; } }
+@media (max-width: 600px) { .ear-fig { max-width: 240px; } }
