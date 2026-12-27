@@ -200,7 +200,7 @@
   function lookOf(c) { for (var k in PAX) if (PAX[k].col === c) return ART.LOOK[k]; return null; }
   function person(x, feet, o) { o = o || {}; var l = !o.col ? ART.LOOK.jelly : lookOf(o.col); if (l) { o.skin = l.skin; o.style = l.style; o.beard = l.extra === 'beard'; } ART.person(x, feet, o); }
   function driver() { var l = ART.LOOK.jelly; return { x: ART.CARS[S.ride].driver, skin: l.skin, hair: l.hair, col: l.col, style: l.style }; }
-  function onCar(x, y, u, v) { return ART.carAt(x, y, u, v); } // where a point of the car (66 long, roof at 0, ground at 28.5) is in the picture
+  function onCar(x, y, u, v) { return ART.carAt(x, y, u, v, ART.CARK * (ART.CARS[S.ride].size || 1)); } // where a point of the car (66 long, roof at 0, ground at 28.5) is in the picture
   function drawJazz(x, y, o) {
     o = o || {}; var going = moving && o.bob == null, ks = (o.pax || S.pax), V = ART.CARS[S.ride], seats = V.seats, hd = o.noDriver ? [] : [driver()];
     ks.slice(0, seats.length).forEach(function (k, i) { var l = ART.LOOK[k] || {}; hd.push({ x: seats[i], dog: PAX[k].dog, skin: l.skin, hair: l.hair, style: l.style, beard: l.extra === 'beard', col: l.col, sleep: dozing(k) }); });

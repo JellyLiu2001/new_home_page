@@ -384,8 +384,9 @@ window.RTArt = function (cv) {
   // the cars to choose from. All share the wheels, the nose and the band below the windows, so every part and paint job fits each.
   // roof: how far the things on the roof move from where they sit on the Jazz; hood: the same for the turbo, and how far down the rally lights go
   var CARS = {
-    jazz: { col: null, driver: 44, seats: [27, 18, 37], hy: 0, roof: [0, 0], horn: [0, 0], hood: [0, 0, 0], cb: [10, 8], cam: [50, 4], mirror: [54, 7], door: [35, 0, 15, 21], glint: [[20, 2, 6], [41, 2, 6]], curt: [[14, 3, 4, 6], [29, 1, 3, 8]],
-      body: [0, 23, 0, 13, 3, 9, 9, 8, 17, 0, 21, -1, 45, -1, 50, 1, 58, 10, 64, 13, 66, 16, 66, 23], hi: [[20, -1, 26], [4, 10, 52]], win: [[11, 9, 18, 1, 32, 1, 32, 9], [34, 1, 46, 1, 49, 2, 56, 9, 34, 9]], post: [[32, 1, 2, 9]], seam: [[33, 10, 1, 11], [13, 10, 1, 8], [27, 12, 4, 1], [47, 12, 4, 1]] },
+    // a Honda Jazz: two boxes, a short nose, one line from the bonnet to the roof, and a tail that drops straight down
+    jazz: { col: null, size: 0.94, hatch: 1, driver: 37.6, seats: [22.6, 14, 31], hy: 0.4, roof: [-7, -0.4], horn: [-9, -2], hood: [0, 1.2, 0.8], cb: [9, 0], cam: [42.4, 3.4], mirror: [45.2, 7], door: [29, 0, 16, 21], glint: [[13, 2, 6], [35, 1.6, 6]], curt: [[10, 2.4, 3, 6.4], [24, 1.2, 3, 7.8]],
+      body: [0, 23, 0, 13, 1, 9, 4, 1.6, 6.4, -0.4, 17, -1.4, 31, -1.4, 38.6, -0.2, 51.6, 9, 62, 11.6, 65.6, 14.6, 66, 23], hi: [[9, -1.1, 26], [3, 10, 50]], win: [[7.4, 9, 9.4, 2.6, 16, 1.2, 26.4, 0.8, 26.4, 9.2], [28.6, 0.8, 34, 0.8, 38, 2, 43, 5.4, 43, 9.2, 28.6, 9.2], [44.4, 6.4, 48.6, 9.2, 44.4, 9.2]], post: [[26.4, 0.6, 2.2, 8.8]], seam: [[27, 10, 1, 11], [51, 10.4, 1, 5], [21, 12, 4, 1], [40, 12, 4, 1]] },
     saloon: { col: '#3b4052', driver: 43, seats: [28, 21, 36], hy: 1, roof: [-1, 1], horn: [2, 3], hood: [0, 3, 2], cb: [7, 9], cam: [46, 4], mirror: [50, 8], door: [34, 1, 14, 20], glint: [[25, 3, 6], [38, 3, 6]], curt: [[19, 4, 3, 6], [29, 3, 3, 7]],
       body: [0, 23, 0, 12, 2, 10, 13, 9, 22, 1, 26, 0, 41, 0, 45, 2, 53, 10, 64, 12, 66, 15, 66, 23], hi: [[24, 0, 19], [2, 10, 54]], win: [[15, 10, 23, 2, 32, 2, 32, 10], [34, 2, 41, 2, 44, 3, 51, 10, 34, 10]], post: [[32, 1, 2, 10]], seam: [[33, 11, 1, 10], [15, 11, 1, 7], [27, 13, 4, 1], [45, 13, 4, 1]], trim: '#d5d9e2' },
     mpv: { col: '#7dbd9a', driver: 47, seats: [29, 38, 22, 13, 7], hy: -1, roof: [-6, -4], horn: [-7, -3], hood: [4, 3, 1], cb: [5, -1], cam: [52, 2], mirror: [56, 7], door: [35, -4, 16, 25], glint: [[8, -1, 8], [22, -1, 8], [43, -1, 8]], curt: [[4, 0, 3, 9], [15, -2, 2, 11], [30, -2, 3, 11]],
@@ -410,7 +411,7 @@ window.RTArt = function (cv) {
   var CARK = 1.5, NEAR = 5;
   function carAt(x, y, u, v, k, near) { k = k || CARK; return [x + 33 + (u - 33) * k, y + 28.5 + (near == null ? NEAR : near) + (v - 28.5) * k]; }
   function jazz(px0, py0, o, heads) {
-    var K = o.k || CARK, V = CARS[o.ride] || CARS.jazz, x = 0, y = 0, org = carAt(Math.round(px0), Math.round(py0), 0, 0, K, o.lift ? 0 : NEAR), ox = Math.round(org[0]), oy = Math.round(org[1]), night = E.night;
+    var V = CARS[o.ride] || CARS.jazz, K = (o.k || CARK) * (V.size || 1), x = 0, y = 0, org = carAt(Math.round(px0), Math.round(py0), 0, 0, K, o.lift ? 0 : NEAR), ox = Math.round(org[0]), oy = Math.round(org[1]), night = E.night;
     // the shorthands again, in the car's units and to the nearest pixel
     var R = function (x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }, dots = function (x, y, w, h, c, k) { var a = g.X(x, y), b = g.X(x + w, y + h); dots0(a[0], a[1], Math.round(b[0] - a[0]), Math.max(1, Math.round(b[1] - a[1])), c, k); };
     var S = function (p, r, c) { P(soft(p, r), c); }, T = function (x1, y1, x2, y2, c, w) { L(x1, y1, x2, y2, c, w || 0.5); }, A = function (cx, cy, r, a, b, c, w) { g.strokeStyle = c; g.lineWidth = w || 0.5; g.beginPath(); g.arc(cx, cy, r, a, b); g.stroke(); };
@@ -463,6 +464,9 @@ window.RTArt = function (cv) {
     S([58.6, y + 18, 66.6, y + 17, 66.8, y + 21.4, 65, y + 23, 58.6, y + 23], 1, t2); T(60, y + 19.4, 66.4, y + 19.2, tr, 0.7); R(62.6, y + 20.4, 1.8, 1.2, on0() ? '#fff3b0' : cc('#c8ccd4'));
     if (!V.crate) { S([-0.8, y + 18, 7, y + 18.4, 7, y + 23, 1, y + 23, -0.8, y + 21.4], 1, t2); T(0, y + 19.8, 6.4, y + 19.8, tr, 0.6); R(-0.6, y + 14.4, 0.8, 2.8, cc('#f0c93a')); }
     if (trim) { T(2, y + 11.6, 58, y + 11.6, trim, 0.6); R(20, y + 19.8, 25, 0.7, trim); R(-0.6, y + 18, 7, 0.6, trim); R(59, y + 17.8, 7.4, 0.6, trim); }
+    if (V.hatch) { // the door at the back: its edge, a little spoiler over it, the crease along the side
+      T(6, y + 0.8, 3.2, y + 10, lo, 0.5); T(3.2, y + 10, 3.2, y + 17.6, lo, 0.5); T(10, y + 13, 56, y + 11.4, hi, 0.4); S([2, y + 0.2, 9.4, y - 1.4, 9.4, y, 2.8, y + 1.4], 0.5, dk);
+    }
     // paint jobs
     if (f.racing) { R(2, y + 12.6, 60, 2.4, pt('#f4efe0')); C(41, y + 14, 4.4, pt('#f4efe0')); A(41, y + 14, 4.4, 0, 7, pt('#1b1c21'), 0.4); R(41, y + 11.8, 1.2, 4.6, '#1b1c21'); R(40, y + 12.2, 1.2, 0.8, '#1b1c21'); }
     if (f.rainbow) ['#ff5a5a', '#ffb03a', '#ffe95a', '#5ad87a', '#5a9aff', '#b070f0'].forEach(function (k, n) { R(0.8, y + 11.4 + n, 60 + Math.min(4, n), 1, pt(k)); });
@@ -486,7 +490,7 @@ window.RTArt = function (cv) {
     // lights
     function on0() { return E.night || o.lights || E.weather === 'rain' || E.tint[1] < 0.7; }
     var on = on0(); S([58.4, y + 12, 62, y + 12.6, 65.4, y + 14.6, 65.8, y + 17, 62, y + 16.6, 59.6, y + 15], 0.8, on ? '#fffbe0' : cc('#dbe7ee')); g.strokeStyle = t2; g.lineWidth = 0.4; g.beginPath(); path(soft([58.4, y + 12, 62, y + 12.6, 65.4, y + 14.6, 65.8, y + 17, 62, y + 16.6, 59.6, y + 15], 0.8)); g.stroke(); C(63.4, y + 15.2, 1.1, on ? '#ffffff' : cc('#8fa6b4')); R(59.8, y + 13, 1.4, 1, cc('#ffb84a'));
-    var tl = V.crate ? 1 : 0; S([-0.2, y + 11.4 + tl, 2.4, y + 11 + tl, 3, y + 14 + tl, 1.8, y + 17 + tl, -0.2, y + 17 + tl], 0.7, o.brake ? '#ff5a48' : on ? '#e0382e' : cc('#b8302a')); R(0.2, y + 13.6 + tl, 1.8, 0.8, o.brake || on ? '#ffd0c4' : cc('#e8b0a4')); if (o.brake) { g.globalAlpha = 0.3; C(-1, y + 14, 6, '#ff5a48'); g.globalAlpha = 1; }
+    var tl = V.crate ? 1 : 0; if (V.hatch) S([0.2, y + 12, 1.2, y + 8, 2.2, y + 5.6, 3.4, y + 6, 2.8, y + 9, 2.6, y + 12], 0.5, o.brake ? '#ff5a48' : on ? '#e0382e' : cc('#b8302a')); S([-0.2, y + 11.4 + tl, 2.4, y + 11 + tl, 3, y + 14 + tl, 1.8, y + 17 + tl, -0.2, y + 17 + tl], 0.7, o.brake ? '#ff5a48' : on ? '#e0382e' : cc('#b8302a')); R(0.2, y + 13.6 + tl, 1.8, 0.8, o.brake || on ? '#ffd0c4' : cc('#e8b0a4')); if (o.brake) { g.globalAlpha = 0.3; C(-1, y + 14, 6, '#ff5a48'); g.globalAlpha = 1; }
     if (f.lamps) { C(63.4, y + 21, 1.5, tr); C(63.4, y + 21, 1.1, on ? '#ffd23f' : '#c9b04a'); }
     if (f.rally) { var ly = y + V.hood[2]; R(57.6, ly + 10.4, 8, 0.8, tr); [[59.6, 8], [64, 8.8]].forEach(function (p) { C(p[0], ly + p[1], 2.4, tr); C(p[0], ly + p[1], 1.8, on ? '#fff3b0' : cc('#e8ecf2')); T(p[0], ly + p[1] - 1.6, p[0], ly + p[1] + 1.6, cc('#9aa2b0'), 0.3); }); }
     if (f.led) T(58.6, y + 11.8, 65.4, y + 14.2, '#c8f4ff', 0.8);
@@ -569,5 +573,5 @@ window.RTArt = function (cv) {
   function shake(dx) { if (!dx) return; var c = new Uint8ClampedArray(D); for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var i = (y * W + x) * 4, j = (y * W + clamp(x + dx, 0, W - 1)) * 4; D[i] = c[j]; D[i + 1] = c[j + 1]; D[i + 2] = c[j + 2]; } }
   function flush() { for (var i = 3; i < D.length; i += 4) D[i] = 255; out.putImageData(frame, 0, 0); g.m = [1, 0, 0, 1, 0, 0]; g.st = []; g.globalAlpha = 1; }
   if (document.fonts && document.fonts.load) Promise.all([8, 10, 12].map(function (n) { return document.fonts.load(n + 'px RTPix' + n, '斯Skye'); })).then(function () { TB = {}; }, function () {});
-  return { wide: wide, g: g, E: E, W: W, H: H, GY: GY, RY: RY, LOOK: LOOK, cc: cc, R: R, C: C, P: P, L: L, TX: TX, TXo: TXo, dots: dots, sky: sky, hills: hills, verge: verge, road: road, front: front, rain: rain, mist: mist, person: person, dog: dog, sheep: sheep, jazz: jazz, carAt: carAt, CARS: CARS, face: face, dash: dash, shake: shake, indoors: indoors, flush: flush, lightAt: lightAt, lerp: lerp };
+  return { wide: wide, g: g, E: E, W: W, H: H, GY: GY, RY: RY, LOOK: LOOK, cc: cc, R: R, C: C, P: P, L: L, TX: TX, TXo: TXo, dots: dots, sky: sky, hills: hills, verge: verge, road: road, front: front, rain: rain, mist: mist, person: person, dog: dog, sheep: sheep, jazz: jazz, carAt: carAt, CARK: CARK, CARS: CARS, face: face, dash: dash, shake: shake, indoors: indoors, flush: flush, lightAt: lightAt, lerp: lerp };
 };
