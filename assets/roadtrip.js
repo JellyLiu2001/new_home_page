@@ -179,7 +179,7 @@
   function deadline() { return S.day > LAST || (S.day === LAST && S.hour > 20); }
 
   // ------------------------------------------------------------------ scene (drawn by rt-art.js, one hard pixel at a time)
-  var cv = $('.rt-scene'), ART = window.RTArt(cv), SND = window.RTSound, TALE = window.RTStory, ENV = ART.E, g = ART.g, W = ART.W, H = ART.H;
+  var cv = $('.rt-scene'), ART = window.RTArt(cv), TOWN = window.RTTown(ART), SND = window.RTSound, TALE = window.RTStory, ENV = ART.E, g = ART.g, W = ART.W, H = ART.H;
   var scroll = 0, moving = false, lastT = 0, NOW = 0, visH = 9, shakeT = -999, speed = 0;
   var GY = ART.GY, RY = ART.RY, CARX = 66, cc = ART.cc, R = ART.R, C = ART.C, P = ART.P, L = ART.L, TX = ART.TX, TXo = ART.TXo, lerp = ART.lerp;
   function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
@@ -413,17 +413,19 @@
     lakes: ['lake'], durham: ['cathedral', 1], newcastle: ['arch'], edinburgh: ['castle', 1], glasgow: ['kelvingrove'], lochlomond: ['lake'], glencoe: ['peak', 'three'],
     fortwilliam: ['viaduct'], inverness: ['lake', 'ness'], skye: ['storr'] };
 
+  function landmark(k, over) { var lm = LMK[k]; if (TOWN.mark(k, mount, over)) return; ENV.shade = true; if (lm) LM[lm[0]](222, lm[1]); ENV.shade = false; }
   // a town: sky, hills, its landmark, road
   function town(k, t, h, opt) {
     opt = opt || {}; ENV.next = null; ENV.road = 'a';
     sky(h == null ? visH : h, t, 0);
     var n = N[k]; hills(n.r, k.length * 1.3, 0, true);
-    var lm = LMK[k]; ENV.shade = true; if (lm) LM[lm[0]](opt.cx || 222, lm[1]); ENV.shade = false;
+    landmark(k);
     verge(n.r, 0, true); road(0, false); R(0, RY, W, 3, cc('#a4a6ae')); R(0, RY + 3, W, 1, cc('#6a6d78'));
+    TOWN.near(k); TOWN.kerb(k);
   }
   // people out for a walk, so a town is never quite still
-  function passers(t) { if (S.weather === 'rain' || visH > 22 || visH < 7) return; for (var i = 0; i < 2; i++) { var sp = 0.011 + i * 0.004, x = ((t * sp + i * 190) % (W + 60)) - 30, d = i ? -1 : 1; person(d > 0 ? x : W - x, RY + 1, { col: ['#8a6ad0', '#d0705a'][i], hair: ['#5a3a24', '#d8c8a0'][i], skin: ['#e8b890', '#8a5a3c'][i], walk: t / 110, dir: d }); } }
-  function stopScene(t) { town(S.node, t); passers(t); drawJazz(CARX, RY - 12, { bob: 0 }); rainFx(t); }
+  function passers(t) { TOWN.folk(S.node, t, RY + 1, S.weather === 'rain', visH > 22 || visH < 7 ? 1 : 9); }
+  function stopScene(t) { town(S.node, t); passers(t); TOWN.passing(S.node, t, RY + 8); drawJazz(CARX, RY - 12, { bob: 0 }); rainFx(t); }
   function driveScene(t) { land(t, true); drawJazz(92, RY - 12); ART.front(N[curLeg.from].r, scroll); rainFx(t); }
 
   // ---- vehicles for museums
@@ -988,24 +990,11 @@
   // ------------------------------------------------------------------ at a stop: the roadside (view 0) and the high street (view 1)
   function waitingAt() { return Object.keys(PAX).filter(function (k) { return PAX[k].at === S.node && S.pax.indexOf(k) < 0 && S.delivered.indexOf(k) < 0 && !S['no_' + k]; }); }
   function streetX(i) { var w = Math.min(46, 312 / street.length); return 160 - street.length * w / 2 + i * w; }
-  // one shop front, 38 wide, standing on the pavement
-  function front(k, x, t) {
-    var y = RY - 3, open1 = S.hour < 22 || k === 'sleep' || k === 'fuel', lit = visH > 18.5 || visH < 7, win = lit ? (open1 ? '#ffdf8a' : cc('#3a4258')) : cc('#7d9cb8'), r = function (a, b, w, h, c) { R(x + a, y - b, w, h, typeof c === 'string' ? cc(c) : c); };
-    if (k === 'fuel') { r(0, 52, 38, 7, '#d8323a'); r(0, 45, 38, 2, '#f4f4f4'); r(3, 43, 3, 43, '#a8adb6'); r(32, 43, 3, 43, '#a8adb6'); r(12, 28, 14, 28, '#eceef0'); r(12, 28, 14, 4, '#d8323a'); r(28, 18, 2, 12, '#222'); R(x + 6, y - 24, 26, 10, '#10261c'); TX(N[S.node].fuel.toFixed(2), x + 19, y - 18, '#7dffb0', 8); return; }
-    if (k === 'wait') { r(17, 40, 4, 40, '#6a4a30'); C(x + 19, y - 42, 13, cc('#4f8f46')); C(x + 13, y - 36, 8, cc('#5fa050')); C(x + 26, y - 38, 8, cc('#3f7a3c')); r(5, 11, 28, 3, '#8a5a34'); r(5, 17, 28, 2, '#8a5a34'); r(7, 8, 2, 8, '#4a3020'); r(29, 8, 2, 8, '#4a3020'); return; }
-    if (k === 'job') { r(6, 44, 27, 25, '#6a4a30'); r(8, 42, 23, 21, '#c9a26a'); r(10, 40, 8, 9, '#fffdf6'); r(20, 39, 9, 7, '#ffe9a8'); r(12, 29, 10, 6, '#d8ecff'); r(23, 30, 6, 7, '#fffdf6'); r(9, 19, 3, 19, '#5a3e28'); r(27, 19, 3, 19, '#5a3e28'); return; }
-    if (k === 'museum') { r(0, 46, 38, 46, '#d8ccb0'); P([x - 2, y - 46, x + 19, y - 60, x + 40, y - 46], cc('#b8aa8c')); for (var i = 0; i < 5; i++) r(2 + i * 8, 42, 4, 36, '#efe6d0'); r(-2, 6, 42, 6, '#a89a7c'); r(15, 26, 8, 20, '#4a3a30'); return; }
-    var st = { shop: ['#d9dde2', '#2f7d4a'], garage: ['#8a94a4', '#e0a01c'], eat: ['#e8c9a0', '#c8483a'], sleep: ['#b9705a', '#4a5a8a'] }[k], h = k === 'sleep' ? 60 : 46;
-    r(0, h, 38, h, st[0]); ART.dots(x + 26, y - h, 12, h, cc('#00000030'), 0.4); if (k !== 'garage') P([x - 2, y - h, x + 5, y - h - 9, x + 33, y - h - 9, x + 40, y - h], cc('#5a4a50')); else r(-1, h + 3, 40, 4, '#5a6272');
-    if (k === 'garage') { r(4, 32, 30, 32, '#3a4250'); for (i = 0; i < 4; i++) r(4, 32 - i * 3, 30, 1, '#6a7484'); r(9, 14, 20, 6, '#8fb8d8'); r(12, 19, 13, 5, '#8fb8d8'); r(11, 9, 5, 5, '#15161a'); r(23, 9, 5, 5, '#15161a'); return; }
-    if (k === 'sleep') { [0, 1].forEach(function (q) { r(5, 52 - q * 17, 10, 11, win); r(23, 52 - q * 17, 10, 11, win); r(9, 52 - q * 17, 1, 11, '#fff'); r(27, 52 - q * 17, 1, 11, '#fff'); }); r(14, 17, 10, 17, '#3a4a7a'); return; }
-    r(4, 24, 18, 15, win); r(25, 22, 9, 22, '#5a3a30'); for (i = 0; i < 6; i++) { r(1 + i * 6, 33, 6, 7, i % 2 ? '#fffdf6' : st[1]); } if (k === 'eat') { r(8, 13, 4, 4, '#fffdf6'); r(14, 12, 5, 3, '#c8783a'); } else { r(6, 14, 4, 5, '#c8323a'); r(12, 15, 3, 6, '#3a7ad8'); r(17, 13, 3, 4, '#ffd166'); }
-  }
   function streetScene(t) {
-    var n = N[S.node]; ENV.next = null; ENV.road = 'a'; sky(visH, t, 0); hills(n.r, S.node.length * 1.3, 0, true); verge(n.r, 0, true); road(0, false);
-    R(0, RY - 5, W, 12, cc('#a4a6ae')); ART.dots(0, RY - 5, W, 12, cc('#92949c'), 0.4); R(0, RY + 7, W, 1, cc('#6a6d78'));
-    street.forEach(function (k, i) { front(k, streetX(i) + 2, t); });
-    passers(t); person(150, RY + 20, {}); S.pax.forEach(function (k, i) { var p = PAX[k], x = 172 + i * 20; if (p.dog) ART.dog(x, RY + 21, {}); else person(x, RY + 20, { col: p.col, hair: p.hair, dir: i % 2 ? 1 : -1 }); }); rainFx(t);
+    var n = N[S.node]; ENV.next = null; ENV.road = 'a'; sky(visH, t, 0); hills(n.r, S.node.length * 1.3, 0, true);
+    landmark(S.node, true); ART.haze(20, 110, visH > 19 || visH < 6.5 ? 0.12 : 0.3); // the town's landmark, over the roofs
+    road(0, false); TOWN.street(S.node, street, streetX, { open: S.hour < 22, fuel: n.fuel ? n.fuel.toFixed(2) : '' });
+    TOWN.near(S.node); passers(t); TOWN.passing(S.node, t, RY + 14); person(150, RY + 20, {}); S.pax.forEach(function (k, i) { var p = PAX[k], x = 172 + i * 20; if (p.dog) ART.dog(x, RY + 21, {}); else person(x, RY + 20, { col: p.col, hair: p.hair, dir: i % 2 ? 1 : -1 }); }); rainFx(t);
   }
   function roadsideFx(t) {
     waitingAt().forEach(function (k, i) { var p = PAX[k], x = 168 + i * 34; if (p.dog) ART.dog(x, RY + 17, {}); else { person(x, RY + 23, { col: p.col, hair: p.hair, dir: -1, arm: Math.floor(t / 600) % 4 ? 'fwd' : 'wave' }); R(x + 7, RY + 8, 7, 9, cc('#7a4a34')); } });
