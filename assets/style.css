@@ -2154,3 +2154,44 @@ html.mtab-in-back body > :not(.nav):not(.tabbar):not(script) { animation: mtFbL 
 .ear-fig { width: 100%; max-width: 340px; justify-self: center; margin-inline: auto; }
 @media (max-width: 960px) { .ear-fig { max-width: 300px; } }
 @media (max-width: 600px) { .ear-fig { max-width: 240px; } }
+
+/* Projects: personal projects as compact rows, lined up with the project list above */
+.life-proj { margin-top: 0; border-top: 1px solid var(--line); }
+.life-proj .card.feature.fp { display: grid; grid-template-columns: 96px minmax(0, 1fr) 220px; column-gap: 24px; row-gap: 4px; align-items: start;
+  padding: 22px 0; margin: 0; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; overflow: visible; color: var(--ink); }
+.life-proj .card + .card { margin-top: 0; }
+.life-proj .card.feature.fp > div { display: contents; }
+.life-proj .card.feature.fp .tag { grid-column: 1; grid-row: 1 / span 6; margin: 4px 0 0; font-size: 11.5px; line-height: 1.35; }
+.life-proj .card.feature.fp h3 { grid-column: 2; margin: 0; font: 600 19px/1.35 var(--sans); color: var(--ink); }
+.life-proj .card.feature.fp > div > p:not(.tag):not(.links) { grid-column: 2; margin: 0; font-size: 15px; color: var(--ink-2); }
+.life-proj .fp-list { grid-column: 2; margin: 8px 0 0; font-size: 13.5px; gap: 3px 16px; color: var(--ink-2); }
+.life-proj .card.feature.fp .chips { grid-column: 2; margin-top: 8px !important; }
+.life-proj .card.feature.fp .links { grid-column: 2; margin: 8px 0 0; font-size: 14.5px; }
+.life-proj .card.feature.fp .shot, .life-proj .sh-fig { grid-column: 3; grid-row: 1 / span 6; padding: 4px 0 0; align-self: start; }
+.life-proj .card.feature.fp .shot img { border-radius: 10px; box-shadow: 0 16px 30px -18px #000; }
+.life-proj .card.feature.fp:hover .shot img { transform: none; }
+.life-proj .sh-fig { gap: 6px; }
+.life-proj .sh-device { max-width: 220px; padding: 9px; border-radius: 12px; }
+.life-proj .sh-screen { padding: 6px 7px 7px; gap: 6px; }
+.life-proj .sh-bar { font-size: 10px; }
+.life-proj .sh-grid { gap: 5px; }
+.life-proj .sh-app { font-size: 9px; border-radius: 7px; gap: 2px; }
+.life-proj .sh-app i { font-size: 16px; }
+.life-proj .sh-fig figcaption { font-size: 11px; text-align: center; }
+.life-proj .card.feature.sh:hover .sh-device { transform: none; }
+.life-proj .sh-more { grid-column: 2 / -1; margin: 10px 0 0; border-top: 0; }
+.life-proj .sh-more > summary { padding-left: 0; }
+.life-proj .sh-more-body { color: var(--ink-2); }
+.life-proj .sh-more-body h4 { color: var(--ink); }
+@media (max-width: 960px) {
+  .life-proj .card.feature.fp { grid-template-columns: 96px minmax(0, 1fr); }
+  .life-proj .card.feature.fp .shot, .life-proj .sh-fig { grid-column: 2; grid-row: auto; max-width: 260px; margin-top: 12px; padding: 0; }
+}
+@media (max-width: 760px) {
+  .life-proj .card.feature.fp { grid-template-columns: minmax(0, 1fr); }
+  .life-proj .card.feature.fp > *, .life-proj .card.feature.fp > div > * { grid-column: 1 !important; grid-row: auto !important; }
+  .life-proj .card.feature.fp .tag { margin-bottom: 4px; }
+  .life-proj .card.feature.fp .shot, .life-proj .sh-fig { order: 5; margin-top: 14px; }
+  .life-proj .sh-more { order: 6; }
+  .life-proj .card.feature.fp .shot, .life-proj .sh-fig { max-width: 240px; }
+}
