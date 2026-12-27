@@ -88,17 +88,18 @@ window.RTStory = {
     { id: 'radio', en: 'The signal goes behind a hill. Hiss, then nothing.', zh: '信号被山挡住了，先是沙沙声，然后什么都没有。', a: [['quiet', 'Leave it off for a while', '就这么关着一会儿'], ['loud', 'Fill in the chorus yourself', '副歌自己来唱']] },
     { id: 'sorry', en: 'There\'s a message you\'ve been meaning to answer since March.', zh: '有一条消息，你从三月起就一直想回。', a: [['kind', 'You know what to say now', '现在你知道该说什么了'], ['thrift', 'Later. Think about petrol prices', '以后再说，先想想油价']] }
   ],
-  // ---- parts a garage can fit. Bought once, kept for every trip after. One part per place (c) at a time.
+  // ---- parts a garage can fit. Bought once, kept for every trip after. Parts go on together, unless they share a g:
+  // one set of tyres, one ride height, one big load on the roof, one body colour.
   // e: what it does, added up by mod() in roadtrip.js
   places: {
     engine: { i: '⚙️', en: 'Engine', zh: '动力' },
-    wheels: { i: '🛞', en: 'Wheels', zh: '轮胎' },
-    under: { i: '🔩', en: 'Underneath', zh: '底盘' },
+    wheels: { i: '🛞', en: 'Wheels', zh: '轮胎', note: { en: 'One set of tyres at a time; the alloys go with any of them.', zh: '轮胎只能装一套，金色轮毂配哪套都行。' } },
+    under: { i: '🔩', en: 'Underneath', zh: '底盘', note: { en: 'Lower or higher, not both. The rest all go on together.', zh: '短弹簧和升高底盘二选一，其他都能一起装。' } },
     lights: { i: '💡', en: 'Lights', zh: '灯光' },
-    roof: { i: '🧳', en: 'Roof', zh: '车顶' },
+    roof: { i: '🧳', en: 'Roof', zh: '车顶', note: { en: 'Room for one of box, bikes or tent. The rest fit around it.', zh: '行李箱、自行车架、帐篷三选一，其他都能一起装。' } },
     cabin: { i: '💺', en: 'Cabin', zh: '座舱' },
     gadget: { i: '📟', en: 'Gadgets', zh: '小装备' },
-    paint: { i: '🎨', en: 'Looks', zh: '外观' }
+    paint: { i: '🎨', en: 'Looks', zh: '外观', note: { en: 'One body colour; the stripes and the advert go on top.', zh: '车身颜色选一种，彩虹条纹和广告可以贴在上面。' } }
   },
   parts: {
     tune: { c: 'engine', i: '⚙️', cost: 70, en: 'A proper service', zh: '深度保养', e: { fuel: -10 }, d: { en: '10% less fuel', zh: '省油 10%' } },
@@ -107,16 +108,16 @@ window.RTStory = {
     hybrid: { c: 'engine', i: '🔋', cost: 150, en: 'Hybrid kit', zh: '混动套件', e: { fuel: -22, mph: -4 }, d: { en: '22% less fuel, 4% slower', zh: '省油 22%，慢 4%' } },
     tank: { c: 'engine', i: '🛢️', cost: 85, en: 'Long-range tank', zh: '加大油箱', e: { tank: 10 }, d: { en: 'the tank holds 10 L more', zh: '油箱多装 10 升' } },
     remap: { c: 'engine', i: '💻', cost: 90, en: 'Engine remap', zh: '刷写电脑', e: { easeN: 1, mph: 4 }, d: { en: '"Ease off" clears 1 more; 4% faster', zh: '「松一点油门」多清 1 个，还快 4%' } },
-    tyres: { c: 'wheels', i: '🛞', cost: 60, en: 'All-season tyres', zh: '全季节轮胎', e: { lessCar: 1 }, d: { en: 'every trouble starts with one 🔧 less', zh: '每次麻烦开始时少一个 🔧' } },
-    winter: { c: 'wheels', i: '❄️', cost: 65, en: 'Winter tyres', zh: '雪地胎', e: { tr_storm: 2 }, d: { en: 'storms start with 2 icons fewer', zh: '暴雨开始时少 2 个图标' } },
-    ecotyre: { c: 'wheels', i: '🍃', cost: 55, en: 'Eco tyres', zh: '低滚阻轮胎', e: { fuel: -7 }, d: { en: '7% less fuel', zh: '省油 7%' } },
-    mud: { c: 'wheels', i: '🚜', cost: 75, en: 'Mud tyres', zh: '泥地胎', e: { single: 1 }, d: { en: 'single tracks are 20% faster and wear the car half as much', zh: '单行道快 20%，伤车减半' } },
+    tyres: { c: 'wheels', g: 'tyre', i: '🛞', cost: 60, en: 'All-season tyres', zh: '全季节轮胎', e: { lessCar: 1 }, d: { en: 'every trouble starts with one 🔧 less', zh: '每次麻烦开始时少一个 🔧' } },
+    winter: { c: 'wheels', g: 'tyre', i: '❄️', cost: 65, en: 'Winter tyres', zh: '雪地胎', e: { tr_storm: 2 }, d: { en: 'storms start with 2 icons fewer', zh: '暴雨开始时少 2 个图标' } },
+    ecotyre: { c: 'wheels', g: 'tyre', i: '🍃', cost: 55, en: 'Eco tyres', zh: '低滚阻轮胎', e: { fuel: -7 }, d: { en: '7% less fuel', zh: '省油 7%' } },
+    mud: { c: 'wheels', g: 'tyre', i: '🚜', cost: 75, en: 'Mud tyres', zh: '泥地胎', e: { single: 1 }, d: { en: 'single tracks are 20% faster and wear the car half as much', zh: '单行道快 20%，伤车减半' } },
+    runflat: { c: 'wheels', g: 'tyre', i: '🔘', cost: 95, en: 'Run-flat tyres', zh: '防爆胎', e: { runflat: 1, tr_flat: 2 }, d: { en: 'flat tyres: no rusty nuts, 2 icons fewer', zh: '爆胎时螺丝不锈，还少 2 个图标' } },
     alloy: { c: 'wheels', i: '🌟', cost: 80, en: 'Gold alloys', zh: '金色轮毂', e: { newMood: 5 }, d: { en: 'mood +5 in every new town', zh: '每到一个新地方心情 +5' } },
-    runflat: { c: 'wheels', i: '🔘', cost: 95, en: 'Run-flat tyres', zh: '防爆胎', e: { runflat: 1, tr_flat: 2 }, d: { en: 'flat tyres: no rusty nuts, 2 icons fewer', zh: '爆胎时螺丝不锈，还少 2 个图标' } },
     guard: { c: 'under', i: '🛡️', cost: 50, en: 'Sump guard', zh: '底盘护板', e: { hitCar: 2 }, d: { en: 'each 🔧 costs 5, not 7', zh: '每个 🔧 只扣 5，不是 7' } },
-    springs: { c: 'under', i: '🏁', cost: 70, en: 'Lowering springs', zh: '短弹簧', e: { mph: 9, wear: 15 }, d: { en: '9% faster, but wears the car 15% more', zh: '快 9%，但多伤车 15%' } },
+    springs: { c: 'under', g: 'height', i: '🏁', cost: 70, en: 'Lowering springs', zh: '短弹簧', e: { mph: 9, wear: 15 }, d: { en: '9% faster, but wears the car 15% more', zh: '快 9%，但多伤车 15%' } },
+    lift: { c: 'under', g: 'height', i: '🐐', cost: 80, en: 'Raised ride', zh: '升高底盘', e: { wear: -35 }, d: { en: '35% less wear on the car', zh: '少伤车 35%' } },
     shocks: { c: 'under', i: '🧈', cost: 75, en: 'Buttery shocks', zh: '黄油减震', e: { tire: -12 }, d: { en: 'driving is 12% less tiring', zh: '开车少累 12%' } },
-    lift: { c: 'under', i: '🐐', cost: 80, en: 'Raised ride', zh: '升高底盘', e: { wear: -35 }, d: { en: '35% less wear on the car', zh: '少伤车 35%' } },
     brakes: { c: 'under', i: '🛑', cost: 60, en: 'Big brakes', zh: '大刹车', e: { tr_animal: 2 }, d: { en: 'sheep and stags start with 2 icons fewer', zh: '遇到羊和鹿时少 2 个图标' } },
     exhaust: { c: 'under', i: '🎷', cost: 65, en: 'Sports exhaust', zh: '运动排气', e: { stopMood: 2, tr_caravan: 2 }, d: { en: 'mood +2 at each stop; caravans hear you coming: 2 icons fewer', zh: '每到一站心情 +2；房车老远就听见你，少 2 个图标' } },
     lamps: { c: 'lights', i: '💡', cost: 40, en: 'Fog lamps', zh: '雾灯', e: { fog: 1, night: 2.5 }, d: { en: 'fog hides nothing, nights are less tiring', zh: '大雾遮不住图标，夜里开车也没那么累' } },
@@ -125,9 +126,9 @@ window.RTStory = {
     amber: { c: 'lights', i: '🚨', cost: 60, en: 'Amber beacon', zh: '黄色警示灯', e: { tr_pass: 2, tr_roadworks: 2 }, d: { en: 'tractors and roadworks start with 2 icons fewer', zh: '遇到拖拉机和修路时少 2 个图标' } },
     glow: { c: 'lights', i: '💜', cost: 50, en: 'Underglow', zh: '底盘氛围灯', e: { darkMood: 6 }, d: { en: 'mood +6 when you arrive after dark', zh: '天黑后到站心情 +6' } },
     fairy: { c: 'lights', i: '🎄', cost: 35, en: 'Fairy lights', zh: '小彩灯', e: { carMood: 12 }, d: { en: 'sleeping in the Jazz: mood +12', zh: '睡在车里心情 +12' } },
-    box: { c: 'roof', i: '🧳', cost: 55, en: 'Roof box', zh: '车顶行李箱', e: { cap: 4 }, d: { en: 'the boot holds 4 more', zh: '后备厢多 4 格' } },
-    rack: { c: 'roof', i: '🚲', cost: 40, en: 'Bike rack', zh: '自行车架', e: { cap: 2, sight: 0.5 }, d: { en: 'the boot holds 2 more; seeing the sights takes half an hour less', zh: '后备厢多 2 格，看景点少花半小时' } },
-    tent: { c: 'roof', i: '⛺', cost: 110, en: 'Roof tent', zh: '车顶帐篷', e: { carEnergy: 35, carMoves: 1 }, d: { en: 'sleeping in the Jazz: energy 95, moves come back like a hostel', zh: '睡在车里精力到 95，招数恢复和青旅一样' } },
+    box: { c: 'roof', g: 'load', i: '🧳', cost: 55, en: 'Roof box', zh: '车顶行李箱', e: { cap: 4 }, d: { en: 'the boot holds 4 more', zh: '后备厢多 4 格' } },
+    rack: { c: 'roof', g: 'load', i: '🚲', cost: 40, en: 'Bike rack', zh: '自行车架', e: { cap: 2, sight: 0.5 }, d: { en: 'the boot holds 2 more; seeing the sights takes half an hour less', zh: '后备厢多 2 格，看景点少花半小时' } },
+    tent: { c: 'roof', g: 'load', i: '⛺', cost: 110, en: 'Roof tent', zh: '车顶帐篷', e: { carEnergy: 35, carMoves: 1 }, d: { en: 'sleeping in the Jazz: energy 95, moves come back like a hostel', zh: '睡在车里精力到 95，招数恢复和青旅一样' } },
     solar: { c: 'roof', i: '☀️', cost: 95, en: 'Solar panel', zh: '太阳能板', e: { solar: 1 }, d: { en: '12% less fuel, 25% less when the sun is out', zh: '省油 12%，出太阳时省 25%' } },
     surf: { c: 'roof', i: '🏄', cost: 50, en: 'Surfboard', zh: '冲浪板', e: { wildMood: 4 }, d: { en: 'mood +4 at every stop by hills, lakes or the sea', zh: '每到山边、湖边或海边心情 +4' } },
     speaker: { c: 'roof', i: '📢', cost: 45, en: 'Loud hailer', zh: '大喇叭', e: { busk: 40, noback: 1 }, d: { en: 'busking pays 40% more, and sheep don\'t wander back', zh: '街头卖艺多赚 40%，羊也不会走回来' } },
@@ -143,12 +144,12 @@ window.RTStory = {
     radar: { c: 'gadget', i: '📡', cost: 75, en: 'Traffic radar', zh: '路况雷达', e: { radar: 33 }, d: { en: 'a third less trouble on the road', zh: '路上少三分之一的意外' } },
     cb: { c: 'gadget', i: '📟', cost: 130, en: 'CB radio', zh: '车载电台', e: { early: 1 }, d: { en: 'you\'re warned: nothing bites in the first turn', zh: '提前收到消息：第一回合什么都不发作' } },
     tools: { c: 'gadget', i: '🧰', cost: 70, en: 'Tool roll', zh: '随车工具包', e: { fix: -40 }, d: { en: 'garage repairs cost 40% less', zh: '修车便宜 40%' } },
-    orange: { c: 'paint', i: '🍊', cost: 45, en: 'Jellyfish orange', zh: '水母橙', e: { stopMood: 3 }, d: { en: 'mood +3 at each stop', zh: '每到一站心情 +3' } },
-    racing: { c: 'paint', i: '🏎️', cost: 60, en: 'Racing green', zh: '赛车绿', e: { mph: 3, calm: 20 }, d: { en: '3% faster, and mood drops a little slower', zh: '快 3%，心情掉得慢一点' } },
-    tartan: { c: 'paint', i: '🧣', cost: 70, en: 'Tartan wrap', zh: '格子车衣', e: { highMood: 8 }, d: { en: 'mood +8 at each stop in the Highlands', zh: '在高地每到一站心情 +8' } },
+    orange: { c: 'paint', g: 'body', i: '🍊', cost: 45, en: 'Jellyfish orange', zh: '水母橙', e: { stopMood: 3 }, d: { en: 'mood +3 at each stop', zh: '每到一站心情 +3' } },
+    racing: { c: 'paint', g: 'body', i: '🏎️', cost: 60, en: 'Racing green', zh: '赛车绿', e: { mph: 3, calm: 20 }, d: { en: '3% faster, and mood drops a little slower', zh: '快 3%，心情掉得慢一点' } },
+    tartan: { c: 'paint', g: 'body', i: '🧣', cost: 70, en: 'Tartan wrap', zh: '格子车衣', e: { highMood: 8 }, d: { en: 'mood +8 at each stop in the Highlands', zh: '在高地每到一站心情 +8' } },
+    stars: { c: 'paint', g: 'body', i: '🌌', cost: 75, en: 'Starry night', zh: '星空涂装', e: { dusk: 12 }, d: { en: 'sunsets give 12 more mood', zh: '看日落心情多 +12' } },
     rainbow: { c: 'paint', i: '🌈', cost: 65, en: 'Rainbow stripes', zh: '彩虹条纹', e: { bond: 0.5 }, d: { en: 'passengers get closer to you faster', zh: '搭车的人跟你熟得更快' } },
-    pie: { c: 'paint', i: '🥧', cost: 30, en: 'Pie shop advert', zh: '馅饼店广告', e: { ad: 4 }, d: { en: 'earns £4 at each stop', zh: '每到一站赚 £4' } },
-    stars: { c: 'paint', i: '🌌', cost: 75, en: 'Starry night', zh: '星空涂装', e: { dusk: 12 }, d: { en: 'sunsets give 12 more mood', zh: '看日落心情多 +12' } }
+    pie: { c: 'paint', i: '🥧', cost: 30, en: 'Pie shop advert', zh: '馅饼店广告', e: { ad: 4 }, d: { en: 'earns £4 at each stop', zh: '每到一站赚 £4' } }
   },
   // ---- endings, in the order of the album
   ends: {

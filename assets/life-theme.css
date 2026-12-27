@@ -544,7 +544,7 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .rt-h.pickc[aria-disabled] { background: #cfc9ba; }
 .rt-h.opt { grid-auto-flow: column; justify-content: start; gap: calc(3 * var(--u)); padding: 0 calc(3 * var(--u)); } .rt-h.opt > b { text-align: left; }
 /* the workshop */
-.rt-h.part { align-content: start; padding-top: calc(5 * var(--u)); } .rt-h.part > .px { width: calc(17 * var(--u)); height: calc(17 * var(--u)); } .rt-cap.low { left: 1%; right: 1%; background: #fffdf6; top: calc(153 * var(--u)); min-height: calc(44 * var(--u)); max-height: calc(46 * var(--u)); } .rt-h.part > b { font-size: max(9.5px, calc(6 * var(--u))); }
+.rt-h.part.alt::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(3 * var(--u)); background: #ff9f1c; } .rt-h.part.alt.fit::after { background: #b34a00; } .rt-h.part { align-content: start; padding-top: calc(5 * var(--u)); } .rt-h.part > .px { width: calc(17 * var(--u)); height: calc(17 * var(--u)); } .rt-cap.low { left: 1%; right: 1%; background: #fffdf6; top: calc(153 * var(--u)); min-height: calc(44 * var(--u)); max-height: calc(46 * var(--u)); } .rt-h.part > b { font-size: max(9.5px, calc(6 * var(--u))); }
 .rt-h.pickc.fit { background: #bdeccb; } .rt-h.pickc.own { background: #dfeaf6; } .rt-h.pickc.fit > small { color: #12693a; } .rt-h.pickc.own > small { color: #24508a; }
 .rt-h.tray.has { background: #3d5a4a; }
 .rt-parts h4 { margin: 8px 0 4px; font: 700 14px var(--sans); } .rt-parts > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 5px; }
