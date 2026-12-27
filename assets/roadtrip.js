@@ -129,11 +129,16 @@
     return s;
   }
   function saveMeta() { try { localStorage.setItem('road-to-skye-meta', JSON.stringify(META)); } catch (e) {} }
-  // one part per place; before there were places every part owned was fitted, and those six all sit in different ones
-  if (!META.fit) { META.fit = {}; META.parts.forEach(function (k) { var p = window.RTStory.parts[k]; if (p) META.fit[p.c] = k; }); }
+  // what is on the car: a list of parts. It was once {place: part}, one each, so then whatever else was bought and fits goes on too
+  if (!Array.isArray(META.fit)) {
+    var PT = window.RTStory.parts, was = META.fit || {}; META.fit = Object.keys(was).map(function (c) { return was[c]; });
+    META.parts.forEach(function (k) { if (PT[k] && META.fit.indexOf(k) < 0 && !(PT[k].g && META.fit.some(function (q) { return PT[q] && PT[q].g === PT[k].g; }))) META.fit.push(k); });
+  }
   function part(k) { return META.parts.indexOf(k) >= 0; }
-  function fitted(k) { return META.fit[TALE.parts[k].c] === k; }
-  function mod(e) { var n = 0; for (var c in META.fit) { var p = TALE.parts[META.fit[c]]; if (p && p.e[e]) n += p.e[e]; } return n; }
+  function fitted(k) { return META.fit.indexOf(k) >= 0; }
+  function clash(k) { var g = TALE.parts[k].g; return g ? META.fit.filter(function (q) { return q !== k && TALE.parts[q] && TALE.parts[q].g === g; })[0] : null; }
+  function withPart(k) { var o = clash(k); return META.fit.filter(function (q) { return q !== o && q !== k; }).concat(k); }
+  function mod(e) { var n = 0; META.fit.forEach(function (k) { var p = TALE.parts[k]; if (p && p.e[e]) n += p.e[e]; }); return n; }
   function pct(e) { return 1 + mod(e) / 100; }
   function tank() { return 40 + mod('tank'); }
   function trait(k) { return !!S && S.traits.indexOf(k) >= 0; }
@@ -1120,7 +1125,7 @@
   // now and then a museum workshop hands you something off its own shelf
   function giftPart() {
     var ks = Object.keys(TALE.parts).filter(function (k) { return !part(k) && TALE.parts[k].cost <= 60; }); if (!ks.length) return '';
-    var k = pick(ks), p = TALE.parts[k]; META.parts.push(k); if (!META.fit[p.c]) META.fit[p.c] = k; saveMeta(); log('A museum gave you: ' + p.en + '.', '博物馆送了你：' + p.zh + '。');
+    var k = pick(ks), p = TALE.parts[k]; META.parts.push(k); if (!clash(k)) META.fit.push(k); saveMeta(); log('A museum gave you: ' + p.en + '.', '博物馆送了你：' + p.zh + '。');
     return '<br>' + p.i + ' ' + T('The workshop had a spare one going: ', '维修间正好多出一件，送给了你：') + esc(B(p)) + (fitted(k) ? T(' (fitted)', '（已装上）') : T(' (waiting at any garage)', '（到修车厂就能换上）'));
   }
   var bay = null, look = null; // the open workshop: which place on the car; look: a part being tried on
@@ -1128,29 +1133,29 @@
     var cost = fixCost(), map = { back: function () { c ? garage() : stop(); }, fix: function () { bay = null; fix(cost); } }, h = '', ks = Object.keys(TALE.parts), P = TALE.places;
     shut(); armed = null; cards = false; bay = c || 'all'; look = null; view = 1;
     if (c) ks.filter(function (k) { return TALE.parts[k].c === c; }).forEach(function (k, i) {
-      var p = TALE.parts[k], cst = price(p.cost), own = part(k), on = fitted(k), poor = !own && S.money < cst;
-      h += hot('x_' + k, 2 + i * 53, 103, 51, 45, { i: p.i, name: esc(B(p)), tag: on ? '✓' : own ? T('own', '已有') : money(cst), cls: 'pickc part' + (on ? ' fit' : own ? ' own' : ''), dis: poor,
-        label: B(p) + (own ? '' : ' · ' + money(cst)) + ' · ' + B(p.d) + (on ? T(' · fitted, tap again to take it off', ' · 已装上，再点一下拆下来') : own ? T(' · yours, tap again to fit it', ' · 已经买过，再点一下装上') : poor ? T(' · not enough money', ' · 钱不够') : '') });
+      var p = TALE.parts[k], cst = price(p.cost), own = part(k), on = fitted(k), poor = !own && S.money < cst, old = !on && clash(k), swap = old ? T(' · replaces: ', ' · 会换下') + B(TALE.parts[old]) : '';
+      h += hot('x_' + k, 2 + i * 53, 103, 51, 45, { i: p.i, name: esc(B(p)), tag: on ? '✓' : own ? T('own', '已有') : money(cst), cls: 'pickc part' + (on ? ' fit' : own ? ' own' : '') + (p.g ? ' alt' : ''), dis: poor,
+        label: B(p) + (own ? '' : ' · ' + money(cst)) + ' · ' + B(p.d) + swap + (on ? T(' · fitted, tap again to take it off', ' · 已装上，再点一下拆下来') : own ? T(' · yours, tap again to fit it', ' · 已经买过，再点一下装上') : poor ? T(' · not enough money', ' · 钱不够') : '') });
       map['x_' + k] = function () {
-        var was = META.fit[c]; if (on) delete META.fit[c]; else META.fit[c] = k;
-        if (used() > cap()) { if (was) META.fit[c] = was; else delete META.fit[c]; return garage(T('The boot is too full to lose that space. Take something out first.', '后备厢太满了，少了这几格放不下。先拿点东西出来。'), c); }
+        var was = META.fit; META.fit = on ? was.filter(function (q) { return q !== k; }) : withPart(k);
+        if (used() > cap()) { META.fit = was; return garage(T('The boot is too full to lose that space. Take something out first.', '后备厢太满了，少了这几格放不下。先拿点东西出来。'), c); }
         if (!own) { S.money -= cst; META.parts.push(k); S.hour += 0.5; log('Fitted: ' + p.en + '.', '装上了：' + p.zh + '。'); }
         S.fuel = Math.min(S.fuel, tank()); saveMeta(); save(); SND.sfx('spanner'); paint();
-        garage(on ? esc(B(p)) + T(' is back on the shelf. It\'s still yours.', '拆下来了，还是你的。') : p.i + ' ' + esc(B(p)) + T(' fitted. ', '装好了：') + esc(B(p.d)) + T('.', '。'), c);
+        garage(on ? esc(B(p)) + T(' is back on the shelf. It\'s still yours.', '拆下来了，还是你的。') : p.i + ' ' + esc(B(p)) + T(' fitted. ', '装好了：') + esc(B(p.d)) + T('.', '。') + (old ? T(' Off came: ', '换下了') + esc(B(TALE.parts[old])) + T('.', '。') : ''), c);
       };
     });
     else h += hot('fix', 246, 101, 70, 45, { i: '🔧', name: T('Fix her up', '把车修好'), tag: S.car > 94 ? '✓' : money(cost), cls: 'pickc', dis: S.car > 94 || S.money < cost, label: S.car > 94 ? T('Nothing to fix', '没什么要修的') : T('Fix her up', '把车修好') + ' · ' + money(cost) + ' · ' + T('car to 100', '车况修到 100') });
-    Object.keys(P).forEach(function (k, i) { var n = ks.filter(function (q) { return TALE.parts[q].c === k && part(q); }).length; h += slot(i, 'c_' + k, { i: P[k].i, tag: n + '/6', label: B(P[k]) + (META.fit[k] ? T(': ', '：') + B(TALE.parts[META.fit[k]]) : ''), cls: c === k ? 'on' : META.fit[k] ? 'has' : '' }); map['c_' + k] = function () { garage('', c === k ? null : k); }; });
+    Object.keys(P).forEach(function (k, i) { var n = ks.filter(function (q) { return TALE.parts[q].c === k && part(q); }).length; var ons = META.fit.filter(function (q) { return TALE.parts[q] && TALE.parts[q].c === k; }); h += slot(i, 'c_' + k, { i: P[k].i, tag: n + '/6', label: B(P[k]) + (ons.length ? T(': ', '：') + ons.map(function (q) { return B(TALE.parts[q]); }).join(T(', ', '、')) : ''), cls: c === k ? 'on' : ons.length ? 'has' : '' }); map['c_' + k] = function () { garage('', c === k ? null : k); }; });
     h += hot('back', 285, TY, 33, 33, { i: ICON.back, label: T('Back', '返回'), cls: 'tray' });
     panel.innerHTML = h; wire(map);
-    caption(c ? esc(B(P[c])) : T('Garage', '修车厂'), msg || (c ? T('Tap a part to see what it does, tap again to fit it.', '点一下看它有什么用，再点一下装上。') : T('One part in each place. What you buy is yours for every trip, and swapping is free.', '每个部位装一件。买过的以后每趟都能用，随时免费换。') + ' 🔩 ' + META.parts.length + '/' + ks.length));
+    caption(c ? esc(B(P[c])) : T('Garage', '修车厂'), msg || (c ? (P[c].note ? esc(B(P[c].note)) : T('These all go on together.', '这些都可以一起装。')) + ' ' + T('Tap to look, tap again to fit.', '点一下看用处，再点一下装上。') : T('Most parts go on together. What you buy is yours for every trip.', '想装多少装多少，只有少数几种互相冲突的要选一件。买过的以后每趟都能用。') + ' 🔩 ' + META.parts.length + '/' + ks.length));
   }
   // the workshop, with the Jazz twice the size and whatever you are looking at already on it
   function garageScene(t) {
     ART.indoors(); R(0, 0, W, H, '#4b5262'); for (var y = 0; y < 104; y += 9) { R(0, y, W, 1, '#414757'); for (var x = (y / 9 % 2) * 10; x < W; x += 20) R(x, y, 1, 9, '#414757'); }
     R(0, 92, W, 58, '#7a7f8a'); ART.dots(0, 92, W, 58, '#6c717c', 0.4); R(0, 92, W, 2, '#343a48');
     R(8, 48, 46, 34, '#2d3340'); for (var i = 0; i < 5; i++) { R(13 + i * 8, 52 + (i % 2) * 3, 3, 16, '#aeb6c2'); R(12 + i * 8, 51 + (i % 2) * 3, 5, 4, '#c8483a'); } R(272, 46, 42, 3, '#8a5a34'); R(272, 66, 42, 3, '#8a5a34'); for (i = 0; i < 3; i++) { C(279 + i * 13, 39, 6, '#1b1c21'); C(279 + i * 13, 39, 3, '#8a919c'); R(275 + i * 13, 57, 8, 9, ['#c8483a', '#e0a01c', '#2f7d4a'][i]); }
-    var f = {}; for (var c in META.fit) f[c] = META.fit[c]; if (look) f[TALE.parts[look].c] = look;
+    var f = look ? withPart(look) : META.fit;
     ART.big(96, -2, function () { ART.jazz(6, 22, { fit: f, off: 1, lift: 1, spin: 0 }, [{ x: 44, skin: ART.LOOK.jelly.skin, hair: ART.LOOK.jelly.hair, col: ART.LOOK.jelly.col }]); });
     R(122, 82, 4, 26, '#c8323a'); R(222, 82, 4, 26, '#c8323a'); R(112, 80, 124, 3, '#e0453c'); R(112, 108, 124, 3, '#8a2a24');
   }
@@ -1447,7 +1452,7 @@
       if (curLeg !== leg) return;
       i++; var f = i / steps; leg.done = f;
       if (f > 0.32 && !ENV.next && N[to].r !== N[S.node].r) { ENV.next = N[to].r; ENV.nextAt = scroll; }
-      var dh = hours / steps, night = (S.hour > 21 && !perk('owl')) ? 14 - mod('night') : 9;
+      var dh = hours / steps, night = (S.hour > 21 && !perk('owl')) ? Math.max(9, 14 - mod('night')) : 9;
       S.hour += dh; S.fuel -= fuel / steps; S.miles += miles / steps; bump('energy', -Math.round(dh * night * r.tire * (trait('vow') ? 0.88 : 1) * pct('tire') * (leg.kind === 'mway' ? 1 - mod('cruise') / 100 : 1) * 10) / 10);
       if (!(S.pax.indexOf('nia') >= 0 && lvl('nia') > 2)) S.car = clamp(S.car - miles / steps * 0.06 * r.wear * pct('wear') * (leg.kind === 'single' && mod('single') ? 0.5 : 1), 0, 100);
       paintHud();
