@@ -4192,7 +4192,8 @@
 
 
   /* ---- side panel: his personality (fixed, a game setting) and what he has been up to */
-  function phoneNews() { return chatWaiting() || momentsNew() > 0 || bdayDue().length > 0 || S.parcels.length > 0 || S.chat.some(function (c) { return Date.now() - c.t < 6 * HOUR; }); }
+  // only what is waiting for you, so that the mark goes once you have looked: a reply, friends' new posts, a birthday
+  function phoneNews() { return chatWaiting() || momentsNew() > 0 || bdayDue().length > 0; }
   function personaUI() {
     var el = root.querySelector('.pj-persona-list'); if (!el) return;
     el.innerHTML = PERSONA.map(function (p) { return '<li><span>' + L(p[1], p[2]) + '</span><span class="pj-bar"><i style="width:' + p[3] + '%"></i></span><b>' + p[3] + '</b></li>'; }).join('');

@@ -10,8 +10,14 @@
   // ------------------------------------------------------------------ helpers
   var $ = function (s, r) { return (r || root).querySelector(s); };
   var lang = function () { return document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en'; };
-  var T = function (en, zh) { return lang() === 'zh' ? zh : en; };
-  var B = function (o) { return o ? (lang() === 'zh' ? o.zh : o.en) : ''; };
+  // every line was written for the Jazz; in another car its name and colour take the Jazz's place
+  var RIDE = null;
+  var T = function (en, zh) {
+    var z = lang() === 'zh', s = z ? zh : en; if (!RIDE || typeof s !== 'string') return s;
+    return z ? s.replace(/浅?蓝色的 ?Jazz/g, RIDE.hue.zh + '的' + RIDE.name.zh).replace(/蓝车/g, RIDE.hue.zh + '的车').replace(/^[A-Z]/.test(RIDE.name.zh) ? /Jazz/g : / ?Jazz ?/g, RIDE.name.zh)
+      : s.replace(/(light-)?blue Jazz/g, RIDE.hue.en + ' ' + RIDE.name.en).replace(/Blue car/g, RIDE.hue.en.charAt(0).toUpperCase() + RIDE.hue.en.slice(1) + ' car').replace(/Jazz/g, RIDE.name.en);
+  };
+  var B = function (o) { return o ? T(o.en, o.zh) : ''; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var rnd = Math.random, pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
@@ -119,21 +125,37 @@
   ];
 
   // ------------------------------------------------------------------ state
-  var S, SET = { who: 'student', kit: 'mum', mum: 'some' }, META = { parts: [], ends: [] }, talking = null, sayT = null;
+  var S, SET = { car: 'jazz', who: 'student', kit: 'mum', mum: 'some' }, META = { parts: [], ends: [] }, talking = null, sayT = null;
   // what outlives a trip: parts fitted to the car, endings found, the last choices made at the start
   try { var m0 = JSON.parse(localStorage.getItem('road-to-skye-meta')); if (m0 && m0.parts && m0.ends) { META = m0; if (m0.set) for (var sk in SET) if (window.RTStory[sk][m0.set[sk]]) SET[sk] = m0.set[sk]; } } catch (e) {}
+  // cheat code ojbk, typed into the site terminal (~): the money never runs out. The real sum waits in s.cash
+  function purse(s) {
+    if (META.cheat) { if (s.cash == null) s.cash = s.money; Object.defineProperty(s, 'money', { get: function () { return 99999; }, set: function () {}, enumerable: true, configurable: true }); }
+    else if (s.cash != null) { Object.defineProperty(s, 'money', { value: s.cash, writable: true, enumerable: true, configurable: true }); delete s.cash; }
+    return s;
+  }
   function saveMeta() { try { localStorage.setItem('road-to-skye-meta', JSON.stringify(META)); } catch (e) {} }
-  // one part per place; before there were places every part owned was fitted, and those six all sit in different ones
-  if (!META.fit) { META.fit = {}; META.parts.forEach(function (k) { var p = window.RTStory.parts[k]; if (p) META.fit[p.c] = k; }); }
+  // what is on the car: a list of parts. It was once {place: part}, one each, so then whatever else was bought and fits goes on too
+  if (!Array.isArray(META.fit)) {
+    var PT = window.RTStory.parts, was = META.fit || {}; META.fit = Object.keys(was).map(function (c) { return was[c]; });
+    META.parts.forEach(function (k) { if (PT[k] && META.fit.indexOf(k) < 0 && !(PT[k].g && META.fit.some(function (q) { return PT[q] && PT[q].g === PT[k].g; }))) META.fit.push(k); });
+  }
   function part(k) { return META.parts.indexOf(k) >= 0; }
-  function fitted(k) { return META.fit[TALE.parts[k].c] === k; }
-  function mod(e) { var n = 0; for (var c in META.fit) { var p = TALE.parts[META.fit[c]]; if (p && p.e[e]) n += p.e[e]; } return n; }
+  function fitted(k) { return META.fit.indexOf(k) >= 0; }
+  function clash(k) { var g = TALE.parts[k].g; return g ? META.fit.filter(function (q) { return q !== k && TALE.parts[q] && TALE.parts[q].g === g; })[0] : null; }
+  function withPart(k) { var o = clash(k); return META.fit.filter(function (q) { return q !== o && q !== k; }).concat(k); }
+  // the car of this trip (S.car is its condition)
+  function ride() { return TALE.car[S.ride] || TALE.car.jazz; }
+  function setRide() { RIDE = S.ride === 'jazz' ? null : ride(); }
+  function seatW() { return ride().seats > 3 ? 28 : 42; } // how far apart the faces on the dashboard are
+  function lug(p) { return Math.max(0, LUG[p][1] - (ride().stow || 0)); }
+  function mod(e) { var n = S && ride().e[e] || 0; META.fit.forEach(function (k) { var p = TALE.parts[k]; if (p && p.e[e]) n += p.e[e]; }); return n; }
   function pct(e) { return 1 + mod(e) / 100; }
   function tank() { return 40 + mod('tank'); }
   function trait(k) { return !!S && S.traits.indexOf(k) >= 0; }
   function fresh() {
     var w = TALE.who[SET.who], kt = TALE.kit[SET.kit], u = { often: 2, some: 1, rare: 1 }[SET.mum];
-    return upgrade({ day: 1, hour: 9, node: 'bristol', fuel: 24, money: w.money + kt.money + (SET.mum === 'rare' ? 30 : 0), energy: w.energy || 100, mood: 70, car: 85, miles: 0, xp: w.xp || 0, traits: w.trait ? [w.trait] : [], who: SET.who, mum: SET.mum, mumLeft: u,
+    return upgrade({ ride: SET.car, day: 1, hour: 9, node: 'bristol', fuel: 24, money: w.money + kt.money + (SET.mum === 'rare' ? 30 : 0), energy: w.energy || 100, mood: 70, car: 85, miles: 0, xp: w.xp || 0, traits: w.trait ? [w.trait] : [], who: SET.who, mum: SET.mum, mumLeft: u,
       boot: kt.boot.map(function (k) { return { k: k, u: ITEM[k].uses || 1 }; }),
       seen: { bristol: 1 }, cards: [], museums: [], pax: [], delivered: [], jobsDay: {}, ate: 0, log: [], weather: 'sun', over: null, events: {}, slept: 0 });
   }
@@ -177,14 +199,17 @@
   // ---- people and the car
   function lookOf(c) { for (var k in PAX) if (PAX[k].col === c) return ART.LOOK[k]; return null; }
   function person(x, feet, o) { o = o || {}; var l = !o.col ? ART.LOOK.jelly : lookOf(o.col); if (l) { o.skin = l.skin; o.style = l.style; o.beard = l.extra === 'beard'; } ART.person(x, feet, o); }
+  function driver() { var l = ART.LOOK.jelly; return { x: ART.CARS[S.ride].driver, skin: l.skin, hair: l.hair, col: l.col, style: l.style }; }
+  function onCar(x, y, u, v) { return ART.carAt(x, y, u, v); } // where a point of the car (66 long, roof at 0, ground at 28.5) is in the picture
   function drawJazz(x, y, o) {
-    o = o || {}; var going = moving && o.bob == null, ks = (o.pax || S.pax), seats = [27, 18, 37], hd = o.noDriver ? [] : [{ x: 44, skin: ART.LOOK.jelly.skin, hair: ART.LOOK.jelly.hair, col: ART.LOOK.jelly.col }];
-    ks.slice(0, 3).forEach(function (k, i) { var l = ART.LOOK[k] || {}; hd.push({ x: seats[i], dog: PAX[k].dog, skin: l.skin, hair: l.hair, col: l.col, sleep: dozing(k) }); });
+    o = o || {}; var going = moving && o.bob == null, ks = (o.pax || S.pax), V = ART.CARS[S.ride], seats = V.seats, hd = o.noDriver ? [] : [driver()];
+    ks.slice(0, seats.length).forEach(function (k, i) { var l = ART.LOOK[k] || {}; hd.push({ x: seats[i], dog: PAX[k].dog, skin: l.skin, hair: l.hair, style: l.style, beard: l.extra === 'beard', col: l.col, sleep: dozing(k) }); });
     hd.forEach(function (h, i) { h.up = o.sing && Math.sin(NOW / 120 + i * 2) > 0 ? -1 : 0; });
     var bump2 = going ? (Math.sin(NOW / 90) > 0.6 ? 1 : 0) + ((Math.floor(scroll) % 173) < 5 ? -1 : 0) : Math.round(o.bob || 0);
-    if (going) puff(x - 1, y + 21, NOW, 3, '#cfd3da');
-    ART.jazz(x, y + bump2, { tilt: o.tilt, door: o.door, bonnet: o.bonnet, brake: o.brake, fog: o.fog, flat: o.flat, hazard: o.hazard, lights: o.lights, lift: o.lift, off: o.off || o.lift || o.fog, spin: o.spin != null ? o.spin : scroll / 5, fit: META.fit }, hd);
-    if (o.smoke) for (var s = 0; s < 5; s++) { var ph = ((NOW / 1100 + s / 5) % 1); g.globalAlpha = 0.7 * (1 - ph); C(x + 60 + ph * 8 + Math.sin(ph * 9 + s) * 2, y + 6 - ph * 34, 2 + ph * 7, s % 2 ? '#d8d8dc' : '#b4b6be'); g.globalAlpha = 1; }
+    var tail = onCar(x, y, -1, 22), nose = onCar(x, y, 60, 6);
+    if (going) puff(tail[0], tail[1], NOW, 3, '#cfd3da');
+    ART.jazz(x, y + bump2, { ride: S.ride, tilt: o.tilt, door: o.door, bonnet: o.bonnet, brake: o.brake, fog: o.fog, flat: o.flat, hazard: o.hazard, lights: o.lights, lift: o.lift, off: o.off || o.lift || o.fog, spin: o.spin != null ? o.spin : scroll / 5, fit: META.fit }, hd);
+    if (o.smoke) for (var s = 0; s < 5; s++) { var ph = ((NOW / 1100 + s / 5) % 1); g.globalAlpha = 0.7 * (1 - ph); C(nose[0] + ph * 8 + Math.sin(ph * 9 + s) * 2, nose[1] - ph * 34, 2 + ph * 7, s % 2 ? '#d8d8dc' : '#b4b6be'); g.globalAlpha = 1; }
   }
   function puff(x, y, t, n, col) { for (var s = 0; s < (n || 3); s++) { var ph = ((t / 700 + s / (n || 3)) % 1); g.globalAlpha = 0.55 * (1 - ph); C(x - ph * 14, y - ph * 6, 1.5 + ph * 3, col || '#e8e8e8'); g.globalAlpha = 1; } }
   function zzz(x, y, t) { for (var i = 0; i < 3; i++) { var ph = ((t / 1200 + i / 3) % 1); g.globalAlpha = 1 - ph; TXo('z', x + ph * 10 + Math.sin(ph * 6) * 2, y - ph * 18, '#fff', 7 + ph * 5); g.globalAlpha = 1; } }
@@ -399,7 +424,7 @@
   // people out for a walk, so a town is never quite still
   function passers(t) { if (S.weather === 'rain' || visH > 22 || visH < 7) return; for (var i = 0; i < 2; i++) { var sp = 0.011 + i * 0.004, x = ((t * sp + i * 190) % (W + 60)) - 30, d = i ? -1 : 1; person(d > 0 ? x : W - x, RY + 1, { col: ['#8a6ad0', '#d0705a'][i], hair: ['#5a3a24', '#d8c8a0'][i], skin: ['#e8b890', '#8a5a3c'][i], walk: t / 110, dir: d }); } }
   function stopScene(t) { town(S.node, t); passers(t); drawJazz(CARX, RY - 12, { bob: 0 }); rainFx(t); }
-  function driveScene(t) { land(t, true); drawJazz(112, RY - 12); ART.front(N[curLeg.from].r, scroll); rainFx(t); }
+  function driveScene(t) { land(t, true); drawJazz(92, RY - 12); ART.front(N[curLeg.from].r, scroll); rainFx(t); }
 
   // ---- vehicles for museums
   function vehicle(k, x, y, s) {
@@ -466,9 +491,9 @@
   // what each move looks like
   var moveFx = null;
   function moveScene(m, p, t, x, id) {
-    var y = RY - 12, u = Math.sin(p * Math.PI), i;
-    if (m.id === 'breath') { for (i = 0; i < 4; i++) { g.globalAlpha = (1 - p) * 0.7; C(x + 60 + p * 30 + i * 6, y + 2 - i * 2, 2 + p * 4, '#eaf4fa'); } g.globalAlpha = 1; }
-    else if (m.id === 'nia' || m.id === 'ear' || m.k === 'tape' || m.k === 'wheel') { person(x + 80, RY + 14, { col: m.id === 'nia' ? PAX.nia.col : null, hair: m.id === 'nia' ? PAX.nia.hair : null, arm: 'fwd', dir: -1 }); for (i = 0; i < 6; i++) { var q = (t / 260 + i / 6) % 1; R(x + 66 + Math.cos(i * 2.2) * q * 14, y + 6 + Math.sin(i * 1.7) * q * 10 + q * 6, 1, 1, '#ffd166'); } }
+    var y = RY - 12, u = Math.sin(p * Math.PI), i, eng = onCar(x, y, 62, 8);
+    if (m.id === 'breath') { for (i = 0; i < 4; i++) { g.globalAlpha = (1 - p) * 0.7; C(x + 66 + p * 30 + i * 6, y + 2 - i * 2, 2 + p * 4, '#eaf4fa'); } g.globalAlpha = 1; }
+    else if (m.id === 'nia' || m.id === 'ear' || m.k === 'tape' || m.k === 'wheel') { person(x + 98, RY + 23, { col: m.id === 'nia' ? PAX.nia.col : null, hair: m.id === 'nia' ? PAX.nia.hair : null, arm: 'fwd', dir: -1 }); for (i = 0; i < 6; i++) { var q = (t / 260 + i / 6) % 1; R(eng[0] + Math.cos(i * 2.2) * q * 14, eng[1] + Math.sin(i * 1.7) * q * 10 + q * 6, 1, 1, '#ffd166'); } }
     else if (m.id === 'tom') { var w = Math.round(u * 26); R(x + 32 - w, y - 34, w * 2, 26, '#f2e8c8'); if (w > 18) { L(x + 14, y - 16, x + 26, y - 26, '#d8483a', 1); L(x + 26, y - 26, x + 38, y - 20, '#d8483a', 1); L(x + 38, y - 20, x + 50, y - 30, '#d8483a', 1); R(x + 12, y - 28, 8, 5, '#8fc0e0'); R(x + 40, y - 14, 9, 3, '#8fbe58'); C(x + 50, y - 30, 2, '#d8483a'); } }
     else if (m.id === 'mei') { if (p < 0.18) { g.globalAlpha = reduce ? 0.2 : 0.75 * (1 - p / 0.18); R(0, 0, W, H, '#fff'); g.globalAlpha = 1; } g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.globalAlpha = 1 - p; g.strokeRect(160, 58, 130, 84); g.globalAlpha = 1; }
     else if (m.id === 'priya') { for (i = 0; i < 3; i++) { var a = clamp(p * 1.6 - i * 0.2, 0, 1); if (a > 0 && a < 1) { var fx = x + 24 + a * 22, fy = y - Math.sin(a * Math.PI) * 26; C(fx, fy, 4, '#e8a33a'); R(fx - 2, fy - 2, 3, 1, '#ffd38a'); R(fx, fy - 9 - a * 3, 1, 3, '#ffffff'); } } }
@@ -485,22 +510,22 @@
   function hills0(r) { var a = ENV.weather; hills(r, 8, 0, true); ENV.weather = a; }
   // ---- every animation: f(p 0..1, t ms, data)
   var DRAW = {
-    start: function (p, t) { stopScene(t); puff(CARX - 2, RY + 6, t, 4, '#bbb'); if (Math.floor(p * 6) % 2) drawJazz(CARX, RY - 12, { bob: p < 0.4 ? Math.sin(t / 30) * 0.6 : 0, lights: true }); banner(T('Brrrm!', '轰——'), p, '#c8323a'); },
+    start: function (p, t) { stopScene(t); puff(CARX - 18, RY + 16, t, 4, '#bbb'); if (Math.floor(p * 6) % 2) drawJazz(CARX, RY - 12, { bob: p < 0.4 ? Math.sin(t / 30) * 0.6 : 0, lights: true }); banner(T('Brrrm!', '轰——'), p, '#c8323a'); },
     arrive: function (p, t, d) {
       town(d.to, t);
-      var q = easeO(seg(p, 0, 0.45)), x = lerp(-80, CARX, q), drops = d.drop || [];
+      var q = easeO(seg(p, 0, 0.45)), x = lerp(-120, CARX, q), drops = d.drop || [];
       var inCar = S.pax.concat(drops.filter(function (k, i) { return p < 0.5 + i * 0.12; }));
       drawJazz(x, RY - 12, { pax: inCar, bob: q < 1 ? Math.sin(t / 90) * 0.6 : 0, spin: x / 4, door: drops.length && p > 0.48 && p < 0.5 + drops.length * 0.12 + 0.05 });
-      drops.forEach(function (k, i) { var s = seg(p, 0.5 + i * 0.12, 1); if (s <= 0) return; person(CARX + 42 + s * 140 + i * 14, RY + 14, { col: PAX[k].col, hair: PAX[k].hair, dog: PAX[k].dog, walk: t / 90, arm: s > 0.3 ? 'wave' : null }); });
-      if (q >= 1 && !drops.length) puff(CARX - 2, RY + 6, t, 2, '#ccc');
+      drops.forEach(function (k, i) { var s = seg(p, 0.5 + i * 0.12, 1); if (s <= 0) return; person(CARX + 52 + s * 140 + i * 14, RY + 21, { col: PAX[k].col, hair: PAX[k].hair, dog: PAX[k].dog, walk: t / 90, arm: s > 0.3 ? 'wave' : null }); });
+      if (q >= 1 && !drops.length) puff(CARX - 18, RY + 16, t, 2, '#ccc');
       banner(T('Welcome to ', '欢迎来到') + B(N[d.to]), seg(p, 0.25, 1));
       rainFx(t);
     },
     sight: function (p, t, d) {
       town(S.node, t); drawJazz(CARX, RY - 12, { bob: 0, noDriver: true });
-      var walk = seg(p, 0, 0.3), jx = lerp(CARX + 40, CARX + 92, walk);
-      person(jx, RY + 14, { walk: walk < 1 ? t / 90 : null, arm: walk >= 1 ? 'up' : null });
-      if (walk >= 1) R(jx + 3, RY - 5, 6, 4, '#222');
+      var walk = seg(p, 0, 0.3), jx = lerp(CARX + 46, CARX + 104, walk);
+      person(jx, RY + 21, { walk: walk < 1 ? t / 90 : null, arm: walk >= 1 ? 'up' : null });
+      if (walk >= 1) R(jx + 4, RY - 13, 8, 6, '#222');
       var fl = seg(p, 0.32, 0.42); if (fl > 0 && fl < 1) { g.globalAlpha = 1 - fl; R(0, 0, W, H, '#fff'); g.globalAlpha = 1; }
       var c = easeO(seg(p, 0.42, 0.75));
       if (c > 0) {
@@ -525,15 +550,15 @@
     },
     fuel: function (p, t, d) {
       sky(visH, t, 0); hills(N[S.node].r, 3, 0, true); verge(N[S.node].r, 0, true); road(0, false);
-      R(20, 30, 220, 10, '#d8323a'); R(20, 40, 220, 3, '#fff'); R(36, 43, 6, 74, '#bbb'); R(220, 43, 6, 74, '#bbb'); TX('FUEL', 130, 35, '#fff', 8);
-      R(158, 64, 38, 53, '#e8e8e8'); R(158, 64, 38, 6, '#d8323a'); R(161, 73, 32, 23, '#1b1c21');
+      R(20, 30, 220, 10, '#d8323a'); R(20, 40, 220, 3, '#fff'); R(66, 43, 6, 74, '#bbb'); R(224, 43, 6, 74, '#bbb'); TX('FUEL', 130, 35, '#fff', 8);
+      R(24, 64, 38, 53, '#e8e8e8'); R(24, 64, 38, 6, '#d8323a'); R(27, 73, 32, 23, '#1b1c21');
       var l = d.l * easeO(seg(p, 0.15, 0.9)), c = d.cost * easeO(seg(p, 0.15, 0.9));
-      TX(l.toFixed(1) + 'L', 177, 79, '#7dffb0', 8); TX('£' + c.toFixed(c < 10 ? 2 : 1), 177, 90, '#ffd166', 8);
-      drawJazz(76, RY - 12, { bob: 0 });
-      g.strokeStyle = '#222'; g.lineWidth = 2; g.beginPath(); g.moveTo(159, 100); g.quadraticCurveTo(150, 124, 134, 110); g.stroke(); R(130, 108, 6, 3, '#333');
+      TX(l.toFixed(1) + 'L', 43, 79, '#7dffb0', 8); TX('£' + c.toFixed(c < 10 ? 2 : 1), 43, 90, '#ffd166', 8);
+      drawJazz(102, RY - 12, { bob: 0 }); var cap = onCar(102, RY - 12, 5.8, 13);
+      g.strokeStyle = '#222'; g.lineWidth = 2; g.beginPath(); g.moveTo(62, 92); g.quadraticCurveTo(70, 132, cap[0] - 6, cap[1]); g.stroke(); R(cap[0] - 6, cap[1] - 2, 8, 4, '#333');
       C(270, 60, 22, '#fffdf6'); g.strokeStyle = '#1b1c21'; g.lineWidth = 2; g.beginPath(); g.arc(270, 60, 22, Math.PI * 0.85, Math.PI * 2.15); g.stroke();
       var fr = (S.fuel - d.l + l) / 40, a = Math.PI * 0.85 + fr * Math.PI * 1.3; L(270, 60, 270 + Math.cos(a) * 18, 60 + Math.sin(a) * 18, '#d8323a', 2); TX('E', 255, 70, '#1b1c21', 7); TX('F', 285, 70, '#1b1c21', 7); 
-      if (p > 0.15 && p < 0.9) for (var i = 0; i < 3; i++) C(lerp(150, 84, ((t / 400 + i / 3) % 1)), 110 + Math.sin(i + t / 200) * 2, 1.5, '#ffd166');
+      if (p > 0.15 && p < 0.9) for (var i = 0; i < 3; i++) C(lerp(64, cap[0] - 4, ((t / 400 + i / 3) % 1)), lerp(104, cap[1], ((t / 400 + i / 3) % 1)) + 6, 1.5, '#ffd166');
     },
     eat: function (p, t, d) {
       room('#e8d8b8', '#8a5a3a'); winView(30, 18, 70, 50, S.hour); R(200, 20, 80, 40, '#c9473a'); TX(d.kind === 'chips' ? 'CHIPPY' : d.kind === 'curry' ? 'CURRY HOUSE' : d.kind === 'haggis' ? 'THE BOTHY' : 'CAFÉ', 240, 40, '#fffdf6', 9);
@@ -551,9 +576,9 @@
         room('#3a2620', '#5a3a2a'); person(262, 100, { s: 3, arm: 'fwd', dir: -1 }); R(0, 80, W, 34, '#6a3a20'); R(0, 78, W, 4, '#8a5a30'); for (var i = 0; i < 4; i++) { R(100 + i * 30, 52, 6, 26, '#c9b04a'); R(98 + i * 30, 48, 10, 6, ['#c8323a', '#2a6a3a', '#1b1c21', '#c87a1a'][i]); }
         for (var j = 0; j < 3; j++) { var f = seg(p, j * 0.25, j * 0.25 + 0.3); R(70 + j * 70, 58, 16, 22, '#ffffff33'); R(70 + j * 70, 80 - 22 * f, 16, 22 * f, '#d88a1a'); if (f > 0.8) R(70 + j * 70, 56, 16, 4, '#fff'); }
       } else if (a === 'wash') {
-        town(S.node, t); var sx = CARX + 10 + Math.abs(Math.sin(t / 300)) * 40;
-        drawJazz(CARX, RY - 12, { bob: 0, noDriver: true }); for (var b2 = 0; b2 < 10; b2++) { var ph = (t / 1200 + b2 / 10) % 1; g.globalAlpha = 1 - ph; C(CARX + 6 + b2 * 6, RY - 4 - ph * 20, 2 + (b2 % 3), '#ffffff'); g.globalAlpha = 1; }
-        R(sx, RY - 4, 8, 5, '#f4d03a'); person(sx + 4, RY + 18, { arm: 'up' }); for (var w = 0; w < 6; w++) R(CARX + 10 + w * 9, RY + 10 + ((t / 8 + w * 7) % 12), 1, 3, '#9fd4ff');
+        town(S.node, t); var sx = CARX + Math.abs(Math.sin(t / 300)) * 60;
+        drawJazz(CARX, RY - 12, { bob: 0, noDriver: true }); for (var b2 = 0; b2 < 10; b2++) { var ph = (t / 1200 + b2 / 10) % 1; g.globalAlpha = 1 - ph; C(CARX - 10 + b2 * 9, RY - 2 - ph * 24, 2 + (b2 % 3), '#ffffff'); g.globalAlpha = 1; }
+        R(sx, RY - 4, 8, 5, '#f4d03a'); person(sx + 4, RY + 25, { arm: 'up' }); for (var w = 0; w < 6; w++) R(CARX + w * 14, RY + 12 + ((t / 8 + w * 7) % 12), 1, 3, '#9fd4ff');
         R(260, 74, 50, 20, '#2a7ad0'); TX('CAR WASH', 285, 84, '#fff', 7);
       } else if (a === 'cafe') {
         room('#efe4d0', '#9a6a4a'); person(206, 104, { s: 3, arm: 'fwd', dir: -1 }); R(0, 84, W, 28, '#7a4a2a'); R(110, 40, 60, 44, '#c8ccd0'); R(116, 48, 48, 10, '#1b1c21'); TX('ESPRESSO', 140, 53, '#7dffb0', 6);
@@ -562,9 +587,9 @@
         R(24, 20, 60, 40, '#2a2a2a'); TX(T('flat white £3.40', '馥芮白 £3.40'), 54, 32, '#fff', 6); TX(T('scone £2.80', '司康 £2.80'), 54, 44, '#fff', 6);
       } else if (a === 'leaflet') {
         town(S.node, t); drawJazz(CARX, RY - 12, { bob: 0, noDriver: true });
-        for (var dd = 0; dd < 4; dd++) { R(150 + dd * 40, 86, 14, 22, '#5a3a2a'); R(154 + dd * 40, 96, 6, 2, '#c9b04a'); }
-        var jx = lerp(140, 300, (p * 1.2) % 1); person(jx, RY + 14, { walk: t / 90, arm: 'fwd' });
-        for (var k = 0; k < 4; k++) { var lp = seg(p, k * 0.2, k * 0.2 + 0.2); if (lp > 0 && lp < 1) { g.save(); g.translate(lerp(jx, 157 + k * 40, lp), RY - 4 - Math.sin(lp * Math.PI) * 14); g.rotate(lp * 8); R(-3, -2, 6, 4, '#fff'); g.restore(); } }
+        for (var dd = 0; dd < 4; dd++) { R(162 + dd * 40, 82, 16, 28, '#5a3a2a'); R(167 + dd * 40, 95, 6, 2, '#c9b04a'); }
+        var jx = lerp(156, 306, (p * 1.2) % 1); person(jx, RY + 21, { walk: t / 90, arm: 'fwd' });
+        for (var k = 0; k < 4; k++) { var lp = seg(p, k * 0.2, k * 0.2 + 0.2); if (lp > 0 && lp < 1) { g.save(); g.translate(lerp(jx, 170 + k * 40, lp), RY - 4 - Math.sin(lp * Math.PI) * 14); g.rotate(lp * 8); R(-3, -2, 6, 4, '#fff'); g.restore(); } }
       } else if (a === 'farm') {
         room('#c9a670', '#8a6a3a'); R(0, 0, W, 40, '#9a7a4a'); for (var r = 0; r < 4; r++) for (var c2 = 0; c2 < 3; c2++) { var on = seg(p, (r * 3 + c2) / 12, (r * 3 + c2 + 1) / 12); if (!on) continue; var cx = 40 + r * 40, cy = 104 - c2 * 16; R(cx, cy, 34, 14, '#a8763a'); R(cx, cy + 6, 34, 1, '#6a4a20'); for (var f2 = 0; f2 < 5; f2++) C(cx + 5 + f2 * 6, cy + 2, 3, ['#d8323a', '#f4a01a', '#3f8a3a', '#d8323a'][r]); }
         person(250 + Math.sin(t / 400) * 20, 142, { s: 2.8, walk: t / 90, arm: 'fwd' }); R(220, 16, 80, 20, '#3f6a2a'); TX(T('FARM SHOP', '农场小店'), 260, 26, '#fff', 8);
@@ -578,19 +603,19 @@
       clockFx(W - 18, 16, p, 3); coins(W / 2, 128, p, d.pay);
     },
     busk: function (p, t, d) {
-      town(S.node, t); drawJazz(CARX - 40, RY - 12, { bob: 0, noDriver: true, pax: S.pax.filter(function (k) { return k !== 'callum'; }) });
-      person(150, RY + 16, { arm: 'up' }); person(180, RY + 16, { col: PAX.callum.col, hair: PAX.callum.hair, arm: 'fiddle' });
-      notes(170, RY - 8, t, 5);
-      g.fillStyle = '#3a2a2a'; g.beginPath(); g.ellipse(164, RY + 22, 7, 3, 0, 0, 7); g.fill();
-      for (var c = 0; c < 4; c++) { var s = seg(p, c * 0.15, c * 0.15 + 0.3); if (s > 0) person(220 + c * 18, RY + 16 + (c % 2) * 6, { col: ['#5a8ad0', '#d05a8a', '#8ad05a', '#d0a05a'][c], hair: ['#222', '#c99a4a', '#6a3a1a', '#222'][c], arm: Math.sin(t / 200 + c) > 0.5 ? 'wave' : null }); }
-      coins(164, RY + 20, p, d.pay); clockFx(W - 18, 16, p, 1);
+      town(S.node, t); drawJazz(CARX - 46, RY - 12, { bob: 0, noDriver: true, pax: S.pax.filter(function (k) { return k !== 'callum'; }) });
+      person(128, RY + 23, { arm: 'up' }); person(170, RY + 23, { col: PAX.callum.col, hair: PAX.callum.hair, arm: 'fiddle' });
+      notes(166, RY - 18, t, 5);
+      g.fillStyle = '#3a2a2a'; g.beginPath(); g.ellipse(150, RY + 27, 9, 3, 0, 0, 7); g.fill();
+      for (var c = 0; c < 4; c++) { var s = seg(p, c * 0.15, c * 0.15 + 0.3); if (s > 0) person(220 + c * 18, RY + 23 + (c % 2) * 6, { col: ['#5a8ad0', '#d05a8a', '#8ad05a', '#d0a05a'][c], hair: ['#222', '#c99a4a', '#6a3a1a', '#222'][c], arm: Math.sin(t / 200 + c) > 0.5 ? 'wave' : null }); }
+      coins(150, RY + 24, p, d.pay); clockFx(W - 18, 16, p, 1);
     },
     fix: function (p, t) {
       room('#5a5f68', '#3a3d44'); for (var i = 0; i < 8; i++) R(20 + i * 12, 30, 4, 14 + (i % 3) * 4, '#9aa2ac'); R(14, 26, 104, 2, '#7a8088');
       R(220, 20, 80, 22, '#e8c84a'); TX('GARAGE', 260, 31, '#1b1c21', 9);
       var lift = Math.sin(seg(p, 0, 1) * Math.PI) * 22;
-      R(120, 112 - lift, 80, 3, '#c8323a'); R(128, 112 - lift, 4, lift, '#888'); R(188, 112 - lift, 4, lift, '#888');
-      drawJazz(128, 112 - lift - 28, { bob: 0, lift: 1, noDriver: true, spin: t / 40 });
+      R(110, 112 - lift, 102, 3, '#c8323a'); R(118, 112 - lift, 5, lift, '#888'); R(199, 112 - lift, 5, lift, '#888');
+      drawJazz(128, 112 - lift - 28.5, { bob: 0, lift: 1, noDriver: true, spin: t / 40 });
       if (lift > 10) { person(160, 140, { col: '#2a4a8a', hair: '#333', arm: 'up' }); g.save(); g.translate(165, 112 - lift + 4); g.rotate(t / 150); R(-5, -1, 10, 2, '#ccc'); g.restore(); for (var s = 0; s < 5; s++) { var q = (t / 300 + s / 5) % 1; R(165 + Math.cos(s * 2) * q * 18, 112 - lift + 6 + q * 14, 1, 1, '#ffd166'); } }
       var bar2 = seg(p, 0.2, 0.9); R(20, 60, 60, 8, '#1b1c21'); R(21, 61, 58 * lerp(S.car === 100 ? 0.4 : S.car / 100, 1, bar2), 6, '#7dffb0'); TX('🔧', 12, 64, '#fff', 8);
       if (p > 0.92) TXo('✨', 160, 70, '#fff', 14);
@@ -598,50 +623,50 @@
     },
     pickup: function (p, t, d) {
       town(S.node, t);
-      var k = d.k, w = seg(p, 0, 0.7), x = lerp(300, CARX + 42, w), inside = p > 0.78;
+      var k = d.k, w = seg(p, 0, 0.7), x = lerp(300, CARX + 48, w), inside = p > 0.78;
       drawJazz(CARX, RY - 12, { bob: 0, pax: inside ? S.pax : S.pax.filter(function (q) { return q !== k; }), door: p > 0.6 && p < 0.85 });
-      if (!inside) person(x, RY + 14, { col: PAX[k].col, hair: PAX[k].hair, dog: PAX[k].dog, walk: w < 1 ? t / 90 : null, dir: -1, arm: w < 0.3 ? 'up' : null });
-      if (!inside && !PAX[k].dog && w < 1) { R(x + 4, RY - 10, 8, 10, '#6a4a3a'); }
-      if (p > 0.82) TXo('👋', CARX + 30, RY - 24 - seg(p, 0.82, 1) * 8, '#fff', 12);
+      if (!inside) person(x, RY + 21, { col: PAX[k].col, hair: PAX[k].hair, dog: PAX[k].dog, walk: w < 1 ? t / 90 : null, dir: -1, arm: w < 0.3 ? 'up' : null });
+      if (!inside && !PAX[k].dog && w < 1) { R(x + 6, RY + 6, 11, 14, '#6a4a3a'); R(x + 9, RY + 4, 5, 2, '#4a3228'); }
+      if (p > 0.82) TXo('👋', CARX + 30, RY - 34 - seg(p, 0.82, 1) * 8, '#fff', 12);
       rainFx(t);
     },
     sleep: function (p, t, d) {
       var h0 = d.h0 < 8 ? d.h0 + 24 : d.h0, h = lerp(h0, 32.5, p); visH = h % 24; ENV.next = null; ENV.road = 'a';
       var q = d.kind;
       sky(h, t, 0); hills(N[S.node].r, S.node.length * 1.3, 0, true); verge(N[S.node].r, 0, true); road(0, false);
-      if (q === 'car') { drawJazz(110, RY - 12, { bob: 0, fog: p > 0.15 && p < 0.9, noDriver: true }); if (p > 0.15 && p < 0.9) zzz(150, RY - 16, t); }
+      if (q === 'car') { drawJazz(110, RY - 12, { bob: 0, fog: p > 0.15 && p < 0.9, noDriver: true }); if (p > 0.15 && p < 0.9) zzz(150, RY - 24, t); }
       else {
         var big = q === 'hostel', x = 130, w = big ? 110 : 76; ENV.shade = true;
         R(x, 56, w, 52, cc(big ? '#c9c4b8' : '#f1e6d0')); P([x - 6, 56, x + w / 2, 30, x + w + 6, 56], cc('#6a4a3a')); ENV.shade = false;
         var lit = p < 0.3 || p > 0.9;
         for (var i = 0; i < (big ? 4 : 3); i++) for (var j = 0; j < 2; j++) R(x + 8 + i * 25, 64 + j * 18, 12, 10, lit && (i + j) % 2 === 0 ? '#ffd77a' : cc('#3a4a5a'));
         R(x + w / 2 - 6, 92, 12, 16, cc('#5a3a2a')); R(x + 8, 44, 34, 8, '#fffdf6'); TX(big ? 'HOSTEL' : 'B&B', x + 25, 48, '#1b1c21', 7);
-        drawJazz(30, RY - 12, { bob: 0, noDriver: true, pax: [] });
+        drawJazz(26, RY - 12, { bob: 0, noDriver: true, pax: [] });
         if (p > 0.3 && p < 0.9) zzz(x + w - 20, 60, t);
       }
       if (p > 0.85) TXo(T('Day ', '第 ') + S.day + T('', ' 天'), W / 2, 20, '#fffdf6', 12);
     },
     rest: function (p, t) {
       town(S.node, t); drawJazz(CARX, RY - 12, { bob: 0, noDriver: true });
-      R(150, RY + 4, 30, 3, '#7a4a2a'); R(152, RY + 7, 2, 6, '#5a3010'); R(176, RY + 7, 2, 6, '#5a3010'); R(150, RY - 6, 30, 2, '#7a4a2a');
-      person(165, RY + 10, { sit: 1 }); zzz(170, RY - 10, t); clockFx(W - 18, 16, p, 1);
+      R(164, RY + 5, 44, 4, '#7a4a2a'); R(167, RY + 9, 3, 8, '#5a3010'); R(202, RY + 9, 3, 8, '#5a3010'); R(164, RY - 9, 44, 3, '#7a4a2a'); R(164, RY - 4, 44, 2, '#7a4a2a');
+      person(184, RY + 15, { sit: 1 }); zzz(190, RY - 28, t); clockFx(W - 18, 16, p, 1);
     },
     ev: function (p, t, d) {
       var id = d.id, out = d.done ? seg(t - d.done, 0, 1600) : 0, left = F ? F.row.length : 0, all = F ? F.n0 : 1, inn = easeO(seg(p, 0, 0.7));
-      var ax = function (target) { return lerp(W + 50, target, inn); }, carX = 112, carO = { bob: 0 }, mv = moveFx && t - moveFx.t < 1100 ? moveFx : null, mp = mv ? (t - mv.t) / 1100 : 0, i;
+      var ax = function (target) { return lerp(W + 50, target, inn); }, carX = 92, carO = { bob: 0 }, mv = moveFx && t - moveFx.t < 1100 ? moveFx : null, mp = mv ? (t - mv.t) / 1100 : 0, i;
       land(t, true);
       if (id === 'storm') { g.globalAlpha = 0.42 * (1 - out); R(0, 0, W, H, '#141a2c'); g.globalAlpha = 1; }
       if (id === 'rainbow') { var rb = ['#ff5d73', '#ff9f1c', '#ffd166', '#7dffb0', '#6fb2ea', '#9a7ad9']; for (i = 0; i < rb.length; i++) { g.globalAlpha = 0.5 * seg(p, 0, 0.6); g.strokeStyle = rb[i]; g.lineWidth = 3; g.beginPath(); g.arc(220, 116, 92 - i * 3, Math.PI, 0, false); g.stroke(); } g.globalAlpha = 1; }
       if (id === 'castle') { var cx2 = ax(250); g.fillStyle = cc('#6a8a4e'); g.beginPath(); g.moveTo(cx2 - 60, GY); g.quadraticCurveTo(cx2, 60, cx2 + 60, GY); g.fill(); ENV.shade = true; R(cx2 - 16, 54, 13, 32, cc('#9a9488')); R(cx2 + 2, 64, 18, 22, cc('#a39c8e')); ENV.shade = false; R(cx2 - 4, 72, 6, 14, cc('#8a847a')); for (i = 0; i < 3; i++) { R(cx2 - 16 + i * 5, 51, 3, 3, cc('#9a9488')); } R(cx2 + 3, 61, 5, 3, cc('#a39c8e')); R(cx2 + 13, 60, 4, 4, cc('#a39c8e')); R(cx2 - 11, 62, 2, 5, cc('#3a3a44')); R(cx2 + 9, 72, 3, 6, cc('#3a3a44')); for (i = 0; i < 4; i++) { var bx = cx2 - 10 + Math.sin(t / 900 + i * 2) * 26, by = 44 + Math.cos(t / 700 + i) * 7; R(bx, by, 2, 1, '#22242c'); R(bx + (Math.sin(t / 120 + i) > 0 ? -1 : 2), by - 1, 1, 1, '#22242c'); } board(cx2 - 70, 84, 40, 14, '#7a3a1a', [T('Castle ⇢', '城堡 ⇢')]); }
       if (id === 'services') board(ax(220), 50, 70, 34, '#2a5ab0', [T('Services', '服务区'), '2 m', 'P  WC']);
       if (id === 'camera') { var kx = ax(230); R(kx, 70, 4, 40, cc('#888e98')); R(kx - 6, 60, 16, 14, cc('#f4c81a')); R(kx - 6, 70, 16, 4, cc('#c89a10')); R(kx - 3, 63, 7, 6, '#222'); R(kx - 2, 64, 2, 2, '#9be7ff'); }
-      if (id === 'chippy') { var vx = ax(214); ENV.shade = true; R(vx, 74, 70, 34, cc('#fbf7ea')); ENV.shade = false; for (i = 0; i < 9; i++) R(vx + i * 8 - 1, 72, 8, 6, cc(i % 2 ? '#fffdf6' : '#2a7ad0')); R(vx + 8, 82, 38, 13, '#ffdf9a'); R(vx + 8, 95, 38, 2, cc('#8a8f98')); person(vx + 27, 112, { col: '#ffffff', hair: '#5a4030', arm: 'wave' }); R(vx + 8, 95, 38, 13, cc('#fbf7ea')); TX('CHIPS', vx + 28, 102, cc('#c8323a'), 8); C(vx + 12, 109, 5, '#1b1c21'); C(vx + 58, 109, 5, '#1b1c21'); puff(vx + 60, 70, t, 5, '#ffffff'); }
+      if (id === 'chippy') { var vx = ax(204); g.save(); g.translate(vx, 114); g.scale(1.3, 1.3); g.translate(-vx, -114); ENV.shade = true; R(vx, 74, 70, 34, cc('#fbf7ea')); ENV.shade = false; for (i = 0; i < 9; i++) R(vx + i * 8 - 1, 72, 8, 6, cc(i % 2 ? '#fffdf6' : '#2a7ad0')); R(vx + 8, 82, 38, 13, '#ffdf9a'); R(vx + 8, 95, 38, 2, cc('#8a8f98')); person(vx + 27, 107, { k: 1, col: '#ffffff', hair: '#5a4030', arm: 'wave' }); R(vx + 8, 95, 38, 13, cc('#fbf7ea')); TX('CHIPS', vx + 28, 102, cc('#c8323a'), 8); C(vx + 12, 109, 5, '#1b1c21'); C(vx + 58, 109, 5, '#1b1c21'); puff(vx + 60, 70, t, 5, '#ffffff'); g.restore(); }
       if (id === 'toll') { var tx = ax(220); ENV.shade = true; R(tx, 68, 26, 44, cc('#c9c4b8')); ENV.shade = false; R(tx + 5, 76, 14, 12, '#ffdf9a'); R(tx - 6, 60, 38, 9, cc('#2a5ab0')); TX('TOLL', tx + 13, 65, '#fff', 8); }
       if (id === 'hitch') { var hx = ax(232); person(hx, RY - 1, { col: '#5aa0d0', hair: '#c99a4a', arm: 'up' }); R(hx - 1, RY - 46, 32, 14, cc('#d8b884')); TX(T('NORTH', '往北'), hx + 15, RY - 39, '#3a2a1a', 8); R(hx - 14, RY - 13, 8, 12, cc('#7a4a3a')); }
       if (id === 'roadworks') { var rx = ax(196) - out * 260; board(rx + 6, 60, 46, 22, '#d8323a', [T('ROAD', '前方'), T('WORKS', '施工')]); board(rx + 66, 66, 22, 17, '#fffdf6', ['50'], '#1b1c21'); R(rx + 96, 92, 32, 13, cc('#f4b81a')); R(rx + 102, 82, 13, 11, cc('#f4b81a')); R(rx + 104, 84, 9, 6, cc('#2c3d4e')); L(rx + 124, 94, rx + 138, 76, cc('#d89a10'), 3); L(rx + 138, 76, rx + 146, 90, cc('#d89a10'), 3); R(rx + 95, 104, 32, 5, '#22242c'); }
       // the trouble itself, reacting to how the turn is going
-      if (id === 'caravan') { var vx2 = ax(222) - (F ? (1 - left / all) * 26 : 0); if (d.done) { carX += out * 250; vx2 -= out * 60; } ENV.shade = true; R(vx2, RY - 26, 50, 28, cc('#fbf8ee')); ENV.shade = false; R(vx2 + 1, RY - 27, 48, 1, cc('#ffffff')); R(vx2, RY - 9, 50, 3, cc('#d8925a')); R(vx2 + 7, RY - 20, 15, 9, cc('#8fb8cc')); R(vx2 + 8, RY - 19, 4, 1, cc('#dff2f8')); R(vx2 + 31, RY - 21, 9, 22, cc('#e6e0d0')); C(vx2 + 24, RY + 4, 5, '#1b1c21'); C(vx2 + 24, RY + 4, 2, cc('#b8c0c8')); R(vx2 + 50, RY, 8, 2, cc('#555a64')); P([vx2 + 58, RY + 3, vx2 + 58, RY - 7, vx2 + 64, RY - 8, vx2 + 68, RY - 16, vx2 + 86, RY - 16, vx2 + 93, RY - 7, vx2 + 101, RY - 5, vx2 + 101, RY + 3], cc('#a83a3a')); R(vx2 + 69, RY - 14, 8, 6, cc('#2c3d4e')); R(vx2 + 79, RY - 14, 8, 6, cc('#2c3d4e')); C(vx2 + 67, RY + 4, 5, '#1b1c21'); C(vx2 + 92, RY + 4, 5, '#1b1c21'); R(vx2, RY - 4, 3, 3, '#e0453c'); if (!d.done) puff(vx2 + 57, RY + 2, t, 4, '#8a8c94'); carO.spin = t / 90; if (d.done) carO.bob = Math.sin(t / 60); }
-      if (id === 'pass') { var tx2 = ax(228) - (F ? (F.turn - 1) * 9 : 0) - out * 330; if (d.done) carO.brake = 0; else carO.brake = 1; tractor(tx2, RY + 10 + (out ? 10 : 0), out); board(284, 74, 34, 24, '#fffdf6', [T('PASSING', '会车'), T('PLACE', '点')], '#1b1c21'); }
+      if (id === 'caravan') { var vx2 = ax(222) - (F ? (1 - left / all) * 26 : 0); if (d.done) { carX += out * 250; vx2 -= out * 60; } g.save(); g.translate(vx2, RY + 9); g.scale(1.3, 1.3); g.translate(-vx2, -RY - 9); ENV.shade = true; R(vx2, RY - 26, 50, 28, cc('#fbf8ee')); ENV.shade = false; R(vx2 + 1, RY - 27, 48, 1, cc('#ffffff')); R(vx2, RY - 9, 50, 3, cc('#d8925a')); R(vx2 + 7, RY - 20, 15, 9, cc('#8fb8cc')); R(vx2 + 8, RY - 19, 4, 1, cc('#dff2f8')); R(vx2 + 31, RY - 21, 9, 22, cc('#e6e0d0')); C(vx2 + 24, RY + 4, 5, '#1b1c21'); C(vx2 + 24, RY + 4, 2, cc('#b8c0c8')); R(vx2 + 50, RY, 8, 2, cc('#555a64')); P([vx2 + 58, RY + 3, vx2 + 58, RY - 7, vx2 + 64, RY - 8, vx2 + 68, RY - 16, vx2 + 86, RY - 16, vx2 + 93, RY - 7, vx2 + 101, RY - 5, vx2 + 101, RY + 3], cc('#a83a3a')); R(vx2 + 69, RY - 14, 8, 6, cc('#2c3d4e')); R(vx2 + 79, RY - 14, 8, 6, cc('#2c3d4e')); C(vx2 + 67, RY + 4, 5, '#1b1c21'); C(vx2 + 92, RY + 4, 5, '#1b1c21'); R(vx2, RY - 4, 3, 3, '#e0453c'); if (!d.done) puff(vx2 + 57, RY + 2, t, 4, '#8a8c94'); carO.spin = t / 90; if (d.done) carO.bob = Math.sin(t / 60); g.restore(); }
+      if (id === 'pass') { var tx2 = ax(228) - (F ? (F.turn - 1) * 9 : 0) - out * 330; if (d.done) carO.brake = 0; else carO.brake = 1; g.save(); g.translate(tx2, RY + 13 + (out ? 10 : 0)); g.scale(1.4, 1.4); tractor(0, 0, out); g.restore(); board(284, 74, 34, 24, '#fffdf6', [T('PASSING', '会车'), T('PLACE', '点')], '#1b1c21'); }
       if (id === 'flat') { if (!d.done) { carO.tilt = -0.045; carO.flat = 1; } carO.hazard = 1; }
       if (id === 'noise') { carO.smoke = 1; carO.hazard = p > 0.5; }
       if (id === 'singalong') carO.sing = 1;
@@ -653,13 +678,13 @@
       }
       if (id === 'stag') stag(ax(218) + out * 90, RY + 16 - out * 24, t, out, F && F.used > 1);
       if (id === 'roadworks') for (i = 0; i < 9; i++) cone(ax(186) + i * 17 - out * 300, RY + 26);
-      if (id === 'flat' && !d.done) { person(carX - 12, RY + 22, { arm: 'fwd' }); if (Math.sin(t / 160) > 0.5) { R(carX + 5, RY + 6, 1, 1, '#ffd166'); R(carX + 2, RY + 3, 1, 1, '#ffd166'); } if (p < 0.9 && p > 0.2) TXo('pssst', carX + 10, RY - 22, '#fff', 8); }
+      if (id === 'flat' && !d.done) { person(carX - 22, RY + 25, { arm: 'fwd' }); if (Math.sin(t / 160) > 0.5) { R(carX - 2, RY + 12, 1, 1, '#ffd166'); R(carX - 5, RY + 8, 1, 1, '#ffd166'); } if (p < 0.9 && p > 0.2) TXo('pssst', carX + 10, RY - 32, '#fff', 8); }
       if (id === 'fog') { var fk = (1 - out) * seg(p, 0, 0.8) * (F ? 0.55 + 0.45 * left / all : 1), fcol = ENV.sky[1]; for (var fy = 0; fy < 9; fy++) { g.globalAlpha = 0.15 * fk; R(0, 24 + fy * 12, W, H - 24 - fy * 12, fcol); } g.globalAlpha = 1; for (fy = 0; fy < 7; fy++) ART.mist(48 + fy * 13, 0.42 * fk); }
       if (id === 'storm') { rainFx(t, out < 0.6); if (!reduce && !d.done && Math.floor(t / 90) % 31 === 0) { g.globalAlpha = 0.5; R(0, 0, W, H, '#dfe8ff'); g.globalAlpha = 1; } if (!d.done && Math.floor(t / 90) % 31 < 3) { L(250, 0, 238, 22, '#fff', 2); L(238, 22, 246, 30, '#fff', 2); L(246, 30, 232, 58, '#fff', 1); } }
-      if (id === 'singalong') notes(carX + 30, RY - 14, t, 6);
+      if (id === 'singalong') notes(carX + 30, RY - 24, t, 6);
       if (id === 'toll') { var tb = ax(220), up = p > 0.8 ? 1.2 : 0; g.save(); g.translate(tb, 98); g.rotate(up); R(-60, 0, 60, 3, '#fffdf6'); for (i = 0; i < 4; i++) R(-56 + i * 15, 0, 7, 3, '#d8323a'); g.restore(); }
-      if (id === 'kid') { R(carX - 2, RY - 50, 96, 22, '#fffdf6'); P([carX + 20, RY - 29, carX + 30, RY - 29, carX + 22, RY - 18], '#fffdf6'); TX(T('Are we there yet?', '快到了吗？'), carX + 46, RY - 39, '#1b1c21', 8); }
-      if (id === 'noise') TXo('?!', carX + 58, RY - 24, '#ffd166', 12);
+      if (id === 'kid') { R(carX - 2, RY - 59, 96, 22, '#fffdf6'); P([carX + 20, RY - 38, carX + 30, RY - 38, carX + 22, RY - 26], '#fffdf6'); TX(T('Are we there yet?', '快到了吗？'), carX + 46, RY - 48, '#1b1c21', 8); }
+      if (id === 'noise') TXo('?!', carX + 72, RY - 30, '#ffd166', 12);
       if (id === 'camera' && !reduce && p > 0.6 && p < 0.72) { g.globalAlpha = 0.7; R(0, 0, W, H, '#fff'); g.globalAlpha = 1; }
       if (mv) moveScene(mv, mp, t, carX, id);
       if (id !== 'storm') rainFx(t);
@@ -667,35 +692,36 @@
     },
     tow: function (p, t, d) {
       land(t, true);
-      var x = lerp(W + 40, 170, easeO(seg(p, 0, 0.4))) + seg(p, 0.6, 1) * 220;
+      var x = lerp(W + 60, 190, easeO(seg(p, 0, 0.4))) + seg(p, 0.6, 1) * 220;
+      g.save(); g.translate(x, RY + 20); g.scale(1.45, 1.45); g.translate(-x, -RY - 18);
       R(x, RY - 6, 70, 18, '#f4b81a'); R(x + 46, RY - 24, 24, 20, '#f4b81a'); R(x + 50, RY - 20, 14, 9, '#2c3d4e'); C(x + 14, RY + 12, 6, '#222'); C(x + 58, RY + 12, 6, '#222');
-      R(x + 54, RY - 28, 10, 4, Math.floor(t / 200) % 2 ? '#ff8a1a' : '#ffd166'); L(x + 2, RY - 2, x - 14, RY + 6, '#333', 2);
-      drawJazz(x - 78 + (p < 0.4 ? 0 : 0), RY - 14, { bob: 0, tilt: p > 0.45 ? -0.12 : 0, hazard: 1, spin: x / 4 });
+      R(x + 54, RY - 28, 10, 4, Math.floor(t / 200) % 2 ? '#ff8a1a' : '#ffd166'); L(x + 2, RY - 2, x - 10, RY + 6, '#333', 2); g.restore();
+      drawJazz(x - 96, RY - 14, { bob: 0, tilt: p > 0.45 ? -0.12 : 0, hazard: 1, spin: x / 4 });
     },
     broke: function (p, t, d) {
       land(t, true);
       drawJazz(Math.round(W * 0.36), RY - 12, { bob: 0, hazard: 1, smoke: d.why === 'car' });
-      P([200, RY + 22, 206, RY + 10, 212, RY + 22], '#d8323a'); P([203, RY + 20, 206, RY + 14, 209, RY + 20], '#fff');
+      P([218, RY + 26, 226, RY + 10, 234, RY + 26], '#d8323a'); P([222, RY + 24, 226, RY + 15, 230, RY + 24], '#fff');
       if (d.why === 'fuel') { C(270, 66, 16, '#fffdf6'); L(270, 66, 258, 72, '#d8323a', 2); TX('E', 258, 76, '#d8323a', 8); }
       rainFx(t);
     },
     nap: function (p, t) {
       visH = lerp(S.hour, S.hour + 3, p); land(t, true);
       R(90, RY - 2, 140, 6, '#5a5d65'); board(240, 70, 34, 18, '#2a5ab0', ['P', 'lay-by']);
-      drawJazz(120, RY - 12, { bob: 0, fog: p > 0.1 && p < 0.92, noDriver: true }); if (p > 0.1 && p < 0.92) zzz(160, RY - 16, t);
+      drawJazz(120, RY - 12, { bob: 0, fog: p > 0.1 && p < 0.92, noDriver: true }); if (p > 0.1 && p < 0.92) zzz(160, RY - 24, t);
       clockFx(W - 18, 16, p, 3);
     },
     dusk: function (p, t) {
       var h0 = S.hour - 1; visH = lerp(Math.max(18.6, h0), Math.max(20.9, h0 + 1), p); ENV.next = null; ENV.road = 'single'; sky(visH, t, 0); hills(N[S.node].r, S.node.length * 1.3, 0, true); if (N[S.node].r === 'high') ART.mist(84, 0.5); verge(N[S.node].r, 0, true); R(0, RY, W, 33, cc('#8a7c5c')); ART.dots(0, RY, W, 33, cc('#6e6448'), 0.4); R(0, RY, W, 1, cc('#b8a878'));
       drawJazz(120, RY - 12, { bob: 0, noDriver: true, pax: [], off: true });
-      person(196, RY + 18, { arm: null }); R(203, RY + 5, 3, 4, cc('#fffdf6')); if (Math.floor(t / 700) % 3) { g.globalAlpha = 0.6; R(204, RY + 1 - (t / 200 % 4), 1, 2, '#fff'); g.globalAlpha = 1; }
-      S.pax.forEach(function (k, i) { var P0 = PAX[k], x = [216, 106, 88][i]; if (P0.dog) ART.dog(x, RY + 20, {}); else person(x, RY + 18, { col: P0.col, hair: P0.hair, dir: i ? 1 : -1, arm: k === 'callum' ? 'fiddle' : null }); if (k === 'callum') notes(x, RY - 18, t, 3); });
+      person(214, RY + 25, { arm: null }); R(224, RY + 7, 4, 5, cc('#fffdf6')); if (Math.floor(t / 700) % 3) { g.globalAlpha = 0.6; R(225, RY + 3 - (t / 200 % 4), 1, 2, '#fff'); g.globalAlpha = 1; }
+      S.pax.forEach(function (k, i) { var P0 = PAX[k], x = [244, 90, 64, 274, 38][i]; if (P0.dog) ART.dog(x, RY + 20, {}); else person(x, RY + 25, { col: P0.col, hair: P0.hair, dir: i ? 1 : -1, arm: k === 'callum' ? 'fiddle' : null }); if (k === 'callum') notes(x, RY - 18, t, 3); });
       for (var i = 0; i < 5; i++) { var bx = ((t * 0.014 + i * 11 + (i % 2) * 5) % (W + 60)) - 30; R(bx, 34 + i % 3 * 4, 2, 1, cc('#2a2c38')); R(bx - 1, 33 + i % 3 * 4 + (Math.sin(t / 130 + i) > 0 ? 1 : 0), 1, 1, cc('#2a2c38')); R(bx + 2, 33 + i % 3 * 4 + (Math.sin(t / 130 + i) > 0 ? 1 : 0), 1, 1, cc('#2a2c38')); }
     },
     end: function (p, t, d) {
       var k = d.kind, i; ENV.next = null; ENV.road = 'single';
       if (k === 'stranded') return DRAW.broke(p, t, { why: 'car' });
-      if (k === 'late' && S.node !== 'skye') { stopScene(t); person(CARX + 80, RY + 16, {}); return; }
+      if (k === 'late' && S.node !== 'skye') { stopScene(t); person(CARX + 98, RY + 23, {}); return; }
       if (k === 'museum') {
         room('#23222e', '#3a3646'); R(0, 0, W, 112, '#10121c66'); vehicle('mallard', 206, 98, 0.95); R(118, 112, 180, 4, '#5a5266');
         var wx = 70 + Math.sin(t / 2600) * 40, dr = Math.cos(t / 2600) > 0 ? 1 : -1; person(wx, 142, { s: 2.6, walk: t / 160, arm: 'fwd', dir: dr }); g.globalAlpha = 0.2; P([wx + dr * 20, 108, wx + dr * 130, 84, wx + dr * 130, 140], '#fff3c4'); g.globalAlpha = 1;
@@ -706,11 +732,11 @@
       }
       if (k === 'farm') {
         sky(6.8 + Math.min(1, p), t, 0); hills('high', 5, 0, true); ART.mist(80, 0.8); verge('high', 0, true); R(0, RY, W, 33, cc('#8a9a50')); ART.dots(0, RY, W, 33, cc('#6a7a40'), 0.45); ENV.shade = true; R(196, 72, 78, 40, cc('#f2efe6')); P([190, 72, 204, 54, 266, 54, 280, 72], cc('#56606e')); ENV.shade = false; for (i = 0; i < 3; i++) R(206 + i * 24, 84, 9, 10, i === 1 ? '#ffdf9a' : cc('#4a5a6e')); R(254, 92, 10, 20, cc('#a83a3a')); R(258, 44, 6, 12, cc('#8a847a')); puff(262, 42, t, 5, '#e8e8ec');
-        drawJazz(40, RY - 14, { bob: 0, noDriver: true, pax: [], off: true }); ART.dog(70, RY - 15, {}); person(150, RY + 16, { arm: 'wave' }); for (i = 0; i < 5; i++) ART.sheep(180 + i * 27, RY + 16 + (i % 2) * 8, t, i, { graze: i % 2, dir: i % 3 ? 1 : -1 }); banner(T('Morning', '早安'), seg(p, 0, 1), '#5a7a3a'); return;
+        drawJazz(40, RY - 14, { bob: 0, noDriver: true, pax: [], off: true }); var top = onCar(40, RY - 14, 22, ART.CARS[S.ride].roof[1] - 1); ART.dog(top[0], top[1], {}); person(150, RY + 23, { arm: 'wave' }); for (i = 0; i < 5; i++) ART.sheep(180 + i * 27, RY + 16 + (i % 2) * 8, t, i, { graze: i % 2, dir: i % 3 ? 1 : -1 }); banner(T('Morning', '早安'), seg(p, 0, 1), '#5a7a3a'); return;
       }
       if (k === 'stars') {
         sky(23.5, t, 0); for (var x = 0; x < W; x += 2) for (i = 0; i < 2; i++) { var a = 34 + i * 12 + Math.sin(x / 41 + t / 2300 + i * 2) * 11 + Math.sin(x / 17 - t / 3100) * 5, h = 26 + Math.sin(x / 23 + t / 1500 + i) * 12; g.globalAlpha = 0.34; ART.dots(x, a - h, 2, h, i ? '#7a5ad8' : '#3fe0a0', 0.62); g.globalAlpha = 0.6; R(x, a, 2, 2, i ? '#a88af0' : '#9dffd0'); } g.globalAlpha = 1;
-        hills0('high'); LM.storr(236); verge('high', 0, true); road(0, false); drawJazz(70, RY - 12, { bob: 0, noDriver: true, pax: [], off: true }); person(118, RY - 2, { sit: 1 }); S.pax.forEach(function (q, j) { var P0 = PAX[q]; if (P0.dog) ART.dog(160 + j * 18, RY + 18, {}); else person(158 + j * 18, RY + 18, { col: P0.col, hair: P0.hair }); }); return;
+        hills0('high'); LM.storr(236); verge('high', 0, true); road(0, false); drawJazz(70, RY - 12, { bob: 0, noDriver: true, pax: [], off: true }); var hood = onCar(70, RY - 12, 58, 9); person(hood[0], hood[1] + 9, { sit: 1 }); S.pax.forEach(function (q, j) { var P0 = PAX[q]; if (P0.dog) ART.dog(178 + j * 24, RY + 25, {}); else person(176 + j * 24, RY + 25, { col: P0.col, hair: P0.hair }); }); return;
       }
       sky(k === 'late' ? 23 : 21.7, t, 0); hills('high', 8, 0, true); LM.storr(70); verge('high', 0, true); road(0, false);
       var lit = k !== 'late', X = 146; ENV.shade = true; R(X, 58, 150, 54, lit ? '#e8d4a8' : cc('#c9bfa8')); P([X - 7, 58, X + 75, 24, X + 157, 58], cc('#4a3a3a')); ENV.shade = false; R(X, 109, 150, 3, cc('#6a5a4a'));
@@ -723,10 +749,11 @@
         g.globalAlpha = 0.12; P([X + 8, 112, X + 142, 112, X + 170, H, X - 20, H], '#ffd98a'); g.globalAlpha = 1; notes(X + 70, 40, t, 6);
       } else for (i = 0; i < 4; i++) R(X + 14 + i * 34, 72, 18, 18, '#232838');
       R(X + 44, 42, 62, 11, '#fffdf6'); TX(T('VILLAGE HALL', '村礼堂'), X + 75, 48, '#1b1c21', 8);
-      drawJazz(28, RY - 12, { bob: 0, noDriver: true, pax: [], off: !lit }); person(112, RY + 16, { arm: lit ? 'wave' : null });
+      drawJazz(28, RY - 12, { bob: 0, noDriver: true, pax: [], off: !lit }); person(128, RY + 23, { arm: lit ? 'wave' : null });
       banner(lit ? k === 'friends' ? T('Everyone came!', '大家都来了！') : k === 'band' ? T('One, two, three…', '一、二、三……') : T('Ceilidh!', '凯利舞会！') : T('Too late…', '来晚了……'), seg(p, 0, 1), lit ? '#c8323a' : '#3a3f5a');
     },
-    intro: function (p, t) { visH = 9; stopScene(t); person(CARX + 80, RY + 16, { arm: 'wave' }); banner(T('Road to Skye', '去斯凯岛的路'), 1, '#1f6b3a'); }
+    cars: function () { visH = 12; showroom(); },
+    intro: function (p, t) { visH = 9; stopScene(t); person(CARX + 98, RY + 23, { arm: 'wave' }); banner(T('Road to Skye', '去斯凯岛的路'), 1, '#1f6b3a'); }
   };
 
   // ---- animation player
@@ -767,12 +794,14 @@
     pops.forEach(function (o) { var q = (t - o.t) / 1300; if (q < 0) return; g.globalAlpha = Math.min(1, (1 - q) * 2); TXo(o.s, 100 + o.x * 0.6, RY - 8 - q * 16, o.c, 12); g.globalAlpha = 1; });
     if (t - shakeT < 320 && !reduce) ART.shake(Math.round(Math.sin(t / 18) * 3 * (1 - (t - shakeT) / 320)));
     var zz = {}, lv = {}; S.pax.forEach(function (k) { zz[k] = dozing(k); lv[k] = lvl(k); }); if (A && A.k === 'sleep' && p > 0.12 && p < 0.9) zz.jelly = 1; if (talking && t > talking.until) talking = null;
-    ART.dash({ who: ['jelly'].concat(S.pax), sleep: zz, lv: lv, talk: talking && talking.id, mood: S.mood, sing: A && A.k === 'ev' && A.d.id === 'singalong', fuel: S.fuel / tank(), speed: speed, on: SND.isOn(), tape: '' }); gauges(); hudFx();
+    ART.dash({ seats: ride().seats + 1, who: ['jelly'].concat(S.pax), sleep: zz, lv: lv, talk: talking && talking.id, mood: S.mood, sing: A && A.k === 'ev' && A.d.id === 'singalong', fuel: S.fuel / tank(), speed: speed, on: SND.isOn(), tape: '' }); gauges(); hudFx();
     ART.flush(); SND.drive(speed, S.weather === 'rain' ? 1 : 0);
   }
   // a line of small talk, as a bubble over the face that says it
   var bubble = $('.rt-say');
-  function say(id, txt) { var i = ['jelly'].concat(S.pax).indexOf(id); clearTimeout(sayT); talking = { id: id, until: performance.now() + 3600 }; bubble.textContent = txt; bubble.style.setProperty('--at', (3 + Math.max(0, i) * 13.1) + '%'); bubble.classList.add('on'); sayT = setTimeout(function () { bubble.classList.remove('on'); }, 3600); }
+  var hint = false; // a hint about an ending is in the bubble: gone with the next tap
+  function hush() { if (hint) { hint = false; talking = null; bubble.classList.remove('on'); } }
+  function say(id, txt, ms) { hint = !!ms; ms = ms || 3600; var i = ['jelly'].concat(S.pax).indexOf(id); clearTimeout(sayT); talking = { id: id, until: performance.now() + ms }; bubble.textContent = txt; bubble.style.setProperty('--at', (3 + Math.max(0, i) * seatW() / 3.2) + '%'); bubble.classList.add('on'); sayT = setTimeout(function () { bubble.classList.remove('on'); }, ms); }
   function findTape() { var l = SND.tapes.map(function (_, i) { return i; }).filter(function (i) { return S.tapes.indexOf(i) < 0; }); if (!l.length) return ''; var i = pick(l); S.tapes.push(i); S.tape = i; SND.tape(i); log('Found a tape: ' + SND.tapes[i].en + '.', '捡到一盘磁带：' + SND.tapes[i].zh + '。'); return '<br>📼 ' + T('You found a tape: "', '你捡到一盘磁带：《') + B(SND.tapes[i]) + T('".', '》。'); }
 
   // ------------------------------------------------------------------ UI: everything you can do is a thing in the picture
@@ -802,10 +831,10 @@
     return '<button type="button" ' + (o.at || 'data-a') + '="' + id + '" class="rt-h ' + (o.cls || '') + '"' + (o.dis ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(lab).replace(/&amp;/g, '&') + '" data-tip="' + esc(o.tip || lab).replace(/&amp;/g, '&') + '" style="left:' + x / 3.2 + '%;top:' + y / 2.4 + '%;width:' + w / 3.2 + '%;height:' + h / 2.4 + '%">' + (o.i ? px(o.i) : '') + (o.name ? '<b>' + o.name + '</b>' : '') + (o.tag ? '<small>' + o.tag + '</small>' : '') + '</button>';
   }
   function slot(i, id, o) { o.cls = 'tray ' + (o.cls || ''); return hot(id, 4 + i * 35, TY, 33, 33, o); }
-  function caption(title, text) { capBox.innerHTML = (title ? '<b>' + title + '</b> ' : '') + (text || ''); capBox.classList.remove('min'); capBox.hidden = !(title || text); capBox.classList.toggle('low', !!bay); }
+  function caption(title, text) { capBox.innerHTML = (title ? '<b>' + title + '</b> ' : '') + (text || ''); capBox.classList.remove('min'); capBox.hidden = !(title || text); capBox.classList.toggle('low', !!bay || !!panel.querySelector('[data-a=next]')); }
   capBox.addEventListener('click', function () { capBox.classList.toggle('min'); });
   var ICON = { back: '↩️', fix: '🔧', bnb: '🏡', hostel: '🏨', car: '🚗', on: '▶️', ok: '😴', quit: '🏠', tow: '🚚', nia: '🔧', jerry: '⛽', mum: '📞', home: '🫖', end: '🛑', again: '🔁', bye: '👋', go: '🛣️', scenic: '🌳',
-    fuel: '⛽', shop: '🏪', garage: '🔧', eat: '🍴', museum: '🚂', job: '💷', sleep: '🛏️', wait: '☕', learn: '🎓', dusk: '🌇', busk: '🎻', stayM: '🚂', stayF: '🐑' };
+    fuel: '⛽', shop: '🏪', garage: '🔧', eat: '🍴', museum: '🚂', job: '💷', sleep: '🛏️', wait: '☕', learn: '🎓', dusk: '🌇', busk: '🎻', stayM: '🚂', stayF: '🐑', home: '📞' };
   var EVI = { hitch: ['👍', '🚗'], chippy: ['🍟', '🚗'], rainbow: ['🌈', '🚗'], noise: ['🎵', '🔧'], camera: ['🐢'], services: ['⛽', '🚗'], singalong: ['🎤', '📻'], toll: ['💷', '🐌'], castle: ['🏰', '🚗'], kid: ['🐑', '🍦'] };
   var CARD = /^(x_|b_|p_|e_|fix|bnb|hostel|car$|tow|nia|jerry|mum|home|bye|quit|go$|scenic|end$)/; // shown as cards: first tap explains, second tap does it
   var TWICE = /^(x_|b_|p_|e_|fix|bnb|hostel|car$|tow|nia|jerry|mum|home|bye|quit|stay|end$)/;
@@ -819,7 +848,7 @@
   }
   // takes a scene written as text and buttons, and puts it in the picture: words in the sky, choices as icons
   function show(html) {
-    var p = parse(html), think = /data-think/.test(html), row = [], tray = [], h = '', skip = p.acts.length === 1 && p.acts[0].id === 'skip';
+    hush(); var p = parse(html), think = /data-think/.test(html), row = [], tray = [], h = '', skip = p.acts.length === 1 && p.acts[0].id === 'skip';
     shut(); armed = null; cards = false; caption(skip ? '' : p.h, p.msg);
     p.acts.forEach(function (a) {
       a.i = (!think && !/^o\d/.test(a.id) && ICON[a.id]) || lead(a.label) || lead(a.sub) || { a0: '❤️', a1: '👀' }[a.id] || (A && A.d.id && EVI[A.d.id] || [])[+a.id.slice(1)] || '▶️';
@@ -832,11 +861,18 @@
       var per = row.length > 5 ? Math.ceil(row.length / 2) : row.length, lines = Math.ceil(row.length / (per || 1)), w = Math.min(74, Math.floor(312 / (per || 1)));
       row.forEach(function (a, i) { var r = Math.floor(i / per), n = r === lines - 1 ? row.length - per * r : per; h += hot(a.id, 160 - n * w / 2 + (i - r * per) * w + 1, 148 - (lines - r) * 46, w - 2, 44, { i: a.i, name: esc(think ? bare(a.sub).split(/[:：]/)[0] : a.id === 'go' || a.id === 'scenic' ? a.sub.split(' · ')[1] : a.id === 'home' ? T('Come and get me', '来接我') : bare(a.label)), tag: a.id === 'go' || a.id === 'scenic' ? '⛽' + a.sub.split(' · ')[2] : a.tag, label: a.full, dis: a.dis, cls: 'pickc' }); });
       cards = row.length > 0;
-      if (tray.length === 1 && /^(on|ok|again)$/.test(tray[0].id)) { if (tray[0].id !== 'again') h += hot(tray[0].id, 0, 0, 320, 150, { label: tray[0].full, cls: 'bare' }); h += hot(tray[0].id, 128, TY, 64, 33, { i: tray[0].i, label: tray[0].full, cls: 'tray glow' }); }
+      if (tray.length === 1 && /^(on|ok|again)$/.test(tray[0].id)) { if (tray[0].id !== 'again' && !row.length) h += hot(tray[0].id, 0, 0, 320, 150, { label: tray[0].full, cls: 'bare' }); h += hot(tray[0].id, 128, TY, 64, 33, { i: tray[0].i, label: tray[0].full, cls: 'tray glow' }); }
       else tray.forEach(function (a, i) { h += a.id === 'back' ? hot('back', 283, TY, 33, 33, { i: a.i, label: a.full, cls: 'tray' }) : hot(a.id, 160 - (tray.length - (tray.some(function (q) { return q.id === 'back'; }) ? 1 : 0)) * 28 + i * 56 + 2, TY, 52, 33, { i: a.i, tag: a.tag, label: a.full, dis: a.dis, cls: 'tray glow' }); });
       if (/hitch|chippy|rainbow|castle|toll|services/.test(A && A.d.id) && tray.length && tray[0].id === 'o0' && !tray[0].dis) h += hot('o0', 170, 50, 150, 98, { label: tray[0].full, cls: 'bare' });
     }
-    panel.innerHTML = h;
+    panel.innerHTML = h; below('.pickc', 151);
+  }
+  // a long text pushes the choices below it down instead of lying over them (heights in the 240 lines of the picture)
+  function below(sel, max) {
+    var pb = panel.getBoundingClientRect(), els = Array.prototype.slice.call(panel.querySelectorAll(sel)); if (!pb.height || !els.length || capBox.hidden) return;
+    var top = function (b) { return parseFloat(b.style.top) * 2.4; }, end = els.reduce(function (n, b) { return Math.max(n, top(b) + parseFloat(b.style.height) * 2.4); }, 0);
+    var d = Math.min((capBox.getBoundingClientRect().bottom - pb.top) / pb.height * 240 + 2 - Math.min.apply(0, els.map(top)), max - end);
+    if (d > 0) els.forEach(function (b) { b.style.top = (top(b) + d) / 2.4 + '%'; });
   }
   function btn(id, label, sub, dis) { return '<button data-a="' + id + '"' + (dis ? ' disabled' : '') + '><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
   function wire(map) {
@@ -872,8 +908,8 @@
   sheet.querySelector('.rt-x').innerHTML = px('❌');
 
   // ---- what the canvas shows about you: place, time and money in the sky, the rest on the dashboard
-  var GLY = { bolt: ['..##.', '.##..', '#####', '..##.', '.##..'], heart: ['.#.#.', '#####', '#####', '.###.', '..#..'], tool: ['#..#.', '####.', '.###.', '..##.', '...##'] };
-  function gly(k, x, y, c) { GLY[k].forEach(function (r, j) { for (var i = 0; i < 5; i++) if (r[i] === '#') R(x + i, y + j, 1, 1, c); }); }
+  var GLY = { bolt: ['..##.', '.##..', '#####', '..##.', '.##..'], heart: ['.#.#.', '#####', '#####', '.###.', '..#..'], inf: ['.##.##.', '#..#..#', '#..#..#', '#..#..#', '.##.##.'], tool: ['#..#.', '####.', '.###.', '..##.', '...##'] };
+  function gly(k, x, y, c) { GLY[k].forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r[i] === '#') R(x + i, y + j, 1, 1, c); }); }
   function gauges() {
     // the trip computer, where the radio used to be
     R(178, 159, 76, 33, '#10151f'); R(179, 160, 74, 31, '#141c28');
@@ -883,10 +919,10 @@
     R(0, 200, W, 40, '#1d212e'); R(0, 200, W, 1, '#0c0e15'); R(0, 201, W, 1, '#3c4358'); ART.dots(0, 202, W, 38, '#262b3a', 0.35);
   }
   function hudFx() {
-    var nm = B(N[S.node]), to = curLeg && B(N[curLeg.to]), w = Math.max(30, ART.wide(to ? '→ ' + to : nm, 10) + 10);
+    var ring = function (s) { return s.replace(/0/g, 'O'); }, nm = B(N[S.node]), to = curLeg && B(N[curLeg.to]), w = Math.max(30, ART.wide(to ? '→ ' + to : nm, 10) + 10);
     R(4, 3, w, 14, '#0d2a18'); R(5, 4, w - 2, 12, '#1f6b3a'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(5.5, 4.5, w - 3, 11); TX(to ? '→ ' + to : nm, 4 + w / 2, 10, '#fff', 10);
     if (S.over) return;
-    var s = T('Day ', '第') + S.day + T(' ', '天 ') + clock(S.hour % 24), m = money(S.money), mw = ART.wide(m, 10); TXo(m, W - 5 - mw / 2, 10, S.money < 15 ? '#ff8fab' : '#7dffb0', 10); TXo(s, W - 12 - mw - ART.wide(s, 10) / 2, 10, S.day >= LAST ? '#ffd166' : '#ffffff', 10);
+    var s = ring(T('Day ', '第') + S.day + T(' ', '天 ') + clock(S.hour % 24)), inf = !!META.cheat, m = inf ? '£' : ring(money(S.money)), mw = ART.wide(m, 10) + (inf ? 9 : 0); if (inf) { R(W - 13, 6, 9, 7, '#1b1c21'); gly('inf', W - 12, 7, '#7dffb0'); } TXo(m, W - 5 - mw / 2 - (inf ? 4 : 0), 10, S.money < 15 ? '#ff8fab' : '#7dffb0', 10); TXo(s, W - 12 - mw - ART.wide(s, 10) / 2, 10, S.day >= LAST ? '#ffd166' : '#ffffff', 10);
     if (curLeg) { var a = 100, b = 180; R(a, 145, b - a + 60, 2, '#0008'); R(a, 145, Math.round((b - a + 60) * curLeg.done), 2, '#ffd166'); R(a - 1 + Math.round((b - a + 60) * curLeg.done), 143, 3, 6, '#fff'); }
   }
   function paintParts() {
@@ -895,7 +931,7 @@
   }
   function paintHud() { root.classList.toggle('in-fight', !!F); }
   function paintSide() {
-    logBox.innerHTML = S.log.slice(0, 20).map(function (l) { return '<li><b>' + T('D', '第') + l.d + T('', '天') + '</b> ' + esc(lang() === 'zh' ? l.zh : l.en) + '</li>'; }).join('') || '<li class="muted">' + T('The road is waiting.', '路在等你。') + '</li>';
+    logBox.innerHTML = S.log.slice(0, 20).map(function (l) { return '<li><b>' + T('D', '第') + l.d + T('', '天') + '</b> ' + esc(T(l.en, l.zh)) + '</li>'; }).join('') || '<li class="muted">' + T('The road is waiting.', '路在等你。') + '</li>';
     var all = S.cards.map(function (k) { return '<figure><img src="assets/img/showcase/postcards/' + k + '.webp" alt="" loading="lazy"><figcaption>' + esc(B(N[k])) + '</figcaption></figure>'; })
       .concat(S.museums.map(function (k) { return '<figure class="mu"><img src="assets/img/showcase/museums/' + MUSEUMS[k].img + '.webp" alt="" loading="lazy"><figcaption>' + esc(B(MUSEUMS[k])) + '</figcaption></figure>'; }));
     cardsBox.innerHTML = all.join('') || '<p class="muted">' + T('Visit sights and museums to collect postcards.', '逛景点和博物馆来收集明信片。') + '</p>';
@@ -972,7 +1008,7 @@
     passers(t); person(150, RY + 20, {}); S.pax.forEach(function (k, i) { var p = PAX[k], x = 172 + i * 20; if (p.dog) ART.dog(x, RY + 21, {}); else person(x, RY + 20, { col: p.col, hair: p.hair, dir: i % 2 ? 1 : -1 }); }); rainFx(t);
   }
   function roadsideFx(t) {
-    waitingAt().forEach(function (k, i) { var p = PAX[k], x = 168 + i * 34; if (p.dog) ART.dog(x, RY + 17, {}); else { person(x, RY + 16, { col: p.col, hair: p.hair, dir: -1, arm: Math.floor(t / 600) % 4 ? 'fwd' : 'wave' }); R(x + 7, RY + 8, 7, 9, cc('#7a4a34')); } });
+    waitingAt().forEach(function (k, i) { var p = PAX[k], x = 168 + i * 34; if (p.dog) ART.dog(x, RY + 17, {}); else { person(x, RY + 23, { col: p.col, hair: p.hair, dir: -1, arm: Math.floor(t / 600) % 4 ? 'fwd' : 'wave' }); R(x + 7, RY + 8, 7, 9, cc('#7a4a34')); } });
     // the finger post
     R(301, 62, 3, 76, cc('#e8e4d8')); R(301, 62, 1, 76, cc('#ffffff')); C(302, 60, 3, cc('#2a2c34')); [['#1f6b3a', 0, 1], ['#2756a8', 13, -1], ['#7a4a24', 26, 1]].forEach(function (b) { var y = 68 + b[1]; if (b[2] > 0) P([284, y, 312, y, 318, y + 5, 312, y + 10, 284, y + 10], cc(b[0])); else P([318, y, 290, y, 284, y + 5, 290, y + 10, 318, y + 10], cc(b[0])); R(291, y + 4, 18, 2, cc('#ffffff')); });
   }
@@ -983,6 +1019,7 @@
   function radio(i) { var on = SND.isOn(); return slot(i, 'radio', { i: on ? '📻' : '🔇', label: on ? T('Radio: ', '收音机：') + B(SND.tapes[S.tape]) : T('Radio and sounds are off', '收音机和音效关着') }) + (on && S.tapes.length > 1 ? slot(i + 1, 'tape', { i: '⏭️', tag: (S.tapes.indexOf(S.tape) + 1) + '/' + S.tapes.length, label: T('Next tape', '换一盘磁带') }) : ''); }
   function radioMap(map, again) { SND.tape(S.tape); map.radio = function () { SND.toggle(); again(); }; map.tape = function () { S.tape = S.tapes[(S.tapes.indexOf(S.tape) + 1) % S.tapes.length]; SND.tape(S.tape); save(); again(); caption('', '📼 ' + esc(B(SND.tapes[S.tape]))); }; return map; }
   function place(acts, map, msg) {
+    hush();
     var by = {}, h = '', tray = 4 + (SND.isOn() && S.tapes.length > 1 ? 1 : 0), order = ['fuel', 'shop', 'garage', 'eat', 'museum', 'job', 'sleep', 'wait'];
     acts.forEach(function (a) { by[a.id] = a; }); street = order.filter(function (k) { return by[k]; });
     shut(); armed = null; cards = false; A = null; caption('', msg);
@@ -995,16 +1032,46 @@
       acts.filter(function (a) { return /^pax_/.test(a.id); }).forEach(function (a, i) { var k = a.id.slice(4); h += hot(a.id, 152 + i * 34, 84, 33, 52, { i: '👋', label: full(a), dis: a.dis, cls: 'spot who' }); });
       h += hot('boot', 58, 98, 74, 36, { label: T('The boot of the Jazz', 'Jazz 的后备厢'), cls: 'spot' }) + hot('map', 280, 48, 40, 90, { label: T('The road sign: where next?', '路牌：下一站去哪儿？'), cls: 'spot' }) + hot('view', 2, 60, 36, 44, { i: '🏠', label: T('Into town: food, fuel, beds, garage', '进城：吃饭、加油、住宿、修车'), cls: 'edge l' });
     }
-    h += gear(); ['learn', 'dusk', 'busk', 'stayM', 'stayF'].forEach(function (k) { if (by[k]) h += slot(tray++, k, { i: ICON[k], label: full(by[k]), cls: 'glow' }); });
-    ['jelly'].concat(S.pax).forEach(function (k, i) { h += hot('face_' + k, 6 + i * 42, 157, 38, 40, { label: k === 'jelly' ? T('You', '你自己') : B(PAX[k]), cls: 'face' }); map['face_' + k] = function () { k === 'jelly' ? meCard() : paxCard(k); }; });
+    h += gear(); ['stayM', 'stayF', 'learn', 'dusk', 'busk', 'home'].forEach(function (k) { if (by[k] && tray < 9) h += slot(tray++, k, { i: ICON[k], label: full(by[k]), cls: k === 'home' ? '' : 'glow' }); });
+    ['jelly'].concat(S.pax).forEach(function (k, i) { h += hot('face_' + k, 6 + i * seatW(), 157, seatW() - 4, 40, { label: k === 'jelly' ? T('You', '你自己') : B(PAX[k]), cls: 'face' }); map['face_' + k] = function () { k === 'jelly' ? meCard() : paxCard(k); }; });
     panel.innerHTML = h;
     map.view = function () { view = view ? 0 : 1; SND.sfx('click'); place(acts, map, ''); };
     map.map = function () { open('map'); }; map.boot = function () { open('boot'); }; map.book = function () { open('book'); };
     wire(radioMap(map, function () { place(acts, map, ''); }));
   }
+  // ---- what the endings ask for, in one place: the buttons, the hints and the travel book all look here
+  function shifts() { return trait('keeper') ? 2 : 3; }
+  function farmer() { return S.delivered.indexOf('biscuit') >= 0 && (trait('roots') || lvl('biscuit') > 1); }
+  function canHome() { return trait('home') || S.mum !== 'rare'; }
+  function homely() { return trait('home') || (S.mum !== 'rare' && (S.mood < 30 || S.money < 10)); }
+  function sets() { return trait('maker') ? 1 : 2; }
+  function callum() { return S.pax.indexOf('callum') >= 0 || S.delivered.indexOf('callum') >= 0; }
+  function goHome() { S.over = 'home'; save(); ending(); }
+  function progress(k) {
+    if (S.over || !S.legs) return '';
+    if (k === 'friends') return '💬 ' + Math.min(S.close.length, 3) + '/3';
+    if (k === 'band') return '🎻 ' + (callum() ? 1 : 0) + '/1 · 🎩 ' + Math.min(S.busked, sets()) + '/' + sets();
+    if (k === 'museum') return '🚂 ' + Math.min(S.museums.length, shifts()) + '/' + shifts();
+    if (k === 'farm') return '🐕 ' + (S.delivered.indexOf('biscuit') >= 0 ? '✓' : S.pax.indexOf('biscuit') >= 0 ? T('in the car', '在车上') : T('not met yet', '还没遇到'));
+    return '';
+  }
+  // when an ending is close, somebody in the car says so, once
+  function nudge() {
+    var on = function (k) { return S.pax.indexOf(k) >= 0; }, any = S.pax.filter(function (k) { return !PAX[k].dog; })[0] || 'jelly', here = S.node, m = N[here].museum, left = shifts() - S.museums.length, shy = S.pax.filter(function (k) { return S.close.indexOf(k) < 0; })[0], q = [];
+    if (left <= 0 && m && S.museums.indexOf(m) >= 0) q.push(['shift', on('ted') ? 'ted' : any, T('There\'s a card in the museum window: "Night watch wanted."', '博物馆窗上贴着一张纸：“招夜班看守。”')]);
+    if (here === 'glencoe' && farmer()) q.push(['lambs', any, T('The farmer looks tired. There\'s a spare room over the barn, too.', '农场主看起来很累。谷仓楼上好像还有间空房。')]);
+    if (left === 1) q.push(['mus', on('ted') ? 'ted' : any, T('One more museum and they\'ll have to give you a job.', '再逛一家博物馆，他们就得给你发工作证了。')]);
+    if (on('callum') && S.busked < sets()) q.push(sets() - S.busked === 1 ? ['set1', 'callum', T('Busk with me once more and I\'ll not freeze on the night. You could be up there too.', '再陪我卖艺一次，到时候我就不会卡住了。你也可以一起上台。')] : ['set2', 'callum', T('Fancy busking? Two goes and we\'re practically a band.', '去街头卖艺吗？来两次，咱们就算个乐队了。')]);
+    if (on('biscuit') && /lochlomond|fortwilliam|glasgow/.test(here)) q.push(['dog', 'biscuit', T('(nose out of the window: Glencoe! Glencoe!)', '（鼻子伸出窗外：格伦科！格伦科！）')]);
+    if (S.close.length === 2) q.push(['close', shy === 'biscuit' ? 'jelly' : shy || 'jelly', shy && shy !== 'biscuit' ? T('I\'ve got a story for you. Watch a sunset, or take a long drive.', '我有话想跟你说。去看场日落，或者开段长路吧。') : T('Two real friends already. One more, and it\'s a party.', '已经有两个真朋友了，再多一个就能开派对了。')]);
+    if (S.missed) q.push(['sky', any, T('We\'re late anyway. Arrive in a good mood: there\'s always the sky.', '反正也迟到了，开开心心地到吧，至少还有天空。')]);
+    if (homely()) q.push(['home', 'jelly', T('Mum would come and get me, if I rang.', '要是打个电话，妈妈会来接我的。')]);
+    q = q.filter(function (x) { return !S.nudged[x[0]]; })[0]; if (!q || bubble.classList.contains('on')) return;
+    S.nudged[q[0]] = 1; save(); say(q[1], q[2], 9000);
+  }
   function meCard() {
     var li = S.traits.map(function (k) { var q = TALE.trait[k]; return q.i + ' ' + esc(B(q)) + T(': ', '：') + esc(B(q.d)); }).concat(S.perks.map(function (k) { return PERK[k].i + ' ' + B(PERK[k]) + T(': ', '：') + B(PERK[k].d); }));
-    show('<h3>' + T('You', '你') + '</h3><p class="rt-msg">🎓 ' + (S.xp % XPL) + '/' + XPL + (li.length ? '<br>' + li.join('<br>') : '<br>' + T('Still working out who you are.', '还在弄清楚自己是谁。')) + '</p>' + btn('back', T('Back', '返回'), '')); wire({ back: function () { stop(); } });
+    show('<h3>' + T('You', '你') + '</h3><p class="rt-msg">🎓 ' + (S.xp % XPL) + '/' + XPL + (li.length ? '<br>' + li.join('<br>') : '<br>' + T('Still working out who you are.', '还在弄清楚自己是谁。')) + '</p>' + (homely() ? btn('home', T('"Mum, can you come and get me?"', '“妈，你能来接我吗？”'), T('ends the trip', '旅程就此结束')) : '') + btn('back', T('Back', '返回'), '')); wire({ home: goHome, back: function () { stop(); } });
   }
 
   function stop(msg) {
@@ -1028,13 +1095,14 @@
     if (!late && has('fiddle')) { acts.push(btn('busk', T('Busk with Callum', '和卡勒姆街头卖艺'), T('1 h', '1 小时'))); map.busk = busk; }
     if (!late && n.garage) { acts.push(btn('garage', T('Garage', '修车厂'), (S.car < 95 ? T('repairs: ', '修车：') + money(fixCost()) + ' · ' : '') + T('parts that stay for good', '还能改装'))); map.garage = function () { garage(); }; }
     if (S.hour >= 18 && S.hour < 21.3 && S.weather !== 'rain' && S.duskDay !== S.day) { acts.unshift(btn('dusk', '🌇 ' + T('Watch the light go', '看太阳下山'), T('1 h · mood +', '1 小时 · 心情 +') + (15 * (trait('stars') ? 2 : 1) + mod('dusk')) + (S.pax.length ? T(' · closer to everyone', ' · 和大家更熟') : ''))); map.dusk = dusk; }
-    if (n.museum && trait('keeper') && S.museums.length >= 3 && S.museums.indexOf(n.museum) >= 0) { acts.unshift(btn('stayM', '🚂 ' + T('"Are you hiring?"', '“你们招人吗？”'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayM = function () { S.over = 'museum'; save(); ending(); }; }
-    if (here === 'glencoe' && trait('roots') && S.delivered.indexOf('biscuit') >= 0) { acts.unshift(btn('stayF', '🐑 ' + T('Stay and help with the lambs', '留下来帮忙照顾羊羔'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayF = function () { S.over = 'farm'; save(); ending(); }; }
-    waiting.forEach(function (k) { var p = PAX[k]; acts.push(btn('pax_' + k, T('Pick up ', '载上') + esc(B(p)), esc(B(p.job)) + ' → ' + esc(B(N[p.to])) + ' · ' + LUG[k][0] + ' ' + (room4(LUG[k][1]) ? T('luggage: ' + LUG[k][1], '行李 ' + LUG[k][1] + ' 格') : T('no room in the boot', '后备厢放不下')), S.pax.length >= 3 || !room4(LUG[k][1]))); map['pax_' + k] = function () { pickUp(k); }; });
+    if (n.museum && S.museums.length >= shifts() && S.museums.indexOf(n.museum) >= 0) { acts.unshift(btn('stayM', '🚂 ' + T('"Are you hiring?"', '“你们招人吗？”'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayM = function () { S.over = 'museum'; save(); ending(); }; }
+    if (homely()) { acts.push(btn('home', '📞 ' + T('"Mum, can you come and get me?"', '“妈，你能来接我吗？”'), T('ends the trip', '旅程就此结束'))); map.home = goHome; }
+    if (here === 'glencoe' && farmer()) { acts.unshift(btn('stayF', '🐑 ' + T('Stay and help with the lambs', '留下来帮忙照顾羊羔'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayF = function () { S.over = 'farm'; save(); ending(); }; }
+    waiting.forEach(function (k) { var p = PAX[k]; acts.push(btn('pax_' + k, T('Pick up ', '载上') + esc(B(p)), esc(B(p.job)) + ' → ' + esc(B(N[p.to])) + ' · ' + LUG[k][0] + ' ' + (S.pax.length >= ride().seats ? T('no seat left', '没有空座了') : !room4(lug(k)) ? T('no room in the boot', '后备厢放不下') : lug(k) ? T('luggage: ' + lug(k), '行李 ' + lug(k) + ' 格') : T('luggage goes under the seat', '行李塞座位底下')), S.pax.length >= ride().seats || !room4(lug(k)))); map['pax_' + k] = function () { pickUp(k); }; });
     acts.push(btn('sleep', T('Stay the night', '在这里过夜'), T('B&amp;B, hostel or the back seat', '民宿、青旅或者睡车里'))); map.sleep = sleepMenu;
     if (!late) { acts.push(btn('wait', T('Rest an hour', '休息一小时'), T('energy +', '精力 +') + (10 + mod('rest')))); map.wait = function () { S.hour += 1; bump('energy', 10 + mod('rest')); play('rest', { cap: T('Resting on a bench…', '在长椅上歇一会儿……') }, 1800, function () { after(T('You feel a bit better.', '感觉好一点了。')); }); }; }
     if (late && !msg) msg = T('It\'s late. Driving at night is tiring.', '已经很晚了，夜里开车很累。');
-    paint(); place(parse(acts.join('')).acts, map, msg || '');
+    paint(); place(parse(acts.join('')).acts, map, msg || ''); nudge();
   }
   function after(msg) { save(); stop(msg); }
   function sight() {
@@ -1106,7 +1174,9 @@
   function dusk() {
     var m = 15 * (trait('stars') ? 2 : 1) + mod('dusk'); S.duskDay = S.day; S.hour += 1; bump('mood', m); bump('energy', 6); S.pax.forEach(function (k) { bond(k, 1); });
     log('Watched the light go in ' + N[S.node].en + '.', '在' + N[S.node].zh + '看着天色暗下来。');
-    play('dusk', { cap: T('Nobody says much…', '谁都没怎么说话……') }, 5200, function () { after(T('The bonnet was still warm. Mood +', '引擎盖还是热的。心情 +') + m + T('.', '。') + br(news())); });
+    play('dusk', { cap: T('Nobody says much…', '谁都没怎么说话……') }, 5200, function () { // a good time for a story
+      save(); var d = due(), end = function () { after(T('The bonnet was still warm. Mood +', '引擎盖还是热的。心情 +') + m + T('.', '。') + br(news())); }; if (d.length) tell(pick(d), end); else end();
+    });
   }
   function br(s) { return s ? '<br>' + s : ''; }
   function price(v) { return Math.round(v * (trait('thrift') ? 0.85 : 1)); }
@@ -1114,7 +1184,7 @@
   // now and then a museum workshop hands you something off its own shelf
   function giftPart() {
     var ks = Object.keys(TALE.parts).filter(function (k) { return !part(k) && TALE.parts[k].cost <= 60; }); if (!ks.length) return '';
-    var k = pick(ks), p = TALE.parts[k]; META.parts.push(k); if (!META.fit[p.c]) META.fit[p.c] = k; saveMeta(); log('A museum gave you: ' + p.en + '.', '博物馆送了你：' + p.zh + '。');
+    var k = pick(ks), p = TALE.parts[k]; META.parts.push(k); if (!clash(k)) META.fit.push(k); saveMeta(); log('A museum gave you: ' + p.en + '.', '博物馆送了你：' + p.zh + '。');
     return '<br>' + p.i + ' ' + T('The workshop had a spare one going: ', '维修间正好多出一件，送给了你：') + esc(B(p)) + (fitted(k) ? T(' (fitted)', '（已装上）') : T(' (waiting at any garage)', '（到修车厂就能换上）'));
   }
   var bay = null, look = null; // the open workshop: which place on the car; look: a part being tried on
@@ -1122,42 +1192,53 @@
     var cost = fixCost(), map = { back: function () { c ? garage() : stop(); }, fix: function () { bay = null; fix(cost); } }, h = '', ks = Object.keys(TALE.parts), P = TALE.places;
     shut(); armed = null; cards = false; bay = c || 'all'; look = null; view = 1;
     if (c) ks.filter(function (k) { return TALE.parts[k].c === c; }).forEach(function (k, i) {
-      var p = TALE.parts[k], cst = price(p.cost), own = part(k), on = fitted(k), poor = !own && S.money < cst;
-      h += hot('x_' + k, 2 + i * 53, 103, 51, 45, { i: p.i, name: esc(B(p)), tag: on ? '✓' : own ? T('own', '已有') : money(cst), cls: 'pickc part' + (on ? ' fit' : own ? ' own' : ''), dis: poor,
-        label: B(p) + (own ? '' : ' · ' + money(cst)) + ' · ' + B(p.d) + (on ? T(' · fitted, tap again to take it off', ' · 已装上，再点一下拆下来') : own ? T(' · yours, tap again to fit it', ' · 已经买过，再点一下装上') : poor ? T(' · not enough money', ' · 钱不够') : '') });
+      var p = TALE.parts[k], cst = price(p.cost), own = part(k), on = fitted(k), poor = !own && S.money < cst, old = !on && clash(k), swap = old ? T(' · replaces: ', ' · 会换下') + B(TALE.parts[old]) : '';
+      h += hot('x_' + k, 2 + i * 53, 103, 51, 45, { i: p.i, name: esc(B(p)), tag: on ? '✓' : own ? T('own', '已有') : money(cst), cls: 'pickc part' + (on ? ' fit' : own ? ' own' : '') + (p.g ? ' alt' : ''), dis: poor,
+        label: B(p) + (own ? '' : ' · ' + money(cst)) + ' · ' + B(p.d) + swap + (on ? T(' · fitted, tap again to take it off', ' · 已装上，再点一下拆下来') : own ? T(' · yours, tap again to fit it', ' · 已经买过，再点一下装上') : poor ? T(' · not enough money', ' · 钱不够') : '') });
       map['x_' + k] = function () {
-        var was = META.fit[c]; if (on) delete META.fit[c]; else META.fit[c] = k;
-        if (used() > cap()) { if (was) META.fit[c] = was; else delete META.fit[c]; return garage(T('The boot is too full to lose that space. Take something out first.', '后备厢太满了，少了这几格放不下。先拿点东西出来。'), c); }
+        var was = META.fit; META.fit = on ? was.filter(function (q) { return q !== k; }) : withPart(k);
+        if (used() > cap()) { META.fit = was; return garage(T('The boot is too full to lose that space. Take something out first.', '后备厢太满了，少了这几格放不下。先拿点东西出来。'), c); }
         if (!own) { S.money -= cst; META.parts.push(k); S.hour += 0.5; log('Fitted: ' + p.en + '.', '装上了：' + p.zh + '。'); }
         S.fuel = Math.min(S.fuel, tank()); saveMeta(); save(); SND.sfx('spanner'); paint();
-        garage(on ? esc(B(p)) + T(' is back on the shelf. It\'s still yours.', '拆下来了，还是你的。') : p.i + ' ' + esc(B(p)) + T(' fitted. ', '装好了：') + esc(B(p.d)) + T('.', '。'), c);
+        garage(on ? esc(B(p)) + T(' is back on the shelf. It\'s still yours.', '拆下来了，还是你的。') : p.i + ' ' + esc(B(p)) + T(' fitted. ', '装好了：') + esc(B(p.d)) + T('.', '。') + (old ? T(' Off came: ', '换下了') + esc(B(TALE.parts[old])) + T('.', '。') : ''), c);
       };
     });
     else h += hot('fix', 246, 101, 70, 45, { i: '🔧', name: T('Fix her up', '把车修好'), tag: S.car > 94 ? '✓' : money(cost), cls: 'pickc', dis: S.car > 94 || S.money < cost, label: S.car > 94 ? T('Nothing to fix', '没什么要修的') : T('Fix her up', '把车修好') + ' · ' + money(cost) + ' · ' + T('car to 100', '车况修到 100') });
-    Object.keys(P).forEach(function (k, i) { var n = ks.filter(function (q) { return TALE.parts[q].c === k && part(q); }).length; h += slot(i, 'c_' + k, { i: P[k].i, tag: n + '/6', label: B(P[k]) + (META.fit[k] ? T(': ', '：') + B(TALE.parts[META.fit[k]]) : ''), cls: c === k ? 'on' : META.fit[k] ? 'has' : '' }); map['c_' + k] = function () { garage('', c === k ? null : k); }; });
+    Object.keys(P).forEach(function (k, i) { var n = ks.filter(function (q) { return TALE.parts[q].c === k && part(q); }).length; var ons = META.fit.filter(function (q) { return TALE.parts[q] && TALE.parts[q].c === k; }); h += slot(i, 'c_' + k, { i: P[k].i, tag: n + '/6', label: B(P[k]) + (ons.length ? T(': ', '：') + ons.map(function (q) { return B(TALE.parts[q]); }).join(T(', ', '、')) : ''), cls: c === k ? 'on' : ons.length ? 'has' : '' }); map['c_' + k] = function () { garage('', c === k ? null : k); }; });
     h += hot('back', 285, TY, 33, 33, { i: ICON.back, label: T('Back', '返回'), cls: 'tray' });
     panel.innerHTML = h; wire(map);
-    caption(c ? esc(B(P[c])) : T('Garage', '修车厂'), msg || (c ? T('Tap a part to see what it does, tap again to fit it.', '点一下看它有什么用，再点一下装上。') : T('One part in each place. What you buy is yours for every trip, and swapping is free.', '每个部位装一件。买过的以后每趟都能用，随时免费换。') + ' 🔩 ' + META.parts.length + '/' + ks.length));
+    caption(c ? esc(B(P[c])) : T('Garage', '修车厂'), msg || (c ? (P[c].note ? esc(B(P[c].note)) : T('These all go on together.', '这些都可以一起装。')) + ' ' + T('Tap to look, tap again to fit.', '点一下看用处，再点一下装上。') : T('Most parts go on together. What you buy is yours for every trip.', '想装多少装多少，只有少数几种互相冲突的要选一件。买过的以后每趟都能用。') + ' 🔩 ' + META.parts.length + '/' + ks.length));
   }
   // the workshop, with the Jazz twice the size and whatever you are looking at already on it
   function garageScene(t) {
     ART.indoors(); R(0, 0, W, H, '#4b5262'); for (var y = 0; y < 104; y += 9) { R(0, y, W, 1, '#414757'); for (var x = (y / 9 % 2) * 10; x < W; x += 20) R(x, y, 1, 9, '#414757'); }
     R(0, 92, W, 58, '#7a7f8a'); ART.dots(0, 92, W, 58, '#6c717c', 0.4); R(0, 92, W, 2, '#343a48');
     R(8, 48, 46, 34, '#2d3340'); for (var i = 0; i < 5; i++) { R(13 + i * 8, 52 + (i % 2) * 3, 3, 16, '#aeb6c2'); R(12 + i * 8, 51 + (i % 2) * 3, 5, 4, '#c8483a'); } R(272, 46, 42, 3, '#8a5a34'); R(272, 66, 42, 3, '#8a5a34'); for (i = 0; i < 3; i++) { C(279 + i * 13, 39, 6, '#1b1c21'); C(279 + i * 13, 39, 3, '#8a919c'); R(275 + i * 13, 57, 8, 9, ['#c8483a', '#e0a01c', '#2f7d4a'][i]); }
-    var f = {}; for (var c in META.fit) f[c] = META.fit[c]; if (look) f[TALE.parts[look].c] = look;
-    ART.big(96, -2, function () { ART.jazz(6, 22, { fit: f, off: 1, lift: 1, spin: 0 }, [{ x: 44, skin: ART.LOOK.jelly.skin, hair: ART.LOOK.jelly.hair, col: ART.LOOK.jelly.col }]); });
+    var f = look ? withPart(look) : META.fit;
+    bigCar(f);
     R(122, 82, 4, 26, '#c8323a'); R(222, 82, 4, 26, '#c8323a'); R(112, 80, 124, 3, '#e0453c'); R(112, 108, 124, 3, '#8a2a24');
+  }
+  function bigCar(f, k, x) {
+    var has1 = function (q) { return f.indexOf(q) >= 0; }, top = ART.CARS[S.ride].roof[1] - (has1('tent') ? 17 : has1('rack') ? 16 : has1('box') ? 10 : has1('speaker') || has1('surf') ? 9 : 0); // small enough for whatever is on the roof
+    k = Math.min(k || 2.1, 90 / (28.5 - top)); ART.jazz((x || 174) - 33, 98 - 28.5, { k: k, ride: S.ride, fit: f, off: 1, lift: 1, spin: 0 }, [driver()]);
   }
   function paxCard(k) {
     var p = PAX[k], t = TALE.pax[k], l = lvl(k), told = (S.px[k] || {}).told || 0, o = PMOVE[k];
     show('<div class="rt-place"><h3>' + esc(B(p)) + ' <small class="rt-lv">' + '★★★'.slice(0, l) + '☆☆☆'.slice(l) + '</small></h3><p class="rt-msg">' + esc(B(p.job)) + T('. ', '。') + '→ ' + esc(B(N[p.to])) + T('. Stories told: ', '。讲过的故事：') + told + '/3</p><ul class="rt-traits"><li>' + o.i + ' ' + esc(B(o)) + '</li><li>🧩 ' + esc(B(SKILL[p.skill])) + '</li><li>😅 ' + esc(B(t.quirk)) + '</li><li class="' + (l > 1 ? '' : 'off') + '">★★ ' + esc(B(t.l2)) + '</li><li class="' + (l > 2 ? '' : 'off') + '">★★★ ' + esc(B(t.l3)) + '</li></ul></div><div class="rt-acts">' + btn('back', T('Back', '返回'), '') + btn('bye', T('Say goodbye here', '在这里道别'), T('frees a seat and boot space · mood −8', '腾出座位和后备厢 · 心情 −8')) + '</div>');
     wire({ back: function () { stop(); }, bye: function () { S.pax.splice(S.pax.indexOf(k), 1); S['no_' + k] = 1; bump('mood', -8); log('Said goodbye to ' + p.en + ' in ' + N[S.node].en + '.', '在' + N[S.node].zh + '和' + p.zh + '道别了。'); after(k === 'biscuit' ? T('The nice people at the vet\'s will ring the farm. Biscuit watches you all the way to the corner.', '宠物诊所的好心人会给农场打电话。饼干一直看着你，直到你拐过街角。') : esc(B(p)) + T(' shoulders the bag. "It\'s fine. Really. Send a postcard."', '背起包：“没事，真的。记得寄明信片。”')); } });
   }
-  function idle() { return !curLeg && !S.over && !(A && A.cb) && !panel.querySelector('[data-a=start]'); }
+  var broke = null; // draws the breakdown again, now that a tow may be affordable
+  window.roadToSkyeCheat = function () {
+    META.cheat = !META.cheat; saveMeta(); purse(S); if (!picking()) save();
+    if (idle()) bay ? garage('', bay === 'all' ? null : bay) : stop(); else if (curLeg && panel.querySelector('[data-a=tow]') && broke) broke();
+    SND.sfx('ding'); caption('', META.cheat ? T('OJBK! The money never runs out.', 'OJBK！钱花不完了。') : T('OJBK off. Back to being broke.', 'OJBK 已关闭，回到穷光蛋生活。'));
+    return META.cheat ? 'ON' : 'OFF';
+  };
+  function idle() { return !curLeg && !S.over && !(A && A.cb) && !picking(); }
   function missed() {
     S.missed = 1; save(); paint();
-    show('<div class="rt-place"><h3>' + T('It\'s past eight on day ', '已经过了第 ') + LAST + T('', ' 天晚上八点') + '</h3><p class="rt-msg">' + T('Somewhere up there the first tune has started without you. You could turn round. Or you could go and see the place anyway.', '北边的某个地方，第一支舞曲已经响了，你不在场。你可以掉头回家，也可以还是去看看那个地方。') + '</p></div><div class="rt-acts">' + btn('on', T('Go to Skye anyway', '还是去斯凯岛'), T('two more days', '再开两天')) + btn('quit', T('Call it here', '就到这里吧'), '') + '</div>');
-    wire({ on: function () { stop(T('No clock to beat any more. The road feels wider.', '不用再赶时间了，路好像变宽了。')); }, quit: function () { S.over = 'late'; save(); ending(); } });
+    show('<div class="rt-place"><h3>' + T('It\'s past eight on day ', '已经过了第 ') + LAST + T('', ' 天晚上八点') + '</h3><p class="rt-msg">' + T('Somewhere up there the first tune has started without you. You could turn round. Or you could go and see the place anyway.', '北边的某个地方，第一支舞曲已经响了，你不在场。你可以掉头回家，也可以还是去看看那个地方。') + '</p></div><div class="rt-acts">' + btn('on', T('Go to Skye anyway', '还是去斯凯岛'), T('two more days', '再开两天')) + (canHome() ? btn('home', '📞 ' + T('Ring Mum and go home', '打给妈妈，回家'), '') : '') + btn('quit', T('Call it here', '就到这里吧'), '') + '</div>');
+    wire({ on: function () { stop(T('No clock to beat any more. The road feels wider.', '不用再赶时间了，路好像变宽了。')); }, home: goHome, quit: function () { S.over = 'late'; save(); ending(); } });
   }
 
   // ------------------------------------------------------------------ the boot: 8 spaces, shared with everyone's luggage
@@ -1188,9 +1269,9 @@
   };
   var XPL = 4;
   function perk(k) { return S.perks.indexOf(k) >= 0; }
-  function upgrade(s) { s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return s; }
-  function cap() { return 8 + (perk('pack') ? 2 : 0) + mod('cap'); }
-  function used() { return S.boot.reduce(function (n, b) { return n + ITEM[b.k].size; }, 0) + S.pax.reduce(function (n, p) { return n + LUG[p][1]; }, 0); }
+  function upgrade(s) { if (!TALE.car[s.ride]) s.ride = 'jazz'; s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.nudged = s.nudged || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return purse(s); }
+  function cap() { return ride().cap + (perk('pack') ? 2 : 0) + mod('cap'); }
+  function used() { return S.boot.reduce(function (n, b) { return n + ITEM[b.k].size; }, 0) + S.pax.reduce(function (n, p) { return n + lug(p); }, 0); }
   function room4(n) { return used() + n <= cap(); }
   function carry(k) { return S.boot.some(function (b) { return b.k === k; }); }
   function useUp(b) { if (--b.u <= 0) S.boot.splice(S.boot.indexOf(b), 1); }
@@ -1199,12 +1280,12 @@
   var bootSel = null, bootBox = $('.rt-boot');
   function paintBoot() {
     var all = S.boot.map(function (b, i) { var it = ITEM[b.k]; return { s: it.size, h: '<button type="button" class="rt-item s' + it.size + (bootSel === b ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (bootSel === b) + '" title="' + esc(B(it)) + '" aria-label="' + esc(B(it)) + '"><span>' + px(it.i) + '</span>' + (it.uses > 1 ? '<small>×' + b.u + '</small>' : '') + '</button>' }; })
-      .concat(S.pax.map(function (p) { var l = LUG[p], nm = B(PAX[p]) + T(': ', '：') + T(l[2], l[3]); return { s: l[1], h: '<span class="rt-item lug s' + l[1] + '" role="img" title="' + esc(nm) + '" aria-label="' + esc(nm) + '"><span>' + px(l[0]) + '</span><small>' + esc(B(PAX[p])) + '</small></span>' }; }));
+      .concat(S.pax.map(function (p) { var l = LUG[p], nm = B(PAX[p]) + T(': ', '：') + T(l[2], l[3]); return { s: lug(p), h: '<span class="rt-item lug s' + lug(p) + '" role="img" title="' + esc(nm) + '" aria-label="' + esc(nm) + '"><span>' + px(l[0]) + '</span><small>' + esc(B(PAX[p])) + '</small></span>' }; }));
     all.sort(function (a, b) { return b.s - a.s; });
     var free = Math.max(0, cap() - used()), h = '<div class="rt-grid">' + all.map(function (x) { return x.h; }).join('') + new Array(free + 1).join('<i></i>') + '</div>';
     if (bootSel && S.boot.indexOf(bootSel) < 0) bootSel = null;
     if (bootSel) {
-      var it = ITEM[bootSel.k], idle = !curLeg && !S.over && !(A && A.cb) && !panel.querySelector('[data-a=start]');
+      var it = ITEM[bootSel.k], idle = !curLeg && !S.over && !(A && A.cb) && !picking();
       h += '<p><b>' + esc(B(it)) + '</b> ' + itemInfo(bootSel.k) + '</p>' + (idle ? '<div class="rt-boot-acts">' + (it.at ? '<button type="button" data-b="use" aria-label="' + T('Use now', '现在用') + '">' + px('✅') + '</button>' : '') + '<button type="button" data-b="drop" aria-label="' + T('Leave it here', '留在这里') + '">' + px('🗑️') + '</button></div>' : '');
     } else h += '<p class="muted">' + (S.boot.length ? T('Tap something to see what it does.', '点一下看看它有什么用。') : T('Petrol stations sell useful things.', '加油站的小店有不少有用的东西。')) + '</p>';
     bootBox.innerHTML = h;
@@ -1336,24 +1417,27 @@
   function lostText(o) { return Object.keys(o).map(function (k) { var v = o[k] * hitOf(k); return KIND[k].i + ' −' + (k === 'money' ? '£' + v : v + (k === 'fuel' ? 'L' : '')); }).join('  '); }
   function count(l) { var o = {}; l.forEach(function (t) { o[t.k] = (o[t.k] || 0) + 1; }); return o; }
   function paintFight() {
-    var ms = moves(), sel = ms.filter(function (m) { return m.id === F.sel; })[0], map = {}, n = F.row.length, w = Math.min(31, 312 / n), seen = {}, h = '', at = 0;
+    var ms = moves(), sel = ms.filter(function (m) { return m.id === F.sel; })[0], kinds = {}, own = ms.filter(function (m) { if (S.pax.indexOf(m.id) >= 0 || (m.item && kinds[m.item.k])) return false; if (m.item) kinds[m.item.k] = 1; return true; }), pages = own.length > 8 ? Math.ceil(own.length / 7) : 1, map = {}, n = F.row.length, w = Math.min(31, 312 / n), seen = {}, h = '', at = 0;
     caption(esc(B(F.tr.nm)), (F.note ? F.note + '<br>' : F.turn === 1 && !F.used ? esc(B(F.tr)) + '<br>' : '') + '<i>' + esc(B(RULE[F.tr.id])) + '</i>'); shut();
     F.row.forEach(function (t, i) {
       var ok = sel && !sel.calm && reach(sel, i).length > 0, v = hitOf(t.k);
-      h += hot(i, 160 - n * w / 2 + i * w + 1, 76, w - 2, 28, { at: 'data-t', i: t.hid ? '❔' : KIND[t.k].i, tag: t.hot ? '−' + v : t.two ? '×2' : '', cls: 'tok ' + (t.hid ? 'hid' : 'k-' + t.k) + (t.hot ? ' hot' : '') + (t.two ? ' two' : '') + (ok ? ' ok' : ''), dis: !ok,
+      h += hot(i, 160 - n * w / 2 + i * w + 1, 66, w - 2, 28, { at: 'data-t', i: t.hid ? '❔' : KIND[t.k].i, tag: t.hot ? '−' + v : t.two ? '×2' : '', cls: 'tok ' + (t.hid ? 'hid' : 'k-' + t.k) + (t.hot ? ' hot' : '') + (t.two ? ' two' : '') + (ok ? ' ok' : ''), dis: !ok,
         label: (t.hid ? T('hidden in the fog', '藏在雾里') : B(KIND[t.k])) + (t.two ? T(', needs clearing twice', '，要清两次') : '') + (t.hot ? T(', about to cost you ', '，马上要扣 ') + v : '') });
     });
+    F.pg = (F.pg || 0) % pages; var shown = pages > 1 ? own.slice(F.pg * 7, F.pg * 7 + 7) : own;
     ms.forEach(function (m) {
       if (m.item) { if (seen[m.item.k]) return; seen[m.item.k] = 1; }
       var out = m.left <= 0, dis = !F.left || F.did[m.id] || (out && S.energy <= PUSH + 4) || (m.calm ? F.calm : !F.row.some(function (t, i) { return reach(m, i).length; })), pi = S.pax.indexOf(m.id);
       var o = { i: m.id === 'steady' ? '◎' : m.i, dis: dis, cls: (F.sel === m.id ? 'on ' : '') + (out ? 'out ' : ''), tag: m.item ? '×' + m.item.u : m.max ? (out ? '⚡−' + PUSH : dotsOf(m.left, m.max)) : '',
         label: B(m) + T(': ', '：') + (F.did[m.id] ? T('used this turn', '这回合用过了') : m.calm ? T('nothing bites this turn', '这回合什么都不发作') : clears(m)) + (out ? T('. Worn out: costs ⚡', '。用完了，硬撑要花 ⚡') + PUSH : '') };
-      if (pi >= 0) { o.cls += 'face act'; h += hot('m_' + m.id, 6 + (pi + 1) * 42, 157, 38, 40, o); } else if (at < 8) { o.name = m.k ? m.n > 5 ? KIND[m.k[0]].i : m.n + KIND[m.k[0]].i : String(m.n); h += slot(at++, 'm_' + m.id, o); }
+      if (pi >= 0) { o.cls += 'face act'; h += hot('m_' + m.id, 6 + (pi + 1) * seatW(), 157, seatW() - 4, 40, o); } else if (shown.indexOf(m) >= 0) { o.name = m.k ? m.n > 5 ? KIND[m.k[0]].i : m.n + KIND[m.k[0]].i : String(m.n); h += slot(at++, 'm_' + m.id, o); }
       map['m_' + m.id] = function () { if (m.calm) { spent(m); F.calm = true; mark(); F.note = T('Click. For a moment, everything waits.', '咔嚓。有那么一刻，一切都停下来等着。'); return paintFight(); } F.sel = F.sel === m.id ? null : m.id; paintFight(); if (F.sel) caption('', esc(o.label)); };
     });
+    if (pages > 1) { h += slot(7, 'more', { i: '🔁', tag: (F.pg + 1) + '/' + pages, label: T('More moves', '更多招数') }); map.more = function () { F.pg++; paintFight(); }; }
     h += hot('end', 283, TY, 34, 33, { i: '⏳', tag: F.left ? new Array(F.left + 1).join('●') : '', label: T('End the turn', '结束回合') + (F.left ? T('. Moves left: ', '。还能出招：') + F.left : ''), cls: 'tray' + (F.left ? '' : ' glow') });
     var had = document.activeElement && panel.contains(document.activeElement) && document.activeElement.getAttribute('data-a');
     panel.innerHTML = h; map.end = endTurn; armed = null; cards = false; wire(map);
+    below('[data-t]', 146);
     if (had) { had = panel.querySelector('[data-a="' + had + '"]'); if (had) had.focus({ preventScroll: true }); }
     Array.prototype.forEach.call(panel.querySelectorAll('[data-t]'), function (b) {
       var i = +b.getAttribute('data-t'), lit = function (v) { if (sel) reach(sel, i).forEach(function (j) { panel.querySelector('[data-t="' + j + '"]').classList.toggle('aim', v); }); };
@@ -1396,7 +1480,7 @@
     wire({ on: function () { resume(f.cont); } });
   }
   var redo = null; // draws the open story or question again when the language changes
-  function resume(cont) { A = null; redo = null; moving = true; talking = null; roadPanel(); cont(); }
+  function resume(cont) { if (!curLeg) { talking = redo = null; return cont(); } A = null; redo = null; moving = true; talking = null; roadPanel(); cont(); }
 
 
   // ------------------------------------------------------------------ driving
@@ -1414,7 +1498,7 @@
     return { miles: miles, kind: kind, scenic: scenic, hours: miles / (r.mph * pct('mph') * (kind === 'single' && mod('single') ? 1.2 : 1)) + (S.pax.indexOf('tom') >= 0 ? 1 / 6 : 0) + (S.pax.indexOf('ted') >= 0 ? 1 / 6 : 0), fuel: miles / 11 * r.fuel * (perk('eco') ? 0.88 : 1) * pct('fuel') * (mod('solar') ? (S.weather === 'sun' && S.hour < 20 ? 0.75 : 0.88) : 1) * (S.pax.indexOf('nia') >= 0 ? 1.08 : 1) };
   }
   function askDrive(to) {
-    if ((A && A.cb) || curLeg || S.over || panel.querySelector('[data-a=start]')) return;
+    if ((A && A.cb) || curLeg || S.over || picking()) return;
     var kind = roadKind(S.node, to), plans = [legPlan(to, kind)]; if (kind === 'mway') plans.push(legPlan(to, 'country', 1));
     var go = function (p) { return function () { drive(to, p.miles, p.hours, p.fuel, false, p.kind, p.scenic); }; }, short1 = plans[0].fuel > S.fuel;
     var risk = likely({ from: S.node, to: to });
@@ -1434,7 +1518,7 @@
       if (curLeg !== leg) return;
       i++; var f = i / steps; leg.done = f;
       if (f > 0.32 && !ENV.next && N[to].r !== N[S.node].r) { ENV.next = N[to].r; ENV.nextAt = scroll; }
-      var dh = hours / steps, night = (S.hour > 21 && !perk('owl')) ? 14 - mod('night') : 9;
+      var dh = hours / steps, night = (S.hour > 21 && !perk('owl')) ? Math.max(9, 14 - mod('night')) : 9;
       S.hour += dh; S.fuel -= fuel / steps; S.miles += miles / steps; bump('energy', -Math.round(dh * night * r.tire * (trait('vow') ? 0.88 : 1) * pct('tire') * (leg.kind === 'mway' ? 1 - mod('cruise') / 100 : 1) * 10) / 10);
       if (!(S.pax.indexOf('nia') >= 0 && lvl('nia') > 2)) S.car = clamp(S.car - miles / steps * 0.06 * r.wear * pct('wear') * (leg.kind === 'single' && mod('single') ? 0.5 : 1), 0, 100);
       paintHud();
@@ -1442,6 +1526,7 @@
       if (S.car <= 0) return stranded('car');
       if (S.energy <= 0) { S.energy = 0; return nap(); }
       if (!leg.talked && f >= 0.16) { leg.talked = true; if (talk(progress)) return; }
+      if (!leg.told && miles >= 60 && f >= 0.3 && f < 0.5) { leg.told = true; var d = due(); if (d.length) { tell(pick(d), progress); return; } }
       if (!leg.evented && f >= 0.5 && rnd() < Math.min(0.85, 0.35 + miles / 160) * (1 - mod('radar') / 100)) { leg.evented = true; return roadEvent(progress); }
       if (leg.evented && !again && !leg.twice && miles >= 80 && f >= 0.82) { leg.twice = true; if (rnd() < 0.5 * (1 - mod('radar') / 100)) return roadEvent(progress); }
       if (i >= steps) return arriveAt(to);
@@ -1450,10 +1535,13 @@
     timer = setTimeout(progress, 300);
   }
   // somebody says something: a story, a question from the road, or just small talk
+  function due() { return S.pax.filter(function (k) { var p = S.px[k] || { told: 0 }; return p.told < lvl(k); }); }
   function talk(cont) {
-    var due = S.pax.filter(function (k) { var p = S.px[k] || { told: 0 }; return p.told < lvl(k); });
-    if (due.length) { tell(pick(due), cont); return true; }
+    var d = due();
+    if (d.length) { tell(pick(d), cont); return true; }
     var q = TALE.think.filter(function (x) { return !S.asked[x.id]; });
+    // the road asks about what you have been doing, if there is such a question
+    var near = q.filter(function (x) { return (x.id === 'work' && S.museums.length) || (x.id === 'stay' && (S.pax.indexOf('biscuit') >= 0 || S.mood < 45)); }); if (near.length) q = near;
     if (q.length && S.thinkDay !== S.day && curLeg.miles >= 25 && rnd() < 0.7) { think(pick(q), cont); return true; }
     var who = pick(['jelly'].concat(S.pax)); say(who, T.apply(null, pick(TALE.chat[who]))); return false;
   }
@@ -1480,12 +1568,13 @@
     if (first && trait('drift')) bump('mood', 6);
     bump('mood', mod('stopMood') + (first ? mod('newMood') : 0) + (S.hour >= 20 || S.hour < 6 ? mod('darkMood') : 0) + (N[to].r === 'high' ? mod('highMood') : 0) + (/high|lakes|wales|moor|coast/.test(N[to].r) ? mod('wildMood') : 0)); S.money += mod('ad');
     var msg = first ? T('First time here.', '第一次来这里。') : ''; msg += chewed;
+    if (first && mod('haul') && cap() > used()) { var pay = cap() - used(); S.money += pay; msg += ' 📦 ' + T('Parcels dropped off: £' + pay + '.', '顺路的货送到了，赚了 £' + pay + '。'); }
     if (N[to].toll) { S.money -= N[to].toll; msg += ' ' + T('Paid the £15 congestion charge.', '交了 £15 拥堵费。'); }
     var drops = [];
     S.pax.slice().forEach(function (k) {
       var p = PAX[k]; if (p.to !== to) return; drops.push(k);
       S.pax.splice(S.pax.indexOf(k), 1); S.delivered.push(k); S.money += p.pay; bump('mood', 12);
-      if (lvl(k) > 2 && S.px[k].told > 1 && S.close.indexOf(k) < 0) S.close.push(k);
+      if (lvl(k) > 1 && S.px[k].told > 1 && S.close.indexOf(k) < 0) S.close.push(k);
       if (S.close.indexOf(k) >= 0) { S.money += 15; bump('mood', 8); msg += '<br>💬 ' + T('You know each other properly now. ', '你们现在是真正的朋友了。') + '(+£15)'; } if (k === 'nia') S.car = clamp(S.car + 15, 0, 100);
       log('Dropped ' + p.en + ' off in ' + N[to].en + '.', '把' + p.zh + '送到了' + N[to].zh + '。');
       msg += '<br>' + esc(B(p.bye)) + (p.pay ? ' ' + T('(+' + money(p.pay) + ' for fuel)', '（+' + money(p.pay) + ' 油钱）') : '');
@@ -1494,7 +1583,7 @@
     save(); paintHud(); play('arrive', { to: to, drop: drops, cap: T('Pulling into ', '开进了') + B(N[to]) + '…' }, 2400 + drops.length * 900, function () { stop(msg.trim().replace(/^<br>/, '')); });
   }
   function stranded(why, note) {
-    moving = false; clearTimeout(timer); hold('broke', { why: why });
+    moving = false; clearTimeout(timer); hold('broke', { why: why }); broke = function () { stranded(why, note); };
     var cost = 90, to = curLeg.to;
     var txt = why === 'fuel' ? T('The engine coughs and stops. Out of fuel on the hard shoulder.', '发动机咳了两声，停了。在应急车道上没油了。') : T('A bang, then smoke. The Jazz has had enough.', '砰的一声，然后冒烟了。Jazz 罢工了。');
     var can = S.money >= cost;
@@ -1502,13 +1591,13 @@
       btn('tow', T('Call recovery', '叫道路救援'), money(cost) + ' · ' + T('towed to ', '拖到') + esc(B(N[to])), !can) +
       (has('mech') && why === 'car' ? btn('nia', T('Let Nia have a look', '让妮雅看看'), T('free · 1 h', '免费 · 1 小时')) : '') +
       (why === 'fuel' && carry('jerry') ? btn('jerry', T('Use the jerry can', '用备用油桶'), T('free · 5 L', '免费 · 5 升')) : '') +
-      (S.mumLeft > 0 ? btn('mum', T('Call Mum', '给妈妈打电话'), { often: T('she always picks up', '她一定会接'), some: T('she will probably pick up', '她多半会接'), rare: T('she might not pick up', '她不一定会接') }[S.mum]) : '') + (S.mum !== 'rare' ? btn('home', T('"Mum, can you come and get me?"', '“妈，你能来接我吗？”'), T('ends the trip', '旅程就此结束')) : '') + '</div>' +
+      (S.mumLeft > 0 ? btn('mum', T('Call Mum', '给妈妈打电话'), { often: T('she always picks up', '她一定会接'), some: T('she will probably pick up', '她多半会接'), rare: T('she might not pick up', '她不一定会接') }[S.mum]) : '') + (canHome() ? btn('home', T('"Mum, can you come and get me?"', '“妈，你能来接我吗？”'), T('ends the trip', '旅程就此结束')) : '') + '</div>' +
       (!can && S.mumLeft <= 0 && !(has('mech') && why === 'car') && !(why === 'fuel' && carry('jerry')) ? '<p class="rt-warn">' + T('No money, no Mum left to call…', '没钱了，妈妈也已经打过了……') + '</p>' + '<div class="rt-acts">' + btn('end', T('That\'s the end of the road', '旅程到此结束'), '') + '</div>' : ''));
     wire({
       tow: function () { talking = null; S.money -= cost; S.hour += 3; if (why === 'fuel') S.fuel = 6; else S.car = 35; log('Towed to ' + N[to].en + '.', '被拖车拖到了' + N[to].zh + '。'); play('tow', { cap: T('The recovery truck arrives…', '救援车来了……') }, 2800, function () { arriveAt(to); }); },
       nia: function () { S.hour += 1; S.car = 45; log('Nia fixed the Jazz on the roadside.', '妮雅在路边修好了 Jazz。'); var lf = Math.max(0.05, 1 - (curLeg.done || 0)); drive(to, Math.round(curLeg.miles * lf), curLeg.hours * lf, curLeg.fuel * lf, true); },
       jerry: function () { useUp(S.boot.filter(function (b) { return b.k === 'jerry'; })[0]); S.fuel = 5; S.hour += 0.2; log('Saved by the jerry can.', '靠备用油桶救了一命。'); var lf = Math.max(0.05, 1 - (curLeg.done || 0)); drive(to, Math.round(curLeg.miles * lf), curLeg.hours * lf, curLeg.fuel * lf, true); },
-      home: function () { S.over = 'home'; save(); ending(); },
+      home: goHome,
       mum: function () { S.mumLeft--; if (rnd() < { often: 1, some: 0.75, rare: 0.45 }[S.mum]) { S.money += 120; bump('mood', -5); log('Called Mum. She sent £120.', '给妈妈打了电话，她转来 £120。'); note = T('"I\'ll send you something. Have you eaten?" £120 arrives, and a lecture.', '“我给你转点钱。吃饭了没？”£120 到账，外加一顿唠叨。'); } else { bump('mood', -8); log('Called Mum. No answer.', '给妈妈打了电话，没人接。'); note = T('It rings and rings. Then her voicemail, from three phones ago.', '一直响，一直响，然后是她三部手机以前录的语音信箱。'); } stranded(why, note); },
       end: function () { S.over = 'stranded'; save(); ending(); }
     });
@@ -1579,8 +1668,8 @@
     if (!S.over) {
       if (S.missed || deadline()) S.over = trait('stars') || S.mood >= 65 ? 'stars' : 'late';
       else {
-        var o = ['made'], withC = S.pax.indexOf('callum') >= 0 || S.delivered.indexOf('callum') >= 0;
-        if (S.close.length >= 3) o.push('friends'); if (withC && (S.busked >= 2 || (S.busked && trait('maker')))) o.push('band');
+        var o = ['made'], withC = callum();
+        if (S.close.length >= 3) o.push('friends'); if (withC && S.busked >= sets()) o.push('band');
         if (o.length > 1) {
           var map = {}, lab = { made: T('Go in and dance', '进去跳舞'), friends: T('Wait, whose voices are those?', '等等，那是谁的声音？'), band: T('Carry Callum\'s case to the stage', '帮卡勒姆把琴盒拎上台') };
           paint(); hold('end', { kind: 'made' }); show('<div class="rt-place"><h3>' + T('The village hall', '村礼堂') + '</h3><p class="rt-msg">' + T('Light under the door. A drum. You made it.', '门缝下透着光，有鼓声。你赶上了。') + '</p></div><div class="rt-acts">' + o.reverse().map(function (k) { map['e_' + k] = function () { S.over = k; save(); ending(); }; return btn('e_' + k, TALE.ends[k].i + ' ' + lab[k], ''); }).join('') + '</div>'); wire(map); return;
@@ -1591,39 +1680,59 @@
     save(); ending();
   }
   var WIN = { made: 100, friends: 140, band: 130, stars: 80, museum: 90, farm: 90, home: 20, late: 0, stranded: 0 };
-  function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + S.close.length * 15 + S.clean * 8 + Math.round(S.mood / 5) + (WIN[S.over] || 0) + clamp(Math.round(S.money / 10), 0, 60); }
-  function album() { return '<div class="rt-album">' + Object.keys(TALE.ends).map(function (k) { var e = TALE.ends[k], got = META.ends.indexOf(k) >= 0; return '<div class="' + (got ? 'got' : '') + (S.over === k ? ' now' : '') + '"><i>' + (got ? e.i : '?') + '</i><b>' + (got ? esc(B(e)) : '???') + '</b><small>' + esc(B(e.hint)) + '</small></div>'; }).join('') + '</div>'; }
+  function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + S.close.length * 15 + S.clean * 8 + Math.round(S.mood / 5) + (WIN[S.over] || 0) + clamp(Math.round((S.cash != null ? S.cash : S.money) / 10), 0, 60); }
+  function album() { return '<div class="rt-album">' + Object.keys(TALE.ends).map(function (k) { var e = TALE.ends[k], got = META.ends.indexOf(k) >= 0; return '<div class="' + (got ? 'got' : '') + (S.over === k ? ' now' : '') + '"><i>' + (got ? e.i : '?') + '</i><b>' + (got ? esc(B(e)) : '???') + '</b><small>' + esc(B(e.hint)) + (progress(k) ? '<br><span class="go">' + progress(k) + '</span>' : '') + '</small></div>'; }).join('') + '</div>'; }
   function ending() {
     moving = false; curLeg = null; F = null; talking = null; if (!TALE.ends[S.over]) S.over = 'late';
     if (S.pax.indexOf('callum') >= 0 && WIN[S.over] >= 100) { S.pax.splice(S.pax.indexOf('callum'), 1); if (S.delivered.indexOf('callum') < 0) S.delivered.push('callum'); }
     if (META.ends.indexOf(S.over) < 0) { META.ends.push(S.over); saveMeta(); } visH = { made: 21.6, friends: 21.6, band: 21.6, stars: 23, late: 23, museum: 23, farm: 6.6, home: 18, stranded: 20.6 }[S.over]; paint(); if (!A || A.k !== 'end' || A.d.kind !== S.over) hold('end', { kind: S.over });
-    var e = TALE.ends[S.over], sc = score(), best = 0; try { best = +localStorage.getItem(BEST) || 0; if (sc > best && S.over !== 'stranded') localStorage.setItem(BEST, sc); } catch (x) {}
+    var e = TALE.ends[S.over], sc = score(), best = 0; try { best = +localStorage.getItem(BEST) || 0; if (sc > best && S.over !== 'stranded' && !META.cheat) localStorage.setItem(BEST, sc); } catch (x) {}
     show('<div class="rt-place rt-end"><h3>' + esc(B(e.t)) + '</h3><p class="rt-msg">' + esc(B(e.x)) + (S.over === 'made' && S.delivered.indexOf('callum') >= 0 ? ' ' + esc(B(PAX.callum.bye)) : '') + '</p>' +
       '<p class="rt-msg">⭐ ' + sc + (best ? ' <small>(' + T('best ', '最高 ') + Math.max(best, sc) + ')</small>' : '') + ' · 📮' + (S.cards.length + S.museums.length) + ' · 🧳' + S.delivered.length + ' · 💬' + S.close.length + ' · ✨' + S.clean + ' · ' + Math.round(S.miles) + 'mi</p></div>' + btn('again', T('Drive again', '再开一次'), T('new trip from Bristol, with the same car parts', '从布里斯托重新出发，车上的零件还在')));
     panel.innerHTML += hot('book', 283, TY, 33, 33, { i: '📖', tag: META.ends.length + '/' + Object.keys(TALE.ends).length, label: T('Travel book: endings found', '旅行手册：找到的结局'), cls: 'tray' }) + hot('peek', 0, 0, 320, 150, { cls: 'bare', label: T('Hide or show the words', '收起或展开文字') });
     if (!reduce) { capBox.classList.add('min'); setTimeout(function () { if (S.over) capBox.classList.remove('min'); }, 2600); }
     wire({ again: restart, book: function () { sheet.setAttribute('data-tab', 'ends'); open('book'); }, peek: function () { capBox.classList.toggle('min'); } });
   }
-  function restart() { clearTimeout(timer); F = null; bootSel = null; A = null; curLeg = null; moving = false; talking = null; redo = null; ENV.next = null; S = fresh(); visH = 9; S.weather = 'sun'; intro(); }
+  function picking() { return !!panel.querySelector('[data-a=start], [data-a=next]'); }
+  function showroom() {
+    ART.indoors(); R(0, 0, W, 96, '#33506a'); for (var i = 0; i < 5; i++) { R(6 + i * 63, 20, 57, 62, '#8fc4e4'); R(6 + i * 63, 60, 57, 22, '#7aa86a'); ART.dots(6 + i * 63, 50, 57, 10, '#7aa86a', 0.4); R(6 + i * 63, 20, 57, 1, '#1d3246'); P([14 + i * 63, 82, 26 + i * 63, 20, 32 + i * 63, 20, 20 + i * 63, 82], '#a8d4ee'); }
+    R(0, 82, W, 14, '#2a4156'); R(0, 94, W, 56, '#c9ccd4'); ART.dots(0, 94, W, 56, '#b8bcc6', 0.4); R(0, 94, W, 1, '#8a909c');
+    g.fillStyle = '#9298a6'; g.beginPath(); g.ellipse(160, 102, 100, 7, 0, 0, 7); g.fill(); g.fillStyle = '#e4e6ec'; g.beginPath(); g.ellipse(160, 100, 100, 7, 0, 0, 7); g.fill();
+    bigCar(META.fit, { truck: 2.3, mpv: 2.4 }[S.ride] || 2.6, 160);
+  }
+  function restart() { clearTimeout(timer); F = null; bootSel = null; A = null; curLeg = null; moving = false; talking = null; redo = null; ENV.next = null; S = fresh(); setRide(); visH = 9; S.weather = 'sun'; pickCar(); }
+  // first which car, then who is in it
+  function pickCar() {
+    var h = '', map = {}, o = TALE.car, raw = function (v) { return lang() === 'zh' ? v.zh : v.en; }, now = ride(); // raw: these names are not to be swapped
+    paint(); view = 0; shut(); armed = null; cards = false;
+    var info = function (v) { return raw(v.d) + T('. Seats ' + (v.seats + 1) + ', boot ' + v.cap + '.', '。坐 ' + (v.seats + 1) + ' 人，后备厢 ' + v.cap + ' 格。'); };
+    Object.keys(o).forEach(function (k, i) { var v = o[k]; h += hot('car:' + k, 3 + i * 63, 103, 61, 45, { at: 'data-set', i: v.i, name: esc(raw(v)), tag: '👤' + (v.seats + 1) + ' 🧳' + v.cap, label: raw(v) + T(': ', '：') + info(v), cls: 'pickc part car' + (SET.car === k ? ' fit' : '') }); });
+    h += hot('next', 128, TY, 64, 33, { i: '➡️', label: T('Take this one', '就开这辆'), cls: 'tray glow' }) + hot('book', 283, TY, 33, 33, { i: '📖', label: T('Travel book and help', '旅行手册和玩法'), cls: 'tray' }) + hot('radio', 248, TY, 33, 33, { i: SND.isOn() ? '📻' : '🔇', label: T('Radio and sounds', '收音机和音效'), cls: 'tray' });
+    panel.innerHTML = h; caption(esc(raw(now)) + T(':', '：'), esc(raw(now.d)) + T('. Parts fit any car.', '。改装件每辆车都通用。')); hold('cars'); setters(pickCar);
+    map.next = function () { intro(); }; map.book = function () { open('book'); }; wire(radioMap(map, pickCar));
+  }
+  function setters(again) {
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-set]'), function (b) { var v = b.getAttribute('data-set').split(':'); b.setAttribute('aria-pressed', SET[v[0]] === v[1]); b.onclick = function () { SET[v[0]] = v[1]; META.set = SET; saveMeta(); S = fresh(); setRide(); S.weather = 'sun'; again(); if (v[0] !== 'car') caption('', esc(b.getAttribute('aria-label'))); var n = panel.querySelector('[data-set="' + v.join(':') + '"]'); if (n) n.focus({ preventScroll: true }); }; });
+  }
   function intro() {
     paint(); view = 0; shut(); armed = null; cards = false;
     var h = '', map = {}, row = 0, desc = {};
     ['who', 'kit', 'mum'].forEach(function (key) { var o = TALE[key]; Object.keys(o).forEach(function (k, i) { var v = o[k], id = key + ':' + k; h += hot(id, 5 + i * 104, 60 + row * 29, 102, 27, { at: 'data-set', i: v.i, name: esc(B(v)), label: B(v) + T('. ', '。') + B(v.d), cls: 'opt' + (SET[key] === k ? ' on' : '') }); }); row++; });
-    h += hot('start', 128, TY, 64, 33, { i: '🔑', label: T('Turn the key', '拧钥匙出发'), cls: 'tray glow' }) + hot('book', 283, TY, 33, 33, { i: '📖', label: T('Travel book and help', '旅行手册和玩法'), cls: 'tray' }) + hot('radio', 248, TY, 33, 33, { i: SND.isOn() ? '📻' : '🔇', label: T('Radio and sounds', '收音机和音效'), cls: 'tray' });
+    h += slot(0, 'cars', { i: TALE.car[S.ride].i, label: T('Change car', '换一辆车') }) + hot('start', 128, TY, 64, 33, { i: '🔑', label: T('Turn the key', '拧钥匙出发'), cls: 'tray glow' }) + hot('book', 283, TY, 33, 33, { i: '📖', label: T('Travel book and help', '旅行手册和玩法'), cls: 'tray' }) + hot('radio', 248, TY, 33, 33, { i: SND.isOn() ? '📻' : '🔇', label: T('Radio and sounds', '收音机和音效'), cls: 'tray' });
     panel.innerHTML = h; caption('', T('A ceilidh on Skye, evening of day ' + LAST + '. A light-blue Jazz, half a tank. Who\'s driving?', '第 ' + LAST + ' 天晚上，斯凯岛有一场舞会。一辆浅蓝色的 Jazz，半箱油。开车的是谁？'));
-    hold('intro');
-    Array.prototype.forEach.call(panel.querySelectorAll('[data-set]'), function (b) { b.setAttribute('aria-pressed', b.classList.contains('on')); b.onclick = function () { var v = b.getAttribute('data-set').split(':'); SET[v[0]] = v[1]; META.set = SET; saveMeta(); S = fresh(); S.weather = 'sun'; intro(); caption('', esc(b.getAttribute('aria-label'))); var n = panel.querySelector('[data-set="' + v.join(':') + '"]'); if (n) n.focus({ preventScroll: true }); }; });
-    map.start = function () { log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); play('start', { cap: '' }, 1400, function () { stop(T('The Jazz starts first time. A good sign.', 'Jazz 一次就打着了火，好兆头。') + '<br>' + T('Tap the road sign to drive on, the houses to go into town, or the view itself.', '点路牌去下一站，点房子进城，点风景就去看看。')); }); };
-    map.book = function () { open('book'); }; wire(radioMap(map, intro));
+    hold('intro'); below('.opt', 149);
+    setters(intro);
+    map.start = function () { log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); play('start', { cap: T('The Jazz starts first time. A good sign.', 'Jazz 一次就打着了火，好兆头。') }, 1900, function () { stop(T('Tap the road sign to drive on, the houses for town, or the view.', '点路牌去下一站，点房子进城，点风景就去看看。')); }); };
+    map.cars = pickCar; map.book = function () { open('book'); }; wire(radioMap(map, intro));
   }
-  root.querySelector('.rt-reset').addEventListener('click', function () { shut(); if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); });
+  Array.prototype.forEach.call(root.querySelectorAll('.rt-reset, .rt-again'), function (b) { b.addEventListener('click', function () { shut(); if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); }); }); $('.rt-again').innerHTML = px('🔄') + $('.rt-again').innerHTML;
 
   // re-render text when the site language changes
-  new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=start]')) intro(); else stop(); })
+  new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (redo) redo(); else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=next]')) pickCar(); else if (picking()) intro(); else stop(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
 
-  S = load();
-  if (!S) { S = fresh(); visH = 9; intro(); }
+  S = load() || null; var newTrip = !S; if (newTrip) S = fresh(); setRide();
+  if (newTrip) { visH = 9; pickCar(); }
   else if (S.over) ending(); else if (visH = S.hour, true) stop(T('Welcome back. The Jazz is where you left it.', '欢迎回来，Jazz 还停在你离开的地方。'));
   if (/[?&]rtdebug/.test(location.search)) window.__rt = { fight: function () { return F; }, moves: moves, reach: reach, trouble: function (id) { curLeg = curLeg || { from: S.node, to: ADJ[S.node][0][0], miles: 30, hours: 1, fuel: 3, done: 0.9, evented: true, talked: true, kind: roadKind(S.node, ADJ[S.node][0][0]) }; trouble(TR.filter(function (t) { return t.id === id; })[0], function () { arriveAt(curLeg.to); }); }, play: play, hold: hold, meta: META, tell: tell, think: think, ends: function (k) { S.over = k; ending(); }, say: say, stop: stop, view: function (v) { view = v; stop(); }, open: open, S: function () { return S; }, set: function (o) { for (var k in o) S[k] = o[k]; } };
   requestAnimationFrame(frame);

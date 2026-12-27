@@ -97,7 +97,7 @@
     { k: 'writing', en: 'What friends say', zh: '朋友们这么评价我', p: 'writing/friends', kw: 'friends letters messages birthday mum 朋友 评价 信 生日 妈妈 家书', id: 'friends-letters' },
     { k: 'writing', en: 'Life', zh: '生活', p: 'writing/life', kw: 'hobbies photography flowers 爱好 摄影 养花', id: 'life' },
     // actions
-    { k: 'action', en: 'Open the terminal', zh: '打开终端', act: function () { openTerm(); }, kw: 'terminal shell console cli 命令行 ~' },
+    { k: 'action', en: 'Open the terminal', zh: '打开终端', act: function () { openTerm(); }, kw: 'terminal shell console cli 命令行 ~', id: 'term' },
     { k: 'action', en: 'Launch a drone', zh: '放飞一架无人机', act: function () { flyDrone(); }, kw: 'drone fly 无人机 彩蛋', s: 'pro' },
     { k: 'action', en: 'Take the Jazz for a spin', zh: '开着 Jazz 兜一圈', act: function () { flyDrone(); }, kw: 'car jazz honda fit drive 车 飞度 本田 兜风 彩蛋', s: 'life' },
     { k: 'action', en: 'Switch language', zh: '切换语言', act: function () { toggleLang(); }, kw: 'language english chinese 中文 英文 语言' },
@@ -119,7 +119,7 @@
 
   function norm(s) { return (s || '').toLowerCase(); }
   function score(item, q) {
-    if (!q) return item.k === 'page' || item.k === 'action' ? 1 : 0;
+    if (!q) return item.id === 'term' ? 3 : item.k === 'action' ? 2 : item.k === 'page' ? 1 : 0; // nothing typed yet: the terminal, the other actions, then every page
     var hay = [norm(item.en), norm(item.zh), norm(item.kw), norm(item.id)];
     var best = 0;
     hay.forEach(function (h, i) {
@@ -139,7 +139,7 @@
     return ITEMS.map(function (it, i) { return { it: it, s: score(it, q), i: i }; })
       .filter(function (r) { return r.s > 0; })
       .sort(function (a, b) { return b.s - a.s || a.i - b.i; })
-      .slice(0, 9).map(function (r) { return r.it; });
+      .slice(0, q ? 9 : 99).map(function (r) { return r.it; });
   }
 
   /* ------------------------------------------------------------------
@@ -445,9 +445,14 @@
     rm: function () { out(t('Nice try.', '想得美。'), 'err'); },
     vim: function () { out(t('You are now stuck in vim. Just kidding: type exit.', '你被困在 vim 里了。开玩笑的，输入 exit 就能出去。'), 'dim'); },
     hello: function () { out(t('Hi there 👋 Thanks for stopping by.', '你好呀 👋 谢谢来逛。')); },
-    // hidden: Pocket Jelly cheat, unlimited coins and energy (typing it again turns it off)
+    // hidden cheat (typing it again turns it off). In Road to Skye: unlimited money there. Anywhere else: Pocket Jelly, coins and energy
     ojbk: function () {
       var on;
+      if (window.roadToSkyeCheat) {
+        if (window.roadToSkyeCheat() === 'ON') out(t('OJBK ✔ Road to Skye: unlimited money.', 'OJBK ✔ 去斯凯岛的路：无限金钱。'), 'acc');
+        else out(t('OJBK off. Back to being broke.', 'OJBK 已关闭，回到穷光蛋生活。'), 'dim');
+        return;
+      }
       if (window.pocketJellyCheat) on = /ON/.test(window.pocketJellyCheat());
       else {
         var st = {};
