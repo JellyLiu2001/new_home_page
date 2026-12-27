@@ -217,6 +217,7 @@ Notes:
 - **Road trouble** (`TR`, `RULE`): a row of icons (`KIND`). A move (`moves()`) clears the tapped icon and its neighbours to the right (`reach()`); `bites()` says how many bite when the turn ends.
   A new trouble needs a `TR` entry, a `RULE` line and a drawing in `DRAW.ev`.
 - **Roads** (`ROAD`, `MWAY`): motorway, country road or single track, each with its own cost.
+- **Cars** (`car` in `rt-story.js`, `CARS` in `rt-art.js`): chosen before the trip, kept in `S.ride` (`S.car` is the condition). Seats, boot and effects (`e`, summed by `mod()`) come from the story file, shapes from the art file. Text says "Jazz"; `T()` swaps in the name and colour of the car being driven.
 - **Car parts** (`parts`, `places` in `rt-story.js`): 48 parts, six for each of eight places, fitted together unless two share a `g` (tyres, ride height, big roof loads, body colour). `META.fit` lists what is on the car, `META.parts` what is owned.
   `e` holds the effects; `mod('fuel')` adds up what is fitted. A new kind of effect needs a `mod()` call where it acts. How a part looks on the car is in `jazz()` in `rt-art.js`.
 - **Boot** (`ITEM`, `LUG`): 8 spaces (more with a roof box). Keep `size` at 1 or 2 so the grid always packs.
