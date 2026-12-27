@@ -717,3 +717,16 @@ html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 2
 /* Games: "in development" sticker on a card that can already be tried */
 .game-card { position: relative; }
 .gc-wip { position: absolute; top: 14px; left: 14px; padding: 7px 13px; background: var(--sun); color: #15131c; font: 800 14px/1.2 var(--sans); border-radius: 6px; box-shadow: 3px 3px 0 #15131c; transform: rotate(-3deg); }
+
+/* Life home: the celebrate button */
+.page-life .btn.cel-cta { position: relative; isolation: isolate; gap: 8px; color: #fff; border-color: transparent; background: linear-gradient(#1a1024, #1a1024) padding-box, conic-gradient(from var(--cel-a, 0deg), #ff7ac8, #ffd23f, #3ddc97, #4cc9f0, #b48cff, #ff7ac8) border-box; border: 2px solid transparent; animation: celCtaSpin 4s linear infinite; }
+.page-life .btn.cel-cta::after { content: ""; position: absolute; inset: -6px; z-index: -1; border-radius: inherit; background: conic-gradient(from var(--cel-a, 0deg), #ff7ac8, #ffd23f, #3ddc97, #4cc9f0, #b48cff, #ff7ac8); filter: blur(14px); opacity: .45; transition: opacity .2s; }
+.page-life .btn.cel-cta:hover { transform: translateY(-2px); }
+.page-life .btn.cel-cta:hover::after { opacity: .85; }
+.page-life .btn.cel-cta:hover .cel-cta-ico { animation: celCtaWiggle .5s ease-in-out; }
+.cel-cta-ico { display: inline-block; font-size: 1.1em; line-height: 1; margin-right: 7px; }
+@property --cel-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes celCtaSpin { to { --cel-a: 360deg; } }
+@keyframes celCtaWiggle { 25% { transform: rotate(-18deg) scale(1.2); } 75% { transform: rotate(14deg) scale(1.2); } }
+@media (orientation: portrait) and (max-width: 760px) { .page-life .cta .btn.cel-cta { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .page-life .btn.cel-cta { animation: none; } }
