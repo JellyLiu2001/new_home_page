@@ -15,7 +15,7 @@
 <meta property="og:image" content="assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
 <link rel="stylesheet" href="assets/style.css?v=68">
-<link rel="stylesheet" href="assets/life-theme.css?v=48">
+<link rel="stylesheet" href="assets/life-theme.css?v=49">
 </head>
 <body class="page-games page-road" data-site="life">
 
@@ -57,11 +57,13 @@
           <div class="rt-tabs">
             <button type="button" data-t="cards" data-i="📮"><span><span lang="en">Postcards</span><span lang="zh">明信片</span></span><small class="rt-cards-n">0</small></button>
             <button type="button" data-t="ends" data-i="🏁"><span><span lang="en">Endings</span><span lang="zh">结局</span></span><small class="rt-ends-n">0/9</small></button>
+            <button type="button" data-t="parts" data-i="🔩"><span><span lang="en">Parts</span><span lang="zh">改装</span></span><small class="rt-parts-n">0/48</small></button>
             <button type="button" data-t="log" data-i="📓"><span><span lang="en">Log</span><span lang="zh">日志</span></span></button>
             <button type="button" data-t="help" data-i="💡"><span><span lang="en">Help</span><span lang="zh">玩法</span></span></button>
           </div>
           <div class="rt-cards"></div>
           <div class="rt-ends"></div>
+          <div class="rt-parts"></div>
           <ul class="rt-log"></ul>
           <div class="rt-help">
             <ul>
@@ -72,7 +74,7 @@
               <li><span lang="en">Road trouble is played in turns. Pick a move from the tray, or tap a passenger, then tap an icon over the road: it clears that one and its neighbours to the right. Red ones bite when you tap the hourglass.</span><span lang="zh">路上的麻烦是回合制的。先在下面选一招，或者点一位乘客，再点路上方的图标：会把它和右边相邻的一起清掉。点沙漏结束回合时，红色的会发作。</span></li>
               <li><span lang="en">Most moves can only be used a few times (●●○). Sleep brings them back, and a good bed brings back more. Below 30 energy you get one move fewer.</span><span lang="zh">大多数招数次数有限（●●○）。睡觉会恢复，睡得越好恢复越多。精力低于 30 时，每回合少出一招。</span></li>
               <li><span lang="en">Hitchhikers bring a move, a bad habit and a story. The longer you travel together, the better they get. Three spare seats, and their luggage goes in the boot.</span><span lang="zh">搭车的人会带来一招、一个坏习惯和一段故事。一起走得越久，他们越厉害。车上有三个空位，他们的行李也要放后备厢。</span></li>
-              <li><span lang="en">Garages fit parts that stay on the Jazz for every trip after this one. Look out for more tapes for the radio, too. I wrote the tunes in code.</span><span lang="zh">修车厂能装改装件，装上以后每一趟都在。路上还能捡到更多磁带，曲子都是用代码写的。</span></li>
+              <li><span lang="en">Garages sell 48 parts for eight places on the Jazz. One part fits in each place; what you buy is yours for every trip after, and swapping is free. Look out for more tapes for the radio, too. I wrote the tunes in code.</span><span lang="zh">修车厂有 48 种改装件，分八个部位，每个部位装一件。买过的以后每一趟都能用，随时免费换。路上还能捡到更多磁带，曲子都是用代码写的。</span></li>
               <li><span lang="en">Your trip saves in this browser at every stop. The postcards are the ones in my showcase; the hitchhikers are made up.</span><span lang="zh">每到一站，进度会存在这个浏览器里。明信片就是我陈列馆里的那些；搭车的人都是虚构的。</span></li>
             </ul>
             <button type="button" class="rt-reset"><span lang="en">Start over</span><span lang="zh">重新开始</span></button>
@@ -116,10 +118,10 @@
 <script src="assets/jelly.js?v=4"></script>
 <script src="assets/seasons.js?v=2"></script>
 <script src="assets/main.js?v=22"></script>
-<script src="assets/rt-art.js?v=2"></script>
+<script src="assets/rt-art.js?v=3"></script>
 <script src="assets/rt-sound.js?v=1"></script>
-<script src="assets/rt-story.js?v=1"></script>
-<script src="assets/roadtrip.js?v=5"></script>
+<script src="assets/rt-story.js?v=2"></script>
+<script src="assets/roadtrip.js?v=6"></script>
 <script src="assets/fun.js?v=26"></script>
 </body>
 </html>
