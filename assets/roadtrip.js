@@ -799,7 +799,9 @@
   }
   // a line of small talk, as a bubble over the face that says it
   var bubble = $('.rt-say');
-  function say(id, txt) { var i = ['jelly'].concat(S.pax).indexOf(id); clearTimeout(sayT); talking = { id: id, until: performance.now() + 3600 }; bubble.textContent = txt; bubble.style.setProperty('--at', (3 + Math.max(0, i) * seatW() / 3.2) + '%'); bubble.classList.add('on'); sayT = setTimeout(function () { bubble.classList.remove('on'); }, 3600); }
+  var hint = false; // a hint about an ending is in the bubble: gone with the next tap
+  function hush() { if (hint) { hint = false; talking = null; bubble.classList.remove('on'); } }
+  function say(id, txt, ms) { hint = !!ms; ms = ms || 3600; var i = ['jelly'].concat(S.pax).indexOf(id); clearTimeout(sayT); talking = { id: id, until: performance.now() + ms }; bubble.textContent = txt; bubble.style.setProperty('--at', (3 + Math.max(0, i) * seatW() / 3.2) + '%'); bubble.classList.add('on'); sayT = setTimeout(function () { bubble.classList.remove('on'); }, ms); }
   function findTape() { var l = SND.tapes.map(function (_, i) { return i; }).filter(function (i) { return S.tapes.indexOf(i) < 0; }); if (!l.length) return ''; var i = pick(l); S.tapes.push(i); S.tape = i; SND.tape(i); log('Found a tape: ' + SND.tapes[i].en + '.', '捡到一盘磁带：' + SND.tapes[i].zh + '。'); return '<br>📼 ' + T('You found a tape: "', '你捡到一盘磁带：《') + B(SND.tapes[i]) + T('".', '》。'); }
 
   // ------------------------------------------------------------------ UI: everything you can do is a thing in the picture
@@ -832,7 +834,7 @@
   function caption(title, text) { capBox.innerHTML = (title ? '<b>' + title + '</b> ' : '') + (text || ''); capBox.classList.remove('min'); capBox.hidden = !(title || text); capBox.classList.toggle('low', !!bay || !!panel.querySelector('[data-a=next]')); }
   capBox.addEventListener('click', function () { capBox.classList.toggle('min'); });
   var ICON = { back: '↩️', fix: '🔧', bnb: '🏡', hostel: '🏨', car: '🚗', on: '▶️', ok: '😴', quit: '🏠', tow: '🚚', nia: '🔧', jerry: '⛽', mum: '📞', home: '🫖', end: '🛑', again: '🔁', bye: '👋', go: '🛣️', scenic: '🌳',
-    fuel: '⛽', shop: '🏪', garage: '🔧', eat: '🍴', museum: '🚂', job: '💷', sleep: '🛏️', wait: '☕', learn: '🎓', dusk: '🌇', busk: '🎻', stayM: '🚂', stayF: '🐑' };
+    fuel: '⛽', shop: '🏪', garage: '🔧', eat: '🍴', museum: '🚂', job: '💷', sleep: '🛏️', wait: '☕', learn: '🎓', dusk: '🌇', busk: '🎻', stayM: '🚂', stayF: '🐑', home: '📞' };
   var EVI = { hitch: ['👍', '🚗'], chippy: ['🍟', '🚗'], rainbow: ['🌈', '🚗'], noise: ['🎵', '🔧'], camera: ['🐢'], services: ['⛽', '🚗'], singalong: ['🎤', '📻'], toll: ['💷', '🐌'], castle: ['🏰', '🚗'], kid: ['🐑', '🍦'] };
   var CARD = /^(x_|b_|p_|e_|fix|bnb|hostel|car$|tow|nia|jerry|mum|home|bye|quit|go$|scenic|end$)/; // shown as cards: first tap explains, second tap does it
   var TWICE = /^(x_|b_|p_|e_|fix|bnb|hostel|car$|tow|nia|jerry|mum|home|bye|quit|stay|end$)/;
@@ -846,7 +848,7 @@
   }
   // takes a scene written as text and buttons, and puts it in the picture: words in the sky, choices as icons
   function show(html) {
-    var p = parse(html), think = /data-think/.test(html), row = [], tray = [], h = '', skip = p.acts.length === 1 && p.acts[0].id === 'skip';
+    hush(); var p = parse(html), think = /data-think/.test(html), row = [], tray = [], h = '', skip = p.acts.length === 1 && p.acts[0].id === 'skip';
     shut(); armed = null; cards = false; caption(skip ? '' : p.h, p.msg);
     p.acts.forEach(function (a) {
       a.i = (!think && !/^o\d/.test(a.id) && ICON[a.id]) || lead(a.label) || lead(a.sub) || { a0: '❤️', a1: '👀' }[a.id] || (A && A.d.id && EVI[A.d.id] || [])[+a.id.slice(1)] || '▶️';
@@ -859,7 +861,7 @@
       var per = row.length > 5 ? Math.ceil(row.length / 2) : row.length, lines = Math.ceil(row.length / (per || 1)), w = Math.min(74, Math.floor(312 / (per || 1)));
       row.forEach(function (a, i) { var r = Math.floor(i / per), n = r === lines - 1 ? row.length - per * r : per; h += hot(a.id, 160 - n * w / 2 + (i - r * per) * w + 1, 148 - (lines - r) * 46, w - 2, 44, { i: a.i, name: esc(think ? bare(a.sub).split(/[:：]/)[0] : a.id === 'go' || a.id === 'scenic' ? a.sub.split(' · ')[1] : a.id === 'home' ? T('Come and get me', '来接我') : bare(a.label)), tag: a.id === 'go' || a.id === 'scenic' ? '⛽' + a.sub.split(' · ')[2] : a.tag, label: a.full, dis: a.dis, cls: 'pickc' }); });
       cards = row.length > 0;
-      if (tray.length === 1 && /^(on|ok|again)$/.test(tray[0].id)) { if (tray[0].id !== 'again') h += hot(tray[0].id, 0, 0, 320, 150, { label: tray[0].full, cls: 'bare' }); h += hot(tray[0].id, 128, TY, 64, 33, { i: tray[0].i, label: tray[0].full, cls: 'tray glow' }); }
+      if (tray.length === 1 && /^(on|ok|again)$/.test(tray[0].id)) { if (tray[0].id !== 'again' && !row.length) h += hot(tray[0].id, 0, 0, 320, 150, { label: tray[0].full, cls: 'bare' }); h += hot(tray[0].id, 128, TY, 64, 33, { i: tray[0].i, label: tray[0].full, cls: 'tray glow' }); }
       else tray.forEach(function (a, i) { h += a.id === 'back' ? hot('back', 283, TY, 33, 33, { i: a.i, label: a.full, cls: 'tray' }) : hot(a.id, 160 - (tray.length - (tray.some(function (q) { return q.id === 'back'; }) ? 1 : 0)) * 28 + i * 56 + 2, TY, 52, 33, { i: a.i, tag: a.tag, label: a.full, dis: a.dis, cls: 'tray glow' }); });
       if (/hitch|chippy|rainbow|castle|toll|services/.test(A && A.d.id) && tray.length && tray[0].id === 'o0' && !tray[0].dis) h += hot('o0', 170, 50, 150, 98, { label: tray[0].full, cls: 'bare' });
     }
@@ -1017,6 +1019,7 @@
   function radio(i) { var on = SND.isOn(); return slot(i, 'radio', { i: on ? '📻' : '🔇', label: on ? T('Radio: ', '收音机：') + B(SND.tapes[S.tape]) : T('Radio and sounds are off', '收音机和音效关着') }) + (on && S.tapes.length > 1 ? slot(i + 1, 'tape', { i: '⏭️', tag: (S.tapes.indexOf(S.tape) + 1) + '/' + S.tapes.length, label: T('Next tape', '换一盘磁带') }) : ''); }
   function radioMap(map, again) { SND.tape(S.tape); map.radio = function () { SND.toggle(); again(); }; map.tape = function () { S.tape = S.tapes[(S.tapes.indexOf(S.tape) + 1) % S.tapes.length]; SND.tape(S.tape); save(); again(); caption('', '📼 ' + esc(B(SND.tapes[S.tape]))); }; return map; }
   function place(acts, map, msg) {
+    hush();
     var by = {}, h = '', tray = 4 + (SND.isOn() && S.tapes.length > 1 ? 1 : 0), order = ['fuel', 'shop', 'garage', 'eat', 'museum', 'job', 'sleep', 'wait'];
     acts.forEach(function (a) { by[a.id] = a; }); street = order.filter(function (k) { return by[k]; });
     shut(); armed = null; cards = false; A = null; caption('', msg);
@@ -1029,16 +1032,46 @@
       acts.filter(function (a) { return /^pax_/.test(a.id); }).forEach(function (a, i) { var k = a.id.slice(4); h += hot(a.id, 152 + i * 34, 84, 33, 52, { i: '👋', label: full(a), dis: a.dis, cls: 'spot who' }); });
       h += hot('boot', 58, 98, 74, 36, { label: T('The boot of the Jazz', 'Jazz 的后备厢'), cls: 'spot' }) + hot('map', 280, 48, 40, 90, { label: T('The road sign: where next?', '路牌：下一站去哪儿？'), cls: 'spot' }) + hot('view', 2, 60, 36, 44, { i: '🏠', label: T('Into town: food, fuel, beds, garage', '进城：吃饭、加油、住宿、修车'), cls: 'edge l' });
     }
-    h += gear(); ['learn', 'dusk', 'busk', 'stayM', 'stayF'].forEach(function (k) { if (by[k]) h += slot(tray++, k, { i: ICON[k], label: full(by[k]), cls: 'glow' }); });
+    h += gear(); ['stayM', 'stayF', 'learn', 'dusk', 'busk', 'home'].forEach(function (k) { if (by[k] && tray < 9) h += slot(tray++, k, { i: ICON[k], label: full(by[k]), cls: k === 'home' ? '' : 'glow' }); });
     ['jelly'].concat(S.pax).forEach(function (k, i) { h += hot('face_' + k, 6 + i * seatW(), 157, seatW() - 4, 40, { label: k === 'jelly' ? T('You', '你自己') : B(PAX[k]), cls: 'face' }); map['face_' + k] = function () { k === 'jelly' ? meCard() : paxCard(k); }; });
     panel.innerHTML = h;
     map.view = function () { view = view ? 0 : 1; SND.sfx('click'); place(acts, map, ''); };
     map.map = function () { open('map'); }; map.boot = function () { open('boot'); }; map.book = function () { open('book'); };
     wire(radioMap(map, function () { place(acts, map, ''); }));
   }
+  // ---- what the endings ask for, in one place: the buttons, the hints and the travel book all look here
+  function shifts() { return trait('keeper') ? 2 : 3; }
+  function farmer() { return S.delivered.indexOf('biscuit') >= 0 && (trait('roots') || lvl('biscuit') > 1); }
+  function canHome() { return trait('home') || S.mum !== 'rare'; }
+  function homely() { return trait('home') || (S.mum !== 'rare' && (S.mood < 30 || S.money < 10)); }
+  function sets() { return trait('maker') ? 1 : 2; }
+  function callum() { return S.pax.indexOf('callum') >= 0 || S.delivered.indexOf('callum') >= 0; }
+  function goHome() { S.over = 'home'; save(); ending(); }
+  function progress(k) {
+    if (S.over || !S.legs) return '';
+    if (k === 'friends') return '💬 ' + Math.min(S.close.length, 3) + '/3';
+    if (k === 'band') return '🎻 ' + (callum() ? 1 : 0) + '/1 · 🎩 ' + Math.min(S.busked, sets()) + '/' + sets();
+    if (k === 'museum') return '🚂 ' + Math.min(S.museums.length, shifts()) + '/' + shifts();
+    if (k === 'farm') return '🐕 ' + (S.delivered.indexOf('biscuit') >= 0 ? '✓' : S.pax.indexOf('biscuit') >= 0 ? T('in the car', '在车上') : T('not met yet', '还没遇到'));
+    return '';
+  }
+  // when an ending is close, somebody in the car says so, once
+  function nudge() {
+    var on = function (k) { return S.pax.indexOf(k) >= 0; }, any = S.pax.filter(function (k) { return !PAX[k].dog; })[0] || 'jelly', here = S.node, m = N[here].museum, left = shifts() - S.museums.length, shy = S.pax.filter(function (k) { return S.close.indexOf(k) < 0; })[0], q = [];
+    if (left <= 0 && m && S.museums.indexOf(m) >= 0) q.push(['shift', on('ted') ? 'ted' : any, T('There\'s a card in the museum window: "Night watch wanted."', '博物馆窗上贴着一张纸：“招夜班看守。”')]);
+    if (here === 'glencoe' && farmer()) q.push(['lambs', any, T('The farmer looks tired. There\'s a spare room over the barn, too.', '农场主看起来很累。谷仓楼上好像还有间空房。')]);
+    if (left === 1) q.push(['mus', on('ted') ? 'ted' : any, T('One more museum and they\'ll have to give you a job.', '再逛一家博物馆，他们就得给你发工作证了。')]);
+    if (on('callum') && S.busked < sets()) q.push(sets() - S.busked === 1 ? ['set1', 'callum', T('Busk with me once more and I\'ll not freeze on the night. You could be up there too.', '再陪我卖艺一次，到时候我就不会卡住了。你也可以一起上台。')] : ['set2', 'callum', T('Fancy busking? Two goes and we\'re practically a band.', '去街头卖艺吗？来两次，咱们就算个乐队了。')]);
+    if (on('biscuit') && /lochlomond|fortwilliam|glasgow/.test(here)) q.push(['dog', 'biscuit', T('(nose out of the window: Glencoe! Glencoe!)', '（鼻子伸出窗外：格伦科！格伦科！）')]);
+    if (S.close.length === 2) q.push(['close', shy === 'biscuit' ? 'jelly' : shy || 'jelly', shy && shy !== 'biscuit' ? T('I\'ve got a story for you. Watch a sunset, or take a long drive.', '我有话想跟你说。去看场日落，或者开段长路吧。') : T('Two real friends already. One more, and it\'s a party.', '已经有两个真朋友了，再多一个就能开派对了。')]);
+    if (S.missed) q.push(['sky', any, T('We\'re late anyway. Arrive in a good mood: there\'s always the sky.', '反正也迟到了，开开心心地到吧，至少还有天空。')]);
+    if (homely()) q.push(['home', 'jelly', T('Mum would come and get me, if I rang.', '要是打个电话，妈妈会来接我的。')]);
+    q = q.filter(function (x) { return !S.nudged[x[0]]; })[0]; if (!q || bubble.classList.contains('on')) return;
+    S.nudged[q[0]] = 1; save(); say(q[1], q[2], 9000);
+  }
   function meCard() {
     var li = S.traits.map(function (k) { var q = TALE.trait[k]; return q.i + ' ' + esc(B(q)) + T(': ', '：') + esc(B(q.d)); }).concat(S.perks.map(function (k) { return PERK[k].i + ' ' + B(PERK[k]) + T(': ', '：') + B(PERK[k].d); }));
-    show('<h3>' + T('You', '你') + '</h3><p class="rt-msg">🎓 ' + (S.xp % XPL) + '/' + XPL + (li.length ? '<br>' + li.join('<br>') : '<br>' + T('Still working out who you are.', '还在弄清楚自己是谁。')) + '</p>' + btn('back', T('Back', '返回'), '')); wire({ back: function () { stop(); } });
+    show('<h3>' + T('You', '你') + '</h3><p class="rt-msg">🎓 ' + (S.xp % XPL) + '/' + XPL + (li.length ? '<br>' + li.join('<br>') : '<br>' + T('Still working out who you are.', '还在弄清楚自己是谁。')) + '</p>' + (homely() ? btn('home', T('"Mum, can you come and get me?"', '“妈，你能来接我吗？”'), T('ends the trip', '旅程就此结束')) : '') + btn('back', T('Back', '返回'), '')); wire({ home: goHome, back: function () { stop(); } });
   }
 
   function stop(msg) {
@@ -1062,13 +1095,14 @@
     if (!late && has('fiddle')) { acts.push(btn('busk', T('Busk with Callum', '和卡勒姆街头卖艺'), T('1 h', '1 小时'))); map.busk = busk; }
     if (!late && n.garage) { acts.push(btn('garage', T('Garage', '修车厂'), (S.car < 95 ? T('repairs: ', '修车：') + money(fixCost()) + ' · ' : '') + T('parts that stay for good', '还能改装'))); map.garage = function () { garage(); }; }
     if (S.hour >= 18 && S.hour < 21.3 && S.weather !== 'rain' && S.duskDay !== S.day) { acts.unshift(btn('dusk', '🌇 ' + T('Watch the light go', '看太阳下山'), T('1 h · mood +', '1 小时 · 心情 +') + (15 * (trait('stars') ? 2 : 1) + mod('dusk')) + (S.pax.length ? T(' · closer to everyone', ' · 和大家更熟') : ''))); map.dusk = dusk; }
-    if (n.museum && trait('keeper') && S.museums.length >= 3 && S.museums.indexOf(n.museum) >= 0) { acts.unshift(btn('stayM', '🚂 ' + T('"Are you hiring?"', '“你们招人吗？”'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayM = function () { S.over = 'museum'; save(); ending(); }; }
-    if (here === 'glencoe' && trait('roots') && S.delivered.indexOf('biscuit') >= 0) { acts.unshift(btn('stayF', '🐑 ' + T('Stay and help with the lambs', '留下来帮忙照顾羊羔'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayF = function () { S.over = 'farm'; save(); ending(); }; }
+    if (n.museum && S.museums.length >= shifts() && S.museums.indexOf(n.museum) >= 0) { acts.unshift(btn('stayM', '🚂 ' + T('"Are you hiring?"', '“你们招人吗？”'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayM = function () { S.over = 'museum'; save(); ending(); }; }
+    if (homely()) { acts.push(btn('home', '📞 ' + T('"Mum, can you come and get me?"', '“妈，你能来接我吗？”'), T('ends the trip', '旅程就此结束'))); map.home = goHome; }
+    if (here === 'glencoe' && farmer()) { acts.unshift(btn('stayF', '🐑 ' + T('Stay and help with the lambs', '留下来帮忙照顾羊羔'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayF = function () { S.over = 'farm'; save(); ending(); }; }
     waiting.forEach(function (k) { var p = PAX[k]; acts.push(btn('pax_' + k, T('Pick up ', '载上') + esc(B(p)), esc(B(p.job)) + ' → ' + esc(B(N[p.to])) + ' · ' + LUG[k][0] + ' ' + (S.pax.length >= ride().seats ? T('no seat left', '没有空座了') : !room4(lug(k)) ? T('no room in the boot', '后备厢放不下') : lug(k) ? T('luggage: ' + lug(k), '行李 ' + lug(k) + ' 格') : T('luggage goes under the seat', '行李塞座位底下')), S.pax.length >= ride().seats || !room4(lug(k)))); map['pax_' + k] = function () { pickUp(k); }; });
     acts.push(btn('sleep', T('Stay the night', '在这里过夜'), T('B&amp;B, hostel or the back seat', '民宿、青旅或者睡车里'))); map.sleep = sleepMenu;
     if (!late) { acts.push(btn('wait', T('Rest an hour', '休息一小时'), T('energy +', '精力 +') + (10 + mod('rest')))); map.wait = function () { S.hour += 1; bump('energy', 10 + mod('rest')); play('rest', { cap: T('Resting on a bench…', '在长椅上歇一会儿……') }, 1800, function () { after(T('You feel a bit better.', '感觉好一点了。')); }); }; }
     if (late && !msg) msg = T('It\'s late. Driving at night is tiring.', '已经很晚了，夜里开车很累。');
-    paint(); place(parse(acts.join('')).acts, map, msg || '');
+    paint(); place(parse(acts.join('')).acts, map, msg || ''); nudge();
   }
   function after(msg) { save(); stop(msg); }
   function sight() {
@@ -1140,7 +1174,9 @@
   function dusk() {
     var m = 15 * (trait('stars') ? 2 : 1) + mod('dusk'); S.duskDay = S.day; S.hour += 1; bump('mood', m); bump('energy', 6); S.pax.forEach(function (k) { bond(k, 1); });
     log('Watched the light go in ' + N[S.node].en + '.', '在' + N[S.node].zh + '看着天色暗下来。');
-    play('dusk', { cap: T('Nobody says much…', '谁都没怎么说话……') }, 5200, function () { after(T('The bonnet was still warm. Mood +', '引擎盖还是热的。心情 +') + m + T('.', '。') + br(news())); });
+    play('dusk', { cap: T('Nobody says much…', '谁都没怎么说话……') }, 5200, function () { // a good time for a story
+      save(); var d = due(), end = function () { after(T('The bonnet was still warm. Mood +', '引擎盖还是热的。心情 +') + m + T('.', '。') + br(news())); }; if (d.length) tell(pick(d), end); else end();
+    });
   }
   function br(s) { return s ? '<br>' + s : ''; }
   function price(v) { return Math.round(v * (trait('thrift') ? 0.85 : 1)); }
@@ -1201,8 +1237,8 @@
   function idle() { return !curLeg && !S.over && !(A && A.cb) && !picking(); }
   function missed() {
     S.missed = 1; save(); paint();
-    show('<div class="rt-place"><h3>' + T('It\'s past eight on day ', '已经过了第 ') + LAST + T('', ' 天晚上八点') + '</h3><p class="rt-msg">' + T('Somewhere up there the first tune has started without you. You could turn round. Or you could go and see the place anyway.', '北边的某个地方，第一支舞曲已经响了，你不在场。你可以掉头回家，也可以还是去看看那个地方。') + '</p></div><div class="rt-acts">' + btn('on', T('Go to Skye anyway', '还是去斯凯岛'), T('two more days', '再开两天')) + btn('quit', T('Call it here', '就到这里吧'), '') + '</div>');
-    wire({ on: function () { stop(T('No clock to beat any more. The road feels wider.', '不用再赶时间了，路好像变宽了。')); }, quit: function () { S.over = 'late'; save(); ending(); } });
+    show('<div class="rt-place"><h3>' + T('It\'s past eight on day ', '已经过了第 ') + LAST + T('', ' 天晚上八点') + '</h3><p class="rt-msg">' + T('Somewhere up there the first tune has started without you. You could turn round. Or you could go and see the place anyway.', '北边的某个地方，第一支舞曲已经响了，你不在场。你可以掉头回家，也可以还是去看看那个地方。') + '</p></div><div class="rt-acts">' + btn('on', T('Go to Skye anyway', '还是去斯凯岛'), T('two more days', '再开两天')) + (canHome() ? btn('home', '📞 ' + T('Ring Mum and go home', '打给妈妈，回家'), '') : '') + btn('quit', T('Call it here', '就到这里吧'), '') + '</div>');
+    wire({ on: function () { stop(T('No clock to beat any more. The road feels wider.', '不用再赶时间了，路好像变宽了。')); }, home: goHome, quit: function () { S.over = 'late'; save(); ending(); } });
   }
 
   // ------------------------------------------------------------------ the boot: 8 spaces, shared with everyone's luggage
@@ -1233,7 +1269,7 @@
   };
   var XPL = 4;
   function perk(k) { return S.perks.indexOf(k) >= 0; }
-  function upgrade(s) { if (!TALE.car[s.ride]) s.ride = 'jazz'; s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return purse(s); }
+  function upgrade(s) { if (!TALE.car[s.ride]) s.ride = 'jazz'; s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.nudged = s.nudged || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return purse(s); }
   function cap() { return ride().cap + (perk('pack') ? 2 : 0) + mod('cap'); }
   function used() { return S.boot.reduce(function (n, b) { return n + ITEM[b.k].size; }, 0) + S.pax.reduce(function (n, p) { return n + lug(p); }, 0); }
   function room4(n) { return used() + n <= cap(); }
@@ -1444,7 +1480,7 @@
     wire({ on: function () { resume(f.cont); } });
   }
   var redo = null; // draws the open story or question again when the language changes
-  function resume(cont) { A = null; redo = null; moving = true; talking = null; roadPanel(); cont(); }
+  function resume(cont) { if (!curLeg) { talking = redo = null; return cont(); } A = null; redo = null; moving = true; talking = null; roadPanel(); cont(); }
 
 
   // ------------------------------------------------------------------ driving
@@ -1490,6 +1526,7 @@
       if (S.car <= 0) return stranded('car');
       if (S.energy <= 0) { S.energy = 0; return nap(); }
       if (!leg.talked && f >= 0.16) { leg.talked = true; if (talk(progress)) return; }
+      if (!leg.told && miles >= 60 && f >= 0.3 && f < 0.5) { leg.told = true; var d = due(); if (d.length) { tell(pick(d), progress); return; } }
       if (!leg.evented && f >= 0.5 && rnd() < Math.min(0.85, 0.35 + miles / 160) * (1 - mod('radar') / 100)) { leg.evented = true; return roadEvent(progress); }
       if (leg.evented && !again && !leg.twice && miles >= 80 && f >= 0.82) { leg.twice = true; if (rnd() < 0.5 * (1 - mod('radar') / 100)) return roadEvent(progress); }
       if (i >= steps) return arriveAt(to);
@@ -1498,10 +1535,13 @@
     timer = setTimeout(progress, 300);
   }
   // somebody says something: a story, a question from the road, or just small talk
+  function due() { return S.pax.filter(function (k) { var p = S.px[k] || { told: 0 }; return p.told < lvl(k); }); }
   function talk(cont) {
-    var due = S.pax.filter(function (k) { var p = S.px[k] || { told: 0 }; return p.told < lvl(k); });
-    if (due.length) { tell(pick(due), cont); return true; }
+    var d = due();
+    if (d.length) { tell(pick(d), cont); return true; }
     var q = TALE.think.filter(function (x) { return !S.asked[x.id]; });
+    // the road asks about what you have been doing, if there is such a question
+    var near = q.filter(function (x) { return (x.id === 'work' && S.museums.length) || (x.id === 'stay' && (S.pax.indexOf('biscuit') >= 0 || S.mood < 45)); }); if (near.length) q = near;
     if (q.length && S.thinkDay !== S.day && curLeg.miles >= 25 && rnd() < 0.7) { think(pick(q), cont); return true; }
     var who = pick(['jelly'].concat(S.pax)); say(who, T.apply(null, pick(TALE.chat[who]))); return false;
   }
@@ -1534,7 +1574,7 @@
     S.pax.slice().forEach(function (k) {
       var p = PAX[k]; if (p.to !== to) return; drops.push(k);
       S.pax.splice(S.pax.indexOf(k), 1); S.delivered.push(k); S.money += p.pay; bump('mood', 12);
-      if (lvl(k) > 2 && S.px[k].told > 1 && S.close.indexOf(k) < 0) S.close.push(k);
+      if (lvl(k) > 1 && S.px[k].told > 1 && S.close.indexOf(k) < 0) S.close.push(k);
       if (S.close.indexOf(k) >= 0) { S.money += 15; bump('mood', 8); msg += '<br>💬 ' + T('You know each other properly now. ', '你们现在是真正的朋友了。') + '(+£15)'; } if (k === 'nia') S.car = clamp(S.car + 15, 0, 100);
       log('Dropped ' + p.en + ' off in ' + N[to].en + '.', '把' + p.zh + '送到了' + N[to].zh + '。');
       msg += '<br>' + esc(B(p.bye)) + (p.pay ? ' ' + T('(+' + money(p.pay) + ' for fuel)', '（+' + money(p.pay) + ' 油钱）') : '');
@@ -1551,13 +1591,13 @@
       btn('tow', T('Call recovery', '叫道路救援'), money(cost) + ' · ' + T('towed to ', '拖到') + esc(B(N[to])), !can) +
       (has('mech') && why === 'car' ? btn('nia', T('Let Nia have a look', '让妮雅看看'), T('free · 1 h', '免费 · 1 小时')) : '') +
       (why === 'fuel' && carry('jerry') ? btn('jerry', T('Use the jerry can', '用备用油桶'), T('free · 5 L', '免费 · 5 升')) : '') +
-      (S.mumLeft > 0 ? btn('mum', T('Call Mum', '给妈妈打电话'), { often: T('she always picks up', '她一定会接'), some: T('she will probably pick up', '她多半会接'), rare: T('she might not pick up', '她不一定会接') }[S.mum]) : '') + (S.mum !== 'rare' ? btn('home', T('"Mum, can you come and get me?"', '“妈，你能来接我吗？”'), T('ends the trip', '旅程就此结束')) : '') + '</div>' +
+      (S.mumLeft > 0 ? btn('mum', T('Call Mum', '给妈妈打电话'), { often: T('she always picks up', '她一定会接'), some: T('she will probably pick up', '她多半会接'), rare: T('she might not pick up', '她不一定会接') }[S.mum]) : '') + (canHome() ? btn('home', T('"Mum, can you come and get me?"', '“妈，你能来接我吗？”'), T('ends the trip', '旅程就此结束')) : '') + '</div>' +
       (!can && S.mumLeft <= 0 && !(has('mech') && why === 'car') && !(why === 'fuel' && carry('jerry')) ? '<p class="rt-warn">' + T('No money, no Mum left to call…', '没钱了，妈妈也已经打过了……') + '</p>' + '<div class="rt-acts">' + btn('end', T('That\'s the end of the road', '旅程到此结束'), '') + '</div>' : ''));
     wire({
       tow: function () { talking = null; S.money -= cost; S.hour += 3; if (why === 'fuel') S.fuel = 6; else S.car = 35; log('Towed to ' + N[to].en + '.', '被拖车拖到了' + N[to].zh + '。'); play('tow', { cap: T('The recovery truck arrives…', '救援车来了……') }, 2800, function () { arriveAt(to); }); },
       nia: function () { S.hour += 1; S.car = 45; log('Nia fixed the Jazz on the roadside.', '妮雅在路边修好了 Jazz。'); var lf = Math.max(0.05, 1 - (curLeg.done || 0)); drive(to, Math.round(curLeg.miles * lf), curLeg.hours * lf, curLeg.fuel * lf, true); },
       jerry: function () { useUp(S.boot.filter(function (b) { return b.k === 'jerry'; })[0]); S.fuel = 5; S.hour += 0.2; log('Saved by the jerry can.', '靠备用油桶救了一命。'); var lf = Math.max(0.05, 1 - (curLeg.done || 0)); drive(to, Math.round(curLeg.miles * lf), curLeg.hours * lf, curLeg.fuel * lf, true); },
-      home: function () { S.over = 'home'; save(); ending(); },
+      home: goHome,
       mum: function () { S.mumLeft--; if (rnd() < { often: 1, some: 0.75, rare: 0.45 }[S.mum]) { S.money += 120; bump('mood', -5); log('Called Mum. She sent £120.', '给妈妈打了电话，她转来 £120。'); note = T('"I\'ll send you something. Have you eaten?" £120 arrives, and a lecture.', '“我给你转点钱。吃饭了没？”£120 到账，外加一顿唠叨。'); } else { bump('mood', -8); log('Called Mum. No answer.', '给妈妈打了电话，没人接。'); note = T('It rings and rings. Then her voicemail, from three phones ago.', '一直响，一直响，然后是她三部手机以前录的语音信箱。'); } stranded(why, note); },
       end: function () { S.over = 'stranded'; save(); ending(); }
     });
@@ -1628,8 +1668,8 @@
     if (!S.over) {
       if (S.missed || deadline()) S.over = trait('stars') || S.mood >= 65 ? 'stars' : 'late';
       else {
-        var o = ['made'], withC = S.pax.indexOf('callum') >= 0 || S.delivered.indexOf('callum') >= 0;
-        if (S.close.length >= 3) o.push('friends'); if (withC && (S.busked >= 2 || (S.busked && trait('maker')))) o.push('band');
+        var o = ['made'], withC = callum();
+        if (S.close.length >= 3) o.push('friends'); if (withC && S.busked >= sets()) o.push('band');
         if (o.length > 1) {
           var map = {}, lab = { made: T('Go in and dance', '进去跳舞'), friends: T('Wait, whose voices are those?', '等等，那是谁的声音？'), band: T('Carry Callum\'s case to the stage', '帮卡勒姆把琴盒拎上台') };
           paint(); hold('end', { kind: 'made' }); show('<div class="rt-place"><h3>' + T('The village hall', '村礼堂') + '</h3><p class="rt-msg">' + T('Light under the door. A drum. You made it.', '门缝下透着光，有鼓声。你赶上了。') + '</p></div><div class="rt-acts">' + o.reverse().map(function (k) { map['e_' + k] = function () { S.over = k; save(); ending(); }; return btn('e_' + k, TALE.ends[k].i + ' ' + lab[k], ''); }).join('') + '</div>'); wire(map); return;
@@ -1641,7 +1681,7 @@
   }
   var WIN = { made: 100, friends: 140, band: 130, stars: 80, museum: 90, farm: 90, home: 20, late: 0, stranded: 0 };
   function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + S.close.length * 15 + S.clean * 8 + Math.round(S.mood / 5) + (WIN[S.over] || 0) + clamp(Math.round((S.cash != null ? S.cash : S.money) / 10), 0, 60); }
-  function album() { return '<div class="rt-album">' + Object.keys(TALE.ends).map(function (k) { var e = TALE.ends[k], got = META.ends.indexOf(k) >= 0; return '<div class="' + (got ? 'got' : '') + (S.over === k ? ' now' : '') + '"><i>' + (got ? e.i : '?') + '</i><b>' + (got ? esc(B(e)) : '???') + '</b><small>' + esc(B(e.hint)) + '</small></div>'; }).join('') + '</div>'; }
+  function album() { return '<div class="rt-album">' + Object.keys(TALE.ends).map(function (k) { var e = TALE.ends[k], got = META.ends.indexOf(k) >= 0; return '<div class="' + (got ? 'got' : '') + (S.over === k ? ' now' : '') + '"><i>' + (got ? e.i : '?') + '</i><b>' + (got ? esc(B(e)) : '???') + '</b><small>' + esc(B(e.hint)) + (progress(k) ? '<br><span class="go">' + progress(k) + '</span>' : '') + '</small></div>'; }).join('') + '</div>'; }
   function ending() {
     moving = false; curLeg = null; F = null; talking = null; if (!TALE.ends[S.over]) S.over = 'late';
     if (S.pax.indexOf('callum') >= 0 && WIN[S.over] >= 100) { S.pax.splice(S.pax.indexOf('callum'), 1); if (S.delivered.indexOf('callum') < 0) S.delivered.push('callum'); }
@@ -1688,7 +1728,7 @@
   Array.prototype.forEach.call(root.querySelectorAll('.rt-reset, .rt-again'), function (b) { b.addEventListener('click', function () { shut(); if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); }); }); $('.rt-again').innerHTML = px('🔄') + $('.rt-again').innerHTML;
 
   // re-render text when the site language changes
-  new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=next]')) pickCar(); else if (picking()) intro(); else stop(); })
+  new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (redo) redo(); else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=next]')) pickCar(); else if (picking()) intro(); else stop(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
 
   S = load() || null; var newTrip = !S; if (newTrip) S = fresh(); setRide();
