@@ -72,9 +72,15 @@ window.RTArt = function (cv) {
   function gradAt(f, x, y) { var t = clamp((y - f.y0) / (f.y1 - f.y0), 0, 1), n = 9, q = Math.floor(t * n + bay(x, y)) / n, a = f.s[0], b = f.s[f.s.length - 1]; return mix(a[1], b[1], clamp(q, 0, 1)); }
   // large shapes get a lit and a shaded side, dithered, so buildings are not flat cut-outs
   function shadeK(x, y, x0, y0, w, h) { var d = (x - x0) / w * 0.62 + (y - y0) / h * 0.38, b = bay(x, y) * 0.24; return d > 0.66 + b ? 0.84 : d < 0.04 + b ? 1.09 : 1; }
+  // one plain colour over a rectangle, the quick way: most of every picture goes through here
+  function flat(x0, y0, x1, y1, r, g0, b, a) {
+    var k = 1 - a; r *= a; g0 *= a; b *= a;
+    for (var y = y0; y < y1; y++) { var i = (y * W + x0) * 4, e = (y * W + x1) * 4; if (a >= 1) for (; i < e; i += 4) { D[i] = r; D[i + 1] = g0; D[i + 2] = b; } else for (; i < e; i += 4) { D[i] = D[i] * k + r; D[i + 1] = D[i + 1] * k + g0; D[i + 2] = D[i + 2] * k + b; } }
+  }
   function block(x0, y0, x1, y1, f, al) {
     var w = x1 - x0, h = y1 - y0, sh = E.shade && w > 11 && h > 9, gr = f.s, c = gr ? null : col(f), a = gr ? al : (c[3] == null ? 1 : c[3]) * al;
     if (a <= 0) return;
+    if (!gr && !sh) { flat(Math.max(0, x0), Math.max(0, y0), Math.min(W, x1), Math.min(FH, y1), c[0], c[1], c[2], a); return; }
     for (var y = Math.max(0, y0); y < Math.min(FH, y1); y++) for (var x = Math.max(0, x0); x < Math.min(W, x1); x++) {
       var q = gr ? gradAt(f, x, y) : c, k = sh ? shadeK(x, y, x0, y0, w, h) : 1; put(x, y, Math.min(255, q[0] * k), Math.min(255, q[1] * k), Math.min(255, q[2] * k), a);
     }
@@ -316,7 +322,7 @@ window.RTArt = function (cv) {
   function sprite(k, x) { var S = SP[k]; if (!S) { S = SP[k] = new Strip(320, 60); if (k === 'oak') S.oak(30, 59, 16, GREEN); else S.pine(30, 59, k === 'pine' ? 34 : 26, PINE); } blit(S, 30 - x, GY - 58, Math.max(0, x - 28), Math.min(W, x + 28)); }
   function road(sc, posts) {
     var a = cc('#5a5d68'), b = cc('#4c4f5a'), c = cc('#3f424c'), wet = E.wet;
-    for (var y = RY; y < H; y++) for (var x = 0; x < W; x++) { var n = ((x + Math.floor(sc * 1.6)) * 7 + y * 31) % 53, q = n === 0 ? a : y < RY + 2 ? a : bay(x, y) < (y - RY) / 60 ? c : b; put(x, y, q[0], q[1], q[2], 1); }
+    for (var y = RY; y < H; y++) for (var x = 0; x < W; x++) { var n = ((x + Math.floor(sc * 1.6)) * 7 + y * 31) % 53, q = n === 0 ? a : y < RY + 2 ? a : bay(x, y) < (y - RY) / 60 ? c : b, i = (y * W + x) * 4; D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; }
     if (wet && E.sky) for (y = RY + 3; y < H; y++) for (x = 0; x < W; x++) if (bay(x + Math.floor(sc * 1.6), y) < 0.5 && Math.sin((x + sc * 1.6) / 19 + y) > 0.1) put(x, y, E.sky[1][0], E.sky[1][1], E.sky[1][2], 0.22);
     R(0, RY, W, 1, cc('#8a8d96')); R(0, RY + 2, W, 1, cc('#cfcabc'));
     var kind = E.road || 'a', m = function (p, w) { return ((p - sc * 1.6) % w + w) % w; };
