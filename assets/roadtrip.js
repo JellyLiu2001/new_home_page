@@ -863,7 +863,14 @@
       else tray.forEach(function (a, i) { h += a.id === 'back' ? hot('back', 283, TY, 33, 33, { i: a.i, label: a.full, cls: 'tray' }) : hot(a.id, 160 - (tray.length - (tray.some(function (q) { return q.id === 'back'; }) ? 1 : 0)) * 28 + i * 56 + 2, TY, 52, 33, { i: a.i, tag: a.tag, label: a.full, dis: a.dis, cls: 'tray glow' }); });
       if (/hitch|chippy|rainbow|castle|toll|services/.test(A && A.d.id) && tray.length && tray[0].id === 'o0' && !tray[0].dis) h += hot('o0', 170, 50, 150, 98, { label: tray[0].full, cls: 'bare' });
     }
-    panel.innerHTML = h;
+    panel.innerHTML = h; below('.pickc', 151);
+  }
+  // a long text pushes the choices below it down instead of lying over them (heights in the 240 lines of the picture)
+  function below(sel, max) {
+    var pb = panel.getBoundingClientRect(), els = Array.prototype.slice.call(panel.querySelectorAll(sel)); if (!pb.height || !els.length || capBox.hidden) return;
+    var top = function (b) { return parseFloat(b.style.top) * 2.4; }, end = els.reduce(function (n, b) { return Math.max(n, top(b) + parseFloat(b.style.height) * 2.4); }, 0);
+    var d = Math.min((capBox.getBoundingClientRect().bottom - pb.top) / pb.height * 240 + 2 - Math.min.apply(0, els.map(top)), max - end);
+    if (d > 0) els.forEach(function (b) { b.style.top = (top(b) + d) / 2.4 + '%'; });
   }
   function btn(id, label, sub, dis) { return '<button data-a="' + id + '"' + (dis ? ' disabled' : '') + '><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
   function wire(map) {
@@ -910,10 +917,10 @@
     R(0, 200, W, 40, '#1d212e'); R(0, 200, W, 1, '#0c0e15'); R(0, 201, W, 1, '#3c4358'); ART.dots(0, 202, W, 38, '#262b3a', 0.35);
   }
   function hudFx() {
-    var nm = B(N[S.node]), to = curLeg && B(N[curLeg.to]), w = Math.max(30, ART.wide(to ? '→ ' + to : nm, 10) + 10);
+    var ring = function (s) { return s.replace(/0/g, 'O'); }, nm = B(N[S.node]), to = curLeg && B(N[curLeg.to]), w = Math.max(30, ART.wide(to ? '→ ' + to : nm, 10) + 10);
     R(4, 3, w, 14, '#0d2a18'); R(5, 4, w - 2, 12, '#1f6b3a'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(5.5, 4.5, w - 3, 11); TX(to ? '→ ' + to : nm, 4 + w / 2, 10, '#fff', 10);
     if (S.over) return;
-    var s = T('Day ', '第') + S.day + T(' ', '天 ') + clock(S.hour % 24), inf = !!META.cheat, m = inf ? '£' : money(S.money), mw = ART.wide(m, 10) + (inf ? 9 : 0); if (inf) { R(W - 13, 6, 9, 7, '#1b1c21'); gly('inf', W - 12, 7, '#7dffb0'); } TXo(m, W - 5 - mw / 2 - (inf ? 4 : 0), 10, S.money < 15 ? '#ff8fab' : '#7dffb0', 10); TXo(s, W - 12 - mw - ART.wide(s, 10) / 2, 10, S.day >= LAST ? '#ffd166' : '#ffffff', 10);
+    var s = ring(T('Day ', '第') + S.day + T(' ', '天 ') + clock(S.hour % 24)), inf = !!META.cheat, m = inf ? '£' : ring(money(S.money)), mw = ART.wide(m, 10) + (inf ? 9 : 0); if (inf) { R(W - 13, 6, 9, 7, '#1b1c21'); gly('inf', W - 12, 7, '#7dffb0'); } TXo(m, W - 5 - mw / 2 - (inf ? 4 : 0), 10, S.money < 15 ? '#ff8fab' : '#7dffb0', 10); TXo(s, W - 12 - mw - ART.wide(s, 10) / 2, 10, S.day >= LAST ? '#ffd166' : '#ffffff', 10);
     if (curLeg) { var a = 100, b = 180; R(a, 145, b - a + 60, 2, '#0008'); R(a, 145, Math.round((b - a + 60) * curLeg.done), 2, '#ffd166'); R(a - 1 + Math.round((b - a + 60) * curLeg.done), 143, 3, 6, '#fff'); }
   }
   function paintParts() {
@@ -922,7 +929,7 @@
   }
   function paintHud() { root.classList.toggle('in-fight', !!F); }
   function paintSide() {
-    logBox.innerHTML = S.log.slice(0, 20).map(function (l) { return '<li><b>' + T('D', '第') + l.d + T('', '天') + '</b> ' + esc(lang() === 'zh' ? l.zh : l.en) + '</li>'; }).join('') || '<li class="muted">' + T('The road is waiting.', '路在等你。') + '</li>';
+    logBox.innerHTML = S.log.slice(0, 20).map(function (l) { return '<li><b>' + T('D', '第') + l.d + T('', '天') + '</b> ' + esc(T(l.en, l.zh)) + '</li>'; }).join('') || '<li class="muted">' + T('The road is waiting.', '路在等你。') + '</li>';
     var all = S.cards.map(function (k) { return '<figure><img src="assets/img/showcase/postcards/' + k + '.webp" alt="" loading="lazy"><figcaption>' + esc(B(N[k])) + '</figcaption></figure>'; })
       .concat(S.museums.map(function (k) { return '<figure class="mu"><img src="assets/img/showcase/museums/' + MUSEUMS[k].img + '.webp" alt="" loading="lazy"><figcaption>' + esc(B(MUSEUMS[k])) + '</figcaption></figure>'; }));
     cardsBox.innerHTML = all.join('') || '<p class="muted">' + T('Visit sights and museums to collect postcards.', '逛景点和博物馆来收集明信片。') + '</p>';
@@ -1374,27 +1381,27 @@
   function lostText(o) { return Object.keys(o).map(function (k) { var v = o[k] * hitOf(k); return KIND[k].i + ' −' + (k === 'money' ? '£' + v : v + (k === 'fuel' ? 'L' : '')); }).join('  '); }
   function count(l) { var o = {}; l.forEach(function (t) { o[t.k] = (o[t.k] || 0) + 1; }); return o; }
   function paintFight() {
-    var ms = moves(), sel = ms.filter(function (m) { return m.id === F.sel; })[0], map = {}, n = F.row.length, w = Math.min(31, 312 / n), seen = {}, h = '', at = 0;
+    var ms = moves(), sel = ms.filter(function (m) { return m.id === F.sel; })[0], kinds = {}, own = ms.filter(function (m) { if (S.pax.indexOf(m.id) >= 0 || (m.item && kinds[m.item.k])) return false; if (m.item) kinds[m.item.k] = 1; return true; }), pages = own.length > 8 ? Math.ceil(own.length / 7) : 1, map = {}, n = F.row.length, w = Math.min(31, 312 / n), seen = {}, h = '', at = 0;
     caption(esc(B(F.tr.nm)), (F.note ? F.note + '<br>' : F.turn === 1 && !F.used ? esc(B(F.tr)) + '<br>' : '') + '<i>' + esc(B(RULE[F.tr.id])) + '</i>'); shut();
     F.row.forEach(function (t, i) {
       var ok = sel && !sel.calm && reach(sel, i).length > 0, v = hitOf(t.k);
       h += hot(i, 160 - n * w / 2 + i * w + 1, 66, w - 2, 28, { at: 'data-t', i: t.hid ? '❔' : KIND[t.k].i, tag: t.hot ? '−' + v : t.two ? '×2' : '', cls: 'tok ' + (t.hid ? 'hid' : 'k-' + t.k) + (t.hot ? ' hot' : '') + (t.two ? ' two' : '') + (ok ? ' ok' : ''), dis: !ok,
         label: (t.hid ? T('hidden in the fog', '藏在雾里') : B(KIND[t.k])) + (t.two ? T(', needs clearing twice', '，要清两次') : '') + (t.hot ? T(', about to cost you ', '，马上要扣 ') + v : '') });
     });
+    F.pg = (F.pg || 0) % pages; var shown = pages > 1 ? own.slice(F.pg * 7, F.pg * 7 + 7) : own;
     ms.forEach(function (m) {
       if (m.item) { if (seen[m.item.k]) return; seen[m.item.k] = 1; }
       var out = m.left <= 0, dis = !F.left || F.did[m.id] || (out && S.energy <= PUSH + 4) || (m.calm ? F.calm : !F.row.some(function (t, i) { return reach(m, i).length; })), pi = S.pax.indexOf(m.id);
       var o = { i: m.id === 'steady' ? '◎' : m.i, dis: dis, cls: (F.sel === m.id ? 'on ' : '') + (out ? 'out ' : ''), tag: m.item ? '×' + m.item.u : m.max ? (out ? '⚡−' + PUSH : dotsOf(m.left, m.max)) : '',
         label: B(m) + T(': ', '：') + (F.did[m.id] ? T('used this turn', '这回合用过了') : m.calm ? T('nothing bites this turn', '这回合什么都不发作') : clears(m)) + (out ? T('. Worn out: costs ⚡', '。用完了，硬撑要花 ⚡') + PUSH : '') };
-      if (pi >= 0) { o.cls += 'face act'; h += hot('m_' + m.id, 6 + (pi + 1) * seatW(), 157, seatW() - 4, 40, o); } else if (at < 8) { o.name = m.k ? m.n > 5 ? KIND[m.k[0]].i : m.n + KIND[m.k[0]].i : String(m.n); h += slot(at++, 'm_' + m.id, o); }
+      if (pi >= 0) { o.cls += 'face act'; h += hot('m_' + m.id, 6 + (pi + 1) * seatW(), 157, seatW() - 4, 40, o); } else if (shown.indexOf(m) >= 0) { o.name = m.k ? m.n > 5 ? KIND[m.k[0]].i : m.n + KIND[m.k[0]].i : String(m.n); h += slot(at++, 'm_' + m.id, o); }
       map['m_' + m.id] = function () { if (m.calm) { spent(m); F.calm = true; mark(); F.note = T('Click. For a moment, everything waits.', '咔嚓。有那么一刻，一切都停下来等着。'); return paintFight(); } F.sel = F.sel === m.id ? null : m.id; paintFight(); if (F.sel) caption('', esc(o.label)); };
     });
+    if (pages > 1) { h += slot(7, 'more', { i: '🔁', tag: (F.pg + 1) + '/' + pages, label: T('More moves', '更多招数') }); map.more = function () { F.pg++; paintFight(); }; }
     h += hot('end', 283, TY, 34, 33, { i: '⏳', tag: F.left ? new Array(F.left + 1).join('●') : '', label: T('End the turn', '结束回合') + (F.left ? T('. Moves left: ', '。还能出招：') + F.left : ''), cls: 'tray' + (F.left ? '' : ' glow') });
     var had = document.activeElement && panel.contains(document.activeElement) && document.activeElement.getAttribute('data-a');
     panel.innerHTML = h; map.end = endTurn; armed = null; cards = false; wire(map);
-    // a long first explanation pushes the icons down instead of lying over them (heights in the 240 lines of the picture)
-    var pb = panel.getBoundingClientRect(), low = pb.height ? (root.querySelector('.rt-cap').getBoundingClientRect().bottom - pb.top) / pb.height * 240 + 3 : 0;
-    if (low > 66) Array.prototype.forEach.call(panel.querySelectorAll('[data-t]'), function (b) { b.style.top = Math.min(low, 118) / 2.4 + '%'; });
+    below('[data-t]', 146);
     if (had) { had = panel.querySelector('[data-a="' + had + '"]'); if (had) had.focus({ preventScroll: true }); }
     Array.prototype.forEach.call(panel.querySelectorAll('[data-t]'), function (b) {
       var i = +b.getAttribute('data-t'), lit = function (v) { if (sel) reach(sel, i).forEach(function (j) { panel.querySelector('[data-t="' + j + '"]').classList.toggle('aim', v); }); };
@@ -1673,12 +1680,12 @@
     ['who', 'kit', 'mum'].forEach(function (key) { var o = TALE[key]; Object.keys(o).forEach(function (k, i) { var v = o[k], id = key + ':' + k; h += hot(id, 5 + i * 104, 60 + row * 29, 102, 27, { at: 'data-set', i: v.i, name: esc(B(v)), label: B(v) + T('. ', '。') + B(v.d), cls: 'opt' + (SET[key] === k ? ' on' : '') }); }); row++; });
     h += slot(0, 'cars', { i: TALE.car[S.ride].i, label: T('Change car', '换一辆车') }) + hot('start', 128, TY, 64, 33, { i: '🔑', label: T('Turn the key', '拧钥匙出发'), cls: 'tray glow' }) + hot('book', 283, TY, 33, 33, { i: '📖', label: T('Travel book and help', '旅行手册和玩法'), cls: 'tray' }) + hot('radio', 248, TY, 33, 33, { i: SND.isOn() ? '📻' : '🔇', label: T('Radio and sounds', '收音机和音效'), cls: 'tray' });
     panel.innerHTML = h; caption('', T('A ceilidh on Skye, evening of day ' + LAST + '. A light-blue Jazz, half a tank. Who\'s driving?', '第 ' + LAST + ' 天晚上，斯凯岛有一场舞会。一辆浅蓝色的 Jazz，半箱油。开车的是谁？'));
-    hold('intro');
+    hold('intro'); below('.opt', 149);
     setters(intro);
-    map.start = function () { log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); play('start', { cap: '' }, 1400, function () { stop(T('The Jazz starts first time. A good sign.', 'Jazz 一次就打着了火，好兆头。') + '<br>' + T('Tap the road sign to drive on, the houses to go into town, or the view itself.', '点路牌去下一站，点房子进城，点风景就去看看。')); }); };
+    map.start = function () { log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); play('start', { cap: T('The Jazz starts first time. A good sign.', 'Jazz 一次就打着了火，好兆头。') }, 1900, function () { stop(T('Tap the road sign to drive on, the houses for town, or the view.', '点路牌去下一站，点房子进城，点风景就去看看。')); }); };
     map.cars = pickCar; map.book = function () { open('book'); }; wire(radioMap(map, intro));
   }
-  root.querySelector('.rt-reset').addEventListener('click', function () { shut(); if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); });
+  Array.prototype.forEach.call(root.querySelectorAll('.rt-reset, .rt-again'), function (b) { b.addEventListener('click', function () { shut(); if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); }); }); $('.rt-again').innerHTML = px('🔄') + $('.rt-again').innerHTML;
 
   // re-render text when the site language changes
   new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=next]')) pickCar(); else if (picking()) intro(); else stop(); })
