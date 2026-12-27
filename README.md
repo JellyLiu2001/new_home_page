@@ -217,6 +217,8 @@ Notes:
 - **Road trouble** (`TR`, `RULE`): a row of icons (`KIND`). A move (`moves()`) clears the tapped icon and its neighbours to the right (`reach()`); `bites()` says how many bite when the turn ends.
   A new trouble needs a `TR` entry, a `RULE` line and a drawing in `DRAW.ev`.
 - **Roads** (`ROAD`, `MWAY`): motorway, country road or single track, each with its own cost.
+- **Car parts** (`parts`, `places` in `rt-story.js`): 48 parts, six for each of eight places, one fitted per place (`META.fit`; everything bought is in `META.parts`).
+  `e` holds the effects; `mod('fuel')` adds up what is fitted. A new kind of effect needs a `mod()` call where it acts. How a part looks on the car is in `jazz()` in `rt-art.js`.
 - **Boot** (`ITEM`, `LUG`): 8 spaces (more with a roof box). Keep `size` at 1 or 2 so the grid always packs.
 - Text drawn in the picture uses `assets/fonts/rt-pixel-*.woff2`, cut down from [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) (OFL, licence alongside) to the characters in use.
   A new Chinese character on a sign needs the font cut again, or it falls back to the system font.

@@ -123,7 +123,13 @@
   // what outlives a trip: parts fitted to the car, endings found, the last choices made at the start
   try { var m0 = JSON.parse(localStorage.getItem('road-to-skye-meta')); if (m0 && m0.parts && m0.ends) { META = m0; if (m0.set) for (var sk in SET) if (window.RTStory[sk][m0.set[sk]]) SET[sk] = m0.set[sk]; } } catch (e) {}
   function saveMeta() { try { localStorage.setItem('road-to-skye-meta', JSON.stringify(META)); } catch (e) {} }
+  // one part per place; before there were places every part owned was fitted, and those six all sit in different ones
+  if (!META.fit) { META.fit = {}; META.parts.forEach(function (k) { var p = window.RTStory.parts[k]; if (p) META.fit[p.c] = k; }); }
   function part(k) { return META.parts.indexOf(k) >= 0; }
+  function fitted(k) { return META.fit[TALE.parts[k].c] === k; }
+  function mod(e) { var n = 0; for (var c in META.fit) { var p = TALE.parts[META.fit[c]]; if (p && p.e[e]) n += p.e[e]; } return n; }
+  function pct(e) { return 1 + mod(e) / 100; }
+  function tank() { return 40 + mod('tank'); }
   function trait(k) { return !!S && S.traits.indexOf(k) >= 0; }
   function fresh() {
     var w = TALE.who[SET.who], kt = TALE.kit[SET.kit], u = { often: 2, some: 1, rare: 1 }[SET.mum];
@@ -143,7 +149,8 @@
   function bump(k, v) {
     if (k === 'mood' && v < 0 && has('dog')) v = Math.round(v / 2);
     if (k === 'mood' && v < 0 && trait('loose')) v = Math.round(v * 0.67);
-    S[k] = clamp(S[k] + v, 0, k === 'fuel' ? 40 : k === 'money' ? 99999 : 100);
+    if (k === 'mood' && v < 0 && mod('calm')) v = Math.round(v * (1 - mod('calm') / 100));
+    S[k] = clamp(S[k] + v, 0, k === 'fuel' ? tank() : k === 'money' ? 99999 : 100);
   }
   function spend(h) { S.hour += h; bump('energy', -Math.round(h * 4)); bump('mood', -Math.round(h * 1.5)); }
   var LAST = 5, LATE = 7;
@@ -176,7 +183,7 @@
     hd.forEach(function (h, i) { h.up = o.sing && Math.sin(NOW / 120 + i * 2) > 0 ? -1 : 0; });
     var bump2 = going ? (Math.sin(NOW / 90) > 0.6 ? 1 : 0) + ((Math.floor(scroll) % 173) < 5 ? -1 : 0) : Math.round(o.bob || 0);
     if (going) puff(x - 1, y + 21, NOW, 3, '#cfd3da');
-    ART.jazz(x, y + bump2, { tilt: o.tilt, door: o.door, bonnet: o.bonnet, brake: o.brake, fog: o.fog, flat: o.flat, hazard: o.hazard, lights: o.lights, lift: o.lift, off: o.off || o.lift || o.fog, spin: o.spin != null ? o.spin : scroll / 5, box: part('box'), lamps: part('lamps') }, hd);
+    ART.jazz(x, y + bump2, { tilt: o.tilt, door: o.door, bonnet: o.bonnet, brake: o.brake, fog: o.fog, flat: o.flat, hazard: o.hazard, lights: o.lights, lift: o.lift, off: o.off || o.lift || o.fog, spin: o.spin != null ? o.spin : scroll / 5, fit: META.fit }, hd);
     if (o.smoke) for (var s = 0; s < 5; s++) { var ph = ((NOW / 1100 + s / 5) % 1); g.globalAlpha = 0.7 * (1 - ph); C(x + 60 + ph * 8 + Math.sin(ph * 9 + s) * 2, y + 6 - ph * 34, 2 + ph * 7, s % 2 ? '#d8d8dc' : '#b4b6be'); g.globalAlpha = 1; }
   }
   function puff(x, y, t, n, col) { for (var s = 0; s < (n || 3); s++) { var ph = ((t / 700 + s / (n || 3)) % 1); g.globalAlpha = 0.55 * (1 - ph); C(x - ph * 14, y - ph * 6, 1.5 + ph * 3, col || '#e8e8e8'); g.globalAlpha = 1; } }
@@ -755,12 +762,12 @@
     }
     if (!A || !/sleep|nap|dusk|end|intro/.test(A.k)) visH = Math.abs(dh) > 4 ? S.hour : visH + dh * Math.min(1, dt / (curLeg ? 500 : 900));
     if (!seenCv || document.hidden) return;
-    if (A) { if (A !== a) p = Math.min(1, (t - A.t0) / A.dur); DRAW[A.k](p, t, A.d); } else if (curLeg) driveScene(t); else if (view) streetScene(t); else { stopScene(t); roadsideFx(t); }
+    if (A) { if (A !== a) p = Math.min(1, (t - A.t0) / A.dur); DRAW[A.k](p, t, A.d); } else if (curLeg) driveScene(t); else if (bay) garageScene(t); else if (view) streetScene(t); else { stopScene(t); roadsideFx(t); }
     pops = pops.filter(function (o) { return t - o.t < 1300; });
     pops.forEach(function (o) { var q = (t - o.t) / 1300; if (q < 0) return; g.globalAlpha = Math.min(1, (1 - q) * 2); TXo(o.s, 100 + o.x * 0.6, RY - 8 - q * 16, o.c, 12); g.globalAlpha = 1; });
     if (t - shakeT < 320 && !reduce) ART.shake(Math.round(Math.sin(t / 18) * 3 * (1 - (t - shakeT) / 320)));
     var zz = {}, lv = {}; S.pax.forEach(function (k) { zz[k] = dozing(k); lv[k] = lvl(k); }); if (A && A.k === 'sleep' && p > 0.12 && p < 0.9) zz.jelly = 1; if (talking && t > talking.until) talking = null;
-    ART.dash({ who: ['jelly'].concat(S.pax), sleep: zz, lv: lv, talk: talking && talking.id, mood: S.mood, sing: A && A.k === 'ev' && A.d.id === 'singalong', fuel: S.fuel / 40, speed: speed, on: SND.isOn(), tape: '' }); gauges(); hudFx();
+    ART.dash({ who: ['jelly'].concat(S.pax), sleep: zz, lv: lv, talk: talking && talking.id, mood: S.mood, sing: A && A.k === 'ev' && A.d.id === 'singalong', fuel: S.fuel / tank(), speed: speed, on: SND.isOn(), tape: '' }); gauges(); hudFx();
     ART.flush(); SND.drive(speed, S.weather === 'rain' ? 1 : 0);
   }
   // a line of small talk, as a bubble over the face that says it
@@ -795,7 +802,7 @@
     return '<button type="button" ' + (o.at || 'data-a') + '="' + id + '" class="rt-h ' + (o.cls || '') + '"' + (o.dis ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(lab).replace(/&amp;/g, '&') + '" data-tip="' + esc(o.tip || lab).replace(/&amp;/g, '&') + '" style="left:' + x / 3.2 + '%;top:' + y / 2.4 + '%;width:' + w / 3.2 + '%;height:' + h / 2.4 + '%">' + (o.i ? px(o.i) : '') + (o.name ? '<b>' + o.name + '</b>' : '') + (o.tag ? '<small>' + o.tag + '</small>' : '') + '</button>';
   }
   function slot(i, id, o) { o.cls = 'tray ' + (o.cls || ''); return hot(id, 4 + i * 35, TY, 33, 33, o); }
-  function caption(title, text) { capBox.innerHTML = (title ? '<b>' + title + '</b> ' : '') + (text || ''); capBox.classList.remove('min'); capBox.hidden = !(title || text); }
+  function caption(title, text) { capBox.innerHTML = (title ? '<b>' + title + '</b> ' : '') + (text || ''); capBox.classList.remove('min'); capBox.hidden = !(title || text); capBox.classList.toggle('low', !!bay); }
   capBox.addEventListener('click', function () { capBox.classList.toggle('min'); });
   var ICON = { back: '↩️', fix: '🔧', bnb: '🏡', hostel: '🏨', car: '🚗', on: '▶️', ok: '😴', quit: '🏠', tow: '🚚', nia: '🔧', jerry: '⛽', mum: '📞', home: '🫖', end: '🛑', again: '🔁', bye: '👋', go: '🛣️', scenic: '🌳',
     fuel: '⛽', shop: '🏪', garage: '🔧', eat: '🍴', museum: '🚂', job: '💷', sleep: '🛏️', wait: '☕', learn: '🎓', dusk: '🌇', busk: '🎻', stayM: '🚂', stayF: '🐑' };
@@ -836,7 +843,7 @@
     Array.prototype.forEach.call(panel.querySelectorAll('[data-a]'), function (b) {
       var id = b.getAttribute('data-a'), f = map[id], twice = TWICE.test(id) || (cards && /^a\d/.test(id)); if (!f) return;
       b.onclick = function () {
-        if (twice && armed !== id) { armed = id; Array.prototype.forEach.call(panel.querySelectorAll('.armed'), function (q) { q.classList.remove('armed'); }); b.classList.add('armed'); caption('', esc(b.getAttribute('aria-label'))); SND.sfx('click'); return; }
+        if (twice && armed !== id) { armed = id; Array.prototype.forEach.call(panel.querySelectorAll('.armed'), function (q) { q.classList.remove('armed'); }); b.classList.add('armed'); look = /^x_/.test(id) ? id.slice(2) : null; caption('', esc(b.getAttribute('aria-label'))); SND.sfx('click'); return; }
         if (b.getAttribute('aria-disabled')) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); caption('', esc(b.getAttribute('aria-label'))); return; }
         f();
       };
@@ -881,6 +888,10 @@
     if (S.over) return;
     var s = T('Day ', '第') + S.day + T(' ', '天 ') + clock(S.hour % 24), m = money(S.money), mw = ART.wide(m, 10); TXo(m, W - 5 - mw / 2, 10, S.money < 15 ? '#ff8fab' : '#7dffb0', 10); TXo(s, W - 12 - mw - ART.wide(s, 10) / 2, 10, S.day >= LAST ? '#ffd166' : '#ffffff', 10);
     if (curLeg) { var a = 100, b = 180; R(a, 145, b - a + 60, 2, '#0008'); R(a, 145, Math.round((b - a + 60) * curLeg.done), 2, '#ffd166'); R(a - 1 + Math.round((b - a + 60) * curLeg.done), 143, 3, 6, '#fff'); }
+  }
+  function paintParts() {
+    var ks = Object.keys(TALE.parts); $('.rt-parts-n').textContent = META.parts.length + '/' + ks.length;
+    $('.rt-parts').innerHTML = Object.keys(TALE.places).map(function (c) { return '<h4>' + esc(B(TALE.places[c])) + '</h4><div>' + ks.filter(function (k) { return TALE.parts[k].c === c; }).map(function (k) { var p = TALE.parts[k]; return '<p class="' + (part(k) ? 'got' : '') + (fitted(k) ? ' now' : '') + '">' + px(p.i) + '<span><b>' + esc(B(p)) + (part(k) ? '' : ' <small>' + money(p.cost) + '</small>') + '</b>' + esc(B(p.d)) + '</span></p>'; }).join('') + '</div>'; }).join('');
   }
   function paintHud() { root.classList.toggle('in-fight', !!F); }
   function paintSide() {
@@ -936,7 +947,7 @@
       p.addEventListener('click', go); p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     });
   }
-  function paint() { paintHud(); paintSide(); paintBoot(); $('.rt-ends-n').textContent = META.ends.length + '/' + Object.keys(TALE.ends).length; $('.rt-ends').innerHTML = album(); }
+  function paint() { paintHud(); paintSide(); paintBoot(); $('.rt-ends-n').textContent = META.ends.length + '/' + Object.keys(TALE.ends).length; $('.rt-ends').innerHTML = album(); paintParts(); }
 
   // ------------------------------------------------------------------ at a stop: the roadside (view 0) and the high street (view 1)
   function waitingAt() { return Object.keys(PAX).filter(function (k) { return PAX[k].at === S.node && S.pax.indexOf(k) < 0 && S.delivered.indexOf(k) < 0 && !S['no_' + k]; }); }
@@ -977,7 +988,7 @@
     shut(); armed = null; cards = false; A = null; caption('', msg);
     var full = function (a) { return a.label + (a.sub ? ' · ' + a.sub : ''); }, cost = function (a) { return (/£\d+/.exec(a.sub) || [''])[0]; };
     if (view) {
-      street.forEach(function (k, i) { var a = by[k], w = Math.min(46, 312 / street.length); h += hot(k, streetX(i), 50, w, 78, { i: ICON[k], tag: k === 'garage' ? '' : k === 'sleep' ? '🌙' : cost(a) || (k === 'wait' ? '⚡+10' : k === 'job' ? '3h' : ''), label: full(a), dis: a.dis, cls: 'spot' }); });
+      street.forEach(function (k, i) { var a = by[k], w = Math.min(46, 312 / street.length); h += hot(k, streetX(i), 50, w, 78, { i: ICON[k], tag: k === 'garage' ? '' : k === 'sleep' ? '🌙' : cost(a) || (k === 'wait' ? '⚡+' + (10 + mod('rest')) : k === 'job' ? '3h' : ''), label: full(a), dis: a.dis, cls: 'spot' }); });
       h += hot('view', 2, 122, 36, 26, { i: '🚗', label: T('Back to the car', '回到车边'), cls: 'edge r' });
     } else {
       if (by.sight) h += hot('sight', 146, 22, 132, 80, { i: '📷', label: full(by.sight), cls: 'spot look' });
@@ -1002,32 +1013,33 @@
     ENV.next = null; talking = null;
     if (deadline() && S.node !== 'skye') { if (S.day > LATE) { S.over = 'late'; save(); return ending(); } if (!S.missed) return missed(); }
     var up = news(); if (up) msg = (msg ? msg + '<br>' : '') + up;
+    bay = null;
     var n = N[S.node], here = S.node, acts = [], map = {};
     var waiting = waitingAt();
     var late = S.hour >= 22, mealCost = (has('cook') ? 6 : 12) * (1 + S.pax.filter(function (k) { return !PAX[k].dog; }).length);
     if (here === 'skye') return arrive();
-    if (!late && !S['sight_' + here]) { acts.push(btn('sight', T('See ', '去看') + esc(B(n.sight)), T('1.5 h · postcard', '1.5 小时 · 得到明信片'))); map.sight = sight; }
+    if (!late && !S['sight_' + here]) { acts.push(btn('sight', T('See ', '去看') + esc(B(n.sight)), T((1.5 - mod('sight')) + ' h · postcard', (1.5 - mod('sight')) + ' 小时 · 得到明信片'))); map.sight = sight; }
     if (!late && n.museum && S.museums.indexOf(n.museum) < 0) { var m = MUSEUMS[n.museum], fee = freeIn() ? 0 : m.fee; acts.push(btn('museum', esc(B(m)), (fee ? money(fee) : T('free', '免费')) + ' · ' + T('2 h', '2 小时') + (m.detour ? ' · ' + T('extra fuel', '多耗油') : ''), S.money < fee)); map.museum = museum; }
-    if (n.fuel) { var need = Math.ceil(40 - S.fuel); acts.push(btn('fuel', T('Fill up', '加满油'), need ? money(need * n.fuel) + ' · £' + n.fuel.toFixed(2) + '/L' : T('tank is full', '油箱是满的'), !need || S.money < 5)); map.fuel = refuel; }
+    if (n.fuel) { var need = Math.ceil(tank() - S.fuel); acts.push(btn('fuel', T('Fill up', '加满油'), need ? money(need * n.fuel) + ' · £' + n.fuel.toFixed(2) + '/L' : T('tank is full', '油箱是满的'), !need || S.money < 5)); map.fuel = refuel; }
     if (points() > 0) { acts.unshift(btn('learn', '🎓 ' + T('Learn something', '学一项本领'), T('from the road so far', '这一路没白开'))); map.learn = learn; }
     if (n.fuel && !late) { acts.push(btn('shop', T('Petrol station shop', '加油站小店'), T('things for the boot', '买点东西放后备厢'))); map.shop = function () { shop(); }; }
     if (!late) { acts.push(btn('eat', T('Eat', '吃饭'), money(mealCost) + (has('cook') ? T(' · Priya picks the place', ' · 普丽娅选的店') : ''), S.money < mealCost)); map.eat = function () { eat(mealCost); }; }
     if (!late && (S.jobsDay[here] || 0) < S.day) { acts.push(btn('job', T('Odd job', '打零工'), T('3 h · earn money', '3 小时 · 赚钱'), S.energy < 20)); map.job = job; }
     if (!late && has('fiddle')) { acts.push(btn('busk', T('Busk with Callum', '和卡勒姆街头卖艺'), T('1 h', '1 小时'))); map.busk = busk; }
-    if (!late && n.garage) { acts.push(btn('garage', T('Garage', '修车厂'), (S.car < 95 ? T('repairs: ', '修车：') + money(price((100 - S.car) * 1.6)) + ' · ' : '') + T('parts that stay for good', '还卖永久改装件'))); map.garage = function () { garage(); }; }
-    if (S.hour >= 18 && S.hour < 21.3 && S.weather !== 'rain' && S.duskDay !== S.day) { acts.unshift(btn('dusk', '🌇 ' + T('Watch the light go', '看太阳下山'), T('1 h · mood +', '1 小时 · 心情 +') + (trait('stars') ? 30 : 15) + (S.pax.length ? T(' · closer to everyone', ' · 和大家更熟') : ''))); map.dusk = dusk; }
+    if (!late && n.garage) { acts.push(btn('garage', T('Garage', '修车厂'), (S.car < 95 ? T('repairs: ', '修车：') + money(fixCost()) + ' · ' : '') + T('parts that stay for good', '还能改装'))); map.garage = function () { garage(); }; }
+    if (S.hour >= 18 && S.hour < 21.3 && S.weather !== 'rain' && S.duskDay !== S.day) { acts.unshift(btn('dusk', '🌇 ' + T('Watch the light go', '看太阳下山'), T('1 h · mood +', '1 小时 · 心情 +') + (15 * (trait('stars') ? 2 : 1) + mod('dusk')) + (S.pax.length ? T(' · closer to everyone', ' · 和大家更熟') : ''))); map.dusk = dusk; }
     if (n.museum && trait('keeper') && S.museums.length >= 3 && S.museums.indexOf(n.museum) >= 0) { acts.unshift(btn('stayM', '🚂 ' + T('"Are you hiring?"', '“你们招人吗？”'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayM = function () { S.over = 'museum'; save(); ending(); }; }
     if (here === 'glencoe' && trait('roots') && S.delivered.indexOf('biscuit') >= 0) { acts.unshift(btn('stayF', '🐑 ' + T('Stay and help with the lambs', '留下来帮忙照顾羊羔'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayF = function () { S.over = 'farm'; save(); ending(); }; }
     waiting.forEach(function (k) { var p = PAX[k]; acts.push(btn('pax_' + k, T('Pick up ', '载上') + esc(B(p)), esc(B(p.job)) + ' → ' + esc(B(N[p.to])) + ' · ' + LUG[k][0] + ' ' + (room4(LUG[k][1]) ? T('luggage: ' + LUG[k][1], '行李 ' + LUG[k][1] + ' 格') : T('no room in the boot', '后备厢放不下')), S.pax.length >= 3 || !room4(LUG[k][1]))); map['pax_' + k] = function () { pickUp(k); }; });
     acts.push(btn('sleep', T('Stay the night', '在这里过夜'), T('B&amp;B, hostel or the back seat', '民宿、青旅或者睡车里'))); map.sleep = sleepMenu;
-    if (!late) { acts.push(btn('wait', T('Rest an hour', '休息一小时'), T('energy +10', '精力 +10'))); map.wait = function () { S.hour += 1; bump('energy', 10); play('rest', { cap: T('Resting on a bench…', '在长椅上歇一会儿……') }, 1800, function () { after(T('You feel a bit better.', '感觉好一点了。')); }); }; }
+    if (!late) { acts.push(btn('wait', T('Rest an hour', '休息一小时'), T('energy +', '精力 +') + (10 + mod('rest')))); map.wait = function () { S.hour += 1; bump('energy', 10 + mod('rest')); play('rest', { cap: T('Resting on a bench…', '在长椅上歇一会儿……') }, 1800, function () { after(T('You feel a bit better.', '感觉好一点了。')); }); }; }
     if (late && !msg) msg = T('It\'s late. Driving at night is tiring.', '已经很晚了，夜里开车很累。');
     paint(); place(parse(acts.join('')).acts, map, msg || '');
   }
   function after(msg) { save(); stop(msg); }
   function sight() {
     var n = N[S.node], add = has('cam') ? (lvl('mei') > 2 ? 30 : 15) : 0;
-    spend(1.5); bump('mood', 16 + (has('dog') ? 4 : 0)); S['sight_' + S.node] = 1; if (S.cards.indexOf(S.node) < 0) S.cards.push(S.node);
+    spend(1.5 - mod('sight')); bump('mood', 16 + (has('dog') ? 4 : 0)); S['sight_' + S.node] = 1; if (S.cards.indexOf(S.node) < 0) S.cards.push(S.node);
     if (add) S.money += add; var tp = rnd() < 0.4 ? findTape() : '';
     log('Saw ' + n.sight.en + ' in ' + n.en + '.', '在' + n.zh + '看了' + n.sight.zh + '。');
     play('sight', { cap: T('Looking at ', '正在看') + esc(B(n.sight)) + '…' }, 2800, function () { after(T('You got the ', '得到了') + esc(B(n)) + T(' postcard. ', '的明信片。') + (add ? T('Mei sold a print for £' + add + '.', '小美卖掉一张照片，赚了 £' + add + '。') : '') + tp); });
@@ -1035,19 +1047,19 @@
   function freeIn() { return S.pax.indexOf('ted') >= 0 && lvl('ted') > 2; }
   function museum() {
     var m = MUSEUMS[N[S.node].museum];
-    S.money -= freeIn() ? 0 : m.fee; spend(2); if (trait('keeper')) bump('energy', 14); bump('mood', 22 + (has('rail') ? 12 : 0)); S.museums.push(N[S.node].museum);
+    S.money -= freeIn() ? 0 : m.fee; spend(2); if (trait('keeper')) bump('energy', 14); bump('mood', 22 + (has('rail') ? 12 : 0)); S.museums.push(N[S.node].museum); var gift = rnd() < 0.35 ? giftPart() : '';
     if (m.detour) bump('fuel', -m.detour);
     log('Visited ' + m.en + ' and saw ' + m.star.en + '.', '参观了' + m.zh + '，看到了' + m.star.zh + '。');
-    play('museum', { m: N[S.node].museum, ted: has('rail'), cap: T('Wandering the galleries…', '在展厅里慢慢逛……') }, 3200, function () { after(T('You stood next to ', '你站在了') + esc(B(m.star)) + T('.', '旁边。') + (has('rail') ? T(' Ted has a story about it, of course.', '泰德当然有一段关于它的故事。') : '')); });
+    play('museum', { m: N[S.node].museum, ted: has('rail'), cap: T('Wandering the galleries…', '在展厅里慢慢逛……') }, 3200, function () { after(T('You stood next to ', '你站在了') + esc(B(m.star)) + T('.', '旁边。') + (has('rail') ? T(' Ted has a story about it, of course.', '泰德当然有一段关于它的故事。') : '') + gift); });
   }
   function refuel() {
-    var n = N[S.node], need = 40 - S.fuel, can = Math.min(need, S.money / n.fuel), cost = can * n.fuel;
+    var n = N[S.node], need = tank() - S.fuel, can = Math.min(need, S.money / n.fuel), cost = can * n.fuel;
     S.fuel += can; S.money -= cost; S.hour += 0.25;
     log('Filled up in ' + n.en + ' for ' + money(cost) + '.', '在' + n.zh + '加油花了 ' + money(cost) + '。');
     play('fuel', { l: can, cost: cost, cap: T('Filling up…', '加油中……') }, 2600, function () { after(can < need - 0.5 ? T('That\'s all the money could buy.', '钱只够加这么多了。') : T('Tank full. The Jazz is happy.', '加满了，Jazz 很开心。')); });
   }
   function eat(cost) {
-    S.money -= cost; S.hour += 1; bump('energy', has('cook') ? 25 : 18); bump('mood', 10); S.ate++;
+    S.money -= cost; S.hour += 1; bump('energy', (has('cook') ? 25 : 18) + mod('eat')); bump('mood', 10); S.ate++;
     var k = foodKey(), names = { cakes: T('Welsh cakes', '威尔士小饼'), haggis: T('a haggis supper', '一份哈吉斯'), chips: T('fish and chips on the prom', '海边的炸鱼薯条'), meal: T('a meal deal', '超市套餐'), pie: T('a pie and mash', '馅饼土豆泥'), curry: T('a curry', '一份咖喱'), breakfast: T('a full English', '一份英式早餐') };
     play('eat', { kind: k, priya: has('cook'), cap: T('Eating ', '正在吃') + names[k] + '…' }, 2600, function () { after(T('You had ', '你吃了') + names[k] + T('.', '。')); });
   }
@@ -1058,7 +1070,7 @@
     play('job', { a: j.a, pay: pay, cap: T('Working: ', '打工中：') + B(j) + '…' }, 3000, function () { after(T('You ', '你去') + B(j) + T(' and earned ', '，赚了 ') + money(pay) + T('.', '。')); });
   }
   function busk() {
-    var pay = Math.round(15 + rnd() * 35 + (N[S.node].r === 'city' ? 15 : 0)); if (lvl('callum') > 2) pay = Math.round(pay * 1.5);
+    var pay = Math.round(15 + rnd() * 35 + (N[S.node].r === 'city' ? 15 : 0)); if (lvl('callum') > 2) pay = Math.round(pay * 1.5); pay = Math.round(pay * pct('busk'));
     S.hour += 1; S.money += pay; bump('mood', trait('maker') ? 14 : 8); bond('callum', 1); S.busked = (S.busked || 0) + 1;
     log('Busked with Callum for ' + money(pay) + '.', '和卡勒姆卖艺赚了 ' + money(pay) + '。');
     play('busk', { pay: pay, cap: T('Playing for the street…', '在街头演奏……') }, 2800, function () { after(T('A small crowd, a full hat: ', '围了一小圈人，帽子里有 ') + money(pay) + T('.', '。') + br(news())); });
@@ -1079,11 +1091,11 @@
     show('<div class="rt-place"><h3>' + T('Where to sleep?', '睡在哪里？') + '</h3></div><div class="rt-acts">' +
       btn('bnb', T('B&amp;B', '民宿'), money(bnb) + ' · ' + T('full energy, all moves back', '精力回满，招数全部恢复'), S.money < bnb) +
       btn('hostel', T('Hostel', '青年旅舍'), money(hostel) + ' · ' + T('energy 85, 2 uses back for each move', '精力 85，每招恢复 2 次'), S.money < hostel) +
-      btn('car', T('Sleep in the Jazz', '睡在 Jazz 里'), (carry('blanket') ? T('free · under the tartan blanket', '免费 · 盖着格子毛毯') : T('free · stiff neck', '免费 · 落枕')) + T(' · each move gets ', ' · 每招恢复 ') + (part('seats') ? 2 : 1) + T(' back', ' 次')) + btn('back', T('Not yet', '先不睡'), '') + '</div>');
+      btn('car', T('Sleep in the Jazz', '睡在 Jazz 里'), (carry('blanket') ? T('free · under the tartan blanket', '免费 · 盖着格子毛毯') : T('free · stiff neck', '免费 · 落枕')) + T(' · each move gets ', ' · 每招恢复 ') + (1 + mod('carMoves')) + T(' back', ' 次')) + btn('back', T('Not yet', '先不睡'), '') + '</div>');
     wire({ bnb: function () { sleep(bnb, 100, 12, 'B&B'); }, hostel: function () { sleep(hostel, 85, 4, 'hostel'); }, car: function () { carry('blanket') ? sleep(0, 78, 2, 'car') : sleep(0, 60, -10, 'car'); }, back: function () { stop(); } });
   }
   function sleep(cost, energy, mood, kind) {
-    var h0 = S.hour; S.money -= cost; S.day++; S.hour = kind === 'B&B' ? 8.5 : 8; S.energy = Math.max(S.energy, energy); bump('mood', mood); S.slept++; var back = kind === 'B&B' ? 9 : kind === 'hostel' ? 2 : part('seats') ? 2 : 1; Object.keys(S.uses).forEach(function (k) { S.uses[k] = Math.max(0, S.uses[k] - back); }); if (kind !== 'car' && trait('home')) bump('mood', 8); if (S.mum === 'often') { S.hour += 0.5; bump('mood', 4); } if (S.pax.indexOf('callum') >= 0) S.hour += 1;
+    var h0 = S.hour; S.money -= cost; S.day++; S.hour = kind === 'B&B' ? 8.5 : 8; if (kind === 'car') { energy = Math.min(energy + mod('carEnergy'), 98); mood += mod('carMood'); } S.energy = Math.max(S.energy, energy); bump('mood', mood); S.slept++; var back = kind === 'B&B' ? 9 : kind === 'hostel' ? 2 : 1 + mod('carMoves'); Object.keys(S.uses).forEach(function (k) { S.uses[k] = Math.max(0, S.uses[k] - back); }); if (kind !== 'car' && trait('home')) bump('mood', 8); if (S.mum === 'often') { S.hour += 0.5; bump('mood', 4); } if (S.pax.indexOf('callum') >= 0) S.hour += 1;
     S.jobsDay = {}; dayWeather();
     var en = kind === 'car' ? 'Slept in the Jazz in ' : 'Slept at a ' + kind + ' in ', zh = kind === 'car' ? '在' + N[S.node].zh + '睡在了车里' : '在' + N[S.node].zh + '住了' + (kind === 'B&B' ? '民宿' : '青旅');
     log(en + N[S.node].en + '.', zh + '。');
@@ -1092,18 +1104,49 @@
 
   // ---- sunset, garage, passengers, the last day
   function dusk() {
-    var m = 15 * (trait('stars') ? 2 : 1); S.duskDay = S.day; S.hour += 1; bump('mood', m); bump('energy', 6); S.pax.forEach(function (k) { bond(k, 1); });
+    var m = 15 * (trait('stars') ? 2 : 1) + mod('dusk'); S.duskDay = S.day; S.hour += 1; bump('mood', m); bump('energy', 6); S.pax.forEach(function (k) { bond(k, 1); });
     log('Watched the light go in ' + N[S.node].en + '.', '在' + N[S.node].zh + '看着天色暗下来。');
     play('dusk', { cap: T('Nobody says much…', '谁都没怎么说话……') }, 5200, function () { after(T('The bonnet was still warm. Mood +', '引擎盖还是热的。心情 +') + m + T('.', '。') + br(news())); });
   }
   function br(s) { return s ? '<br>' + s : ''; }
   function price(v) { return Math.round(v * (trait('thrift') ? 0.85 : 1)); }
-  function garage(msg) {
-    var cost = price((100 - S.car) * 1.6), map = { back: function () { stop(); }, fix: function () { fix(cost); } };
-    show('<div class="rt-place"><h3>' + T('Garage', '修车厂') + '</h3><p class="rt-msg">' + (msg || T('The mechanic walks round the Jazz once and sucks their teeth.', '师傅绕着 Jazz 走了一圈，倒吸一口凉气。')) + '</p><p class="rt-tip">' + T('Parts stay on the car for good, on this trip and every one after.', '装上的零件会一直留在车上，这趟和以后每一趟都有效。') + '</p></div><div class="rt-acts">' +
-      btn('fix', T('Fix her up', '把车修好'), S.car > 94 ? T('nothing to fix', '没什么要修的') : money(cost) + ' · ' + T('car to 100', '车况修到 100'), S.car > 94 || S.money < cost) +
-      Object.keys(TALE.parts).map(function (k) { var p = TALE.parts[k], c = price(p.cost), own = part(k); map['x_' + k] = function () { S.money -= c; META.parts.push(k); saveMeta(); S.hour += 0.5; save(); SND.sfx('spanner'); log('Fitted: ' + p.en + '.', '装上了：' + p.zh + '。'); paint(); garage(p.i + ' ' + B(p) + T(' fitted. The Jazz looks pleased with itself.', '装好了，Jazz 看起来很得意。')); }; return btn('x_' + k, p.i + ' ' + esc(B(p)) + (own ? ' ✓' : ' · ' + money(c)), esc(B(p.d)), own || S.money < c); }).join('') + btn('back', T('Back to the car', '回到车上'), '') + '</div>');
-    wire(map);
+  function fixCost() { return price((100 - S.car) * 1.6 * pct('fix')); }
+  // now and then a museum workshop hands you something off its own shelf
+  function giftPart() {
+    var ks = Object.keys(TALE.parts).filter(function (k) { return !part(k) && TALE.parts[k].cost <= 60; }); if (!ks.length) return '';
+    var k = pick(ks), p = TALE.parts[k]; META.parts.push(k); if (!META.fit[p.c]) META.fit[p.c] = k; saveMeta(); log('A museum gave you: ' + p.en + '.', '博物馆送了你：' + p.zh + '。');
+    return '<br>' + p.i + ' ' + T('The workshop had a spare one going: ', '维修间正好多出一件，送给了你：') + esc(B(p)) + (fitted(k) ? T(' (fitted)', '（已装上）') : T(' (waiting at any garage)', '（到修车厂就能换上）'));
+  }
+  var bay = null, look = null; // the open workshop: which place on the car; look: a part being tried on
+  function garage(msg, c) {
+    var cost = fixCost(), map = { back: function () { c ? garage() : stop(); }, fix: function () { bay = null; fix(cost); } }, h = '', ks = Object.keys(TALE.parts), P = TALE.places;
+    shut(); armed = null; cards = false; bay = c || 'all'; look = null; view = 1;
+    if (c) ks.filter(function (k) { return TALE.parts[k].c === c; }).forEach(function (k, i) {
+      var p = TALE.parts[k], cst = price(p.cost), own = part(k), on = fitted(k), poor = !own && S.money < cst;
+      h += hot('x_' + k, 2 + i * 53, 103, 51, 45, { i: p.i, name: esc(B(p)), tag: on ? '✓' : own ? T('own', '已有') : money(cst), cls: 'pickc part' + (on ? ' fit' : own ? ' own' : ''), dis: poor,
+        label: B(p) + (own ? '' : ' · ' + money(cst)) + ' · ' + B(p.d) + (on ? T(' · fitted, tap again to take it off', ' · 已装上，再点一下拆下来') : own ? T(' · yours, tap again to fit it', ' · 已经买过，再点一下装上') : poor ? T(' · not enough money', ' · 钱不够') : '') });
+      map['x_' + k] = function () {
+        var was = META.fit[c]; if (on) delete META.fit[c]; else META.fit[c] = k;
+        if (used() > cap()) { if (was) META.fit[c] = was; else delete META.fit[c]; return garage(T('The boot is too full to lose that space. Take something out first.', '后备厢太满了，少了这几格放不下。先拿点东西出来。'), c); }
+        if (!own) { S.money -= cst; META.parts.push(k); S.hour += 0.5; log('Fitted: ' + p.en + '.', '装上了：' + p.zh + '。'); }
+        S.fuel = Math.min(S.fuel, tank()); saveMeta(); save(); SND.sfx('spanner'); paint();
+        garage(on ? esc(B(p)) + T(' is back on the shelf. It\'s still yours.', '拆下来了，还是你的。') : p.i + ' ' + esc(B(p)) + T(' fitted. ', '装好了：') + esc(B(p.d)) + T('.', '。'), c);
+      };
+    });
+    else h += hot('fix', 246, 101, 70, 45, { i: '🔧', name: T('Fix her up', '把车修好'), tag: S.car > 94 ? '✓' : money(cost), cls: 'pickc', dis: S.car > 94 || S.money < cost, label: S.car > 94 ? T('Nothing to fix', '没什么要修的') : T('Fix her up', '把车修好') + ' · ' + money(cost) + ' · ' + T('car to 100', '车况修到 100') });
+    Object.keys(P).forEach(function (k, i) { var n = ks.filter(function (q) { return TALE.parts[q].c === k && part(q); }).length; h += slot(i, 'c_' + k, { i: P[k].i, tag: n + '/6', label: B(P[k]) + (META.fit[k] ? T(': ', '：') + B(TALE.parts[META.fit[k]]) : ''), cls: c === k ? 'on' : META.fit[k] ? 'has' : '' }); map['c_' + k] = function () { garage('', c === k ? null : k); }; });
+    h += hot('back', 285, TY, 33, 33, { i: ICON.back, label: T('Back', '返回'), cls: 'tray' });
+    panel.innerHTML = h; wire(map);
+    caption(c ? esc(B(P[c])) : T('Garage', '修车厂'), msg || (c ? T('Tap a part to see what it does, tap again to fit it.', '点一下看它有什么用，再点一下装上。') : T('One part in each place. What you buy is yours for every trip, and swapping is free.', '每个部位装一件。买过的以后每趟都能用，随时免费换。') + ' 🔩 ' + META.parts.length + '/' + ks.length));
+  }
+  // the workshop, with the Jazz twice the size and whatever you are looking at already on it
+  function garageScene(t) {
+    ART.indoors(); R(0, 0, W, H, '#4b5262'); for (var y = 0; y < 104; y += 9) { R(0, y, W, 1, '#414757'); for (var x = (y / 9 % 2) * 10; x < W; x += 20) R(x, y, 1, 9, '#414757'); }
+    R(0, 92, W, 58, '#7a7f8a'); ART.dots(0, 92, W, 58, '#6c717c', 0.4); R(0, 92, W, 2, '#343a48');
+    R(8, 48, 46, 34, '#2d3340'); for (var i = 0; i < 5; i++) { R(13 + i * 8, 52 + (i % 2) * 3, 3, 16, '#aeb6c2'); R(12 + i * 8, 51 + (i % 2) * 3, 5, 4, '#c8483a'); } R(272, 46, 42, 3, '#8a5a34'); R(272, 66, 42, 3, '#8a5a34'); for (i = 0; i < 3; i++) { C(279 + i * 13, 39, 6, '#1b1c21'); C(279 + i * 13, 39, 3, '#8a919c'); R(275 + i * 13, 57, 8, 9, ['#c8483a', '#e0a01c', '#2f7d4a'][i]); }
+    var f = {}; for (var c in META.fit) f[c] = META.fit[c]; if (look) f[TALE.parts[look].c] = look;
+    ART.big(96, -2, function () { ART.jazz(6, 22, { fit: f, off: 1, lift: 1, spin: 0 }, [{ x: 44, skin: ART.LOOK.jelly.skin, hair: ART.LOOK.jelly.hair, col: ART.LOOK.jelly.col }]); });
+    R(122, 82, 4, 26, '#c8323a'); R(222, 82, 4, 26, '#c8323a'); R(112, 80, 124, 3, '#e0453c'); R(112, 108, 124, 3, '#8a2a24');
   }
   function paxCard(k) {
     var p = PAX[k], t = TALE.pax[k], l = lvl(k), told = (S.px[k] || {}).told || 0, o = PMOVE[k];
@@ -1146,7 +1189,7 @@
   var XPL = 4;
   function perk(k) { return S.perks.indexOf(k) >= 0; }
   function upgrade(s) { s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return s; }
-  function cap() { return 8 + (perk('pack') ? 2 : 0) + (part('box') ? 4 : 0); }
+  function cap() { return 8 + (perk('pack') ? 2 : 0) + mod('cap'); }
   function used() { return S.boot.reduce(function (n, b) { return n + ITEM[b.k].size; }, 0) + S.pax.reduce(function (n, p) { return n + LUG[p][1]; }, 0); }
   function room4(n) { return used() + n <= cap(); }
   function carry(k) { return S.boot.some(function (b) { return b.k === k; }); }
@@ -1252,22 +1295,22 @@
   };
   var F = null, pops = [];
   function lvl(k) { var x = (S.px[k] || {}).xp || 0; return x >= 5 ? 3 : x >= 2 ? 2 : 1; }
-  function bond(k, n) { var p = S.px[k] = S.px[k] || { xp: 0, told: 0 }, was = lvl(k); p.xp += n * (trait('kind') ? 1.5 : 1); if (lvl(k) > was) { S.news.push(k); SND.sfx('ding'); } }
+  function bond(k, n) { var p = S.px[k] = S.px[k] || { xp: 0, told: 0 }, was = lvl(k); p.xp += n * ((trait('kind') ? 1.5 : 1) + mod('bond')); if (lvl(k) > was) { S.news.push(k); SND.sfx('ding'); } }
   function news() { var s = S.news.map(function (k) { return '⭐ ' + esc(B(PAX[k])) + T(' knows you better now (level ', '跟你更熟了（') + lvl(k) + T('): ', ' 级）：') + esc(B(TALE.pax[k]['l' + lvl(k)])) + T('.', '。'); }).join('<br>'); S.news = []; return s; }
   function moves() {
-    var m = [{ id: 'steady', i: '🚗', n: perk('calm') ? 2 : 1, en: 'Steady hands', zh: '稳住方向盘' }, { id: 'ease', i: '🦶', n: 3, k: ['fuel'], max: 3, en: 'Ease off', zh: '松一点油门' }, { id: 'breath', i: '🌬️', n: trait('quiet') ? 3 : 2, k: ['energy'], max: 3, en: 'Deep breath', zh: '深呼吸' }];
+    var m = [{ id: 'steady', i: '🚗', n: perk('calm') ? 2 : 1, en: 'Steady hands', zh: '稳住方向盘' }, { id: 'ease', i: '🦶', n: 3 + mod('easeN'), k: ['fuel'], max: 3, en: 'Ease off', zh: '松一点油门' }, { id: 'breath', i: '🌬️', n: trait('quiet') ? 3 : 2, k: ['energy'], max: 3 + mod('breathMax'), en: 'Deep breath', zh: '深呼吸' }];
     if (perk('haggle')) m.push({ id: 'haggle', i: '🤝', n: 3, k: ['money'], max: 2, en: 'Sweet talk', zh: '好好说话' });
     if (perk('ear')) m.push({ id: 'ear', i: '👂', n: 3, k: ['car'], max: 2, en: 'Good ear', zh: '听声辨位' });
     S.pax.forEach(function (p) { var o = PMOVE[p], up = lvl(p) > 1 ? 1 : 0, x = { id: p, i: o.i, n: o.n && o.n + up, k: o.k, max: o.max + up, calm: o.calm, en: o.en, zh: o.zh }; if (p === 'biscuit' && F && F.tr.animal) x.n = 9; m.push(x); });
     S.boot.forEach(function (b, i) { var it = ITEM[b.k]; if (it.n) m.push({ id: 'i' + i, item: b, i: it.i, n: it.n, k: it.k, en: it.en, zh: it.zh }); });
-    if (F && F.tr.id === 'storm') m.forEach(function (x) { if (x.n) x.n = Math.max(1, x.n - 1); });
+    if (F && F.tr.id === 'storm' && !mod('rain')) m.forEach(function (x) { if (x.n) x.n = Math.max(1, x.n - 1); });
     m.forEach(function (x) { x.left = x.max ? x.max - (S.uses[x.id] || 0) : 99; });
     return m;
   }
   function fits(m, t) { return !m.k || m.k.indexOf(t.k) >= 0; }
   // the tapped icon and its neighbours to the right, as long as the move works on them
   function reach(m, i) { var out = []; if (!fits(m, F.row[i]) || (F.row[i].hid && m.k)) return out; for (var j = i; j < F.row.length && out.length < m.n && fits(m, F.row[j]); j++) out.push(j); return out; }
-  function bites() { var id = F.tr.id; return F.calm ? 0 : id === 'roadworks' ? 1 : id === 'pass' ? Math.min(4, F.turn) : id === 'stag' ? (F.used > 1 ? 3 : 1) : 2; }
+  function bites() { var id = F.tr.id; return F.calm || (F.turn === 1 && mod('early')) ? 0 : id === 'roadworks' ? 1 : id === 'pass' ? Math.min(4, F.turn) : id === 'stag' ? (F.used > 1 ? 3 : 1) : 2; }
   function mark() { var n = bites(); F.row.forEach(function (t, i) { t.hot = i < n; if (i < Math.max(2, n)) t.hid = false; }); }
   function perTurn() { return Math.max(1, (F.tr.id === 'roadworks' ? 1 : 2) + (perk('quick') ? 1 : 0) - (S.energy < TIRED ? 1 : 0)); }
   function likely(l) { return TR.filter(function (t) { return t.when(l) && (S.trouble[t.id] || 0) < 2; }); }
@@ -1277,13 +1320,14 @@
     var xtra = { mway: 'fuel', country: 'energy', single: 'car' }[curLeg && curLeg.kind];
     for (i = 0; i < n - wild; i++) row.push({ k: rnd() < 0.12 ? pick(Object.keys(KIND)) : pick(tr.mix) });
     if (xtra) row.splice(Math.floor(rnd() * row.length), 0, { k: xtra });
-    if (part('tyres')) for (i = 0; i < row.length; i++) if (row[i].k === 'car') { row.splice(i, 1); break; }
-    if (tr.id === 'flat') { var c = 0; row.forEach(function (t) { if (t.k === 'car' && c < 2) { t.two = 1; c++; } }); }
-    if (tr.id === 'fog' && !part('lamps')) row.forEach(function (t) { t.hid = true; });
+    for (i = mod('tr_' + tr.id) + (tr.animal ? mod('tr_animal') : 0); i > 0 && row.length > 3; i--) row.pop();
+    if (mod('lessCar')) for (i = 0; i < row.length; i++) if (row[i].k === 'car') { row.splice(i, 1); break; }
+    if (tr.id === 'flat' && !mod('runflat')) { var c = 0; row.forEach(function (t) { if (t.k === 'car' && c < 2) { t.two = 1; c++; } }); }
+    if (tr.id === 'fog' && !mod('fog')) row.forEach(function (t) { t.hid = true; });
     F = { tr: tr, row: row, n0: row.length, turn: 1, used: 0, did: {}, sel: null, lost: {}, cont: cont, calm: false, note: '', back: 0 };
     F.left = perTurn(); mark(); play('ev', { id: tr.id, gone: [] }, 1100, null, Infinity); SND.sfx(tr.id === 'sheep' ? 'baa' : tr.id === 'flat' ? 'thump' : tr.id === 'pass' || tr.id === 'caravan' ? 'horn' : 'thump'); paintFight();
   }
-  function hitOf(k) { return k === 'car' && part('guard') ? 5 : KIND[k].hit; }
+  function hitOf(k) { return KIND[k].hit - (k === 'car' ? mod('hitCar') : k === 'money' ? mod('hitMoney') : 0); }
   function hurt(k) {
     var v = hitOf(k); F.lost[k] = (F.lost[k] || 0) + 1; shakeT = NOW; SND.sfx('thump');
     if (k === 'money' && S.money < v) bump('mood', -6); else if (k === 'car' || k === 'fuel') S[k] = Math.max(0, S[k] - v); else bump(k, -v);
@@ -1337,7 +1381,7 @@
     now = F.lost; F.lost = before; Object.keys(now).forEach(function (k) { F.lost[k] = (F.lost[k] || 0) + now[k]; });
     F.note = Object.keys(now).length ? T('That cost you: ', '代价：') + lostText(now) : T('Nothing got through.', '一点都没让它得逞。');
     if (id === 'caravan') S.fuel = Math.max(0, S.fuel - 0.4);
-    if (id === 'sheep' && F.row.length && F.row.length < F.n0 && F.turn % 2 === 0 && F.back < 3 && S.pax.indexOf('biscuit') < 0) { F.row.push({ k: 'energy' }); F.back++; F.note += ' ' + T('One wanders back.', '有一只又走回来了。'); SND.sfx('baa'); }
+    if (id === 'sheep' && F.row.length && F.row.length < F.n0 && F.turn % 2 === 0 && F.back < 3 && S.pax.indexOf('biscuit') < 0 && !mod('noback')) { F.row.push({ k: 'energy' }); F.back++; F.note += ' ' + T('One wanders back.', '有一只又走回来了。'); SND.sfx('baa'); }
     S.hour += 1 / 6; F.turn++; F.used = 0; F.calm = false; F.sel = null; F.did = {}; F.left = perTurn();
     if (won() || S.fuel <= 0 || S.car <= 0 || S.energy <= 0) return finish();
     mark(); paintFight();
@@ -1366,8 +1410,8 @@
   function roadKind(a, b) { return MWAY.indexOf(a + '-' + b) >= 0 || MWAY.indexOf(b + '-' + a) >= 0 ? 'mway' : SLOW[a] || SLOW[b] ? 'single' : 'country'; }
   function legPlan(to, kind, scenic) {
     var miles = (ADJ[S.node].find(function (a) { return a[0] === to; }) || [0, 0])[1] * (scenic ? 1.12 : 1), r = ROAD[kind];
-    if (has('nav')) miles *= 0.9; miles = Math.round(miles);
-    return { miles: miles, kind: kind, scenic: scenic, hours: miles / r.mph + (S.pax.indexOf('tom') >= 0 ? 1 / 6 : 0) + (S.pax.indexOf('ted') >= 0 ? 1 / 6 : 0), fuel: miles / 11 * r.fuel * (perk('eco') ? 0.88 : 1) * (part('tune') ? 0.9 : 1) * (S.pax.indexOf('nia') >= 0 ? 1.08 : 1) };
+    if (has('nav')) miles *= 0.9; miles *= pct('miles'); miles = Math.round(miles);
+    return { miles: miles, kind: kind, scenic: scenic, hours: miles / (r.mph * pct('mph') * (kind === 'single' && mod('single') ? 1.2 : 1)) + (S.pax.indexOf('tom') >= 0 ? 1 / 6 : 0) + (S.pax.indexOf('ted') >= 0 ? 1 / 6 : 0), fuel: miles / 11 * r.fuel * (perk('eco') ? 0.88 : 1) * pct('fuel') * (mod('solar') ? (S.weather === 'sun' && S.hour < 20 ? 0.75 : 0.88) : 1) * (S.pax.indexOf('nia') >= 0 ? 1.08 : 1) };
   }
   function askDrive(to) {
     if ((A && A.cb) || curLeg || S.over || panel.querySelector('[data-a=start]')) return;
@@ -1390,16 +1434,16 @@
       if (curLeg !== leg) return;
       i++; var f = i / steps; leg.done = f;
       if (f > 0.32 && !ENV.next && N[to].r !== N[S.node].r) { ENV.next = N[to].r; ENV.nextAt = scroll; }
-      var dh = hours / steps, night = (S.hour > 21 && !perk('owl')) ? (part('lamps') ? 11.5 : 14) : 9;
-      S.hour += dh; S.fuel -= fuel / steps; S.miles += miles / steps; bump('energy', -Math.round(dh * night * r.tire * (trait('vow') ? 0.88 : 1) * 10) / 10);
-      if (!(S.pax.indexOf('nia') >= 0 && lvl('nia') > 2)) S.car = clamp(S.car - miles / steps * 0.06 * r.wear, 0, 100);
+      var dh = hours / steps, night = (S.hour > 21 && !perk('owl')) ? 14 - mod('night') : 9;
+      S.hour += dh; S.fuel -= fuel / steps; S.miles += miles / steps; bump('energy', -Math.round(dh * night * r.tire * (trait('vow') ? 0.88 : 1) * pct('tire') * (leg.kind === 'mway' ? 1 - mod('cruise') / 100 : 1) * 10) / 10);
+      if (!(S.pax.indexOf('nia') >= 0 && lvl('nia') > 2)) S.car = clamp(S.car - miles / steps * 0.06 * r.wear * pct('wear') * (leg.kind === 'single' && mod('single') ? 0.5 : 1), 0, 100);
       paintHud();
       if (S.fuel <= 0) { S.fuel = 0; return stranded('fuel'); }
       if (S.car <= 0) return stranded('car');
       if (S.energy <= 0) { S.energy = 0; return nap(); }
       if (!leg.talked && f >= 0.16) { leg.talked = true; if (talk(progress)) return; }
-      if (!leg.evented && f >= 0.5 && rnd() < Math.min(0.85, 0.35 + miles / 160)) { leg.evented = true; return roadEvent(progress); }
-      if (leg.evented && !again && !leg.twice && miles >= 80 && f >= 0.82) { leg.twice = true; if (rnd() < 0.5) return roadEvent(progress); }
+      if (!leg.evented && f >= 0.5 && rnd() < Math.min(0.85, 0.35 + miles / 160) * (1 - mod('radar') / 100)) { leg.evented = true; return roadEvent(progress); }
+      if (leg.evented && !again && !leg.twice && miles >= 80 && f >= 0.82) { leg.twice = true; if (rnd() < 0.5 * (1 - mod('radar') / 100)) return roadEvent(progress); }
       if (i >= steps) return arriveAt(to);
       timer = setTimeout(progress, hurry ? 70 : 210);
     };
@@ -1434,6 +1478,7 @@
     S.node = to; curLeg = null;
     var first = !S.seen[to]; S.seen[to] = 1;
     if (first && trait('drift')) bump('mood', 6);
+    bump('mood', mod('stopMood') + (first ? mod('newMood') : 0) + (S.hour >= 20 || S.hour < 6 ? mod('darkMood') : 0) + (N[to].r === 'high' ? mod('highMood') : 0) + (/high|lakes|wales|moor|coast/.test(N[to].r) ? mod('wildMood') : 0)); S.money += mod('ad');
     var msg = first ? T('First time here.', '第一次来这里。') : ''; msg += chewed;
     if (N[to].toll) { S.money -= N[to].toll; msg += ' ' + T('Paid the £15 congestion charge.', '交了 £15 拥堵费。'); }
     var drops = [];
@@ -1519,7 +1564,7 @@
     var map = {};
     opts.forEach(function (o, i) {
       map['o' + i] = function () {
-        var r = o.run(); S.car = clamp(S.car, 0, 100); S.fuel = clamp(S.fuel, 0, 40); S.money = Math.max(-999, S.money);
+        var r = o.run(); S.car = clamp(S.car, 0, 100); S.fuel = clamp(S.fuel, 0, tank()); S.money = Math.max(-999, S.money);
         paintHud(); save();
         show('<div class="rt-place rt-event"><h3>' + T('On the way', '路上') + '</h3><p class="rt-msg">' + r + '</p></div><div class="rt-acts">' + btn('on', T('Keep going', '继续开'), '') + '</div>');
         wire({ on: function () { resume(cont); } });
@@ -1574,7 +1619,7 @@
   root.querySelector('.rt-reset').addEventListener('click', function () { shut(); if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); });
 
   // re-render text when the site language changes
-  new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (S.over) ending(); else if (panel.querySelector('[data-a=start]')) intro(); else stop(); })
+  new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=start]')) intro(); else stop(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
 
   S = load();
