@@ -580,7 +580,7 @@
     d.innerHTML = VEHICLE_SVG;
     if (CAR) return driveBy(d);
     document.body.appendChild(d);
-    var W = window.innerWidth, H = window.innerHeight, t0 = null, dur = reduce ? 1800 : 4200;
+    var W = window.innerWidth, H = window.innerHeight, t0 = null, dur = reduce ? 1800 : (document.body.getAttribute('data-site') === 'pro' ? 7000 : 4200);
     var y0 = H * (0.25 + Math.random() * 0.4), amp = 40 + Math.random() * 50;
     function step(ts) {
       if (t0 === null) t0 = ts;
@@ -635,17 +635,17 @@
     var start = rest(); pos.x = tgt.x = start.x; pos.y = tgt.y = start.y;
     function loop(ts) {
       if (!visible) { running = false; lastTs = 0; return; }
-      if (!follow) { var rp = rest(); tgt.x = rp.x; tgt.y = rp.y + (CAR ? 0 : Math.sin(ts / 600) * 8); }
+      if (!follow) { var rp = rest(); tgt.x = rp.x; tgt.y = rp.y + (CAR ? 0 : Math.sin(ts / 1000) * 8); }
       if (CAR) tgt.y = rest().y; // the car stays on the road and only follows the pointer sideways
       // slow, frame-rate independent easing with a top speed, so it drifts after the pointer instead of darting
       var dt = Math.max(1, Math.min(50, lastTs ? ts - lastTs : 16.7)); lastTs = ts;
-      var ease = 1 - Math.pow(1 - 0.03, dt / 16.7), cap = (CAR ? 6.5 : 8) * dt / 16.7;
+      var ease = 1 - Math.pow(1 - (CAR ? 0.03 : 0.014), dt / 16.7), cap = (CAR ? 6.5 : 4) * dt / 16.7; // the drone drifts after the pointer slowly
       var sx = (tgt.x - pos.x) * ease, sy = (tgt.y - pos.y) * ease, sl = Math.sqrt(sx * sx + sy * sy);
       if (sl > cap) { sx *= cap / sl; sy *= cap / sl; }
       var nx = pos.x + sx, ny = pos.y + sy;
       vx = vx * 0.8 + (nx - pos.x) * 16.7 / dt * 0.2 * 1.6;
       pos.x = nx; pos.y = ny;
-      var tilt = Math.max(-28, Math.min(28, vx * 2.2));
+      var tilt = Math.max(-28, Math.min(28, vx * (CAR ? 2.2 : 3.6)));
       var flip = 0;
       if (flipT) { var k = (ts - flipT) / 700; if (k >= 1) flipT = 0; else flip = (1 - Math.pow(1 - k, 3)) * 360; }
       if (CAR) {
