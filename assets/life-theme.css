@@ -718,15 +718,20 @@ html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 2
 .game-card { position: relative; }
 .gc-wip { position: absolute; top: 14px; left: 14px; padding: 7px 13px; background: var(--sun); color: #15131c; font: 800 14px/1.2 var(--sans); border-radius: 6px; box-shadow: 3px 3px 0 #15131c; transform: rotate(-3deg); }
 
-/* Life home: the celebrate button */
-.page-life .btn.cel-cta { position: relative; isolation: isolate; gap: 8px; color: #fff; border-color: transparent; background: linear-gradient(#1a1024, #1a1024) padding-box, conic-gradient(from var(--cel-a, 0deg), #ff7ac8, #ffd23f, #3ddc97, #4cc9f0, #b48cff, #ff7ac8) border-box; border: 2px solid transparent; animation: celCtaSpin 4s linear infinite; }
-.page-life .btn.cel-cta::after { content: ""; position: absolute; inset: -6px; z-index: -1; border-radius: inherit; background: conic-gradient(from var(--cel-a, 0deg), #ff7ac8, #ffd23f, #3ddc97, #4cc9f0, #b48cff, #ff7ac8); filter: blur(14px); opacity: .45; transition: opacity .2s; }
-.page-life .btn.cel-cta:hover { transform: translateY(-2px); }
-.page-life .btn.cel-cta:hover::after { opacity: .85; }
+/* Life home: the celebrate button (the rainbow rim spins with a transform only, so it stays cheap) */
+.page-life .btn.cel-cta { position: relative; isolation: isolate; overflow: hidden; color: #fff; border: 0; padding: 2px; background: none;
+  box-shadow: 0 0 18px -2px #ff7ac877, 0 0 26px -6px #4cc9f077; transition: transform .2s, box-shadow .2s; }
+.page-life .btn.cel-cta::before { content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 140%; aspect-ratio: 1; margin: 0; translate: -50% -50%;
+  background: conic-gradient(#ff7ac8, #ffd23f, #3ddc97, #4cc9f0, #b48cff, #ff7ac8); will-change: transform; animation: celCtaSpin 4s linear infinite; }
+.page-life .btn.cel-cta::after { content: ""; position: absolute; z-index: -1; inset: 2px; border-radius: inherit; background: #1a1024; }
+.page-life .btn.cel-cta > span { position: relative; }
+.page-life .btn.cel-cta { display: inline-flex; align-items: center; justify-content: center; padding: 14px 24px; }
+.page-life .btn.cel-cta:hover { transform: translateY(-2px); box-shadow: 0 0 26px 0 #ff7ac8aa, 0 0 36px -4px #4cc9f0aa; }
 .page-life .btn.cel-cta:hover .cel-cta-ico { animation: celCtaWiggle .5s ease-in-out; }
 .cel-cta-ico { display: inline-block; font-size: 1.1em; line-height: 1; margin-right: 7px; }
-@property --cel-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes celCtaSpin { to { --cel-a: 360deg; } }
+@keyframes celCtaSpin { to { transform: rotate(360deg); } }
 @keyframes celCtaWiggle { 25% { transform: rotate(-18deg) scale(1.2); } 75% { transform: rotate(14deg) scale(1.2); } }
 @media (orientation: portrait) and (max-width: 760px) { .page-life .cta .btn.cel-cta { grid-column: 1 / -1; } }
-@media (prefers-reduced-motion: reduce) { .page-life .btn.cel-cta { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .page-life .btn.cel-cta::before { animation: none; } }
+/* the floating jellyfish is on the Life home only, so elsewhere the egg counter takes its corner */
+body:not(.page-life) .egg-chip { left: 14px; }

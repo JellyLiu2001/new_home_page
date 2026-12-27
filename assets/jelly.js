@@ -100,7 +100,7 @@
   pet.type = 'button'; pet.className = 'jf-pet';
   pet.setAttribute('aria-label', 'Jellyfish / 海蜇');
   pet.innerHTML = '<span class="jf-body">' + svg(0) + '</span><span class="jf-say" aria-live="polite"></span>';
-  document.body.appendChild(pet);
+  if (document.body.classList.contains('page-life')) document.body.appendChild(pet); // the floating jellyfish lives on the Life home only
   var sayEl = pet.querySelector('.jf-say'), li = Math.floor(Math.random() * (LINES.length - 1)), sayT, taps = 0, last = 0;
   // between midnight and 5 am the jellyfish is asleep; the first poke wakes it up
   var hr = new Date().getHours();
@@ -152,8 +152,8 @@
     { id: 'kumquat', en: 'A peeking kumquat',     zh: '偷看的金桔',     w: HOME, hint: ['Sit still on the page for a while.', '在页面上安静待一会儿。'] },
     { id: 'credits', en: 'End credits',           zh: '片尾字幕',       w: HOME, hint: ['Tap the © line at the bottom five times.', '连点最底下的 © 那行五下。'] },
     { id: 'seamail', en: 'A message from the sea', zh: '来自大海的留言', w: HOME, hint: ['Mention my nickname in the guestbook.', '在留言板里提到我的外号。'] },
-    { id: 'glow',    en: 'Deep-sea mode',         zh: '深海模式',       w: ANY,  hint: ['The little jellyfish in the corner likes being poked. A lot.', '角落里的小海蜇喜欢被戳，多戳几下。'] },
-    { id: 'sleepy',  en: 'Wake the jellyfish',    zh: '叫醒小海蜇',     w: ANY,  hint: ['Between midnight and 5 am the little jellyfish sleeps. Poke it.', '凌晨 0–5 点小海蜇在睡觉，戳醒它。'] },
+    { id: 'glow',    en: 'Deep-sea mode',         zh: '深海模式',       w: HOME, hint: ['The little jellyfish in the corner likes being poked. A lot.', '角落里的小海蜇喜欢被戳，多戳几下。'] },
+    { id: 'sleepy',  en: 'Wake the jellyfish',    zh: '叫醒小海蜇',     w: HOME, hint: ['Between midnight and 5 am the little jellyfish sleeps. Poke it.', '凌晨 0–5 点小海蜇在睡觉，戳醒它。'] },
     { id: 'sudo',    en: 'sudo hire jelly',       zh: '超级权限',       w: ANY,  hint: ['Open the terminal with the ` key and use root to hire me.', '按 ` 键打开终端，用 root 权限雇我。'] },
     { id: 'season',  en: 'Festive',               zh: '过节啦',         w: ANY,  hint: ['Come back at Christmas, on 16 October or at Chinese New Year.', '圣诞、10 月 16 日或者春节再来看看。'] },
     { id: 'film',    en: 'Film mode',             zh: '胶片模式',       w: ['Gallery', '相册'], hint: ['Roll the dice six times in a row.', '连续摇六次骰子。'] },
