@@ -445,9 +445,14 @@
     rm: function () { out(t('Nice try.', '想得美。'), 'err'); },
     vim: function () { out(t('You are now stuck in vim. Just kidding: type exit.', '你被困在 vim 里了。开玩笑的，输入 exit 就能出去。'), 'dim'); },
     hello: function () { out(t('Hi there 👋 Thanks for stopping by.', '你好呀 👋 谢谢来逛。')); },
-    // hidden: Pocket Jelly cheat, unlimited coins and energy (typing it again turns it off)
+    // hidden cheat (typing it again turns it off). In Road to Skye: unlimited money there. Anywhere else: Pocket Jelly, coins and energy
     ojbk: function () {
       var on;
+      if (window.roadToSkyeCheat) {
+        if (window.roadToSkyeCheat() === 'ON') out(t('OJBK ✔ Road to Skye: unlimited money.', 'OJBK ✔ 去斯凯岛的路：无限金钱。'), 'acc');
+        else out(t('OJBK off. Back to being broke.', 'OJBK 已关闭，回到穷光蛋生活。'), 'dim');
+        return;
+      }
       if (window.pocketJellyCheat) on = /ON/.test(window.pocketJellyCheat());
       else {
         var st = {};
