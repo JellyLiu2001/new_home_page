@@ -732,7 +732,7 @@
       }
       if (k === 'farm') {
         sky(6.8 + Math.min(1, p), t, 0); hills('high', 5, 0, true); ART.mist(80, 0.8); verge('high', 0, true); R(0, RY, W, 33, cc('#8a9a50')); ART.dots(0, RY, W, 33, cc('#6a7a40'), 0.45); ENV.shade = true; R(196, 72, 78, 40, cc('#f2efe6')); P([190, 72, 204, 54, 266, 54, 280, 72], cc('#56606e')); ENV.shade = false; for (i = 0; i < 3; i++) R(206 + i * 24, 84, 9, 10, i === 1 ? '#ffdf9a' : cc('#4a5a6e')); R(254, 92, 10, 20, cc('#a83a3a')); R(258, 44, 6, 12, cc('#8a847a')); puff(262, 42, t, 5, '#e8e8ec');
-        drawJazz(40, RY - 14, { bob: 0, noDriver: true, pax: [], off: true }); var top = onCar(40, RY - 14, 22, ART.CARS[S.ride].roof[1] - 1); ART.dog(top[0], top[1], {}); person(150, RY + 23, { arm: 'wave' }); for (i = 0; i < 5; i++) ART.sheep(180 + i * 27, RY + 16 + (i % 2) * 8, t, i, { graze: i % 2, dir: i % 3 ? 1 : -1 }); banner(T('Morning', '早安'), seg(p, 0, 1), '#5a7a3a'); return;
+        drawJazz(40, RY - 14, { bob: 0, noDriver: true, pax: [], off: true }); var top = onCar(40, RY - 14, 22, ART.tall(S.ride, META.fit.filter(function (q) { return /^(box|tent|surf|solar)$/.test(q); })) - 0.6); ART.dog(top[0], top[1], {}); person(150, RY + 23, { arm: 'wave' }); for (i = 0; i < 5; i++) ART.sheep(180 + i * 27, RY + 16 + (i % 2) * 8, t, i, { graze: i % 2, dir: i % 3 ? 1 : -1 }); banner(T('Morning', '早安'), seg(p, 0, 1), '#5a7a3a'); return;
       }
       if (k === 'stars') {
         sky(23.5, t, 0); for (var x = 0; x < W; x += 2) for (i = 0; i < 2; i++) { var a = 34 + i * 12 + Math.sin(x / 41 + t / 2300 + i * 2) * 11 + Math.sin(x / 17 - t / 3100) * 5, h = 26 + Math.sin(x / 23 + t / 1500 + i) * 12; g.globalAlpha = 0.34; ART.dots(x, a - h, 2, h, i ? '#7a5ad8' : '#3fe0a0', 0.62); g.globalAlpha = 0.6; R(x, a, 2, 2, i ? '#a88af0' : '#9dffd0'); } g.globalAlpha = 1;
@@ -1219,7 +1219,7 @@
     R(122, 82, 4, 26, '#c8323a'); R(222, 82, 4, 26, '#c8323a'); R(112, 80, 124, 3, '#e0453c'); R(112, 108, 124, 3, '#8a2a24');
   }
   function bigCar(f, k, x) {
-    var has1 = function (q) { return f.indexOf(q) >= 0; }, top = ART.CARS[S.ride].roof[1] - (has1('tent') ? 17 : has1('rack') ? 16 : has1('box') ? 10 : has1('speaker') || has1('surf') ? 9 : 0); // small enough for whatever is on the roof
+    var top = ART.tall(S.ride, f) - 1; // small enough for whatever is on the roof
     k = Math.min(k || 2.1, 90 / (28.5 - top)); ART.jazz((x || 174) - 33, 98 - 28.5, { k: k, ride: S.ride, fit: f, off: 1, lift: 1, spin: 0 }, [driver()]);
   }
   function paxCard(k) {
