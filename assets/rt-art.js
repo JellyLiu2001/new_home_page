@@ -313,6 +313,8 @@ window.RTArt = function (cv) {
       put(x, y, lerp(D[i], t[0] * (k > 0.7 ? 1.4 : 1), k), lerp(D[i + 1], t[1] * (k > 0.7 ? 1.3 : 1), k), lerp(D[i + 2], t[2] * (k > 0.7 ? 1.2 : 1), k), 1);
     }
   }
+  // the air between here and there
+  function haze(y0, y1, k) { var c = E.sky ? E.sky[2] : [200, 210, 220]; for (var y = y0; y < y1; y++) flat(0, y, W, y + 1, c[0], c[1], c[2], k * Math.min(1, (y - y0) / 40)); }
   function mist(y, k) { var c = E.sky ? E.sky[2] : [220, 225, 230]; for (var j = 0; j < 16; j++) for (var x = 0; x < W; x++) if (bay(x, y + j) < k * Math.sin((j + 0.5) / 16 * Math.PI) * (0.75 + 0.5 * Math.sin((x + E.now * 0.004) / 37 + j / 9))) put(x, y + j, c[0], c[1], c[2], 0.7); }
   function verge(r, sc, still) {
     if (still) { var z = region(r); var y0 = E.tint; blit(z.gr, 0, GY, 0, W); for (var i = 0; i < 4; i++) { var B = i < 2 ? i * 12 : W - 40 + i * 10; } void y0; if (r === 'high' || r === 'lakes') { sprite('pine', 10); sprite('pine2', 306); } else if (r !== 'city' && r !== 'coast') { sprite('oak', 12); sprite('oak', 308); } return; }
@@ -397,6 +399,18 @@ window.RTArt = function (cv) {
     sports: { col: '#dd3b34', driver: 39, seats: [28], hy: 1, load: [16, 43], bar: [28, 37], fr: 38, rad: 12, own: 1, scoop: [51.6, 55.6], ral: [57, 61], ad: [21.4, 12, 0.6], num: [39.2, 15.4, 3.8], cb: [15.4, 8.4], cam: [41, 5], mirror: [47, 9], door: [32, 3, 14, 18], glint: [[24, 5, 5], [36, 5, 5]],
       body: [0, 23, 0, 13, 3, 11, 11, 10, 24, 3, 28, 2, 38, 2, 42, 3, 51, 11, 61, 13, 66, 17, 66, 23], hi: [[26, 2, 14], [3, 11, 50]], win: [[15, 10, 25, 4, 31, 4, 31, 10], [33, 4, 39, 4, 42, 5, 48, 10, 33, 10]], post: [[31, 3, 2, 8]], seam: [[32, 11, 1, 10], [46, 12, 1, 7], [27, 13, 4, 1]], wing: 1 }
   };
+  // a still part of the picture, painted once and kept until its key changes (the last few are remembered)
+  var KEPT = {}, KEYS = [];
+  function keep(key, draw) {
+    var k = KEPT[key], i;
+    if (!k) {
+      var real = D, a = g.globalAlpha, m = new Uint8ClampedArray(D.length); for (i = 0; i < m.length; i += 4) { m[i] = 255; m[i + 1] = 0; m[i + 2] = 253; }
+      g.globalAlpha = 1; D = m; try { draw(); } finally { D = real; g.globalAlpha = a; }
+      var at = []; for (i = 0; i < m.length; i += 4) if (m[i] !== 255 || m[i + 1] !== 0 || m[i + 2] !== 253) at.push(i);
+      k = KEPT[key] = { at: new Uint32Array(at), m: m }; KEYS.push(key); if (KEYS.length > 12) delete KEPT[KEYS.shift()];
+    }
+    for (i = 0; i < k.at.length; i++) { var j = k.at[i]; D[j] = k.m[j]; D[j + 1] = k.m[j + 1]; D[j + 2] = k.m[j + 2]; }
+  }
   // puts back what was there before, everywhere outside the shape
   function stencil(was, draw) {
     var real = D, m = new Uint8ClampedArray(D.length), a = g.globalAlpha; g.globalAlpha = 1; D = m; draw(); D = real; g.globalAlpha = a;
@@ -631,5 +645,5 @@ window.RTArt = function (cv) {
   function shake(dx) { if (!dx) return; var c = new Uint8ClampedArray(D); for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var i = (y * W + x) * 4, j = (y * W + clamp(x + dx, 0, W - 1)) * 4; D[i] = c[j]; D[i + 1] = c[j + 1]; D[i + 2] = c[j + 2]; } }
   function flush() { for (var i = 3; i < D.length; i += 4) D[i] = 255; out.putImageData(frame, 0, 0); g.m = [1, 0, 0, 1, 0, 0]; g.st = []; g.globalAlpha = 1; }
   if (document.fonts && document.fonts.load) Promise.all([8, 10, 12].map(function (n) { return document.fonts.load(n + 'px RTPix' + n, '斯Skye'); })).then(function () { TB = {}; }, function () {});
-  return { wide: wide, g: g, E: E, W: W, H: H, GY: GY, RY: RY, LOOK: LOOK, cc: cc, R: R, C: C, P: P, L: L, TX: TX, TXo: TXo, dots: dots, sky: sky, hills: hills, verge: verge, road: road, front: front, rain: rain, mist: mist, person: person, dog: dog, sheep: sheep, jazz: jazz, carAt: carAt, CARK: CARK, topAt: function (ride, u) { return topAt(CARS[ride], u); }, tall: tall, CARS: CARS, face: face, dash: dash, shake: shake, indoors: indoors, flush: flush, lightAt: lightAt, lerp: lerp };
+  return { wide: wide, g: g, E: E, W: W, H: H, GY: GY, RY: RY, LOOK: LOOK, cc: cc, R: R, C: C, P: P, L: L, TX: TX, TXo: TXo, dots: dots, sky: sky, hills: hills, verge: verge, road: road, front: front, rain: rain, mist: mist, person: person, dog: dog, sheep: sheep, jazz: jazz, carAt: carAt, CARK: CARK, keep: keep, haze: haze, topAt: function (ride, u) { return topAt(CARS[ride], u); }, tall: tall, CARS: CARS, face: face, dash: dash, shake: shake, indoors: indoors, flush: flush, lightAt: lightAt, lerp: lerp };
 };
