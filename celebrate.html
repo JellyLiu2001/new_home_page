@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0614">
+<title>Celebrate · Jelly 刘金哲</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script src="/assets/stats.js?v=2" defer></script>
+<meta name="apple-mobile-web-app-title" content="Jelly">
+<meta name="description" content="One big button. Press it whenever something deserves a celebration.">
+<meta property="og:title" content="Celebrate · Jelly 刘金哲">
+<meta property="og:description" content="One big button. Press it whenever something deserves a celebration.">
+<meta property="og:image" content="assets/img/portrait.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
+<link rel="stylesheet" href="assets/style.css?v=68">
+<link rel="stylesheet" href="assets/life-theme.css?v=44">
+<link rel="stylesheet" href="assets/celebrate.css?v=3">
+</head>
+<body class="page-celebrate" data-site="life">
+
+<header class="nav">
+  <a class="brand" href="./" title="Home / 主页">JELLY <span class="cn">刘金哲</span><span class="site-tag"><span lang="en">Life</span><span lang="zh">生活</span></span></a>
+  <nav aria-label="Main">
+    <a href="life"><span lang="en">Home</span><span lang="zh">首页</span></a>
+    <a href="celebrate" aria-current="page"><span lang="en">Celebrate</span><span lang="zh">庆祝</span></a>
+    <a href="gallery"><span lang="en">Gallery</span><span lang="zh">相册</span></a>
+    <a href="showcase"><span lang="en">Showcase</span><span lang="zh">陈列馆</span></a>
+    <a href="writing/"><span lang="en">Writing</span><span lang="zh">文章</span></a>
+    <a href="games"><span lang="en">Games</span><span lang="zh">游戏</span></a>
+    <a href="life#guestbook"><span lang="en">Guestbook</span><span lang="zh">留言板</span></a>
+  </nav>
+  <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言">
+    <span lang="en">中文</span><span lang="zh">EN</span>
+  </button>
+</header>
+
+<div class="cel-sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="cel-disco" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="cel-fx" aria-hidden="true"></canvas>
+<div class="cel-flash" aria-hidden="true"></div>
+<div class="cel-shout" aria-live="polite"></div>
+
+<main id="top" class="cel-stage">
+  <section class="cel-hero">
+    <p class="cel-eyebrow"><span class="live-dot" aria-hidden="true"></span><span lang="en">The celebration button</span><span lang="zh">庆祝按钮</span></p>
+    <h1 class="cel-title"><span lang="en">Something good happened?</span><span lang="zh">有好事发生？</span></h1>
+    <p class="cel-sub"><span lang="en">Type it in, then press the button. Hold it down to charge a bigger one.</span><span lang="zh">写下来，然后按下按钮。按住不放可以蓄力，放得更大。</span></p>
+
+    <label class="cel-reason">
+      <span class="sr-only"><span lang="en">What are we celebrating?</span><span lang="zh">今天庆祝什么？</span></span>
+      <input id="cel-why" type="text" maxlength="40" autocomplete="off" enterkeyhint="go" placeholder="What are we celebrating?" data-ph-zh="今天庆祝什么？" data-ph-en="What are we celebrating?">
+    </label>
+    <div class="cel-chips" role="group" aria-label="Ideas">
+      <button type="button" data-en="Paper submitted" data-zh="论文投出去了"><span lang="en">Paper submitted</span><span lang="zh">论文投出去了</span></button>
+      <button type="button" data-en="Payday" data-zh="发工资了"><span lang="en">Payday</span><span lang="zh">发工资了</span></button>
+      <button type="button" data-en="The bug is fixed" data-zh="Bug 修好了"><span lang="en">The bug is fixed</span><span lang="zh">Bug 修好了</span></button>
+      <button type="button" data-en="It's Friday" data-zh="周五了"><span lang="en">It's Friday</span><span lang="zh">周五了</span></button>
+      <button type="button" data-en="Birthday!" data-zh="过生日！"><span lang="en">Birthday!</span><span lang="zh">过生日！</span></button>
+      <button type="button" data-en="Just happy" data-zh="就是开心"><span lang="en">Just happy</span><span lang="zh">就是开心</span></button>
+    </div>
+
+    <div class="cel-btn-wrap">
+      <button id="cel-go" class="cel-go" type="button" aria-describedby="cel-hint">
+        <span class="cel-ring" aria-hidden="true"></span>
+        <span class="cel-core">
+          <span class="cel-go-big"><span lang="en">CELEBRATE</span><span lang="zh">庆祝！</span></span>
+          <span class="cel-go-small" id="cel-hint"><span lang="en">tap · or hold to charge</span><span lang="zh">点一下 · 或按住蓄力</span></span>
+        </span>
+      </button>
+      <div class="cel-meter" aria-hidden="true"><b></b></div>
+    </div>
+
+    <div class="cel-modes" role="radiogroup" aria-label="Style">
+      <button type="button" role="radio" data-mode="all" aria-checked="true"><span lang="en">Everything</span><span lang="zh">全都要</span></button>
+      <button type="button" role="radio" data-mode="fireworks" aria-checked="false"><span lang="en">Fireworks</span><span lang="zh">烟花</span></button>
+      <button type="button" role="radio" data-mode="confetti" aria-checked="false"><span lang="en">Confetti</span><span lang="zh">彩纸</span></button>
+      <button type="button" role="radio" data-mode="champagne" aria-checked="false"><span lang="en">Champagne</span><span lang="zh">香槟</span></button>
+      <button type="button" role="radio" data-mode="party" aria-checked="false"><span lang="en">Party</span><span lang="zh">派对</span></button>
+    </div>
+
+    <div class="cel-tools">
+      <button type="button" id="cel-sound" class="cel-tool" aria-pressed="true"><span class="on"><span lang="en">Sound on</span><span lang="zh">声音开</span></span><span class="off"><span lang="en">Sound off</span><span lang="zh">声音关</span></span></button>
+      <button type="button" id="cel-share" class="cel-tool"><span lang="en">Send to a friend</span><span lang="zh">发给朋友一起庆祝</span></button>
+    </div>
+    <p class="cel-tip"><span lang="en">Tip: tap anywhere on the sky for a single firework. Space bar works too.</span><span lang="zh">小提示：点一下夜空任意位置就放一朵烟花，电脑上按空格键也行。</span></p>
+  </section>
+
+  <section class="cel-log" aria-labelledby="cel-log-h">
+    <div class="cel-stats">
+      <div><b id="cel-n">0</b><span><span lang="en">celebrations</span><span lang="zh">次庆祝</span></span></div>
+      <div><b id="cel-streak">0</b><span><span lang="en">day streak</span><span lang="zh">天连续</span></span></div>
+      <div><b id="cel-best">×1</b><span><span lang="en">biggest charge</span><span lang="zh">最大蓄力</span></span></div>
+    </div>
+    <h2 id="cel-log-h"><span lang="en">Celebration diary</span><span lang="zh">庆祝日记</span></h2>
+    <p class="cel-log-note"><span lang="en">Kept only in this browser.</span><span lang="zh">只保存在这个浏览器里。</span></p>
+    <ol id="cel-list" class="cel-list"></ol>
+    <button type="button" id="cel-clear" class="cel-tool cel-clear" hidden><span lang="en">Clear the diary</span><span lang="zh">清空日记</span></button>
+  </section>
+</main>
+
+<div class="cel-toast" role="status" aria-live="polite"></div>
+
+<footer class="footer">
+  <div>
+    <p class="big"><span lang="en">Say hi.</span><span lang="zh">来聊天吧。</span></p>
+    <a class="mail" href="mailto:jinzheliu@outlook.com">jinzheliu@outlook.com</a>
+    <a class="site-switch" href="work"><span lang="en">Work &amp; study →</span><span lang="zh">工作与学习 →</span></a>
+  </div>
+  <ul class="socials">
+    <li><a href="https://www.instagram.com/jelly_ljz" target="_blank" rel="noopener">Instagram</a></li>
+    <li><a href="https://space.bilibili.com/178037945" target="_blank" rel="noopener">Bilibili</a></li>
+    <li><a href="https://github.com/JellyLiu2001" target="_blank" rel="noopener">GitHub</a></li>
+  </ul>
+  <p class="copy">© 2026 Jelly Jinzhe Liu · 刘金哲</p>
+</footer>
+
+<script src="assets/jelly.js?v=3"></script>
+<script src="assets/seasons.js?v=2"></script>
+<script src="assets/main.js?v=22"></script>
+<script src="assets/fun.js?v=26"></script>
+<script src="assets/celebrate.js?v=3"></script>
+</body>
+</html>

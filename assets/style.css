@@ -2124,3 +2124,13 @@ html.mtab-in-back body > :not(.nav):not(.tabbar):not(script) { animation: mtFbL 
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   html[class*="mtab-in-"] body > * { animation: none !important; }
 }
+.tabbar.tb-many { padding: 0 2px; }
+.tabbar.tb-many .tb-label { font-size: 9.5px; letter-spacing: -.02em; }
+.tabbar.tb-many .tb-item svg { width: 21px; height: 21px; }
+/* seven links in the life header: keep everything on one line */
+.brand, .lang-toggle, .kp-btn { white-space: nowrap; flex-shrink: 0; }
+@media (min-width: 961px) and (max-width: 1420px) {
+  [data-site="life"] .nav nav { gap: 2px; }
+  [data-site="life"] .nav nav a { padding: 10px 11px; font-size: 15.5px; }
+  [data-site="life"] .brand .cn { display: none; }
+}

@@ -282,6 +282,7 @@ try {
     showcase: '<path d="M3 9 12 4l9 5"/><path d="M5 9.5v8M9.7 9.5v8M14.3 9.5v8M19 9.5v8M3 20h18"/>',
     writing: '<path d="M14.5 4.5 19.5 9.5 9 20H4v-5z"/><path d="m12.5 6.5 5 5"/>',
     games: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="13.8" r="1"/>',
+    celebrate: '<path d="M4 20.5 8.5 8l7.5 7.5z"/><path d="M8.5 8c2 2 5.5 5.5 7.5 7.5"/><path d="M14 4.5c.6 1.2.4 2.2-.5 3M19.5 10c-1.2-.6-2.2-.4-3 .5M17 3.5v2M20.5 7h-2M12 3l.5 1.2"/>',
     guestbook: '<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
     about: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
     research: '<path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 1.5h11.8A1.3 1.3 0 0 0 19 19l-5.5-9.5v-6"/><path d="M7.5 15h9"/>',
@@ -320,6 +321,7 @@ try {
     });
     bar.appendChild(t);
   });
+  if (links.length > 6) bar.classList.add('tb-many');
   document.body.appendChild(bar);
   // keep the CV link in the right language
   var syncLang = function () { var zhOn = root.getAttribute('data-lang') === 'zh'; bar.querySelectorAll('[data-lang-href-zh]').forEach(function (t) { var a = Array.prototype.find.call(links, function (l) { return l.getAttribute('data-lang-href-zh') === t.getAttribute('data-lang-href-zh'); }); if (a) t.href = a.href; }); };
