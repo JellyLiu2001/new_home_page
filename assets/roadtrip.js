@@ -122,6 +122,12 @@
   var S, SET = { who: 'student', kit: 'mum', mum: 'some' }, META = { parts: [], ends: [] }, talking = null, sayT = null;
   // what outlives a trip: parts fitted to the car, endings found, the last choices made at the start
   try { var m0 = JSON.parse(localStorage.getItem('road-to-skye-meta')); if (m0 && m0.parts && m0.ends) { META = m0; if (m0.set) for (var sk in SET) if (window.RTStory[sk][m0.set[sk]]) SET[sk] = m0.set[sk]; } } catch (e) {}
+  // cheat code ojbk, typed into the site terminal (~): the money never runs out. The real sum waits in s.cash
+  function purse(s) {
+    if (META.cheat) { if (s.cash == null) s.cash = s.money; Object.defineProperty(s, 'money', { get: function () { return 99999; }, set: function () {}, enumerable: true, configurable: true }); }
+    else if (s.cash != null) { Object.defineProperty(s, 'money', { value: s.cash, writable: true, enumerable: true, configurable: true }); delete s.cash; }
+    return s;
+  }
   function saveMeta() { try { localStorage.setItem('road-to-skye-meta', JSON.stringify(META)); } catch (e) {} }
   // one part per place; before there were places every part owned was fitted, and those six all sit in different ones
   if (!META.fit) { META.fit = {}; META.parts.forEach(function (k) { var p = window.RTStory.parts[k]; if (p) META.fit[p.c] = k; }); }
@@ -872,8 +878,8 @@
   sheet.querySelector('.rt-x').innerHTML = px('❌');
 
   // ---- what the canvas shows about you: place, time and money in the sky, the rest on the dashboard
-  var GLY = { bolt: ['..##.', '.##..', '#####', '..##.', '.##..'], heart: ['.#.#.', '#####', '#####', '.###.', '..#..'], tool: ['#..#.', '####.', '.###.', '..##.', '...##'] };
-  function gly(k, x, y, c) { GLY[k].forEach(function (r, j) { for (var i = 0; i < 5; i++) if (r[i] === '#') R(x + i, y + j, 1, 1, c); }); }
+  var GLY = { bolt: ['..##.', '.##..', '#####', '..##.', '.##..'], heart: ['.#.#.', '#####', '#####', '.###.', '..#..'], inf: ['.##.##.', '#..#..#', '#..#..#', '#..#..#', '.##.##.'], tool: ['#..#.', '####.', '.###.', '..##.', '...##'] };
+  function gly(k, x, y, c) { GLY[k].forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r[i] === '#') R(x + i, y + j, 1, 1, c); }); }
   function gauges() {
     // the trip computer, where the radio used to be
     R(178, 159, 76, 33, '#10151f'); R(179, 160, 74, 31, '#141c28');
@@ -886,7 +892,7 @@
     var nm = B(N[S.node]), to = curLeg && B(N[curLeg.to]), w = Math.max(30, ART.wide(to ? '→ ' + to : nm, 10) + 10);
     R(4, 3, w, 14, '#0d2a18'); R(5, 4, w - 2, 12, '#1f6b3a'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(5.5, 4.5, w - 3, 11); TX(to ? '→ ' + to : nm, 4 + w / 2, 10, '#fff', 10);
     if (S.over) return;
-    var s = T('Day ', '第') + S.day + T(' ', '天 ') + clock(S.hour % 24), m = money(S.money), mw = ART.wide(m, 10); TXo(m, W - 5 - mw / 2, 10, S.money < 15 ? '#ff8fab' : '#7dffb0', 10); TXo(s, W - 12 - mw - ART.wide(s, 10) / 2, 10, S.day >= LAST ? '#ffd166' : '#ffffff', 10);
+    var s = T('Day ', '第') + S.day + T(' ', '天 ') + clock(S.hour % 24), inf = !!META.cheat, m = inf ? '£' : money(S.money), mw = ART.wide(m, 10) + (inf ? 9 : 0); if (inf) { R(W - 13, 6, 9, 7, '#1b1c21'); gly('inf', W - 12, 7, '#7dffb0'); } TXo(m, W - 5 - mw / 2 - (inf ? 4 : 0), 10, S.money < 15 ? '#ff8fab' : '#7dffb0', 10); TXo(s, W - 12 - mw - ART.wide(s, 10) / 2, 10, S.day >= LAST ? '#ffd166' : '#ffffff', 10);
     if (curLeg) { var a = 100, b = 180; R(a, 145, b - a + 60, 2, '#0008'); R(a, 145, Math.round((b - a + 60) * curLeg.done), 2, '#ffd166'); R(a - 1 + Math.round((b - a + 60) * curLeg.done), 143, 3, 6, '#fff'); }
   }
   function paintParts() {
@@ -1153,6 +1159,13 @@
     show('<div class="rt-place"><h3>' + esc(B(p)) + ' <small class="rt-lv">' + '★★★'.slice(0, l) + '☆☆☆'.slice(l) + '</small></h3><p class="rt-msg">' + esc(B(p.job)) + T('. ', '。') + '→ ' + esc(B(N[p.to])) + T('. Stories told: ', '。讲过的故事：') + told + '/3</p><ul class="rt-traits"><li>' + o.i + ' ' + esc(B(o)) + '</li><li>🧩 ' + esc(B(SKILL[p.skill])) + '</li><li>😅 ' + esc(B(t.quirk)) + '</li><li class="' + (l > 1 ? '' : 'off') + '">★★ ' + esc(B(t.l2)) + '</li><li class="' + (l > 2 ? '' : 'off') + '">★★★ ' + esc(B(t.l3)) + '</li></ul></div><div class="rt-acts">' + btn('back', T('Back', '返回'), '') + btn('bye', T('Say goodbye here', '在这里道别'), T('frees a seat and boot space · mood −8', '腾出座位和后备厢 · 心情 −8')) + '</div>');
     wire({ back: function () { stop(); }, bye: function () { S.pax.splice(S.pax.indexOf(k), 1); S['no_' + k] = 1; bump('mood', -8); log('Said goodbye to ' + p.en + ' in ' + N[S.node].en + '.', '在' + N[S.node].zh + '和' + p.zh + '道别了。'); after(k === 'biscuit' ? T('The nice people at the vet\'s will ring the farm. Biscuit watches you all the way to the corner.', '宠物诊所的好心人会给农场打电话。饼干一直看着你，直到你拐过街角。') : esc(B(p)) + T(' shoulders the bag. "It\'s fine. Really. Send a postcard."', '背起包：“没事，真的。记得寄明信片。”')); } });
   }
+  var broke = null; // draws the breakdown again, now that a tow may be affordable
+  window.roadToSkyeCheat = function () {
+    META.cheat = !META.cheat; saveMeta(); purse(S); if (!panel.querySelector('[data-a=start]')) save();
+    if (idle()) bay ? garage('', bay === 'all' ? null : bay) : stop(); else if (curLeg && panel.querySelector('[data-a=tow]') && broke) broke();
+    SND.sfx('ding'); caption('', META.cheat ? T('OJBK! The money never runs out.', 'OJBK！钱花不完了。') : T('OJBK off. Back to being broke.', 'OJBK 已关闭，回到穷光蛋生活。'));
+    return META.cheat ? 'ON' : 'OFF';
+  };
   function idle() { return !curLeg && !S.over && !(A && A.cb) && !panel.querySelector('[data-a=start]'); }
   function missed() {
     S.missed = 1; save(); paint();
@@ -1188,7 +1201,7 @@
   };
   var XPL = 4;
   function perk(k) { return S.perks.indexOf(k) >= 0; }
-  function upgrade(s) { s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return s; }
+  function upgrade(s) { s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return purse(s); }
   function cap() { return 8 + (perk('pack') ? 2 : 0) + mod('cap'); }
   function used() { return S.boot.reduce(function (n, b) { return n + ITEM[b.k].size; }, 0) + S.pax.reduce(function (n, p) { return n + LUG[p][1]; }, 0); }
   function room4(n) { return used() + n <= cap(); }
@@ -1494,7 +1507,7 @@
     save(); paintHud(); play('arrive', { to: to, drop: drops, cap: T('Pulling into ', '开进了') + B(N[to]) + '…' }, 2400 + drops.length * 900, function () { stop(msg.trim().replace(/^<br>/, '')); });
   }
   function stranded(why, note) {
-    moving = false; clearTimeout(timer); hold('broke', { why: why });
+    moving = false; clearTimeout(timer); hold('broke', { why: why }); broke = function () { stranded(why, note); };
     var cost = 90, to = curLeg.to;
     var txt = why === 'fuel' ? T('The engine coughs and stops. Out of fuel on the hard shoulder.', '发动机咳了两声，停了。在应急车道上没油了。') : T('A bang, then smoke. The Jazz has had enough.', '砰的一声，然后冒烟了。Jazz 罢工了。');
     var can = S.money >= cost;
@@ -1591,13 +1604,13 @@
     save(); ending();
   }
   var WIN = { made: 100, friends: 140, band: 130, stars: 80, museum: 90, farm: 90, home: 20, late: 0, stranded: 0 };
-  function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + S.close.length * 15 + S.clean * 8 + Math.round(S.mood / 5) + (WIN[S.over] || 0) + clamp(Math.round(S.money / 10), 0, 60); }
+  function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + S.close.length * 15 + S.clean * 8 + Math.round(S.mood / 5) + (WIN[S.over] || 0) + clamp(Math.round((S.cash != null ? S.cash : S.money) / 10), 0, 60); }
   function album() { return '<div class="rt-album">' + Object.keys(TALE.ends).map(function (k) { var e = TALE.ends[k], got = META.ends.indexOf(k) >= 0; return '<div class="' + (got ? 'got' : '') + (S.over === k ? ' now' : '') + '"><i>' + (got ? e.i : '?') + '</i><b>' + (got ? esc(B(e)) : '???') + '</b><small>' + esc(B(e.hint)) + '</small></div>'; }).join('') + '</div>'; }
   function ending() {
     moving = false; curLeg = null; F = null; talking = null; if (!TALE.ends[S.over]) S.over = 'late';
     if (S.pax.indexOf('callum') >= 0 && WIN[S.over] >= 100) { S.pax.splice(S.pax.indexOf('callum'), 1); if (S.delivered.indexOf('callum') < 0) S.delivered.push('callum'); }
     if (META.ends.indexOf(S.over) < 0) { META.ends.push(S.over); saveMeta(); } visH = { made: 21.6, friends: 21.6, band: 21.6, stars: 23, late: 23, museum: 23, farm: 6.6, home: 18, stranded: 20.6 }[S.over]; paint(); if (!A || A.k !== 'end' || A.d.kind !== S.over) hold('end', { kind: S.over });
-    var e = TALE.ends[S.over], sc = score(), best = 0; try { best = +localStorage.getItem(BEST) || 0; if (sc > best && S.over !== 'stranded') localStorage.setItem(BEST, sc); } catch (x) {}
+    var e = TALE.ends[S.over], sc = score(), best = 0; try { best = +localStorage.getItem(BEST) || 0; if (sc > best && S.over !== 'stranded' && !META.cheat) localStorage.setItem(BEST, sc); } catch (x) {}
     show('<div class="rt-place rt-end"><h3>' + esc(B(e.t)) + '</h3><p class="rt-msg">' + esc(B(e.x)) + (S.over === 'made' && S.delivered.indexOf('callum') >= 0 ? ' ' + esc(B(PAX.callum.bye)) : '') + '</p>' +
       '<p class="rt-msg">⭐ ' + sc + (best ? ' <small>(' + T('best ', '最高 ') + Math.max(best, sc) + ')</small>' : '') + ' · 📮' + (S.cards.length + S.museums.length) + ' · 🧳' + S.delivered.length + ' · 💬' + S.close.length + ' · ✨' + S.clean + ' · ' + Math.round(S.miles) + 'mi</p></div>' + btn('again', T('Drive again', '再开一次'), T('new trip from Bristol, with the same car parts', '从布里斯托重新出发，车上的零件还在')));
     panel.innerHTML += hot('book', 283, TY, 33, 33, { i: '📖', tag: META.ends.length + '/' + Object.keys(TALE.ends).length, label: T('Travel book: endings found', '旅行手册：找到的结局'), cls: 'tray' }) + hot('peek', 0, 0, 320, 150, { cls: 'bare', label: T('Hide or show the words', '收起或展开文字') });

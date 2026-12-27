@@ -222,4 +222,5 @@ Notes:
 - **Boot** (`ITEM`, `LUG`): 8 spaces (more with a roof box). Keep `size` at 1 or 2 so the grid always packs.
 - Text drawn in the picture uses `assets/fonts/rt-pixel-*.woff2`, cut down from [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) (OFL, licence alongside) to the characters in use.
   A new Chinese character on a sign needs the font cut again, or it falls back to the system font.
+- `ojbk` in the site terminal (`~`) on this page switches unlimited money on and off (`META.cheat`, `purse()`); the real sum waits in `S.cash`, and best scores are not kept while it is on.
 - `?rtdebug` exposes `window.__rt` (`__rt.trouble('sheep')`, `__rt.ends('band')`).
