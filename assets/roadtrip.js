@@ -10,8 +10,14 @@
   // ------------------------------------------------------------------ helpers
   var $ = function (s, r) { return (r || root).querySelector(s); };
   var lang = function () { return document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en'; };
-  var T = function (en, zh) { return lang() === 'zh' ? zh : en; };
-  var B = function (o) { return o ? (lang() === 'zh' ? o.zh : o.en) : ''; };
+  // every line was written for the Jazz; in another car its name and colour take the Jazz's place
+  var RIDE = null;
+  var T = function (en, zh) {
+    var z = lang() === 'zh', s = z ? zh : en; if (!RIDE || typeof s !== 'string') return s;
+    return z ? s.replace(/浅?蓝色的 ?Jazz/g, RIDE.hue.zh + '的' + RIDE.name.zh).replace(/蓝车/g, RIDE.hue.zh + '的车').replace(/^[A-Z]/.test(RIDE.name.zh) ? /Jazz/g : / ?Jazz ?/g, RIDE.name.zh)
+      : s.replace(/(light-)?blue Jazz/g, RIDE.hue.en + ' ' + RIDE.name.en).replace(/Blue car/g, RIDE.hue.en.charAt(0).toUpperCase() + RIDE.hue.en.slice(1) + ' car').replace(/Jazz/g, RIDE.name.en);
+  };
+  var B = function (o) { return o ? T(o.en, o.zh) : ''; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var rnd = Math.random, pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
@@ -119,7 +125,7 @@
   ];
 
   // ------------------------------------------------------------------ state
-  var S, SET = { who: 'student', kit: 'mum', mum: 'some' }, META = { parts: [], ends: [] }, talking = null, sayT = null;
+  var S, SET = { car: 'jazz', who: 'student', kit: 'mum', mum: 'some' }, META = { parts: [], ends: [] }, talking = null, sayT = null;
   // what outlives a trip: parts fitted to the car, endings found, the last choices made at the start
   try { var m0 = JSON.parse(localStorage.getItem('road-to-skye-meta')); if (m0 && m0.parts && m0.ends) { META = m0; if (m0.set) for (var sk in SET) if (window.RTStory[sk][m0.set[sk]]) SET[sk] = m0.set[sk]; } } catch (e) {}
   // cheat code ojbk, typed into the site terminal (~): the money never runs out. The real sum waits in s.cash
@@ -138,13 +144,18 @@
   function fitted(k) { return META.fit.indexOf(k) >= 0; }
   function clash(k) { var g = TALE.parts[k].g; return g ? META.fit.filter(function (q) { return q !== k && TALE.parts[q] && TALE.parts[q].g === g; })[0] : null; }
   function withPart(k) { var o = clash(k); return META.fit.filter(function (q) { return q !== o && q !== k; }).concat(k); }
-  function mod(e) { var n = 0; META.fit.forEach(function (k) { var p = TALE.parts[k]; if (p && p.e[e]) n += p.e[e]; }); return n; }
+  // the car of this trip (S.car is its condition)
+  function ride() { return TALE.car[S.ride] || TALE.car.jazz; }
+  function setRide() { RIDE = S.ride === 'jazz' ? null : ride(); }
+  function seatW() { return ride().seats > 3 ? 28 : 42; } // how far apart the faces on the dashboard are
+  function lug(p) { return Math.max(0, LUG[p][1] - (ride().stow || 0)); }
+  function mod(e) { var n = S && ride().e[e] || 0; META.fit.forEach(function (k) { var p = TALE.parts[k]; if (p && p.e[e]) n += p.e[e]; }); return n; }
   function pct(e) { return 1 + mod(e) / 100; }
   function tank() { return 40 + mod('tank'); }
   function trait(k) { return !!S && S.traits.indexOf(k) >= 0; }
   function fresh() {
     var w = TALE.who[SET.who], kt = TALE.kit[SET.kit], u = { often: 2, some: 1, rare: 1 }[SET.mum];
-    return upgrade({ day: 1, hour: 9, node: 'bristol', fuel: 24, money: w.money + kt.money + (SET.mum === 'rare' ? 30 : 0), energy: w.energy || 100, mood: 70, car: 85, miles: 0, xp: w.xp || 0, traits: w.trait ? [w.trait] : [], who: SET.who, mum: SET.mum, mumLeft: u,
+    return upgrade({ ride: SET.car, day: 1, hour: 9, node: 'bristol', fuel: 24, money: w.money + kt.money + (SET.mum === 'rare' ? 30 : 0), energy: w.energy || 100, mood: 70, car: 85, miles: 0, xp: w.xp || 0, traits: w.trait ? [w.trait] : [], who: SET.who, mum: SET.mum, mumLeft: u,
       boot: kt.boot.map(function (k) { return { k: k, u: ITEM[k].uses || 1 }; }),
       seen: { bristol: 1 }, cards: [], museums: [], pax: [], delivered: [], jobsDay: {}, ate: 0, log: [], weather: 'sun', over: null, events: {}, slept: 0 });
   }
@@ -189,12 +200,12 @@
   function lookOf(c) { for (var k in PAX) if (PAX[k].col === c) return ART.LOOK[k]; return null; }
   function person(x, feet, o) { o = o || {}; var l = !o.col ? ART.LOOK.jelly : lookOf(o.col); if (l) { o.skin = l.skin; o.style = l.style; o.beard = l.extra === 'beard'; } ART.person(x, feet, o); }
   function drawJazz(x, y, o) {
-    o = o || {}; var going = moving && o.bob == null, ks = (o.pax || S.pax), seats = [27, 18, 37], hd = o.noDriver ? [] : [{ x: 44, skin: ART.LOOK.jelly.skin, hair: ART.LOOK.jelly.hair, col: ART.LOOK.jelly.col }];
-    ks.slice(0, 3).forEach(function (k, i) { var l = ART.LOOK[k] || {}; hd.push({ x: seats[i], dog: PAX[k].dog, skin: l.skin, hair: l.hair, col: l.col, sleep: dozing(k) }); });
+    o = o || {}; var going = moving && o.bob == null, ks = (o.pax || S.pax), V = ART.CARS[S.ride], seats = V.seats, hd = o.noDriver ? [] : [{ x: V.driver, skin: ART.LOOK.jelly.skin, hair: ART.LOOK.jelly.hair, col: ART.LOOK.jelly.col }];
+    ks.slice(0, seats.length).forEach(function (k, i) { var l = ART.LOOK[k] || {}; hd.push({ x: seats[i], dog: PAX[k].dog, skin: l.skin, hair: l.hair, col: l.col, sleep: dozing(k) }); });
     hd.forEach(function (h, i) { h.up = o.sing && Math.sin(NOW / 120 + i * 2) > 0 ? -1 : 0; });
     var bump2 = going ? (Math.sin(NOW / 90) > 0.6 ? 1 : 0) + ((Math.floor(scroll) % 173) < 5 ? -1 : 0) : Math.round(o.bob || 0);
     if (going) puff(x - 1, y + 21, NOW, 3, '#cfd3da');
-    ART.jazz(x, y + bump2, { tilt: o.tilt, door: o.door, bonnet: o.bonnet, brake: o.brake, fog: o.fog, flat: o.flat, hazard: o.hazard, lights: o.lights, lift: o.lift, off: o.off || o.lift || o.fog, spin: o.spin != null ? o.spin : scroll / 5, fit: META.fit }, hd);
+    ART.jazz(x, y + bump2, { ride: S.ride, tilt: o.tilt, door: o.door, bonnet: o.bonnet, brake: o.brake, fog: o.fog, flat: o.flat, hazard: o.hazard, lights: o.lights, lift: o.lift, off: o.off || o.lift || o.fog, spin: o.spin != null ? o.spin : scroll / 5, fit: META.fit }, hd);
     if (o.smoke) for (var s = 0; s < 5; s++) { var ph = ((NOW / 1100 + s / 5) % 1); g.globalAlpha = 0.7 * (1 - ph); C(x + 60 + ph * 8 + Math.sin(ph * 9 + s) * 2, y + 6 - ph * 34, 2 + ph * 7, s % 2 ? '#d8d8dc' : '#b4b6be'); g.globalAlpha = 1; }
   }
   function puff(x, y, t, n, col) { for (var s = 0; s < (n || 3); s++) { var ph = ((t / 700 + s / (n || 3)) % 1); g.globalAlpha = 0.55 * (1 - ph); C(x - ph * 14, y - ph * 6, 1.5 + ph * 3, col || '#e8e8e8'); g.globalAlpha = 1; } }
@@ -737,6 +748,7 @@
       drawJazz(28, RY - 12, { bob: 0, noDriver: true, pax: [], off: !lit }); person(112, RY + 16, { arm: lit ? 'wave' : null });
       banner(lit ? k === 'friends' ? T('Everyone came!', '大家都来了！') : k === 'band' ? T('One, two, three…', '一、二、三……') : T('Ceilidh!', '凯利舞会！') : T('Too late…', '来晚了……'), seg(p, 0, 1), lit ? '#c8323a' : '#3a3f5a');
     },
+    cars: function () { visH = 12; showroom(); },
     intro: function (p, t) { visH = 9; stopScene(t); person(CARX + 80, RY + 16, { arm: 'wave' }); banner(T('Road to Skye', '去斯凯岛的路'), 1, '#1f6b3a'); }
   };
 
@@ -778,12 +790,12 @@
     pops.forEach(function (o) { var q = (t - o.t) / 1300; if (q < 0) return; g.globalAlpha = Math.min(1, (1 - q) * 2); TXo(o.s, 100 + o.x * 0.6, RY - 8 - q * 16, o.c, 12); g.globalAlpha = 1; });
     if (t - shakeT < 320 && !reduce) ART.shake(Math.round(Math.sin(t / 18) * 3 * (1 - (t - shakeT) / 320)));
     var zz = {}, lv = {}; S.pax.forEach(function (k) { zz[k] = dozing(k); lv[k] = lvl(k); }); if (A && A.k === 'sleep' && p > 0.12 && p < 0.9) zz.jelly = 1; if (talking && t > talking.until) talking = null;
-    ART.dash({ who: ['jelly'].concat(S.pax), sleep: zz, lv: lv, talk: talking && talking.id, mood: S.mood, sing: A && A.k === 'ev' && A.d.id === 'singalong', fuel: S.fuel / tank(), speed: speed, on: SND.isOn(), tape: '' }); gauges(); hudFx();
+    ART.dash({ seats: ride().seats + 1, who: ['jelly'].concat(S.pax), sleep: zz, lv: lv, talk: talking && talking.id, mood: S.mood, sing: A && A.k === 'ev' && A.d.id === 'singalong', fuel: S.fuel / tank(), speed: speed, on: SND.isOn(), tape: '' }); gauges(); hudFx();
     ART.flush(); SND.drive(speed, S.weather === 'rain' ? 1 : 0);
   }
   // a line of small talk, as a bubble over the face that says it
   var bubble = $('.rt-say');
-  function say(id, txt) { var i = ['jelly'].concat(S.pax).indexOf(id); clearTimeout(sayT); talking = { id: id, until: performance.now() + 3600 }; bubble.textContent = txt; bubble.style.setProperty('--at', (3 + Math.max(0, i) * 13.1) + '%'); bubble.classList.add('on'); sayT = setTimeout(function () { bubble.classList.remove('on'); }, 3600); }
+  function say(id, txt) { var i = ['jelly'].concat(S.pax).indexOf(id); clearTimeout(sayT); talking = { id: id, until: performance.now() + 3600 }; bubble.textContent = txt; bubble.style.setProperty('--at', (3 + Math.max(0, i) * seatW() / 3.2) + '%'); bubble.classList.add('on'); sayT = setTimeout(function () { bubble.classList.remove('on'); }, 3600); }
   function findTape() { var l = SND.tapes.map(function (_, i) { return i; }).filter(function (i) { return S.tapes.indexOf(i) < 0; }); if (!l.length) return ''; var i = pick(l); S.tapes.push(i); S.tape = i; SND.tape(i); log('Found a tape: ' + SND.tapes[i].en + '.', '捡到一盘磁带：' + SND.tapes[i].zh + '。'); return '<br>📼 ' + T('You found a tape: "', '你捡到一盘磁带：《') + B(SND.tapes[i]) + T('".', '》。'); }
 
   // ------------------------------------------------------------------ UI: everything you can do is a thing in the picture
@@ -813,7 +825,7 @@
     return '<button type="button" ' + (o.at || 'data-a') + '="' + id + '" class="rt-h ' + (o.cls || '') + '"' + (o.dis ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(lab).replace(/&amp;/g, '&') + '" data-tip="' + esc(o.tip || lab).replace(/&amp;/g, '&') + '" style="left:' + x / 3.2 + '%;top:' + y / 2.4 + '%;width:' + w / 3.2 + '%;height:' + h / 2.4 + '%">' + (o.i ? px(o.i) : '') + (o.name ? '<b>' + o.name + '</b>' : '') + (o.tag ? '<small>' + o.tag + '</small>' : '') + '</button>';
   }
   function slot(i, id, o) { o.cls = 'tray ' + (o.cls || ''); return hot(id, 4 + i * 35, TY, 33, 33, o); }
-  function caption(title, text) { capBox.innerHTML = (title ? '<b>' + title + '</b> ' : '') + (text || ''); capBox.classList.remove('min'); capBox.hidden = !(title || text); capBox.classList.toggle('low', !!bay); }
+  function caption(title, text) { capBox.innerHTML = (title ? '<b>' + title + '</b> ' : '') + (text || ''); capBox.classList.remove('min'); capBox.hidden = !(title || text); capBox.classList.toggle('low', !!bay || !!panel.querySelector('[data-a=next]')); }
   capBox.addEventListener('click', function () { capBox.classList.toggle('min'); });
   var ICON = { back: '↩️', fix: '🔧', bnb: '🏡', hostel: '🏨', car: '🚗', on: '▶️', ok: '😴', quit: '🏠', tow: '🚚', nia: '🔧', jerry: '⛽', mum: '📞', home: '🫖', end: '🛑', again: '🔁', bye: '👋', go: '🛣️', scenic: '🌳',
     fuel: '⛽', shop: '🏪', garage: '🔧', eat: '🍴', museum: '🚂', job: '💷', sleep: '🛏️', wait: '☕', learn: '🎓', dusk: '🌇', busk: '🎻', stayM: '🚂', stayF: '🐑' };
@@ -1007,7 +1019,7 @@
       h += hot('boot', 58, 98, 74, 36, { label: T('The boot of the Jazz', 'Jazz 的后备厢'), cls: 'spot' }) + hot('map', 280, 48, 40, 90, { label: T('The road sign: where next?', '路牌：下一站去哪儿？'), cls: 'spot' }) + hot('view', 2, 60, 36, 44, { i: '🏠', label: T('Into town: food, fuel, beds, garage', '进城：吃饭、加油、住宿、修车'), cls: 'edge l' });
     }
     h += gear(); ['learn', 'dusk', 'busk', 'stayM', 'stayF'].forEach(function (k) { if (by[k]) h += slot(tray++, k, { i: ICON[k], label: full(by[k]), cls: 'glow' }); });
-    ['jelly'].concat(S.pax).forEach(function (k, i) { h += hot('face_' + k, 6 + i * 42, 157, 38, 40, { label: k === 'jelly' ? T('You', '你自己') : B(PAX[k]), cls: 'face' }); map['face_' + k] = function () { k === 'jelly' ? meCard() : paxCard(k); }; });
+    ['jelly'].concat(S.pax).forEach(function (k, i) { h += hot('face_' + k, 6 + i * seatW(), 157, seatW() - 4, 40, { label: k === 'jelly' ? T('You', '你自己') : B(PAX[k]), cls: 'face' }); map['face_' + k] = function () { k === 'jelly' ? meCard() : paxCard(k); }; });
     panel.innerHTML = h;
     map.view = function () { view = view ? 0 : 1; SND.sfx('click'); place(acts, map, ''); };
     map.map = function () { open('map'); }; map.boot = function () { open('boot'); }; map.book = function () { open('book'); };
@@ -1041,7 +1053,7 @@
     if (S.hour >= 18 && S.hour < 21.3 && S.weather !== 'rain' && S.duskDay !== S.day) { acts.unshift(btn('dusk', '🌇 ' + T('Watch the light go', '看太阳下山'), T('1 h · mood +', '1 小时 · 心情 +') + (15 * (trait('stars') ? 2 : 1) + mod('dusk')) + (S.pax.length ? T(' · closer to everyone', ' · 和大家更熟') : ''))); map.dusk = dusk; }
     if (n.museum && trait('keeper') && S.museums.length >= 3 && S.museums.indexOf(n.museum) >= 0) { acts.unshift(btn('stayM', '🚂 ' + T('"Are you hiring?"', '“你们招人吗？”'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayM = function () { S.over = 'museum'; save(); ending(); }; }
     if (here === 'glencoe' && trait('roots') && S.delivered.indexOf('biscuit') >= 0) { acts.unshift(btn('stayF', '🐑 ' + T('Stay and help with the lambs', '留下来帮忙照顾羊羔'), T('the trip ends here, on purpose', '旅程到此为止，是你自己选的'))); map.stayF = function () { S.over = 'farm'; save(); ending(); }; }
-    waiting.forEach(function (k) { var p = PAX[k]; acts.push(btn('pax_' + k, T('Pick up ', '载上') + esc(B(p)), esc(B(p.job)) + ' → ' + esc(B(N[p.to])) + ' · ' + LUG[k][0] + ' ' + (room4(LUG[k][1]) ? T('luggage: ' + LUG[k][1], '行李 ' + LUG[k][1] + ' 格') : T('no room in the boot', '后备厢放不下')), S.pax.length >= 3 || !room4(LUG[k][1]))); map['pax_' + k] = function () { pickUp(k); }; });
+    waiting.forEach(function (k) { var p = PAX[k]; acts.push(btn('pax_' + k, T('Pick up ', '载上') + esc(B(p)), esc(B(p.job)) + ' → ' + esc(B(N[p.to])) + ' · ' + LUG[k][0] + ' ' + (S.pax.length >= ride().seats ? T('no seat left', '没有空座了') : !room4(lug(k)) ? T('no room in the boot', '后备厢放不下') : lug(k) ? T('luggage: ' + lug(k), '行李 ' + lug(k) + ' 格') : T('luggage goes under the seat', '行李塞座位底下')), S.pax.length >= ride().seats || !room4(lug(k)))); map['pax_' + k] = function () { pickUp(k); }; });
     acts.push(btn('sleep', T('Stay the night', '在这里过夜'), T('B&amp;B, hostel or the back seat', '民宿、青旅或者睡车里'))); map.sleep = sleepMenu;
     if (!late) { acts.push(btn('wait', T('Rest an hour', '休息一小时'), T('energy +', '精力 +') + (10 + mod('rest')))); map.wait = function () { S.hour += 1; bump('energy', 10 + mod('rest')); play('rest', { cap: T('Resting on a bench…', '在长椅上歇一会儿……') }, 1800, function () { after(T('You feel a bit better.', '感觉好一点了。')); }); }; }
     if (late && !msg) msg = T('It\'s late. Driving at night is tiring.', '已经很晚了，夜里开车很累。');
@@ -1156,8 +1168,12 @@
     R(0, 92, W, 58, '#7a7f8a'); ART.dots(0, 92, W, 58, '#6c717c', 0.4); R(0, 92, W, 2, '#343a48');
     R(8, 48, 46, 34, '#2d3340'); for (var i = 0; i < 5; i++) { R(13 + i * 8, 52 + (i % 2) * 3, 3, 16, '#aeb6c2'); R(12 + i * 8, 51 + (i % 2) * 3, 5, 4, '#c8483a'); } R(272, 46, 42, 3, '#8a5a34'); R(272, 66, 42, 3, '#8a5a34'); for (i = 0; i < 3; i++) { C(279 + i * 13, 39, 6, '#1b1c21'); C(279 + i * 13, 39, 3, '#8a919c'); R(275 + i * 13, 57, 8, 9, ['#c8483a', '#e0a01c', '#2f7d4a'][i]); }
     var f = look ? withPart(look) : META.fit;
-    ART.big(96, -2, function () { ART.jazz(6, 22, { fit: f, off: 1, lift: 1, spin: 0 }, [{ x: 44, skin: ART.LOOK.jelly.skin, hair: ART.LOOK.jelly.hair, col: ART.LOOK.jelly.col }]); });
+    bigCar(f);
     R(122, 82, 4, 26, '#c8323a'); R(222, 82, 4, 26, '#c8323a'); R(112, 80, 124, 3, '#e0453c'); R(112, 108, 124, 3, '#8a2a24');
+  }
+  function bigCar(f) {
+    var tall = S.ride === 'mpv' || S.ride === 'truck' ? 4 : 0;
+    ART.big(96, -2 - tall * 2, function () { ART.jazz(6, 22 + tall, { ride: S.ride, fit: f, off: 1, lift: 1, spin: 0 }, [{ x: ART.CARS[S.ride].driver, skin: ART.LOOK.jelly.skin, hair: ART.LOOK.jelly.hair, col: ART.LOOK.jelly.col }]); });
   }
   function paxCard(k) {
     var p = PAX[k], t = TALE.pax[k], l = lvl(k), told = (S.px[k] || {}).told || 0, o = PMOVE[k];
@@ -1166,12 +1182,12 @@
   }
   var broke = null; // draws the breakdown again, now that a tow may be affordable
   window.roadToSkyeCheat = function () {
-    META.cheat = !META.cheat; saveMeta(); purse(S); if (!panel.querySelector('[data-a=start]')) save();
+    META.cheat = !META.cheat; saveMeta(); purse(S); if (!picking()) save();
     if (idle()) bay ? garage('', bay === 'all' ? null : bay) : stop(); else if (curLeg && panel.querySelector('[data-a=tow]') && broke) broke();
     SND.sfx('ding'); caption('', META.cheat ? T('OJBK! The money never runs out.', 'OJBK！钱花不完了。') : T('OJBK off. Back to being broke.', 'OJBK 已关闭，回到穷光蛋生活。'));
     return META.cheat ? 'ON' : 'OFF';
   };
-  function idle() { return !curLeg && !S.over && !(A && A.cb) && !panel.querySelector('[data-a=start]'); }
+  function idle() { return !curLeg && !S.over && !(A && A.cb) && !picking(); }
   function missed() {
     S.missed = 1; save(); paint();
     show('<div class="rt-place"><h3>' + T('It\'s past eight on day ', '已经过了第 ') + LAST + T('', ' 天晚上八点') + '</h3><p class="rt-msg">' + T('Somewhere up there the first tune has started without you. You could turn round. Or you could go and see the place anyway.', '北边的某个地方，第一支舞曲已经响了，你不在场。你可以掉头回家，也可以还是去看看那个地方。') + '</p></div><div class="rt-acts">' + btn('on', T('Go to Skye anyway', '还是去斯凯岛'), T('two more days', '再开两天')) + btn('quit', T('Call it here', '就到这里吧'), '') + '</div>');
@@ -1206,9 +1222,9 @@
   };
   var XPL = 4;
   function perk(k) { return S.perks.indexOf(k) >= 0; }
-  function upgrade(s) { s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return purse(s); }
-  function cap() { return 8 + (perk('pack') ? 2 : 0) + mod('cap'); }
-  function used() { return S.boot.reduce(function (n, b) { return n + ITEM[b.k].size; }, 0) + S.pax.reduce(function (n, p) { return n + LUG[p][1]; }, 0); }
+  function upgrade(s) { if (!TALE.car[s.ride]) s.ride = 'jazz'; s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return purse(s); }
+  function cap() { return ride().cap + (perk('pack') ? 2 : 0) + mod('cap'); }
+  function used() { return S.boot.reduce(function (n, b) { return n + ITEM[b.k].size; }, 0) + S.pax.reduce(function (n, p) { return n + lug(p); }, 0); }
   function room4(n) { return used() + n <= cap(); }
   function carry(k) { return S.boot.some(function (b) { return b.k === k; }); }
   function useUp(b) { if (--b.u <= 0) S.boot.splice(S.boot.indexOf(b), 1); }
@@ -1217,12 +1233,12 @@
   var bootSel = null, bootBox = $('.rt-boot');
   function paintBoot() {
     var all = S.boot.map(function (b, i) { var it = ITEM[b.k]; return { s: it.size, h: '<button type="button" class="rt-item s' + it.size + (bootSel === b ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (bootSel === b) + '" title="' + esc(B(it)) + '" aria-label="' + esc(B(it)) + '"><span>' + px(it.i) + '</span>' + (it.uses > 1 ? '<small>×' + b.u + '</small>' : '') + '</button>' }; })
-      .concat(S.pax.map(function (p) { var l = LUG[p], nm = B(PAX[p]) + T(': ', '：') + T(l[2], l[3]); return { s: l[1], h: '<span class="rt-item lug s' + l[1] + '" role="img" title="' + esc(nm) + '" aria-label="' + esc(nm) + '"><span>' + px(l[0]) + '</span><small>' + esc(B(PAX[p])) + '</small></span>' }; }));
+      .concat(S.pax.map(function (p) { var l = LUG[p], nm = B(PAX[p]) + T(': ', '：') + T(l[2], l[3]); return { s: lug(p), h: '<span class="rt-item lug s' + lug(p) + '" role="img" title="' + esc(nm) + '" aria-label="' + esc(nm) + '"><span>' + px(l[0]) + '</span><small>' + esc(B(PAX[p])) + '</small></span>' }; }));
     all.sort(function (a, b) { return b.s - a.s; });
     var free = Math.max(0, cap() - used()), h = '<div class="rt-grid">' + all.map(function (x) { return x.h; }).join('') + new Array(free + 1).join('<i></i>') + '</div>';
     if (bootSel && S.boot.indexOf(bootSel) < 0) bootSel = null;
     if (bootSel) {
-      var it = ITEM[bootSel.k], idle = !curLeg && !S.over && !(A && A.cb) && !panel.querySelector('[data-a=start]');
+      var it = ITEM[bootSel.k], idle = !curLeg && !S.over && !(A && A.cb) && !picking();
       h += '<p><b>' + esc(B(it)) + '</b> ' + itemInfo(bootSel.k) + '</p>' + (idle ? '<div class="rt-boot-acts">' + (it.at ? '<button type="button" data-b="use" aria-label="' + T('Use now', '现在用') + '">' + px('✅') + '</button>' : '') + '<button type="button" data-b="drop" aria-label="' + T('Leave it here', '留在这里') + '">' + px('🗑️') + '</button></div>' : '');
     } else h += '<p class="muted">' + (S.boot.length ? T('Tap something to see what it does.', '点一下看看它有什么用。') : T('Petrol stations sell useful things.', '加油站的小店有不少有用的东西。')) + '</p>';
     bootBox.innerHTML = h;
@@ -1366,7 +1382,7 @@
       var out = m.left <= 0, dis = !F.left || F.did[m.id] || (out && S.energy <= PUSH + 4) || (m.calm ? F.calm : !F.row.some(function (t, i) { return reach(m, i).length; })), pi = S.pax.indexOf(m.id);
       var o = { i: m.id === 'steady' ? '◎' : m.i, dis: dis, cls: (F.sel === m.id ? 'on ' : '') + (out ? 'out ' : ''), tag: m.item ? '×' + m.item.u : m.max ? (out ? '⚡−' + PUSH : dotsOf(m.left, m.max)) : '',
         label: B(m) + T(': ', '：') + (F.did[m.id] ? T('used this turn', '这回合用过了') : m.calm ? T('nothing bites this turn', '这回合什么都不发作') : clears(m)) + (out ? T('. Worn out: costs ⚡', '。用完了，硬撑要花 ⚡') + PUSH : '') };
-      if (pi >= 0) { o.cls += 'face act'; h += hot('m_' + m.id, 6 + (pi + 1) * 42, 157, 38, 40, o); } else if (at < 8) { o.name = m.k ? m.n > 5 ? KIND[m.k[0]].i : m.n + KIND[m.k[0]].i : String(m.n); h += slot(at++, 'm_' + m.id, o); }
+      if (pi >= 0) { o.cls += 'face act'; h += hot('m_' + m.id, 6 + (pi + 1) * seatW(), 157, seatW() - 4, 40, o); } else if (at < 8) { o.name = m.k ? m.n > 5 ? KIND[m.k[0]].i : m.n + KIND[m.k[0]].i : String(m.n); h += slot(at++, 'm_' + m.id, o); }
       map['m_' + m.id] = function () { if (m.calm) { spent(m); F.calm = true; mark(); F.note = T('Click. For a moment, everything waits.', '咔嚓。有那么一刻，一切都停下来等着。'); return paintFight(); } F.sel = F.sel === m.id ? null : m.id; paintFight(); if (F.sel) caption('', esc(o.label)); };
     });
     h += hot('end', 283, TY, 34, 33, { i: '⏳', tag: F.left ? new Array(F.left + 1).join('●') : '', label: T('End the turn', '结束回合') + (F.left ? T('. Moves left: ', '。还能出招：') + F.left : ''), cls: 'tray' + (F.left ? '' : ' glow') });
@@ -1432,7 +1448,7 @@
     return { miles: miles, kind: kind, scenic: scenic, hours: miles / (r.mph * pct('mph') * (kind === 'single' && mod('single') ? 1.2 : 1)) + (S.pax.indexOf('tom') >= 0 ? 1 / 6 : 0) + (S.pax.indexOf('ted') >= 0 ? 1 / 6 : 0), fuel: miles / 11 * r.fuel * (perk('eco') ? 0.88 : 1) * pct('fuel') * (mod('solar') ? (S.weather === 'sun' && S.hour < 20 ? 0.75 : 0.88) : 1) * (S.pax.indexOf('nia') >= 0 ? 1.08 : 1) };
   }
   function askDrive(to) {
-    if ((A && A.cb) || curLeg || S.over || panel.querySelector('[data-a=start]')) return;
+    if ((A && A.cb) || curLeg || S.over || picking()) return;
     var kind = roadKind(S.node, to), plans = [legPlan(to, kind)]; if (kind === 'mway') plans.push(legPlan(to, 'country', 1));
     var go = function (p) { return function () { drive(to, p.miles, p.hours, p.fuel, false, p.kind, p.scenic); }; }, short1 = plans[0].fuel > S.fuel;
     var risk = likely({ from: S.node, to: to });
@@ -1498,6 +1514,7 @@
     if (first && trait('drift')) bump('mood', 6);
     bump('mood', mod('stopMood') + (first ? mod('newMood') : 0) + (S.hour >= 20 || S.hour < 6 ? mod('darkMood') : 0) + (N[to].r === 'high' ? mod('highMood') : 0) + (/high|lakes|wales|moor|coast/.test(N[to].r) ? mod('wildMood') : 0)); S.money += mod('ad');
     var msg = first ? T('First time here.', '第一次来这里。') : ''; msg += chewed;
+    if (first && mod('haul') && cap() > used()) { var pay = cap() - used(); S.money += pay; msg += ' 📦 ' + T('Parcels dropped off: £' + pay + '.', '顺路的货送到了，赚了 £' + pay + '。'); }
     if (N[to].toll) { S.money -= N[to].toll; msg += ' ' + T('Paid the £15 congestion charge.', '交了 £15 拥堵费。'); }
     var drops = [];
     S.pax.slice().forEach(function (k) {
@@ -1622,26 +1639,46 @@
     if (!reduce) { capBox.classList.add('min'); setTimeout(function () { if (S.over) capBox.classList.remove('min'); }, 2600); }
     wire({ again: restart, book: function () { sheet.setAttribute('data-tab', 'ends'); open('book'); }, peek: function () { capBox.classList.toggle('min'); } });
   }
-  function restart() { clearTimeout(timer); F = null; bootSel = null; A = null; curLeg = null; moving = false; talking = null; redo = null; ENV.next = null; S = fresh(); visH = 9; S.weather = 'sun'; intro(); }
+  function picking() { return !!panel.querySelector('[data-a=start], [data-a=next]'); }
+  function showroom() {
+    ART.indoors(); R(0, 0, W, 96, '#33506a'); for (var i = 0; i < 5; i++) { R(6 + i * 63, 20, 57, 62, '#8fc4e4'); R(6 + i * 63, 60, 57, 22, '#7aa86a'); ART.dots(6 + i * 63, 50, 57, 10, '#7aa86a', 0.4); R(6 + i * 63, 20, 57, 1, '#1d3246'); P([14 + i * 63, 82, 26 + i * 63, 20, 32 + i * 63, 20, 20 + i * 63, 82], '#a8d4ee'); }
+    R(0, 82, W, 14, '#2a4156'); R(0, 94, W, 56, '#c9ccd4'); ART.dots(0, 94, W, 56, '#b8bcc6', 0.4); R(0, 94, W, 1, '#8a909c');
+    g.fillStyle = '#9298a6'; g.beginPath(); g.ellipse(174, 101, 80, 7, 0, 0, 7); g.fill(); g.fillStyle = '#e4e6ec'; g.beginPath(); g.ellipse(174, 99, 80, 7, 0, 0, 7); g.fill();
+    bigCar(META.fit);
+  }
+  function restart() { clearTimeout(timer); F = null; bootSel = null; A = null; curLeg = null; moving = false; talking = null; redo = null; ENV.next = null; S = fresh(); setRide(); visH = 9; S.weather = 'sun'; pickCar(); }
+  // first which car, then who is in it
+  function pickCar() {
+    var h = '', map = {}, o = TALE.car, raw = function (v) { return lang() === 'zh' ? v.zh : v.en; }, now = ride(); // raw: these names are not to be swapped
+    paint(); view = 0; shut(); armed = null; cards = false;
+    var info = function (v) { return raw(v.d) + T('. Seats ' + (v.seats + 1) + ', boot ' + v.cap + '.', '。坐 ' + (v.seats + 1) + ' 人，后备厢 ' + v.cap + ' 格。'); };
+    Object.keys(o).forEach(function (k, i) { var v = o[k]; h += hot('car:' + k, 3 + i * 63, 103, 61, 45, { at: 'data-set', i: v.i, name: esc(raw(v)), tag: '👤' + (v.seats + 1) + ' 🧳' + v.cap, label: raw(v) + T(': ', '：') + info(v), cls: 'pickc part car' + (SET.car === k ? ' fit' : '') }); });
+    h += hot('next', 128, TY, 64, 33, { i: '➡️', label: T('Take this one', '就开这辆'), cls: 'tray glow' }) + hot('book', 283, TY, 33, 33, { i: '📖', label: T('Travel book and help', '旅行手册和玩法'), cls: 'tray' }) + hot('radio', 248, TY, 33, 33, { i: SND.isOn() ? '📻' : '🔇', label: T('Radio and sounds', '收音机和音效'), cls: 'tray' });
+    panel.innerHTML = h; caption(esc(raw(now)) + T(':', '：'), esc(raw(now.d)) + T('. Parts fit any car.', '。改装件每辆车都通用。')); hold('cars'); setters(pickCar);
+    map.next = function () { intro(); }; map.book = function () { open('book'); }; wire(radioMap(map, pickCar));
+  }
+  function setters(again) {
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-set]'), function (b) { var v = b.getAttribute('data-set').split(':'); b.setAttribute('aria-pressed', SET[v[0]] === v[1]); b.onclick = function () { SET[v[0]] = v[1]; META.set = SET; saveMeta(); S = fresh(); setRide(); S.weather = 'sun'; again(); if (v[0] !== 'car') caption('', esc(b.getAttribute('aria-label'))); var n = panel.querySelector('[data-set="' + v.join(':') + '"]'); if (n) n.focus({ preventScroll: true }); }; });
+  }
   function intro() {
     paint(); view = 0; shut(); armed = null; cards = false;
     var h = '', map = {}, row = 0, desc = {};
     ['who', 'kit', 'mum'].forEach(function (key) { var o = TALE[key]; Object.keys(o).forEach(function (k, i) { var v = o[k], id = key + ':' + k; h += hot(id, 5 + i * 104, 60 + row * 29, 102, 27, { at: 'data-set', i: v.i, name: esc(B(v)), label: B(v) + T('. ', '。') + B(v.d), cls: 'opt' + (SET[key] === k ? ' on' : '') }); }); row++; });
-    h += hot('start', 128, TY, 64, 33, { i: '🔑', label: T('Turn the key', '拧钥匙出发'), cls: 'tray glow' }) + hot('book', 283, TY, 33, 33, { i: '📖', label: T('Travel book and help', '旅行手册和玩法'), cls: 'tray' }) + hot('radio', 248, TY, 33, 33, { i: SND.isOn() ? '📻' : '🔇', label: T('Radio and sounds', '收音机和音效'), cls: 'tray' });
+    h += slot(0, 'cars', { i: TALE.car[S.ride].i, label: T('Change car', '换一辆车') }) + hot('start', 128, TY, 64, 33, { i: '🔑', label: T('Turn the key', '拧钥匙出发'), cls: 'tray glow' }) + hot('book', 283, TY, 33, 33, { i: '📖', label: T('Travel book and help', '旅行手册和玩法'), cls: 'tray' }) + hot('radio', 248, TY, 33, 33, { i: SND.isOn() ? '📻' : '🔇', label: T('Radio and sounds', '收音机和音效'), cls: 'tray' });
     panel.innerHTML = h; caption('', T('A ceilidh on Skye, evening of day ' + LAST + '. A light-blue Jazz, half a tank. Who\'s driving?', '第 ' + LAST + ' 天晚上，斯凯岛有一场舞会。一辆浅蓝色的 Jazz，半箱油。开车的是谁？'));
     hold('intro');
-    Array.prototype.forEach.call(panel.querySelectorAll('[data-set]'), function (b) { b.setAttribute('aria-pressed', b.classList.contains('on')); b.onclick = function () { var v = b.getAttribute('data-set').split(':'); SET[v[0]] = v[1]; META.set = SET; saveMeta(); S = fresh(); S.weather = 'sun'; intro(); caption('', esc(b.getAttribute('aria-label'))); var n = panel.querySelector('[data-set="' + v.join(':') + '"]'); if (n) n.focus({ preventScroll: true }); }; });
+    setters(intro);
     map.start = function () { log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); play('start', { cap: '' }, 1400, function () { stop(T('The Jazz starts first time. A good sign.', 'Jazz 一次就打着了火，好兆头。') + '<br>' + T('Tap the road sign to drive on, the houses to go into town, or the view itself.', '点路牌去下一站，点房子进城，点风景就去看看。')); }); };
-    map.book = function () { open('book'); }; wire(radioMap(map, intro));
+    map.cars = pickCar; map.book = function () { open('book'); }; wire(radioMap(map, intro));
   }
   root.querySelector('.rt-reset').addEventListener('click', function () { shut(); if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); });
 
   // re-render text when the site language changes
-  new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=start]')) intro(); else stop(); })
+  new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=next]')) pickCar(); else if (picking()) intro(); else stop(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
 
-  S = load();
-  if (!S) { S = fresh(); visH = 9; intro(); }
+  S = load() || null; var newTrip = !S; if (newTrip) S = fresh(); setRide();
+  if (newTrip) { visH = 9; pickCar(); }
   else if (S.over) ending(); else if (visH = S.hour, true) stop(T('Welcome back. The Jazz is where you left it.', '欢迎回来，Jazz 还停在你离开的地方。'));
   if (/[?&]rtdebug/.test(location.search)) window.__rt = { fight: function () { return F; }, moves: moves, reach: reach, trouble: function (id) { curLeg = curLeg || { from: S.node, to: ADJ[S.node][0][0], miles: 30, hours: 1, fuel: 3, done: 0.9, evented: true, talked: true, kind: roadKind(S.node, ADJ[S.node][0][0]) }; trouble(TR.filter(function (t) { return t.id === id; })[0], function () { arriveAt(curLeg.to); }); }, play: play, hold: hold, meta: META, tell: tell, think: think, ends: function (k) { S.over = k; ending(); }, say: say, stop: stop, view: function (v) { view = v; stop(); }, open: open, S: function () { return S; }, set: function (o) { for (var k in o) S[k] = o[k]; } };
   requestAnimationFrame(frame);

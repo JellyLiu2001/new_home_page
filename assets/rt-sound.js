@@ -51,7 +51,7 @@ window.RTSound = (function () {
   function drive(speed, rain) { // engine hum and rain on the roof
     if (!ctx || !on) { if (eng) eng.v.gain.value = 0; if (rainN) rainN.gain.value = 0; return; }
     if (!eng) { var a = ctx.createOscillator(), f = ctx.createBiquadFilter(), v = ctx.createGain(); a.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 190; v.gain.value = 0; a.connect(f); f.connect(v); v.connect(fx); a.start(); eng = { a: a, v: v }; var b = ctx.createBufferSource(), h = ctx.createBiquadFilter(); b.buffer = NB; b.loop = true; h.type = 'highpass'; h.frequency.value = 1400; rainN = ctx.createGain(); rainN.gain.value = 0; b.connect(h); h.connect(rainN); rainN.connect(fx); b.start(); }
-    eng.a.frequency.setTargetAtTime(48 + speed * 34, ctx.currentTime, 0.3); eng.v.gain.setTargetAtTime(speed ? 0.09 : 0, ctx.currentTime, 0.2); rainN.gain.setTargetAtTime(rain * 0.035, ctx.currentTime, 0.4);
+    eng.a.frequency.setTargetAtTime(48 + speed * 34, ctx.currentTime, 0.3); eng.v.gain.setTargetAtTime(speed ? 0.09 : 0, ctx.currentTime, 0.2); rainN.gain.setTargetAtTime(rain * 0.012, ctx.currentTime, 0.4);
   }
   var FX = {
     baa: function (t) { var a = tone(420, t, 0.5, 'sawtooth', 0.09, fx, 330), l = ctx.createOscillator(), v = ctx.createGain(); l.frequency.value = 26; v.gain.value = 45; l.connect(v); v.connect(a.frequency); l.start(t); l.stop(t + 0.5); },

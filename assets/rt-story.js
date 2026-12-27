@@ -2,6 +2,15 @@
    Everybody here is made up. Every line has en and zh. */
 window.RTStory = {
   // ---- before you leave
+  // ---- what you drive. seats: passengers besides you; cap: boot spaces; e: effects, added up by mod() with the car parts
+  // name takes the place of "Jazz" in every line of the game, hue of its colour. How each one looks: CARS in rt-art.js
+  car: {
+    jazz: { i: '🚙', en: 'Jazz', zh: 'Jazz', seats: 3, cap: 8, e: {}, name: { en: 'Jazz', zh: 'Jazz' }, hue: { en: 'light-blue', zh: '浅蓝色' }, d: { en: 'does a bit of everything, and is easy on fuel', zh: '什么都行，也省油' } },
+    saloon: { i: '🚘', en: 'Luxury saloon', zh: '豪华轿车', seats: 3, cap: 5, e: { tire: -30, calm: 25, stopMood: 1, carEnergy: 12, fuel: 12 }, name: { en: 'saloon', zh: '豪华轿车' }, hue: { en: 'black', zh: '黑色' }, d: { en: '30% less tiring, mood drops slower, better sleep on board; 12% more fuel', zh: '最舒服：开车少累 30%，心情掉得慢，睡车里也更香；多耗 12% 的油' } },
+    mpv: { i: '🚐', en: 'MPV', zh: 'MPV', seats: 5, cap: 6, stow: 1, e: { fuel: 15, mph: -4 }, name: { en: 'MPV', zh: 'MPV' }, hue: { en: 'green', zh: '绿色' }, d: { en: 'five hitchhikers, part of their luggage under the seats; 15% more fuel, 4% slower', zh: '能捎五个人，他们的行李有一格能塞座位底下；多耗 15% 的油，慢 4%' } },
+    truck: { i: '🚚', en: 'Truck', zh: '卡车', seats: 1, cap: 16, e: { haul: 1, wear: -20, fuel: 22, mph: -8 }, name: { en: 'truck', zh: '卡车' }, hue: { en: 'yellow', zh: '黄色' }, d: { en: 'parcels pay £1 per empty space in every new town. Tough, slow, thirsty', zh: '顺路带货：每到一个新地方，每个空格赚 £1。耐开，但慢，也费油' } },
+    sports: { i: '🏎️', en: 'Sports car', zh: '跑车', seats: 1, cap: 4, e: { mph: 28, stopMood: 2, fuel: 18, wear: 10 }, name: { en: 'sports car', zh: '跑车' }, hue: { en: 'red', zh: '红色' }, d: { en: '28% faster, mood +2 at each stop; 18% more fuel, wears 10% more', zh: '快 28%，每到一站心情 +2；多耗 18% 的油，多伤车 10%' } }
+  },
   who: {
     student: { i: '📚', en: 'A student', zh: '学生', d: { en: '£120, and one driving skill already learned', zh: '£120，已经会一项驾驶本领' }, money: 120, xp: 4 },
     between: { i: '🎈', en: 'Between jobs', zh: '刚辞职', d: { en: '£110, mood never drops as fast', zh: '£110，心情掉得比较慢' }, money: 110, trait: 'loose' },

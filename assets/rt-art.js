@@ -374,32 +374,51 @@ window.RTArt = function (cv) {
   // ---- the light-blue Jazz. 72 x 30, x/y is the top left of the old 64 x 27 drawing so every scene lines up
   // paint jobs: the colour of the body
   var PAINT = { orange: '#ff9f3a', racing: '#2f7a4c', tartan: '#b8373e', pie: '#f0dfae', stars: '#39407e' };
+  // the cars to choose from. All share the wheels, the nose and the band below the windows, so every part and paint job fits each.
+  // roof: how far the things on the roof move from where they sit on the Jazz; hood: the same for the turbo, and how far down the rally lights go
+  var CARS = {
+    jazz: { col: null, driver: 44, seats: [27, 18, 37], hy: 0, roof: [0, 0], horn: [0, 0], hood: [0, 0, 0], cb: [10, 8], cam: [50, 4], mirror: [54, 7], door: [35, 0, 15, 21], glint: [[20, 2, 6], [41, 2, 6]], curt: [[14, 3, 4, 6], [29, 1, 3, 8]],
+      body: [0, 23, 0, 13, 3, 9, 9, 8, 17, 0, 21, -1, 45, -1, 50, 1, 58, 10, 64, 13, 66, 16, 66, 23], hi: [[20, -1, 26], [4, 10, 52]], win: [[11, 9, 18, 1, 32, 1, 32, 9], [34, 1, 46, 1, 49, 2, 56, 9, 34, 9]], post: [[32, 1, 2, 9]], seam: [[33, 10, 1, 11], [13, 10, 1, 8], [27, 12, 4, 1], [47, 12, 4, 1]] },
+    saloon: { col: '#3b4052', driver: 43, seats: [28, 21, 36], hy: 1, roof: [-1, 1], horn: [2, 3], hood: [0, 3, 2], cb: [7, 9], cam: [46, 4], mirror: [50, 8], door: [34, 1, 14, 20], glint: [[25, 3, 6], [38, 3, 6]], curt: [[19, 4, 3, 6], [29, 3, 3, 7]],
+      body: [0, 23, 0, 12, 2, 10, 13, 9, 22, 1, 26, 0, 41, 0, 45, 2, 53, 10, 64, 12, 66, 15, 66, 23], hi: [[24, 0, 19], [2, 10, 54]], win: [[15, 10, 23, 2, 32, 2, 32, 10], [34, 2, 41, 2, 44, 3, 51, 10, 34, 10]], post: [[32, 1, 2, 10]], seam: [[33, 11, 1, 10], [15, 11, 1, 7], [27, 13, 4, 1], [45, 13, 4, 1]], trim: '#d5d9e2' },
+    mpv: { col: '#7dbd9a', driver: 47, seats: [29, 38, 22, 13, 7], hy: -1, roof: [-6, -4], horn: [-7, -3], hood: [4, 3, 1], cb: [5, -1], cam: [52, 2], mirror: [56, 7], door: [35, -4, 16, 25], glint: [[8, -1, 8], [22, -1, 8], [43, -1, 8]], curt: [[4, 0, 3, 9], [15, -2, 2, 11], [30, -2, 3, 11]],
+      body: [0, 23, 0, 6, 3, -3, 8, -5, 46, -5, 51, -3, 60, 9, 65, 12, 66, 16, 66, 23], hi: [[8, -5, 39], [1, 10, 58]], win: [[3, 9, 5, -2, 17, -2, 17, 9], [19, -2, 33, -2, 33, 9, 19, 9], [35, -2, 47, -2, 50, 0, 57, 9, 35, 9]], post: [[17, -2, 2, 12], [33, -2, 2, 12]], seam: [[34, 10, 1, 11], [18, 10, 1, 11], [28, 12, 4, 1], [48, 12, 4, 1]] },
+    truck: { col: '#e2ad3c', driver: 49, seats: [41], hy: -1, roof: [-18, -7], horn: [-9, -1], hood: [4, 2, 0], cb: [36, -2], cam: [51, 2], mirror: [55, 7], door: [36, -3, 15, 24], glint: [[39, 0, 7], [47, 0, 7]], curt: [[37, -1, 2, 9]], band: 34,
+      body: [34, 23, 34, -2, 36, -4, 49, -4, 52, -2, 57, 8, 64, 10, 66, 14, 66, 23], hi: [[36, -4, 14], [35, 10, 26]], win: [[37, 8, 37, -1, 48, -1, 50, 0, 54, 8]], post: [], seam: [[36, 9, 1, 12], [51, 10, 1, 10], [46, 11, 4, 1]], crate: [-2, -7, 35, 26] },
+    sports: { col: '#dd3b34', driver: 39, seats: [28], hy: 1, roof: [-2, 3], horn: [2, 6], hood: [1, 6, 4], cb: [9, 9], cam: [43, 6], mirror: [47, 9], door: [32, 3, 14, 18], glint: [[24, 5, 5], [36, 5, 5]], curt: [[19, 7, 4, 3]],
+      body: [0, 23, 0, 13, 3, 11, 11, 10, 24, 3, 28, 2, 38, 2, 42, 3, 51, 11, 61, 13, 66, 17, 66, 23], hi: [[26, 2, 14], [3, 11, 50]], win: [[15, 10, 25, 4, 31, 4, 31, 10], [33, 4, 39, 4, 42, 5, 48, 10, 33, 10]], post: [[31, 3, 2, 8]], seam: [[32, 11, 1, 10], [46, 12, 1, 7], [27, 13, 4, 1]], wing: 1 }
+  };
   function jazz(x, y, o, heads) {
+    var V = CARS[o.ride] || CARS.jazz, at = function (p) { return p.map(function (v, i) { return v + (i % 2 ? y : x); }); }, box = function (q, c) { R(x + q[0], y + q[1], q[2], q[3], c); };
     var f = {}; (o.fit || []).forEach(function (k) { f[k] = 1; }); var night = E.night;
     x = Math.round(x); y = Math.round(y); g.save(); if (o.tilt) { g.translate(x + 32, y + 26); g.rotate(o.tilt); g.translate(-x - 32, -y - 26); }
-    var pt = function (h) { var a = cc(h), k = (E.tint[0] + E.tint[1] + E.tint[2]) / 3; h = col(h); return [lerp(h[0] * k, a[0], 0.4), lerp(h[1] * k, a[1], 0.4), lerp(h[2] * k, a[2], 0.4), 1]; }, pc = PAINT[f.orange ? 'orange' : f.racing ? 'racing' : f.tartan ? 'tartan' : f.stars ? 'stars' : f.pie ? 'pie' : ''], b = pt(pc || '#9fcbe8'), hi = pt(pc ? mix(col(pc), [255, 255, 255], 0.45) : '#cfe8f6'), lo = pt(pc ? sh(pc, 0.8) : '#78a8cc'), dk = pt(pc ? sh(pc, 0.6) : '#5a86ac'), gl = E.night ? '#1c2838' : '#2c3d4e', tr = cc('#23262e');
+    var pt = function (h) { var a = cc(h), k = (E.tint[0] + E.tint[1] + E.tint[2]) / 3; h = col(h); return [lerp(h[0] * k, a[0], 0.4), lerp(h[1] * k, a[1], 0.4), lerp(h[2] * k, a[2], 0.4), 1]; }, pc = PAINT[f.orange ? 'orange' : f.racing ? 'racing' : f.tartan ? 'tartan' : f.stars ? 'stars' : f.pie ? 'pie' : ''], own = pc; pc = pc || V.col; var b = pt(pc || '#9fcbe8'), hi = pt(pc ? mix(col(pc), [255, 255, 255], 0.45) : '#cfe8f6'), lo = pt(pc ? sh(pc, 0.8) : '#78a8cc'), dk = pt(pc ? sh(pc, 0.6) : '#5a86ac'), gl = E.night ? '#1c2838' : '#2c3d4e', tr = cc('#23262e');
     var sun = E.sun && !E.night ? E.sun[2] : 0, len = Math.round(4 + sun * 34); // the shadow stretches when the sun is low
     if (!o.lift) { for (var i = 0; i < 5; i++) dots(x + 1 - (E.sun && E.sun[0] > x + 32 ? len * i / 5 : 0), y + 25 + i, 64 + len * i / 5, 1, '#15161e', 1.02 - i * 0.2); }
     if (f.glow) { dots(x + 4, y + 26, 58, 4, '#c06bff', 0.8); dots(x - 2, y + 28, 70, 3, '#c06bff', 0.35); }
     var gy = y; y += f.lift ? -3 : f.springs ? 1 : 0; // the body moves, the wheels stay on the road
     if (f.lift) { R(x + 11, y + 20, 4, 6, tr); R(x + 50, y + 20, 4, 6, tr); }
-    if (f.cb) { L(x + 10, y + 8, x + 5, y - 13, tr); R(x + 4, y - 14, 2, 2, '#ff5a48'); }
-    var load = f.box || f.rack || f.tent, ty = y - (f.tent ? 16 : f.box ? 9 : f.surf ? 6 : f.rack ? 3 : 0); // ty: the top of it all, for the small things
-    if (load || f.surf || f.solar || f.speaker) { R(x + 21, y - 3, 2, 3, tr); R(x + 44, y - 3, 2, 3, tr); }
-    if (f.solar) { var sy = load || f.surf ? 2 : 0; R(x + 16, y - 4 + sy, 34, 2, cc('#24407a')); for (var q = 0; q < 6; q++) R(x + 19 + q * 5, y - 4 + sy, 1, 2, cc('#8fb4e8')); if (!sy) R(x + 18, y - 5, 32, 1, cc('#6a96d8')); }
-    if (f.box) { R(x + 17, y - 8, 34, 5, cc('#3a3f4a')); R(x + 18, y - 9, 31, 1, cc('#5a606e')); }
-    if (f.rack) { R(x + 18, y - 3, 31, 1, tr); [[26, 0], [41, 0]].forEach(function (w) { g.strokeStyle = cc('#e8e4d8'); g.lineWidth = 1; g.beginPath(); g.arc(x + w[0], y - 8, 4, 0, 7); g.stroke(); }); L(x + 26, y - 8, x + 32, y - 13, cc('#e0453c')); L(x + 32, y - 13, x + 39, y - 13, cc('#e0453c')); L(x + 41, y - 8, x + 38, y - 15, cc('#e0453c')); L(x + 26, y - 8, x + 34, y - 8, cc('#e0453c')); L(x + 34, y - 8, x + 39, y - 13, cc('#e0453c')); R(x + 30, y - 15, 4, 1, tr); }
-    if (f.tent) { R(x + 16, y - 4, 36, 2, cc('#6a4a30')); P([x + 17, y - 4, x + 27, y - 16, x + 41, y - 16, x + 51, y - 4], cc('#d88a3a')); P([x + 30, y - 4, x + 34, y - 13, x + 38, y - 4], night ? '#ffd98a' : cc('#7a4a20')); R(x + 27, y - 16, 14, 1, cc('#f0b060')); }
-    if (f.surf) { R(x + 12, y - 5, 42, 2, cc('#fff3cf')); R(x + 16, y - 6, 34, 1, cc('#fffdf6')); R(x + 24, y - 5, 10, 2, cc('#ff7a5a')); R(x + 38, y - 5, 3, 2, cc('#4cc9f0')); R(x + 13, y - 7, 2, 2, cc('#ff7a5a')); }
-    if (f.speaker && (load || f.surf)) { P([x + 9, y + 3, x + 2, y - 1, x + 2, y + 9], cc('#c9ced8')); R(x + 8, y + 2, 4, 4, cc('#8a919c')); R(x + 1, y - 1, 1, 10, cc('#5a606e')); }
-    else if (f.speaker) { P([x + 30, y - 8, x + 42, y - 13, x + 42, y - 2], cc('#c9ced8')); R(x + 25, y - 9, 6, 4, cc('#8a919c')); R(x + 42, y - 13, 1, 11, cc('#5a606e')); }
-    P([x, y + 23, x, y + 13, x + 3, y + 9, x + 9, y + 8, x + 17, y, x + 21, y - 1, x + 45, y - 1, x + 50, y + 1, x + 58, y + 10, x + 64, y + 13, x + 66, y + 16, x + 66, y + 23], b);
-    R(x + 20, y - 1, 26, 1, hi); R(x + 4, y + 10, 52, 1, hi); R(x, y + 17, 66, 3, lo); R(x, y + 20, 66, 3, dk); R(x + 16, y + 21, 33, 2, tr); R(x + 62, y + 18, 4, 4, tr); R(x, y + 19, 3, 3, tr);
-    P([x + 11, y + 9, x + 18, y + 1, x + 32, y + 1, x + 32, y + 9], o.fog ? '#c9d6e0' : gl); P([x + 34, y + 1, x + 46, y + 1, x + 49, y + 2, x + 56, y + 9, x + 34, y + 9], o.fog ? '#c9d6e0' : gl);
+    if (f.cb) { L(x + V.cb[0], y + V.cb[1], x + V.cb[0] - 5, y + V.cb[1] - 21, tr); R(x + V.cb[0] - 6, y + V.cb[1] - 22, 2, 2, '#ff5a48'); }
+    var rX = x + V.roof[0], rY = y + V.roof[1], hX = x + V.horn[0], hY = y + V.horn[1];
+    var load = f.box || f.rack || f.tent, ty = rY - (f.tent ? 16 : f.box ? 9 : f.surf ? 6 : f.rack ? 3 : 0); // ty: the top of it all, for the small things
+    if (load || f.surf || f.solar || f.speaker) { R(rX + 21, rY - 3, 2, 3, tr); R(rX + 44, rY - 3, 2, 3, tr); }
+    if (f.solar) { var sy = load || f.surf ? 2 : 0; R(rX + 16, rY - 4 + sy, 34, 2, cc('#24407a')); for (var q = 0; q < 6; q++) R(rX + 19 + q * 5, rY - 4 + sy, 1, 2, cc('#8fb4e8')); if (!sy) R(rX + 18, rY - 5, 32, 1, cc('#6a96d8')); }
+    if (f.box) { R(rX + 17, rY - 8, 34, 5, cc('#3a3f4a')); R(rX + 18, rY - 9, 31, 1, cc('#5a606e')); }
+    if (f.rack) { R(rX + 18, rY - 3, 31, 1, tr); [[26, 0], [41, 0]].forEach(function (w) { g.strokeStyle = cc('#e8e4d8'); g.lineWidth = 1; g.beginPath(); g.arc(rX + w[0], rY - 8, 4, 0, 7); g.stroke(); }); L(rX + 26, rY - 8, rX + 32, rY - 13, cc('#e0453c')); L(rX + 32, rY - 13, rX + 39, rY - 13, cc('#e0453c')); L(rX + 41, rY - 8, rX + 38, rY - 15, cc('#e0453c')); L(rX + 26, rY - 8, rX + 34, rY - 8, cc('#e0453c')); L(rX + 34, rY - 8, rX + 39, rY - 13, cc('#e0453c')); R(rX + 30, rY - 15, 4, 1, tr); }
+    if (f.tent) { R(rX + 16, rY - 4, 36, 2, cc('#6a4a30')); P([rX + 17, rY - 4, rX + 27, rY - 16, rX + 41, rY - 16, rX + 51, rY - 4], cc('#d88a3a')); P([rX + 30, rY - 4, rX + 34, rY - 13, rX + 38, rY - 4], night ? '#ffd98a' : cc('#7a4a20')); R(rX + 27, rY - 16, 14, 1, cc('#f0b060')); }
+    if (f.surf) { R(rX + 12, rY - 5, 42, 2, cc('#fff3cf')); R(rX + 16, rY - 6, 34, 1, cc('#fffdf6')); R(rX + 24, rY - 5, 10, 2, cc('#ff7a5a')); R(rX + 38, rY - 5, 3, 2, cc('#4cc9f0')); R(rX + 13, rY - 7, 2, 2, cc('#ff7a5a')); }
+    if (f.speaker && (load || f.surf)) { P([hX + 9, hY + 3, hX + 2, hY - 1, hX + 2, hY + 9], cc('#c9ced8')); R(hX + 8, hY + 2, 4, 4, cc('#8a919c')); R(hX + 1, hY - 1, 1, 10, cc('#5a606e')); }
+    else if (f.speaker) { P([rX + 30, rY - 8, rX + 42, rY - 13, rX + 42, rY - 2], cc('#c9ced8')); R(rX + 25, rY - 9, 6, 4, cc('#8a919c')); R(rX + 42, rY - 13, 1, 11, cc('#5a606e')); }
+    if (V.wing) { R(x - 1, y + 6, 9, 2, dk); R(x + 2, y + 8, 2, 3, tr); }
+    if (V.crate) { var cr = V.crate, cb = own ? b : pt('#efe9da'); R(x, y + 18, 36, 5, tr); box(cr, cb); R(x + cr[0], y + cr[1], cr[2], 1, own ? hi : pt('#ffffff')); R(x + cr[0], y + cr[1] + cr[3] - 2, cr[2], 2, own ? lo : pt('#c9c0a8')); for (var c0 = 5; c0 < 33; c0 += 6) R(x + cr[0] + c0, y + cr[1] + 2, 1, 15, own ? lo : pt('#ddd5c0')); }
+    P(at(V.body), b); V.hi.forEach(function (h) { R(x + h[0], y + h[1], h[2], 1, hi); });
+    var b0 = V.band || 0; R(x + b0, y + 17, 66 - b0, 3, lo); R(x, y + 20, 66, 3, dk); R(x + 16, y + 21, 33, 2, tr); R(x + 62, y + 18, 4, 4, tr); R(x, y + 19, 3, 3, tr);
+    if (V.trim) { R(x + 2, y + 11, 56, 1, pt(V.trim)); R(x + 20, y + 20, 26, 1, pt(V.trim)); R(x + 65, y + 14, 1, 5, pt(V.trim)); }
+    V.win.forEach(function (w) { P(at(w), o.fog ? '#c9d6e0' : gl); });
     if (!o.fog) {
-      (heads || []).forEach(function (h) { var hx = x + h.x, hy = y + 3 + (h.up || 0); if (h.dog) { R(hx - 3, hy, 6, 6, '#2b2420'); R(hx, hy + 2, 3, 3, '#f4efe6'); R(hx - 3, hy - 1, 2, 2, '#2b2420'); R(hx + 1, hy - 1, 2, 2, '#2b2420'); return; } R(hx - 2, hy + 1, 5, 5, E.night ? sh(h.skin, 0.62) : h.skin); R(hx - 3, hy, 6, 2, h.hair); R(hx - 3, hy + 1, 2, 3, h.hair); R(hx - 3, hy + 6, 7, 1, h.col); if (h.sleep) R(hx + 1, hy + 3, 1, 1, h.skin); else R(hx + 1, hy + 3, 1, 1, '#1d1c22'); });
-      R(x + 20, y + 2, 1, 6, '#ffffff30'); R(x + 22, y + 2, 2, 6, '#ffffff22'); R(x + 41, y + 2, 1, 6, '#ffffff30');
-    } else dots(x + 14, y + 2, 38, 7, '#ffffff', 0.4);
+      (heads || []).forEach(function (h) { var hx = x + h.x, hy = y + 3 + V.hy + (h.up || 0); if (h.dog) { R(hx - 3, hy, 6, 6, '#2b2420'); R(hx, hy + 2, 3, 3, '#f4efe6'); R(hx - 3, hy - 1, 2, 2, '#2b2420'); R(hx + 1, hy - 1, 2, 2, '#2b2420'); return; } R(hx - 2, hy + 1, 5, 5, E.night ? sh(h.skin, 0.62) : h.skin); R(hx - 3, hy, 6, 2, h.hair); R(hx - 3, hy + 1, 2, 3, h.hair); R(hx - 3, hy + 6, 7, 1, h.col); if (h.sleep) R(hx + 1, hy + 3, 1, 1, h.skin); else R(hx + 1, hy + 3, 1, 1, '#1d1c22'); });
+      V.glint.forEach(function (w) { R(x + w[0], y + w[1], 1, w[2], '#ffffff30'); R(x + w[0] + 2, y + w[1], 1, w[2], '#ffffff22'); });
+    } else V.win.forEach(function (w) { dots(x + w[2] + 1, y + w[3] + 1, 10, 5, '#ffffff', 0.4); });
     if (f.racing) R(x + 2, y + 13, 60, 2, pt('#f4efe0'));
     if (f.rainbow) ['#ff5a5a', '#ffb03a', '#ffe95a', '#5ad87a', '#5a9aff', '#b070f0'].forEach(function (k, n) { R(x + 1, y + 11 + n, 60 + Math.min(4, n), 1, pt(k)); });
     if (f.racing) { C(x + 41, y + 14, 4, pt('#f4efe0')); R(x + 41, y + 12, 1, 4, '#1b1c21'); }
@@ -407,21 +426,21 @@ window.RTArt = function (cv) {
     if (f.pie) { R(x + 14, y + 12, 18, 7, pt('#c8483a')); P([x + 17, y + 17, x + 18, y + 14, x + 22, y + 13, x + 26, y + 14, x + 28, y + 17], pt('#ffd98a')); R(x + 16, y + 17, 14, 1, pt('#8a5a24')); if (!f.racing && !f.tartan && !f.rainbow) { R(x + 36, y + 13, 14, 1, pt('#c8483a')); R(x + 36, y + 16, 10, 1, pt('#c8483a')); } }
     if (f.stars) [[5, 12], [10, 17], [17, 13], [23, 18], [29, 12], [37, 15], [43, 19], [48, 12], [55, 16], [60, 19]].forEach(function (k, n) { R(x + k[0], y + k[1], 1 + n % 2, 1, n % 3 ? '#ffffff' : '#ffe08a'); });
     if (f.fairy) for (var q2 = 0; q2 < 12; q2++) R(x + 6 + q2 * 5, y + 10 + q2 % 2, 1, 1, (q2 + Math.floor(E.now / 400)) % 3 ? ['#ffd166', '#ff6b8a', '#6be0ff'][q2 % 3] : '#5a5a5a');
-    if (f.turbo) { R(x + 53, y + 6, 6, 2, dk); R(x + 58, y + 7, 1, 2, '#1b1c21'); }
+    if (f.turbo) { var tx0 = x + V.hood[0], ty0 = y + V.hood[1]; R(tx0 + 53, ty0 + 6, 6, 2, dk); R(tx0 + 58, ty0 + 7, 1, 2, '#1b1c21'); }
     if (f.hybrid) R(x + 5, y + 15, 4, 1, '#5aff9a');
-    if (f.dashcam) R(x + 50, y + 4, 2, 2, Math.floor(E.now / 700) % 2 ? '#ff3b4a' : '#1b1c21');
-    if (f.radar) { var rx = x + (f.tent ? 30 : load || f.surf || f.speaker ? 20 : 39); R(rx, ty - 3, 1, 3, tr); R(rx - 2, ty - 4, 5, 1, '#e8ecf2'); }
-    if (f.curtain) { R(x + 14, y + 3, 4, 6, '#5a3a6a'); R(x + 29, y + 1, 3, 8, '#5a3a6a'); }
+    if (f.dashcam) R(x + V.cam[0], y + V.cam[1], 2, 2, Math.floor(E.now / 700) % 2 ? '#ff3b4a' : '#1b1c21');
+    if (f.radar) { var rx = rX + (f.tent ? 30 : load || f.surf || f.speaker ? 20 : 39); R(rx, ty - 3, 1, 3, tr); R(rx - 2, ty - 4, 5, 1, '#e8ecf2'); }
+    if (f.curtain) V.curt.forEach(function (w) { box(w, '#5a3a6a'); });
     if (f.guard) R(x + 50, y + 22, 15, 2, cc('#c8ccd4'));
     if (f.exhaust) { R(x - 3, y + 21, 6, 2, cc('#dfe4ea')); R(x - 3, y + 21, 1, 2, '#2a2c34'); }
-    R(x + 32, y + 1, 2, 9, b); R(x + 33, y + 10, 1, 11, dk); R(x + 13, y + 10, 1, 8, dk); R(x + 27, y + 12, 4, 1, dk); R(x + 47, y + 12, 4, 1, dk); R(x + 54, y + 7, 3, 3, b); R(x + 54, y + 9, 3, 1, dk);
-    if (o.door) { R(x + 35, y, 15, 21, lo); R(x + 36, y + 2, 12, 7, gl); R(x + 35, y, 1, 21, hi); }
+    V.post.forEach(function (w) { box(w, b); }); V.seam.forEach(function (w) { box(w, dk); }); R(x + V.mirror[0], y + V.mirror[1], 3, 3, b); R(x + V.mirror[0], y + V.mirror[1] + 2, 3, 1, dk);
+    if (o.door) { var dr = V.door; box(dr, lo); R(x + dr[0] + 1, y + dr[1] + 2, dr[2] - 3, 7, gl); R(x + dr[0], y + dr[1], 1, dr[3], hi); }
     if (o.bonnet) { P([x + 56, y + 9, x + 65, y - 3, x + 67, y - 2, x + 59, y + 11], b); L(x + 57, y + 9, x + 65, y - 3, hi); }
     var on = E.night || o.lights || E.weather === 'rain' || E.tint[1] < 0.7; P([x + 59, y + 12, x + 64, y + 14, x + 65, y + 17, x + 60, y + 15], on ? '#fffbe0' : '#e4eef4'); R(x, y + 12, 2, 5, o.brake ? '#ff5a48' : on ? '#e0382e' : '#b83c34'); if (o.brake) { g.globalAlpha = 0.3; C(x - 1, y + 14, 6, '#ff5a48'); g.globalAlpha = 1; }
     if (f.lamps) R(x + 62, y + 20, 3, 2, on ? '#ffd23f' : '#c9b04a');
-    if (f.rally) { R(x + 58, y + 10, 7, 1, tr); C(x + 60, y + 8, 2, on ? '#fff3b0' : cc('#e8ecf2')); C(x + 64, y + 9, 2, on ? '#fff3b0' : cc('#e8ecf2')); }
+    if (f.rally) { var ly = y + V.hood[2]; R(x + 58, ly + 10, 7, 1, tr); C(x + 60, ly + 8, 2, on ? '#fff3b0' : cc('#e8ecf2')); C(x + 64, ly + 9, 2, on ? '#fff3b0' : cc('#e8ecf2')); }
     if (f.led) R(x + 58, y + 12, 7, 1, '#c8f4ff');
-    if (f.amber) { var bl = Math.floor(E.now / 260) % 2; var ax = x + (f.tent ? 36 : 45); R(ax, ty - 3, 4, 3, bl ? '#ffb020' : '#a8640a'); if (bl && !o.off) { g.globalAlpha = 0.3; C(ax + 2, ty - 2, 6, '#ffb020'); g.globalAlpha = 1; } }
+    if (f.amber) { var bl = Math.floor(E.now / 260) % 2; var ax = rX + (f.tent ? 36 : 45); R(ax, ty - 3, 4, 3, bl ? '#ffb020' : '#a8640a'); if (bl && !o.off) { g.globalAlpha = 0.3; C(ax + 2, ty - 2, 6, '#ffb020'); g.globalAlpha = 1; } }
     y = gy;
     if (o.hazard && Math.floor(E.now / 350) % 2) { R(x, y + 12, 3, 3, '#ffb020'); R(x + 62, y + 12, 3, 3, '#ffb020'); g.globalAlpha = 0.3; C(x, y + 13, 6, '#ffb020'); C(x + 64, y + 13, 6, '#ffb020'); g.globalAlpha = 1; }
     [[13, 0], [52, 1]].forEach(function (w) {
@@ -436,8 +455,8 @@ window.RTArt = function (cv) {
 
   // ---- faces: 34 x 34, drawn from the same looks
   function face(id, x, y, o) {
-    o = o || {}; var w = 34, z = LOOK[id], blink = o.sleep || (E.now / 1000 + id.length * 1.7) % 3.9 < 0.13, talk = o.talk && Math.floor(E.now / 110) % 3, b = o.sleep ? Math.round(Math.sin(E.now / 900) + 2) : o.bob ? Math.round(Math.sin(E.now / 120 + id.length)) : Math.sin(E.now / 1100 + id.length) > 0.5 ? 1 : 0;
-    var q = function (a, c, ww, hh, k) { var x0 = clamp(a, 0, w), x1 = clamp(a + ww, 0, w), y0 = clamp(c + b, 0, w), y1 = clamp(c + hh + b, 0, w); if (x1 > x0 && y1 > y0) R(x + x0, y + y0, x1 - x0, y1 - y0, k); };
+    o = o || {}; var w = 34, cp = o.crop || 0, z = LOOK[id], blink = o.sleep || (E.now / 1000 + id.length * 1.7) % 3.9 < 0.13, talk = o.talk && Math.floor(E.now / 110) % 3, b = o.sleep ? Math.round(Math.sin(E.now / 900) + 2) : o.bob ? Math.round(Math.sin(E.now / 120 + id.length)) : Math.sin(E.now / 1100 + id.length) > 0.5 ? 1 : 0;
+    var q = function (a, c, ww, hh, k) { var x0 = clamp(a, cp, w - cp) - cp, x1 = clamp(a + ww, cp, w - cp) - cp, y0 = clamp(c + b, 0, w), y1 = clamp(c + hh + b, 0, w); if (x1 > x0 && y1 > y0) R(x + x0, y + y0, x1 - x0, y1 - y0, k); };
     var t = E.night ? 0.84 : 1;
     if (id === 'biscuit') {
       var B = sh('#2f2723', t), Wh = sh('#f4efe6', t); q(6, 24, 22, 14, B); q(12, 25, 10, 12, Wh); q(8, 8, 18, 17, B); q(5, 5, 6, 8, B); q(23, 5, 6, 8, B); q(4, 9, 3, 5, B); q(27, 9, 3, 5, B); q(15, 8, 4, 10, Wh); q(11, 17, 12, 8, Wh); q(15, 17, 4, 3, '#151214'); if (blink) { q(11, 14, 3, 1, '#6a5a50'); q(20, 14, 3, 1, '#6a5a50'); } else { q(11, 12, 3, 3, '#c98a3a'); q(20, 12, 3, 3, '#8fc0e0'); q(12, 13, 1, 2, '#111'); q(21, 13, 1, 2, '#111'); } q(14, 22, 6, 1, '#5a3a3a'); if (!o.sleep) q(15, 23, 4, 4 + (talk ? 2 : 0), '#ee7a8a'); q(12, 27, 10, 2, '#c8323a'); q(16, 29, 2, 2, '#ffd166'); return;
@@ -453,19 +472,21 @@ window.RTArt = function (cv) {
     if (z.extra === 'specs') { [12, 19].forEach(function (a) { q(a - 1, 13, 6, 1, '#2a3040'); q(a - 1, 17, 6, 1, '#2a3040'); q(a - 1, 13, 1, 5, '#2a3040'); q(a + 4, 13, 1, 5, '#2a3040'); }); }
     if (z.extra === 'beard') { q(9, 19, 3, 6, h); q(11, 23, 13, 4, h); q(22, 19, 3, 6, h); q(14, 20, 8, 1, h); q(16, 22, 5, talk ? 2 : 1, mc); }
     if (z.extra === 'tache') q(14, 20, 8, 2, h); if (z.extra === 'band') { q(9, 7, 16, 2, '#d8483a'); q(24, 20, 1, 3, '#ffd166'); } if (z.extra === 'scarf') { q(8, 6, 18, 3, '#f0c04a'); q(10, 7, 2, 1, '#c8483a'); q(16, 7, 2, 1, '#c8483a'); q(22, 7, 2, 1, '#c8483a'); } if (z.extra === 'strap') { q(9, 28, 2, 8, '#2a2428'); q(23, 28, 2, 8, '#2a2428'); }
-    if (o.sleep) { var pz = (E.now / 1400) % 1; TX('z', x + 28, y + 9 - pz * 5, '#ffffff', 7); }
+    if (o.sleep) { var pz = (E.now / 1400) % 1; TX('z', x + 28 - cp * 2, y + 9 - pz * 5, '#ffffff', 7); }
   }
 
   // the bottom of the picture: dashboard, everyone in the car, the radio and a nodding jellyfish
   function dash(o) {
     var y = H, dim = E.night ? 0.62 : E.tint[1] < 0.8 ? 0.85 : 1, c = function (h) { return sh(h, dim); };
     R(0, y, W, 50, c('#2c3040')); R(0, y, W, 2, c('#6a7088')); R(0, y + 2, W, 2, c('#41465a')); dots(0, y + 4, W, 4, c('#41465a'), 0.45); R(0, y + 48, W, 2, c('#1a1d28'));
-    for (var i = 0; i < 4; i++) {
-      var x = 6 + i * 42, id = o.who[i], lit = E.sky ? mix(E.sky[1], [40, 46, 64], 0.45) : [80, 90, 110];
-      R(x - 1, y + 7, 38, 38, c('#171a24')); R(x, y + 8, 36, 36, '#000'); R(x + 1, y + 9, 34, 34, lit); for (var k = 0; k < 3; k++) { var sx = ((k * 17 - E.scroll * 0.7) % 44 + 44) % 44 - 6; if (sx > 0 && sx < 28) dots(x + 1 + sx, y + 9, 6, 20, mix(lit, [255, 255, 255], 0.12), 0.3); }
-      if (id) { face(id, x + 1, y + 9, { sleep: o.sleep && o.sleep[id], talk: o.talk === id, mood: o.mood, bob: o.sing }); if (o.lv && o.lv[id]) for (k = 0; k < o.lv[id]; k++) R(x + 2 + k * 4, y + 40, 3, 2, '#ffd166'); if (o.talk === id) { R(x, y + 8, 36, 1, '#ffd166'); R(x, y + 43, 36, 1, '#ffd166'); R(x, y + 8, 1, 36, '#ffd166'); R(x + 35, y + 8, 1, 36, '#ffd166'); } }
-      else { R(x + 8, y + 23, 20, 20, c('#4a4f62')); R(x + 11, y + 14, 14, 9, c('#555b70')); R(x + 11, y + 14, 14, 1, c('#737a92')); }
+    var ns = o.seats || 4, sp = ns > 4 ? 28 : 42, sw = sp - 4, cp = (38 - sw) / 2; // six faces only fit side by side a little trimmed
+    for (var i = 0; i < ns; i++) {
+      var x = 6 + i * sp, id = o.who[i], lit = E.sky ? mix(E.sky[1], [40, 46, 64], 0.45) : [80, 90, 110];
+      R(x - 1, y + 7, sw, 38, c('#171a24')); R(x, y + 8, sw - 2, 36, '#000'); R(x + 1, y + 9, sw - 4, 34, lit); for (var k = 0; k < 3; k++) { var sx = ((k * 17 - E.scroll * 0.7) % 44 + 44) % 44 - 6; if (sx > 0 && sx < sw - 10) dots(x + 1 + sx, y + 9, 6, 20, mix(lit, [255, 255, 255], 0.12), 0.3); }
+      if (id) { face(id, x + 1, y + 9, { crop: cp, sleep: o.sleep && o.sleep[id], talk: o.talk === id, mood: o.mood, bob: o.sing }); if (o.lv && o.lv[id]) for (k = 0; k < o.lv[id]; k++) R(x + 2 + k * 4, y + 40, 3, 2, '#ffd166'); if (o.talk === id) { R(x, y + 8, sw - 2, 1, '#ffd166'); R(x, y + 43, sw - 2, 1, '#ffd166'); R(x, y + 8, 1, 36, '#ffd166'); R(x + sw - 3, y + 8, 1, 36, '#ffd166'); } }
+      else { R(x + 8 - cp, y + 23, 20, 20, c('#4a4f62')); R(x + 11 - cp, y + 14, 14, 9, c('#555b70')); R(x + 11 - cp, y + 14, 14, 1, c('#737a92')); }
     }
+    if (ns < 3) { R(92, y + 9, 76, 14, c('#1f2330')); for (i = 0; i < 5; i++) R(94, y + 11 + i * 2, 72, 1, c('#4a5066')); R(92, y + 27, 76, 16, c('#383d50')); R(92, y + 27, 76, 1, c('#555b70')); R(126, y + 33, 8, 2, c('#171a24')); }
     // radio
     R(177, y + 8, 78, 35, c('#171a24')); R(178, y + 9, 76, 33, c('#383d50')); R(182, y + 13, 68, 13, '#0d1a18'); 
     if (o.on) { g.save(); TX(o.tape, 216, y + 19, '#7dffb0', 8); g.restore(); for (i = 0; i < 11; i++) { var v = 1 + Math.floor(Math.abs(Math.sin(E.now / (130 + i * 17) + i * 2)) * 8); R(183 + i * 6, y + 38 - v, 4, v, i % 3 ? '#4fd08c' : '#ffd166'); } } else { TX('OFF', 216, y + 19, '#2f6a50', 8); for (i = 0; i < 11; i++) R(183 + i * 6, y + 37, 4, 1, c('#5a6078')); }
@@ -485,5 +506,5 @@ window.RTArt = function (cv) {
   function shake(dx) { if (!dx) return; var c = new Uint8ClampedArray(D); for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var i = (y * W + x) * 4, j = (y * W + clamp(x + dx, 0, W - 1)) * 4; D[i] = c[j]; D[i + 1] = c[j + 1]; D[i + 2] = c[j + 2]; } }
   function flush() { for (var i = 3; i < D.length; i += 4) D[i] = 255; out.putImageData(frame, 0, 0); g.m = [1, 0, 0, 1, 0, 0]; g.st = []; g.globalAlpha = 1; }
   if (document.fonts && document.fonts.load) Promise.all([8, 10, 12].map(function (n) { return document.fonts.load(n + 'px RTPix' + n, '斯Skye'); })).then(function () { TB = {}; }, function () {});
-  return { wide: wide, g: g, E: E, W: W, H: H, GY: GY, RY: RY, LOOK: LOOK, cc: cc, R: R, C: C, P: P, L: L, TX: TX, TXo: TXo, dots: dots, sky: sky, hills: hills, verge: verge, road: road, front: front, rain: rain, mist: mist, person: person, dog: dog, sheep: sheep, jazz: jazz, face: face, dash: dash, shake: shake, big: big, indoors: indoors, flush: flush, lightAt: lightAt, lerp: lerp };
+  return { wide: wide, g: g, E: E, W: W, H: H, GY: GY, RY: RY, LOOK: LOOK, cc: cc, R: R, C: C, P: P, L: L, TX: TX, TXo: TXo, dots: dots, sky: sky, hills: hills, verge: verge, road: road, front: front, rain: rain, mist: mist, person: person, dog: dog, sheep: sheep, jazz: jazz, CARS: CARS, face: face, dash: dash, shake: shake, big: big, indoors: indoors, flush: flush, lightAt: lightAt, lerp: lerp };
 };
