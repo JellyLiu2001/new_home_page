@@ -742,3 +742,8 @@ html[data-lang="zh"] .sc-arcade::after { content: "未完待续…"; font: 400 2
 @media (prefers-reduced-motion: reduce) { .page-life .btn.cel-cta::before { animation: none; } }
 /* the floating jellyfish is on the Life home only, so elsewhere the egg counter takes its corner */
 body:not(.page-life) .egg-chip { left: 14px; }
+[data-site="life"] .friends .env-seal { width: 60px; height: 60px; box-shadow: 0 0 0 3px #b82a2033, 0 4px 8px -3px #0008, inset 0 -2px 4px #0003; }
+[data-site="life"] .friends .friend-q.env .env-seal .fq-key { font-size: 10.5px; padding: 0 3px; }
+[data-site="life"] .friends .env-letter { box-shadow: 5px 5px 0 var(--kq); }
+[data-site="life"] .friends .env-front { box-shadow: 4px 4px 0 #0009; }
+[data-site="life"] .friends .friend-q.env:hover .env-front { box-shadow: 6px 6px 0 var(--cherry); }
