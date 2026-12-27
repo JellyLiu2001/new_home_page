@@ -1207,7 +1207,7 @@
     Object.keys(P).forEach(function (k, i) { var n = ks.filter(function (q) { return TALE.parts[q].c === k && part(q); }).length; var ons = META.fit.filter(function (q) { return TALE.parts[q] && TALE.parts[q].c === k; }); h += slot(i, 'c_' + k, { i: P[k].i, tag: n + '/6', label: B(P[k]) + (ons.length ? T(': ', '：') + ons.map(function (q) { return B(TALE.parts[q]); }).join(T(', ', '、')) : ''), cls: c === k ? 'on' : ons.length ? 'has' : '' }); map['c_' + k] = function () { garage('', c === k ? null : k); }; });
     h += hot('back', 285, TY, 33, 33, { i: ICON.back, label: T('Back', '返回'), cls: 'tray' });
     panel.innerHTML = h; wire(map);
-    caption(c ? esc(B(P[c])) : T('Garage', '修车厂'), msg || (c ? (P[c].note ? esc(B(P[c].note)) : T('These all go on together.', '这些都可以一起装。')) + ' ' + T('Tap to look, tap again to fit.', '点一下看用处，再点一下装上。') : T('Most parts go on together. What you buy is yours for every trip.', '想装多少装多少，只有少数几种互相冲突的要选一件。买过的以后每趟都能用。') + ' 🔩 ' + META.parts.length + '/' + ks.length));
+    caption(c ? esc(B(P[c])) : T('Garage', '修车厂'), msg || (c ? (P[c].note ? esc(B(P[c].note)) : T('These all go on together.', '这些都可以一起装。')) + ' ' + T('Tap to look, tap again to fit.', '点一下看用处，再点一下装上。') : T('Most parts go on together. What you buy stays until you start over.', '想装多少装多少，只有少数几种互相冲突的要选一件。买过的一直都在，除非重新开始。') + ' 🔩 ' + META.parts.length + '/' + ks.length));
   }
   // the workshop, with the Jazz twice the size and whatever you are looking at already on it
   function garageScene(t) {
@@ -1700,7 +1700,13 @@
     g.fillStyle = '#9298a6'; g.beginPath(); g.ellipse(160, 102, 100, 7, 0, 0, 7); g.fill(); g.fillStyle = '#e4e6ec'; g.beginPath(); g.ellipse(160, 100, 100, 7, 0, 0, 7); g.fill();
     bigCar(META.fit, { truck: 2.3, mpv: 2.4 }[S.ride] || 2.6, 160);
   }
-  function restart() { clearTimeout(timer); F = null; bootSel = null; A = null; curLeg = null; moving = false; talking = null; redo = null; ENV.next = null; S = fresh(); setRide(); visH = 9; S.weather = 'sun'; pickCar(); }
+  // Start over: nothing from before is kept, not the parts, the endings, the best score or the cheat.
+  // "Drive again" after an ending calls restart() alone, and keeps them.
+  function wipe() {
+    META = { parts: [], ends: [], fit: [] }; SET.car = 'jazz'; SET.who = 'student'; SET.kit = 'mum'; SET.mum = 'some';
+    saveMeta(); try { localStorage.removeItem(BEST); } catch (e) {} restart();
+  }
+  function restart() { try { localStorage.removeItem(KEY); } catch (e) {} clearTimeout(timer); clearTimeout(sayT); hint = false; bubble.classList.remove('on'); F = null; bootSel = null; A = null; curLeg = null; moving = false; talking = null; redo = null; ENV.next = null; S = fresh(); setRide(); visH = 9; S.weather = 'sun'; pickCar(); }
   // first which car, then who is in it
   function pickCar() {
     var h = '', map = {}, o = TALE.car, raw = function (v) { return lang() === 'zh' ? v.zh : v.en; }, now = ride(); // raw: these names are not to be swapped
@@ -1725,7 +1731,7 @@
     map.start = function () { log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); play('start', { cap: T('The Jazz starts first time. A good sign.', 'Jazz 一次就打着了火，好兆头。') }, 1900, function () { stop(T('Tap the road sign to drive on, the houses for town, or the view.', '点路牌去下一站，点房子进城，点风景就去看看。')); }); };
     map.cars = pickCar; map.book = function () { open('book'); }; wire(radioMap(map, intro));
   }
-  Array.prototype.forEach.call(root.querySelectorAll('.rt-reset, .rt-again'), function (b) { b.addEventListener('click', function () { shut(); if (confirm(T('Start a new trip? This one will be lost.', '重新开始？这一趟的进度会丢失。'))) restart(); }); }); $('.rt-again').innerHTML = px('🔄') + $('.rt-again').innerHTML;
+  Array.prototype.forEach.call(root.querySelectorAll('.rt-reset, .rt-again'), function (b) { b.addEventListener('click', function () { shut(); if (confirm(T('Start over from nothing? This trip, your car parts, endings and best score will all be cleared.', '从头开始？这一趟的进度、改装件、结局和最高分都会清空。'))) wipe(); }); }); $('.rt-again').innerHTML = px('🔄') + $('.rt-again').innerHTML;
 
   // re-render text when the site language changes
   new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (redo) redo(); else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=next]')) pickCar(); else if (picking()) intro(); else stop(); })
