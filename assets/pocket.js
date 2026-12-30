@@ -4290,7 +4290,7 @@
     }
     hudPapers.textContent = S.papers;
     var w = { clear: hourKind() === 'night' ? ['🌙 Clear', '🌙 晴'] : ['☀️ Sunny', '☀️ 晴'], rain: ['🌧️ Rain', '🌧️ 雨'], cloud: ['☁️ Cloudy', '☁️ 阴'], snow: ['❄️ Snow', '❄️ 雪'] }[S.weather] || ['☀️ Sunny', '☀️ 晴'];
-    var wh = L(w[0], w[1]) + ' · ' + S.temperature.toFixed(0) + '°';
+    var wh = L(w[0], w[1]) + ' · ' + L('🏠 ' + S.temperature.toFixed(0) + '° inside', '🏠 室内 ' + S.temperature.toFixed(0) + '°'); // the degrees are his room, not outside
     if (hudWeather.innerHTML !== wh) hudWeather.innerHTML = wh;
     if (lastAv !== S.outfit) { lastAv = S.outfit; var g, face = avatar(S.outfit, true); avCv.width = face.width; avCv.height = face.height; g = avCv.getContext('2d'); g.drawImage(face, 0, 0); }
   }
