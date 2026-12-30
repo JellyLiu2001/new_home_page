@@ -33,7 +33,8 @@
     g.fillStyle = '#6a2c14'; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach(function (l, i) { g.fillText(l.trim(), 65, 74 + (i - (lines.length - 1) / 2) * size * 1.25); });
     return c;
   };
-  var lantern = function (words, x, small) { P.push({ k: 'lantern', im: paper(words), x: x, x0: x, y: H + (small ? rnd(60, 260) : 90), v: small ? rnd(.55, .8) : .95, s: small ? rnd(.28, .5) : 1, t: rnd(0, 6), life: 0 }); kick(); };
+  // o: where it starts, { x, y, s }; without it a small one rises from below
+  var lantern = function (words, o) { var x = o ? o.x : rnd(W * .04, W * .96); P.push({ k: 'lantern', im: o && o.im || paper(words), x: x, x0: x, y: o ? o.y : H + rnd(20, 200), v: o ? 1.15 : rnd(.7, 1.05), s: o ? o.s : rnd(.28, .5), h0: o ? o.y : H, t: o ? 0 : rnd(0, 6), life: 0 }); kick(); };
   var warm = function (n, hearts) { var r = go.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (reduce) n = Math.ceil(n / 4); for (var i = 0; i < n; i++) { var a = rnd(0, 6.283), q = r.width * rnd(.35, .62); P.push({ k: hearts && i % 3 === 0 ? 'heart' : 'mote', x: x + Math.cos(a) * q, y: y + Math.sin(a) * q, vx: Math.cos(a) * rnd(.1, .5), v: rnd(.25, .9), s: rnd(6, 13), t: rnd(0, 6), life: 0, max: rnd(150, 260) }); } kick(); };
   var heart = function (x, y, s) { ctx.beginPath(); ctx.moveTo(x, y + s * .7); ctx.bezierCurveTo(x - s * 1.3, y - s * .25, x - s * .6, y - s, x, y - s * .35); ctx.bezierCurveTo(x + s * .6, y - s, x + s * 1.3, y - s * .25, x, y + s * .7); ctx.fill(); };
   var kick = function () { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
@@ -45,7 +46,7 @@
       if (p.k === 'drop') {
         p.y += p.v * dt; p.x -= p.v * .12 * dt; ctx.globalAlpha = .1 + p.v / 70; ctx.strokeStyle = '#c4d6f2'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.s * .12, p.y - p.s); ctx.stroke(); if (p.y > H + 20) P.splice(i, 1);
       } else if (p.k === 'lantern') {
-        p.y -= p.v * dt; p.t += .012 * dt; p.x = p.x0 + Math.sin(p.t) * 26; var up = Math.max(0, Math.min(1, 1 - p.y / H)), s = p.s * (1 - up * .45), a = Math.min(1, (p.y + 150) / 260); if (a <= 0) { P.splice(i, 1); continue; }
+        p.y -= p.v * dt; p.t += .012 * dt; p.x = p.x0 + Math.sin(p.t) * 26; var up = Math.max(0, Math.min(1, 1 - p.y / p.h0)), s = p.s * (1 - up * .45), a = Math.min(1, (p.y + 150) / 260); if (a <= 0) { P.splice(i, 1); continue; }
         ctx.globalAlpha = a * .5; ctx.drawImage(dot, p.x - 170 * s, p.y - 170 * s, 340 * s, 340 * s); ctx.globalAlpha = a;
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(p.t * 1.3) * .05); ctx.drawImage(p.im, -65 * s, -85 * s, 130 * s, 170 * s); ctx.restore();
       } else {
@@ -109,7 +110,12 @@
 
   /* ------------------------------------------------------------------ diary, kept in this browser only */
   var log = store.get('com-log', []), list = $('#com-list'), clearBtn = $('#com-clear');
-  var fmt = function (t) { var d = new Date(t), p = function (x) { return (x < 10 ? '0' : '') + x; }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  // "Today 14:05", "Yesterday 09:30", then the date
+  var fmt = function (t) {
+    var d = new Date(t), n = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }, day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); }, ago = Math.round((day(n) - day(d)) / 864e5), hm = ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    if (ago === 0) return T('Today', '今天') + hm; if (ago === 1) return T('Yesterday', '昨天') + hm;
+    return (d.getFullYear() === n.getFullYear() ? '' : d.getFullYear() + '.') + p(d.getMonth() + 1) + '.' + p(d.getDate()) + hm;
+  };
   var render = function (fresh) {
     $('#com-n').textContent = store.get('com-total', 0); $('#com-past').textContent = store.get('com-past', 0); clearBtn.hidden = !log.length;
     list.innerHTML = log.length ? log.slice(0, 12).map(function (e, i) {
@@ -131,8 +137,11 @@
   var mode = store.get('com-mode', 'hug'); if (!MODES[mode]) mode = 'hug';
   var brN = 0, br = null, hugT = 0, downAt = 0, holdT = 0;
   var label = function () { if (br) return; var m = MODES[mode]; word.textContent = mode === 'rain' && raining ? T('Stop the rain', '让雨停下') : T(m[0], m[1]); hint.textContent = T(m[2], m[3]); go.setAttribute('aria-label', word.textContent); };
-  var paint = function () { each(modeBtns, function (b) { b.setAttribute('aria-checked', b.dataset.mode === mode ? 'true' : 'false'); }); label(); };
-  var hugOn = function () { clearTimeout(hugT); go.classList.add('hug'); warm(26, true); sfx.beat(); if (navigator.vibrate) try { navigator.vibrate([30, 210, 24]); } catch (e) {} };
+  // in lantern mode it holds one, with your words already on it
+  var held = document.createElement('span'); held.className = 'com-held'; held.setAttribute('aria-hidden', 'true'); go.appendChild(held);
+  var hold = function () { var on = mode === 'lantern'; go.classList.toggle('holds', on); if (on && !go.classList.contains('gone')) { held.innerHTML = ''; held.appendChild(paper(input.value.trim() || T('Off you go', '走吧'))); } };
+  var paint = function () { hold(); each(modeBtns, function (b) { b.setAttribute('aria-checked', b.dataset.mode === mode ? 'true' : 'false'); }); label(); };
+  var hugOn = function () { cv.style.zIndex = cv.style.opacity = ''; clearTimeout(hugT); go.classList.add('hug'); warm(26, true); sfx.beat(); if (navigator.vibrate) try { navigator.vibrate([30, 210, 24]); } catch (e) {} };
   var hugOff = function (ms, why, quiet) { hugT = setTimeout(function () { go.classList.remove('hug'); }, ms); sfx.chord(); say(line(why), why); if (!quiet) record(why); };
   var stopBreath = function (done) { if (!br) return; clearTimeout(br); br = null; clearInterval(brN); root.classList.remove('com-calm'); go.classList.remove('guided'); go.style.removeProperty('--b'); label(); if (done) { var why = input.value.trim(); sfx.chord(); warm(20); say(T('Well done. Take it slowly from here.', '做得很好，接下来慢慢来。'), ''); record(why); } };
   var breathe = function () {
@@ -148,9 +157,11 @@
   var act = function () {
     var why = input.value.trim(); sfx.init();
     if (mode === 'breathe') { if (br) stopBreath(); else breathe(); return; }
-    if (mode === 'rain') { raining = !raining; go.classList.toggle('wet', raining); sfx.rain(raining); if (raining) kick(); label(); return; }
+    if (mode === 'rain') { raining = !raining; cv.style.opacity = ''; go.classList.toggle('wet', raining); sfx.rain(raining); if (raining) kick(); label(); return; }
     // lantern
-    sfx.chord(); lantern(why || T('Off you go', '走吧'), W / 2); for (var i = 0; i < (reduce ? 2 : 6); i++) lantern('', rnd(W * .06, W * .94), true);
+    if (go.classList.contains('gone')) return; // still picking up the next one
+    var r = held.getBoundingClientRect(); sfx.chord(); cv.style.zIndex = cv.style.opacity = ''; lantern('', { im: held.firstChild, x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width / 130 }); for (var i = 0; i < (reduce ? 2 : 9); i++) lantern('');
+    go.classList.add('gone'); root.classList.add('com-calm'); hush(); warm(14); setTimeout(function () { root.classList.toggle('com-calm', !!br); go.classList.remove('gone'); hold(); cv.style.zIndex = 0; cv.style.opacity = .4; }, 5200); // the rest of them drift on behind the page
     record(why); input.value = ''; store.set('com-last', ''); toast(T('Up it goes. You can put it down now.', '飘走了，你可以先放下了。'));
   };
   var down = function () { if (downAt) return; downAt = performance.now(); if (mode === 'hug') { sfx.init(); hugOn(); hush(); word.textContent = T('Got you', '抱着呢'); holdT = setInterval(function () { warm(8, true); if ((performance.now() - downAt) % 4200 < 700) sfx.beat(); }, 700); } };
@@ -166,9 +177,9 @@
 
   /* ------------------------------------------------------------------ the rest of the controls */
   input.value = store.get('com-last', '');
-  input.addEventListener('input', function () { store.set('com-last', input.value); });
+  input.addEventListener('input', function () { store.set('com-last', input.value); hold(); });
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); input.blur(); if (mode === 'hug') { sfx.init(); hugOn(); hugOff(2600, input.value.trim()); } else act(); } });
-  each(document.querySelectorAll('.cel-chips button'), function (b) { b.addEventListener('click', function () { input.value = b.getAttribute(zh() ? 'data-zh' : 'data-en'); store.set('com-last', input.value); }); });
+  each(document.querySelectorAll('.cel-chips button'), function (b) { b.addEventListener('click', function () { input.value = b.getAttribute(zh() ? 'data-zh' : 'data-en'); store.set('com-last', input.value); hold(); }); });
   var soundBtn = $('#com-sound'), paintSound = function () { soundBtn.setAttribute('aria-pressed', sfx.on ? 'true' : 'false'); };
   soundBtn.addEventListener('click', function () { sfx.init(); sfx.set(!sfx.on); paintSound(); }); paintSound();
   $('#com-share').addEventListener('click', function () {
@@ -176,7 +187,7 @@
     if (navigator.share) { navigator.share({ title: text, text: text, url: url }).catch(function () {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast(T('Link copied. Send them a hug.', '链接已复制，把抱抱发过去吧。')); }, function () { prompt(T('Copy this link', '复制这个链接'), url); });
   });
-  var sync = function () { input.placeholder = input.getAttribute(zh() ? 'data-ph-zh' : 'data-ph-en'); label(); render(); };
+  var sync = function () { input.placeholder = input.getAttribute(zh() ? 'data-ph-zh' : 'data-ph-en'); label(); hold(); render(); };
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-lang'] });
   paint(); sync();
   document.addEventListener('visibilitychange', function () { sfx.away(document.hidden); }); // no rain from a tab nobody is looking at
