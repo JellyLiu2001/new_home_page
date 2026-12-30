@@ -55,6 +55,10 @@ html[data-lang="zh"] .com-say b { word-break: keep-all; overflow-wrap: anywhere;
 html.com-calm .cel-hero > :not(.com-btn-wrap) { opacity: .1; }
 /* lantern: held in both arms until it is let go */
 .com-held { position: absolute; left: 50%; top: 86%; width: 46%; aspect-ratio: 13 / 17; transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: opacity .4s, transform .5s cubic-bezier(.3,1.3,.4,1); pointer-events: none; }
+.com-held svg { position: static !important; display: block; width: 100%; height: 100%; animation: none !important; }
+.com-held .shut { display: none; } .com-go.pet .open { display: none; } .com-go.pet .shut { display: inline; }
+.com-held .tail { transform-origin: 104px 134px; animation: comTail 2.2s ease-in-out infinite alternate; } @keyframes comTail { to { transform: rotate(14deg); } }
+.com-go.pet .com-held { animation: comPurr .16s linear infinite; } @keyframes comPurr { 50% { transform: translate(calc(-50% + .8px), -50%); } }
 .com-held canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 16px #ffb765aa); }
 .com-go.holds .com-held { opacity: 1; transform: translate(-50%, -50%); }
 .com-go.holds.gone .com-held { opacity: 0; transition: none; transform: translate(-50%, -50%) scale(.6); }
@@ -72,3 +76,7 @@ html.com-calm .cel-hero > :not(.com-btn-wrap) { opacity: .1; }
 .com-help a { color: #ffd9b8; }
 @media (max-width: 600px) { .com-btn-wrap { margin: 10px 0 8px; } .com-go { width: clamp(150px, min(46vw, 24vh), 220px); } .com-word small { margin-top: 0; } }
 @media (prefers-reduced-motion: reduce) { .com-go svg, .com-halo, .com-go .legs path, .com-say b, .com-say i { animation: none; } }
+
+.com-say small { font: 600 clamp(14px, 3.4vw, 17px)/1.4 var(--sans); color: #c9d2ea; animation: comIn 1.2s 1.1s ease-out both; }
+.com-say { gap: 14px; }
+@media (prefers-reduced-motion: reduce) { .com-held .tail, .com-go.pet .com-held, .com-say small { animation: none; } }
