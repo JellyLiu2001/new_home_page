@@ -295,7 +295,8 @@ try {
     var h = a.getAttribute('href') || '';
     if (/#guestbook/.test(h)) return 'guestbook';
     if (/\.pdf/.test(h)) return 'cv';
-    var k = h.replace(/^\.?\/?/, '').replace(/[\/#].*$/, '').replace(/\.html$/, '');
+    // name the page by its resolved path, so "../life" (pages in writing/) and "./" (= writing/) work too
+    var k = a.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/+$/, '').split('/').pop();
     return I[k] ? k : 'projects';
   };
   // the pages a swipe moves between: same-site pages, not anchors on this page or files
