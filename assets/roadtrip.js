@@ -179,7 +179,7 @@
   function deadline() { return S.day > LAST || (S.day === LAST && S.hour > 20); }
 
   // ------------------------------------------------------------------ scene (drawn by rt-art.js, one hard pixel at a time)
-  var cv = $('.rt-scene'), ART = window.RTArt(cv), TOWN = window.RTTown(ART), WAY = window.RTWay(ART, TOWN), SND = window.RTSound, TALE = window.RTStory, ENV = ART.E, g = ART.g, W = ART.W, H = ART.H;
+  var cv = $('.rt-scene'), ART = window.RTArt(cv), TOWN = window.RTTown(ART), WAY = window.RTWay(ART, TOWN), SND = window.RTSound, BLM = window.RTBloom(ART), TALE = window.RTStory, ENV = ART.E, g = ART.g, W = ART.W, H = ART.H;
   var scroll = 0, moving = false, lastT = 0, NOW = 0, visH = 9, shakeT = -999, speed = 0;
   var GY = ART.GY, RY = ART.RY, CARX = 66, cc = ART.cc, R = ART.R, C = ART.C, P = ART.P, L = ART.L, TX = ART.TX, TXo = ART.TXo, lerp = ART.lerp;
   function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
@@ -197,8 +197,12 @@
     var leg = curLeg, reg = function () { return ENV.next && scroll - ENV.nextAt > 120 ? ENV.next : r; };
     if (leg) { ENV.beside = ENV.clear ? null : function () { WAY.side(leg, scroll, reg); }; TOWN.region = reg; }
     hills(r, seed, scroll); if (leg) WAY.far(leg, scroll, reg); verge(r, scroll); ENV.beside = null; road(scroll); if (leg) WAY.over(leg, scroll, reg);
+    if (leg) BLM.line(Math.round(bloom() * 44), scroll * 1.3, GY + 4, RY - 1, reg(), S.stems);
     if (!still) ART.front(r, scroll);
   }
+  // how much is in flower beside the road, 0 to 1: more with every flower picked and every kindness done
+  function bloom() { return Math.min(1, 0.12 + (kinds() * 2 + S.picked + S.delivered.length * 3 + S.close.length * 3 + S.given * 2) / 48); }
+  function kinds() { return Object.keys(S.fl).length; }
 
   // ---- people and the car
   function lookOf(c) { for (var k in PAX) if (PAX[k].col === c) return ART.LOOK[k]; return null; }
@@ -429,8 +433,8 @@
   }
   // people out for a walk, so a town is never quite still
   function passers(t) { TOWN.folk(S.node, t, RY + 1, S.weather === 'rain', visH > 22 || visH < 7 ? 1 : 9); }
-  function stopScene(t) { town(S.node, t); passers(t); TOWN.passing(S.node, t, RY + 8); drawJazz(CARX, RY - 12, { bob: 0 }); rainFx(t); }
-  function driveScene(t) { land(t, true); if (moving) WAY.traffic(curLeg, t, moving); drawJazz(92, RY - 12); ART.front(N[curLeg.from].r, scroll); rainFx(t); }
+  function stopScene(t) { town(S.node, t); passers(t); TOWN.passing(S.node, t, RY + 8); drawJazz(CARX, RY - 12, { bob: 0 }); if (S.picked) BLM.line(Math.round(bloom() * 26), 0, H - 4, H - 1, N[S.node].r, S.stems); rainFx(t); }
+  function driveScene(t) { land(t, true); if (moving) WAY.traffic(curLeg, t, moving); drawJazz(92, RY - 12); ART.front(N[curLeg.from].r, scroll); wild.paint(t); rainFx(t); }
 
   // ---- vehicles for museums
 
@@ -715,8 +719,11 @@
         g.globalAlpha = 0.12; P([X + 8, 112, X + 142, 112, X + 170, H, X - 20, H], '#ffd98a'); g.globalAlpha = 1; notes(X + 70, 40, t, 6);
       } else for (i = 0; i < 4; i++) R(X + 14 + i * 34, 72, 18, 18, '#232838');
       R(X + 44, 42, 62, 11, '#fffdf6'); TX(T('VILLAGE HALL', '村礼堂'), X + 75, 48, '#1b1c21', 8);
-      drawJazz(28, RY - 12, { bob: 0, noDriver: true, pax: [], off: !lit }); person(128, RY + 23, { arm: lit ? 'wave' : null });
-      banner(lit ? k === 'friends' ? T('Everyone came!', '大家都来了！') : k === 'band' ? T('One, two, three…', '一、二、三……') : T('Ceilidh!', '凯利舞会！') : T('Too late…', '来晚了……'), seg(p, 0, 1), lit ? '#c8323a' : '#3a3f5a');
+      if (k === 'bloom') { var fk = Object.keys(S.fl), tn = ENV.tint; if (!fk.length) fk = BLM.keys;
+        for (i = 0; i < 26; i++) { var fy = 58 + Math.sin(i / 25 * Math.PI * 5) * 3, fc = BLM.top(fk[i % fk.length]); R(X + 2 + i * 5.7, fy, 3, 3, fc); R(X + 3 + i * 5.7, fy + 3, 1, 2, '#4f9a4a'); }
+        BLM.line(70, 0, GY + 2, RY - 1, 'high', fk); }
+      drawJazz(28, RY - 12, { bob: 0, noDriver: true, pax: [], off: !lit }); if (k === 'bloom') { ENV.tint = [0.95, 0.88, 0.8]; BLM.line(64, 5, H - 14, H - 1, 'high', fk); fk.slice(0, 9).forEach(function (q, j) { BLM.draw(q, 158 + j * 18, H - 2 - j % 2 * 4, 1, true, Math.round(Math.sin(t / 500 + j))); }); ENV.tint = tn; } person(128, RY + 23, { arm: lit ? 'wave' : null });
+      banner(lit ? k === 'friends' ? T('Everyone came!', '大家都来了！') : k === 'band' ? T('One, two, three…', '一、二、三……') : k === 'bloom' ? T('Flowers all the way', '一路繁花') : T('Ceilidh!', '凯利舞会！') : T('Too late…', '来晚了……'), seg(p, 0, 1), lit ? '#c8323a' : '#3a3f5a');
     },
     cars: function () { visH = 12; showroom(); },
     intro: function (p, t) { visH = 9; stopScene(t); person(CARX + 98, RY + 23, { arm: 'wave' }); banner(T('Road to Skye', '一路繁花'), 1, '#1f6b3a'); }
@@ -746,7 +753,7 @@
     requestAnimationFrame(frame); if (t - lastT < 28) return; // about 30 pictures a second suits pixels
     NOW = t; ENV.now = t;
     var dt = Math.min(60, t - (lastT || t)); lastT = t; speed += ((moving ? (curLeg && curLeg.kind === 'mway' ? 0.86 : curLeg && curLeg.kind === 'single' ? 0.42 : 0.6) * (hurry ? 1.12 : 1) : 0) - speed) * Math.min(1, dt / 350);
-    scroll += dt * 0.13 * speed * (reduce ? 0.3 : 1) * (hurry ? 1.8 : 1); ENV.scroll = scroll;
+    scroll += dt * 0.13 * speed * (reduce ? 0.3 : 1) * (hurry ? 1.8 : 1); ENV.scroll = scroll; wild.move(dt);
     var a = A, p = 1, dh = S.hour - visH;
     if (a) {
       p = Math.min(1, (t - a.t0) / a.dur);
@@ -760,7 +767,7 @@
     pops.forEach(function (o) { var q = (t - o.t) / 1300; if (q < 0) return; g.globalAlpha = Math.min(1, (1 - q) * 2); TXo(o.s, 100 + o.x * 0.6, RY - 8 - q * 16, o.c, 12); g.globalAlpha = 1; });
     if (t - shakeT < 320 && !reduce) ART.shake(Math.round(Math.sin(t / 18) * 3 * (1 - (t - shakeT) / 320)));
     var zz = {}, lv = {}; S.pax.forEach(function (k) { zz[k] = dozing(k); lv[k] = lvl(k); }); if (A && A.k === 'sleep' && p > 0.12 && p < 0.9) zz.jelly = 1; if (talking && t > talking.until) talking = null;
-    ART.dash({ seats: ride().seats + 1, who: ['jelly'].concat(S.pax), sleep: zz, lv: lv, talk: talking && talking.id, mood: S.mood, sing: A && A.k === 'ev' && A.d.id === 'singalong', fuel: S.fuel / tank(), speed: speed, on: SND.isOn(), tape: '' }); gauges(); hudFx();
+    ART.dash({ seats: ride().seats + 1, who: ['jelly'].concat(S.pax), sleep: zz, lv: lv, talk: talking && talking.id, mood: S.mood, sing: A && A.k === 'ev' && A.d.id === 'singalong', fuel: S.fuel / tank(), speed: speed, on: SND.isOn(), tape: '' }); if (S.stems.length) BLM.jar(262, H + 1, S.stems, t, speed); gauges(); hudFx();
     ART.flush(); SND.drive(speed, S.weather === 'rain' ? 1 : 0);
   }
   // a line of small talk, as a bubble over the face that says it
@@ -799,11 +806,11 @@
   function slot(i, id, o) { o.cls = 'tray ' + (o.cls || ''); return hot(id, 4 + i * 35, TY, 33, 33, o); }
   function caption(title, text) { capBox.innerHTML = (title ? '<b>' + title + '</b> ' : '') + (text || ''); capBox.classList.remove('min'); capBox.hidden = !(title || text); capBox.classList.toggle('low', !!bay || !!panel.querySelector('[data-a=next]')); }
   capBox.addEventListener('click', function () { capBox.classList.toggle('min'); });
-  var ICON = { back: '↩️', fix: '🔧', bnb: '🏡', hostel: '🏨', car: '🚗', on: '▶️', ok: '😴', quit: '🏠', tow: '🚚', nia: '🔧', jerry: '⛽', mum: '📞', home: '🫖', end: '🛑', again: '🔁', bye: '👋', go: '🛣️', scenic: '🌳',
+  var ICON = { give: '💐', back: '↩️', fix: '🔧', bnb: '🏡', hostel: '🏨', car: '🚗', on: '▶️', ok: '😴', quit: '🏠', tow: '🚚', nia: '🔧', jerry: '⛽', mum: '📞', home: '🫖', end: '🛑', again: '🔁', bye: '👋', go: '🛣️', scenic: '🌳',
     fuel: '⛽', shop: '🏪', garage: '🔧', eat: '🍴', museum: '🚂', job: '💷', sleep: '🛏️', wait: '☕', learn: '🎓', dusk: '🌇', busk: '🎻', stayM: '🚂', stayF: '🐑', home: '📞' };
   var EVI = { hitch: ['👍', '🚗'], chippy: ['🍟', '🚗'], rainbow: ['🌈', '🚗'], noise: ['🎵', '🔧'], camera: ['🐢'], services: ['⛽', '🚗'], singalong: ['🎤', '📻'], toll: ['💷', '🐌'], castle: ['🏰', '🚗'], kid: ['🐑', '🍦'] };
-  var CARD = /^(x_|b_|p_|e_|fix|bnb|hostel|car$|tow|nia|jerry|mum|home|bye|quit|go$|scenic|end$)/; // shown as cards: first tap explains, second tap does it
-  var TWICE = /^(x_|b_|p_|e_|fix|bnb|hostel|car$|tow|nia|jerry|mum|home|bye|quit|stay|end$)/;
+  var CARD = /^(give|x_|b_|p_|e_|fix|bnb|hostel|car$|tow|nia|jerry|mum|home|bye|quit|go$|scenic|end$)/; // shown as cards: first tap explains, second tap does it
+  var TWICE = /^(give|x_|b_|p_|e_|fix|bnb|hostel|car$|tow|nia|jerry|mum|home|bye|quit|stay|end$)/;
   var armed = null, cards = false;
   function lead(s) { var m = /^\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/u.exec(s || ''); return m && m[1]; }
   function bare(s) { return s.replace(/^\s*(?:\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u, '').replace(/\s*(·\s*£\d+|✓)\s*$/, ''); }
@@ -896,12 +903,15 @@
     $('.rt-parts').innerHTML = Object.keys(TALE.places).map(function (c) { return '<h4>' + esc(B(TALE.places[c])) + '</h4><div>' + ks.filter(function (k) { return TALE.parts[k].c === c; }).map(function (k) { var p = TALE.parts[k]; return '<p class="' + (part(k) ? 'got' : '') + (fitted(k) ? ' now' : '') + '">' + px(p.i) + '<span><b>' + esc(B(p)) + (part(k) ? '' : ' <small>' + money(p.cost) + '</small>') + '</b>' + esc(B(p.d)) + '</span></p>'; }).join('') + '</div>'; }).join('');
   }
   function paintHud() { root.classList.toggle('in-fight', !!F); }
+  var WHERE = { south: { en: 'By the roads of southern England.', zh: '长在英格兰南部的路边。' }, wales: { en: 'In Wales.', zh: '长在威尔士。' }, city: { en: 'On the way into big cities.', zh: '长在大城市附近。' }, moor: { en: 'Up on the moors: Peak District, York, Durham.', zh: '长在荒原上：峰区、约克、达勒姆一带。' }, coast: { en: 'By the sea at Blackpool.', zh: '长在布莱克浦的海边。' }, lakes: { en: 'In the Lake District.', zh: '长在湖区。' }, high: { en: 'In the Highlands.', zh: '长在苏格兰高地。' } };
   function paintSide() {
     logBox.innerHTML = S.log.slice(0, 20).map(function (l) { return '<li><b>' + T('D', '第') + l.d + T('', '天') + '</b> ' + esc(T(l.en, l.zh)) + '</li>'; }).join('') || '<li class="muted">' + T('The road is waiting.', '路在等你。') + '</li>';
     var all = S.cards.map(function (k) { return '<figure><img src="assets/img/showcase/postcards/' + k + '.webp" alt="" loading="lazy"><figcaption>' + esc(B(N[k])) + '</figcaption></figure>'; })
       .concat(S.museums.map(function (k) { return '<figure class="mu"><img src="assets/img/showcase/museums/' + MUSEUMS[k].img + '.webp" alt="" loading="lazy"><figcaption>' + esc(B(MUSEUMS[k])) + '</figcaption></figure>'; }));
     cardsBox.innerHTML = all.join('') || '<p class="muted">' + T('Visit sights and museums to collect postcards.', '逛景点和博物馆来收集明信片。') + '</p>';
     $('.rt-cards-n').textContent = S.cards.length + S.museums.length;
+    var got = META.fl || {}; $('.rt-fl-n').textContent = BLM.keys.filter(function (k) { return got[k]; }).length + '/' + BLM.keys.length;
+    $('.rt-fl').innerHTML = '<p class="rt-fl-now">' + T('Tap the flowers that go by while you drive. This trip: ', '开车时点一下路边经过的花就能摘。这一趟：') + kinds() + T(' kinds. Bring eight to Skye and see.', ' 种。带八种到斯凯岛，看看会怎样。') + '</p>' + BLM.keys.map(function (k) { var f = BLM.all[k], h = got[k]; return '<p class="' + (h ? 'got' : '') + (S.fl[k] ? ' now' : '') + '">' + BLM.icon(k) + '<span><b>' + (h ? esc(B(f)) + ' <small>×' + h + '</small>' : '???') + '</b>' + (h ? esc(B(f.d)) : esc(B(WHERE[f.r]))) + '</span></p>'; }).join('');
   }
   // town names side-step each other: every name tries a few places round its pin and keeps the emptiest
   function spread() {
@@ -925,6 +935,12 @@
       var on = (e[0] === S.node && near[e[1]]) || (e[1] === S.node && near[e[0]]);
       return '<line x1="' + X(e[0]) + '" y1="' + Y(e[0]) + '" x2="' + X(e[1]) + '" y2="' + Y(e[1]) + '" class="' + (on ? 'on' : '') + '"/>';
     }).join('');
+    // the roads you have driven are in flower
+    var fsz = wholeMap ? 2.4 : 1.5, col = kinds() ? Object.keys(S.fl) : ['dandelion'], petals = S.path.map(function (e, j) {
+      var x0 = X(e[0]), y0 = Y(e[0]), dx = X(e[1]) - x0, dy = Y(e[1]) - y0, n = Math.max(2, Math.round(Math.sqrt(dx * dx + dy * dy) / (wholeMap ? 17 : 11))), h = '';
+      for (var i = 1; i < n; i++) { var q = i / n, a = (i % 2 ? 1 : -1) * (2 + (i * 5 + j) % 3), d = Math.sqrt(dx * dx + dy * dy); h += '<g transform="translate(' + (x0 + dx * q - dy / d * a).toFixed(1) + ',' + (y0 + dy * q + dx / d * a).toFixed(1) + ') scale(' + fsz + ')"><path d="M-3-1h2v-2h2v2h2v2h-2v2h-2v-2h-2z" fill="' + BLM.top(col[(i + j) % col.length]) + '" stroke="#1b1c21" stroke-width=".7"/><path d="M-1-1h2v2h-2z" fill="#fff7d0"/></g>'; }
+      return h;
+    }).join('');
     var pins = Object.keys(N).sort(function (a, b) { return (near[a] || a === S.node ? 1 : 0) - (near[b] || b === S.node ? 1 : 0); }).map(function (k) {
       var cls = k === S.node ? 'here' : near[k] ? 'go' : S.seen[k] ? 'seen' : '';
       if (k === 'skye') cls += ' goal';
@@ -940,7 +956,7 @@
       var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; vb = Math.round(cx - w / 2) + ' ' + Math.round(cy - h / 2) + ' ' + Math.round(w) + ' ' + Math.round(h);
     }
     var sc = wholeMap ? 1.5 : parseFloat(vb.split(' ')[2]) / 430 * (sheet.clientWidth < 500 ? 1.25 : 1), fs = 13;
-    mapBox.innerHTML = '<button type="button" class="rt-zoom" aria-label="' + T('Zoom', '缩放') + '">' + px(wholeMap ? '🔎' : '🌍') + '</button><svg viewBox="' + vb + '" style="--fs:' + fs + 'px" role="img" aria-label="' + T('Route map', '路线地图') + '"><image href="assets/img/showcase/map-uk.webp" width="576" height="856"/>' + lines + pins + '</svg>';
+    mapBox.innerHTML = '<button type="button" class="rt-zoom" aria-label="' + T('Zoom', '缩放') + '">' + px(wholeMap ? '🔎' : '🌍') + '</button><svg viewBox="' + vb + '" style="--fs:' + fs + 'px" role="img" aria-label="' + T('Route map', '路线地图') + '"><image href="assets/img/showcase/map-uk.webp" width="576" height="856"/>' + lines + petals + pins + '</svg>';
     Array.prototype.forEach.call(mapBox.querySelectorAll('.pin'), function (g) { g.setAttribute('transform', g.getAttribute('transform') + ' scale(' + Math.max(0.3, sc).toFixed(2) + ')'); });
     spread();
     mapBox.querySelector('.rt-zoom').onclick = function () { wholeMap = !wholeMap; paintMap(); };
@@ -987,6 +1003,7 @@
     }
     h += gear(); ['stayM', 'stayF', 'learn', 'dusk', 'busk', 'home'].forEach(function (k) { if (by[k] && tray < 9) h += slot(tray++, k, { i: ICON[k], label: full(by[k]), cls: k === 'home' ? '' : 'glow' }); });
     ['jelly'].concat(S.pax).forEach(function (k, i) { h += hot('face_' + k, 6 + i * seatW(), 157, seatW() - 4, 40, { label: k === 'jelly' ? T('You', '你自己') : B(PAX[k]), cls: 'face' }); map['face_' + k] = function () { k === 'jelly' ? meCard() : paxCard(k); }; });
+    if (S.stems.length) { h += hot('jar', 250, 128, 25, 24, { label: T('Your flowers: ', '你的花：') + kinds() + '/12', cls: 'spot' }); map.jar = function () { sheet.setAttribute('data-tab', 'fl'); open('book'); }; }
     panel.innerHTML = h;
     map.view = function () { view = view ? 0 : 1; SND.sfx('click'); place(acts, map, ''); };
     map.map = function () { open('map'); }; map.boot = function () { open('boot'); }; map.book = function () { open('book'); };
@@ -1004,6 +1021,7 @@
     if (S.over || !S.legs) return '';
     if (k === 'friends') return '💬 ' + Math.min(S.close.length, 3) + '/3';
     if (k === 'band') return '🎻 ' + (callum() ? 1 : 0) + '/1 · 🎩 ' + Math.min(S.busked, sets()) + '/' + sets();
+    if (k === 'bloom') return '🌼 ' + Math.min(kinds(), 8) + '/8';
     if (k === 'museum') return '🚂 ' + Math.min(S.museums.length, shifts()) + '/' + shifts();
     if (k === 'farm') return '🐕 ' + (S.delivered.indexOf('biscuit') >= 0 ? '✓' : S.pax.indexOf('biscuit') >= 0 ? T('in the car', '在车上') : T('not met yet', '还没遇到'));
     return '';
@@ -1177,8 +1195,11 @@
   }
   function paxCard(k) {
     var p = PAX[k], t = TALE.pax[k], l = lvl(k), told = (S.px[k] || {}).told || 0, o = PMOVE[k];
-    show('<div class="rt-place"><h3>' + esc(B(p)) + ' <small class="rt-lv">' + '★★★'.slice(0, l) + '☆☆☆'.slice(l) + '</small></h3><p class="rt-msg">' + esc(B(p.job)) + T('. ', '。') + '→ ' + esc(B(N[p.to])) + T('. Stories told: ', '。讲过的故事：') + told + '/3</p><ul class="rt-traits"><li>' + o.i + ' ' + esc(B(o)) + '</li><li>🧩 ' + esc(B(SKILL[p.skill])) + '</li><li>😅 ' + esc(B(t.quirk)) + '</li><li class="' + (l > 1 ? '' : 'off') + '">★★ ' + esc(B(t.l2)) + '</li><li class="' + (l > 2 ? '' : 'off') + '">★★★ ' + esc(B(t.l3)) + '</li></ul></div><div class="rt-acts">' + btn('back', T('Back', '返回'), '') + btn('bye', T('Say goodbye here', '在这里道别'), T('frees a seat and boot space · mood −8', '腾出座位和后备厢 · 心情 −8')) + '</div>');
-    wire({ back: function () { stop(); }, bye: function () { S.pax.splice(S.pax.indexOf(k), 1); S['no_' + k] = 1; bump('mood', -8); log('Said goodbye to ' + p.en + ' in ' + N[S.node].en + '.', '在' + N[S.node].zh + '和' + p.zh + '道别了。'); after(k === 'biscuit' ? T('The nice people at the vet\'s will ring the farm. Biscuit watches you all the way to the corner.', '宠物诊所的好心人会给农场打电话。饼干一直看着你，直到你拐过街角。') : esc(B(p)) + T(' shoulders the bag. "It\'s fine. Really. Send a postcard."', '背起包：“没事，真的。记得寄明信片。”')); } });
+    show('<div class="rt-place"><h3>' + esc(B(p)) + ' <small class="rt-lv">' + '★★★'.slice(0, l) + '☆☆☆'.slice(l) + '</small></h3><p class="rt-msg">' + esc(B(p.job)) + T('. ', '。') + '→ ' + esc(B(N[p.to])) + T('. Stories told: ', '。讲过的故事：') + told + '/3</p><ul class="rt-traits"><li>' + o.i + ' ' + esc(B(o)) + '</li><li>🧩 ' + esc(B(SKILL[p.skill])) + '</li><li>😅 ' + esc(B(t.quirk)) + '</li><li class="' + (l > 1 ? '' : 'off') + '">★★ ' + esc(B(t.l2)) + '</li><li class="' + (l > 2 ? '' : 'off') + '">★★★ ' + esc(B(t.l3)) + '</li></ul></div><div class="rt-acts">' + btn('back', T('Back', '返回'), '') + (S.stems.length ? btn('give', T('Give flowers', '把花送给' + p.zh), S.gave[k] === S.day ? T('once a day is plenty', '一天送一次就够了') : S.stems.length < 3 ? T('a bunch takes 3, you have ' + S.stems.length, '一束要 3 朵，现在有 ' + S.stems.length + ' 朵') : T('3 flowers · closer · mood +4', '3 朵 · 更熟一点 · 心情 +4'), S.stems.length < 3 || S.gave[k] === S.day) : '') + btn('bye', T('Say goodbye here', '在这里道别'), T('frees a seat and boot space · mood −8', '腾出座位和后备厢 · 心情 −8')) + '</div>');
+    wire({ back: function () { stop(); }, give: function () {
+      var ks = S.stems.splice(-3); S.gave[k] = S.day; S.given++; bond(k, 2); bump('mood', 4); SND.sfx('pick'); log('Gave ' + p.en + ' a bunch of flowers.', '送了' + p.zh + '一束花。');
+      after((p.dog ? T('Biscuit sniffs the ' + BLM.all[ks[2]].en.toLowerCase() + ', sneezes, and carries it round all day.', '饼干闻了闻' + BLM.all[ks[2]].zh + '，打了个喷嚏，然后叼着它走了一整天。') : esc(B(p)) + T(' looks at the flowers, then at you. "For me? You stopped for these?"', '看看花，又看看你：“给我的？你特意摘的？”')));
+    }, bye: function () { S.pax.splice(S.pax.indexOf(k), 1); S['no_' + k] = 1; bump('mood', -8); log('Said goodbye to ' + p.en + ' in ' + N[S.node].en + '.', '在' + N[S.node].zh + '和' + p.zh + '道别了。'); after(k === 'biscuit' ? T('The nice people at the vet\'s will ring the farm. Biscuit watches you all the way to the corner.', '宠物诊所的好心人会给农场打电话。饼干一直看着你，直到你拐过街角。') : esc(B(p)) + T(' shoulders the bag. "It\'s fine. Really. Send a postcard."', '背起包：“没事，真的。记得寄明信片。”')); } });
   }
   var broke = null; // draws the breakdown again, now that a tow may be affordable
   window.roadToSkyeCheat = function () {
@@ -1222,7 +1243,7 @@
   };
   var XPL = 4;
   function perk(k) { return S.perks.indexOf(k) >= 0; }
-  function upgrade(s) { if (!TALE.car[s.ride]) s.ride = 'jazz'; s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.nudged = s.nudged || {}; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return purse(s); }
+  function upgrade(s) { if (!TALE.car[s.ride]) s.ride = 'jazz'; s.traits = s.traits || []; s.uses = s.uses || {}; s.px = s.px || {}; s.close = s.close || []; s.news = s.news || []; s.asked = s.asked || {}; s.nudged = s.nudged || {}; s.fl = s.fl || {}; s.stems = s.stems || []; s.picked = s.picked || 0; s.given = s.given || 0; s.gave = s.gave || {}; s.path = s.path || []; s.tapes = s.tapes || [0]; s.tape = s.tape || 0; s.legs = s.legs || 0; s.busked = s.busked || 0; s.mum = s.mum || 'some'; if (s.mumLeft == null) s.mumLeft = s.momUsed ? 0 : 1; if (!s.boot) s.boot = [{ k: 'tape', u: 2 }, { k: 'flask', u: 2 }]; if (!s.perks) s.perks = []; s.xp = s.xp || 0; s.clean = s.clean || 0; s.trouble = s.trouble || {}; return purse(s); }
   function cap() { return ride().cap + (perk('pack') ? 2 : 0) + mod('cap'); }
   function used() { return S.boot.reduce(function (n, b) { return n + ITEM[b.k].size; }, 0) + S.pax.reduce(function (n, p) { return n + lug(p); }, 0); }
   function room4(n) { return used() + n <= cap(); }
@@ -1487,6 +1508,43 @@
     };
     timer = setTimeout(progress, 300);
   }
+  // ---- wildflowers go by while you drive. Tap one to pick it: no stopping, no menu
+  var wild = (function () {
+    var b = document.createElement('button'), box = document.createElement('div'), now = null, gone = [];
+    b.type = 'button'; b.className = 'rt-h rt-wild'; b.hidden = true; box.className = 'rt-ui rt-wilds'; box.appendChild(b); panel.parentNode.insertBefore(box, capBox);
+    var free = function () { return !!curLeg && moving && !F && !A && !!panel.querySelector('[data-a=fast]'); };
+    var next = function () { // one you have not got yet, more often than not
+      var r = ENV.next || N[curLeg.from].r, l = BLM.of(r), n = l.filter(function (k) { return !S.fl[k]; }); return pick(n.length && rnd() < 0.75 ? n : l);
+    };
+    var hide = function () { now = null; b.hidden = true; };
+    b.addEventListener('click', function () {
+      if (!now) return; var k = now.k, f = BLM.all[k], first = !S.fl[k], ever = !(META.fl && META.fl[k]), x = now.x;
+      S.fl[k] = (S.fl[k] || 0) + 1; S.picked++; S.stems.push(k); S.stems = S.stems.slice(-9); bump('mood', first ? 3 : 1);
+      META.fl = META.fl || {}; META.fl[k] = (META.fl[k] || 0) + 1; saveMeta(); SND.sfx('pick');
+      for (var i = 0; i < 14; i++) gone.push({ x: x + rnd() * 16 - 8, y: H - 20 + rnd() * 14, vx: rnd() * 60 - 40, vy: -20 - rnd() * 60, c: BLM.top(k), t: 0 });
+      pops.push({ s: B(f) + ' ❤+' + (first ? 3 : 1), c: '#ffe9a8', x: (clamp(x, 60, 250) - 100) / 0.6, t: NOW });
+      if (first) { say('jelly', B(f) + T(': ', '：') + B(f.d) + (ever ? T(' (new in the book)', '（花册里的新花）') : '')); if (kinds() === 8) log('Eight kinds of wildflower in the jar.', '罐子里有八种野花了。'); }
+      paint(); hide();
+    });
+    return {
+      hide: hide,
+      move: function (dt) {
+        gone = gone.filter(function (p) { p.t += dt / 1000; p.x += p.vx * dt / 1000; p.y += (p.vy + p.t * 120) * dt / 1000; return p.t < 1.1; });
+        if (!curLeg) { if (now) hide(); return; }
+        if (!free()) { b.hidden = true; return; }
+        var leg = curLeg; if (!leg.fl) { leg.fl = leg.kind === 'mway' ? [0.24] : leg.scenic ? [0.08, 0.36, 0.64] : [0.1 + rnd() * 0.1, 0.52]; }
+        if (!now && leg.fl.length && leg.done >= leg.fl[0]) { leg.fl.shift(); now = { k: next(), x: W + 14 }; b.setAttribute('aria-label', T('Pick the ', '摘一朵') + B(BLM.all[now.k]).toLowerCase()); }
+        if (!now) return;
+        now.x -= dt * 0.13 * speed * 1.7 * (hurry ? 1.5 : 1) * (reduce ? 0.6 : 1); if (now.x < -16) return hide();
+        b.hidden = false; b.style.left = (now.x - 24) / 3.2 + '%';
+      },
+      paint: function (t) {
+        gone.forEach(function (p) { g.globalAlpha = Math.max(0, 1 - p.t); R(p.x, p.y, 2, 2, p.c); }); g.globalAlpha = 1;
+        if (!now || b.hidden) return; var sw = Math.round(Math.sin(t / 300)); BLM.draw(now.k, now.x - 13, H - 2, 1, true, 0); BLM.draw(now.k, now.x + 13, H - 1, 1, true, 0); BLM.draw(now.k, now.x, H - 1, 2, true, sw);
+        var s = Math.floor(t / 160) % 4; [[-15, -30], [13, -34], [17, -16], [-18, -14]].forEach(function (q, i) { if (i === s) { R(now.x + q[0] - 2, H + q[1], 5, 1, '#fffbe0'); R(now.x + q[0], H + q[1] - 2, 1, 5, '#fffbe0'); } });
+      }
+    };
+  })();
   // somebody says something: a story, a question from the road, or just small talk
   function due() { return S.pax.filter(function (k) { var p = S.px[k] || { told: 0 }; return p.told < lvl(k); }); }
   function talk(cont) {
@@ -1516,7 +1574,8 @@
     S.pax.forEach(function (k) { bond(k, 1); }); if (S.pax.indexOf('mei') >= 0) S.money = Math.max(0, S.money - 3); if (S.pax.indexOf('priya') >= 0) { bump('mood', -2); if (lvl('priya') > 2) bump('energy', 6); }
     var chewed = ''; if (S.pax.indexOf('biscuit') >= 0 && rnd() < 0.16) { var ch = S.boot.filter(function (b) { return ITEM[b.k].uses; }); if (ch.length) { var cb = pick(ch); chewed = '<br>🐕 ' + T('Biscuit has been at the ', '饼干咬过了') + B(ITEM[cb.k]).toLowerCase() + T('.', '。'); useUp(cb); } }
     if (leg && leg.scenic) bump('mood', 6); if (trait('loud')) bump('mood', 3);
-    S.node = to; curLeg = null;
+    if (!S.path.some(function (q) { return (q[0] === S.node && q[1] === to) || (q[1] === S.node && q[0] === to); })) S.path.push([S.node, to]);
+    S.node = to; curLeg = null; wild.hide();
     var first = !S.seen[to]; S.seen[to] = 1;
     if (first && trait('drift')) bump('mood', 6);
     bump('mood', mod('stopMood') + (first ? mod('newMood') : 0) + (S.hour >= 20 || S.hour < 6 ? mod('darkMood') : 0) + (N[to].r === 'high' ? mod('highMood') : 0) + (/high|lakes|wales|moor|coast/.test(N[to].r) ? mod('wildMood') : 0)); S.money += mod('ad');
@@ -1622,9 +1681,9 @@
       if (S.missed || deadline()) S.over = trait('stars') || S.mood >= 65 ? 'stars' : 'late';
       else {
         var o = ['made'], withC = callum();
-        if (S.close.length >= 3) o.push('friends'); if (withC && S.busked >= sets()) o.push('band');
+        if (S.close.length >= 3) o.push('friends'); if (withC && S.busked >= sets()) o.push('band'); if (kinds() >= 8) o.push('bloom');
         if (o.length > 1) {
-          var map = {}, lab = { made: T('Go in and dance', '进去跳舞'), friends: T('Wait, whose voices are those?', '等等，那是谁的声音？'), band: T('Carry Callum\'s case to the stage', '帮卡勒姆把琴盒拎上台') };
+          var map = {}, lab = { made: T('Go in and dance', '进去跳舞'), friends: T('Wait, whose voices are those?', '等等，那是谁的声音？'), band: T('Carry Callum\'s case to the stage', '帮卡勒姆把琴盒拎上台'), bloom: T('Find some jars for the flowers', '找几个瓶子，把花插上') };
           paint(); hold('end', { kind: 'made' }); show('<div class="rt-place"><h3>' + T('The village hall', '村礼堂') + '</h3><p class="rt-msg">' + T('Light under the door. A drum. You made it.', '门缝下透着光，有鼓声。你赶上了。') + '</p></div><div class="rt-acts">' + o.reverse().map(function (k) { map['e_' + k] = function () { S.over = k; save(); ending(); }; return btn('e_' + k, TALE.ends[k].i + ' ' + lab[k], ''); }).join('') + '</div>'); wire(map); return;
         }
         S.over = 'made';
@@ -1632,16 +1691,16 @@
     }
     save(); ending();
   }
-  var WIN = { made: 100, friends: 140, band: 130, stars: 80, museum: 90, farm: 90, home: 20, late: 0, stranded: 0 };
-  function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + S.close.length * 15 + S.clean * 8 + Math.round(S.mood / 5) + (WIN[S.over] || 0) + clamp(Math.round((S.cash != null ? S.cash : S.money) / 10), 0, 60); }
+  var WIN = { made: 100, friends: 140, band: 130, bloom: 130, stars: 80, museum: 90, farm: 90, home: 20, late: 0, stranded: 0 };
+  function score() { return S.cards.length * 10 + S.museums.length * 15 + S.delivered.length * 20 + S.close.length * 15 + S.clean * 8 + kinds() * 6 + Math.round(S.mood / 5) + (WIN[S.over] || 0) + clamp(Math.round((S.cash != null ? S.cash : S.money) / 10), 0, 60); }
   function album() { return '<div class="rt-album">' + Object.keys(TALE.ends).map(function (k) { var e = TALE.ends[k], got = META.ends.indexOf(k) >= 0; return '<div class="' + (got ? 'got' : '') + (S.over === k ? ' now' : '') + '"><i>' + (got ? e.i : '?') + '</i><b>' + (got ? esc(B(e)) : '???') + '</b><small>' + esc(B(e.hint)) + (progress(k) ? '<br><span class="go">' + progress(k) + '</span>' : '') + '</small></div>'; }).join('') + '</div>'; }
   function ending() {
     moving = false; curLeg = null; F = null; talking = null; if (!TALE.ends[S.over]) S.over = 'late';
     if (S.pax.indexOf('callum') >= 0 && WIN[S.over] >= 100) { S.pax.splice(S.pax.indexOf('callum'), 1); if (S.delivered.indexOf('callum') < 0) S.delivered.push('callum'); }
-    if (META.ends.indexOf(S.over) < 0) { META.ends.push(S.over); saveMeta(); } visH = { made: 21.6, friends: 21.6, band: 21.6, stars: 23, late: 23, museum: 23, farm: 6.6, home: 18, stranded: 20.6 }[S.over]; paint(); if (!A || A.k !== 'end' || A.d.kind !== S.over) hold('end', { kind: S.over });
+    if (META.ends.indexOf(S.over) < 0) { META.ends.push(S.over); saveMeta(); } visH = { made: 21.6, friends: 21.6, band: 21.6, bloom: 21.6, stars: 23, late: 23, museum: 23, farm: 6.6, home: 18, stranded: 20.6 }[S.over]; paint(); if (!A || A.k !== 'end' || A.d.kind !== S.over) hold('end', { kind: S.over });
     var e = TALE.ends[S.over], sc = score(), best = 0; try { best = +localStorage.getItem(BEST) || 0; if (sc > best && S.over !== 'stranded' && !META.cheat) localStorage.setItem(BEST, sc); } catch (x) {}
     show('<div class="rt-place rt-end"><h3>' + esc(B(e.t)) + '</h3><p class="rt-msg">' + esc(B(e.x)) + (S.over === 'made' && S.delivered.indexOf('callum') >= 0 ? ' ' + esc(B(PAX.callum.bye)) : '') + '</p>' +
-      '<p class="rt-msg">⭐ ' + sc + (best ? ' <small>(' + T('best ', '最高 ') + Math.max(best, sc) + ')</small>' : '') + ' · 📮' + (S.cards.length + S.museums.length) + ' · 🧳' + S.delivered.length + ' · 💬' + S.close.length + ' · ✨' + S.clean + ' · ' + Math.round(S.miles) + 'mi</p></div>' + btn('again', T('Drive again', '再开一次'), T('new trip from Bristol, with the same car parts', '从布里斯托重新出发，车上的零件还在')));
+      '<p class="rt-msg">⭐ ' + sc + (best ? ' <small>(' + T('best ', '最高 ') + Math.max(best, sc) + ')</small>' : '') + ' · 📮' + (S.cards.length + S.museums.length) + ' · 🧳' + S.delivered.length + ' · 💬' + S.close.length + ' · 🌼' + kinds() + ' · ✨' + S.clean + ' · ' + Math.round(S.miles) + 'mi</p></div>' + btn('again', T('Drive again', '再开一次'), T('new trip from Bristol, with the same car parts', '从布里斯托重新出发，车上的零件还在')));
     panel.innerHTML += hot('book', 283, TY, 33, 33, { i: '📖', tag: META.ends.length + '/' + Object.keys(TALE.ends).length, label: T('Travel book: endings found', '旅行手册：找到的结局'), cls: 'tray' }) + hot('peek', 0, 0, 320, 150, { cls: 'bare', label: T('Hide or show the words', '收起或展开文字') });
     if (!reduce) { capBox.classList.add('min'); setTimeout(function () { if (S.over) capBox.classList.remove('min'); }, 2600); }
     wire({ again: restart, book: function () { sheet.setAttribute('data-tab', 'ends'); open('book'); }, peek: function () { capBox.classList.toggle('min'); } });
@@ -1683,7 +1742,7 @@
     map.start = function () { log('Left Bristol in the light-blue Jazz.', '开着浅蓝色的 Jazz 从布里斯托出发。'); save(); play('start', { cap: T('The Jazz starts first time. A good sign.', 'Jazz 一次就打着了火，好兆头。') }, 1900, function () { stop(T('Tap the road sign to drive on, the houses for town, or the view.', '点路牌去下一站，点房子进城，点风景就去看看。')); }); };
     map.cars = pickCar; map.book = function () { open('book'); }; wire(radioMap(map, intro));
   }
-  Array.prototype.forEach.call(root.querySelectorAll('.rt-reset, .rt-again'), function (b) { b.addEventListener('click', function () { shut(); if (confirm(T('Start over from nothing? This trip, your car parts, endings and best score will all be cleared.', '从头开始？这一趟的进度、改装件、结局和最高分都会清空。'))) wipe(); }); }); $('.rt-again').innerHTML = px('🔄') + $('.rt-again').innerHTML;
+  Array.prototype.forEach.call(root.querySelectorAll('.rt-reset, .rt-again'), function (b) { b.addEventListener('click', function () { shut(); if (confirm(T('Start over from nothing? This trip, your car parts, flowers, endings and best score will all be cleared.', '从头开始？这一趟的进度、改装件、花册、结局和最高分都会清空。'))) wipe(); }); }); $('.rt-again').innerHTML = px('🔄') + $('.rt-again').innerHTML;
 
   // re-render text when the site language changes
   new MutationObserver(function () { var k = !sheet.hidden && sheet.getAttribute('data-k'); if (k) setTimeout(function () { open(k); }, 0); bubble.classList.remove('on'); if (A && A.cb) { paint(); return endAnim(A); } if (curLeg) { paint(); if (F) paintFight(); else if (redo) redo(); else if (moving) roadPanel(); } else if (redo) redo(); else if (S.over) ending(); else if (bay) garage('', bay === 'all' ? null : bay); else if (panel.querySelector('[data-a=next]')) pickCar(); else if (picking()) intro(); else stop(); })
