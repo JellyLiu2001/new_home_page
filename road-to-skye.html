@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://jellyjinzheliu.com/assets/img/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315131c'/><g fill='none' stroke='%23ffd23f' stroke-width='3.4' stroke-linecap='round'><path d='M19 34q-4 8 0 14t0 9'/><path d='M28 35q4 8 0 14t0 9'/><path d='M36 35q-4 8 0 14t0 9'/><path d='M45 34q4 8 0 14t0 9'/></g><path d='M10 35C10 19 20 9 32 9s22 10 22 26c-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-9 0-3 2-6-2-9 0-3-2-6 2-8 0z' fill='%23ff9f1c'/><circle cx='26' cy='24' r='2.6' fill='%2315131c'/><circle cx='38' cy='24' r='2.6' fill='%2315131c'/></svg>">
 <link rel="stylesheet" href="assets/style.css?v=82">
-<link rel="stylesheet" href="assets/life-theme.css?v=64">
+<link rel="stylesheet" href="assets/life-theme.css?v=65">
 </head>
 <body class="page-games page-road" data-site="life">
 
@@ -56,20 +56,23 @@
         <div class="rt-book">
           <div class="rt-tabs">
             <button type="button" data-t="cards" data-i="📮"><span><span lang="en">Postcards</span><span lang="zh">明信片</span></span><small class="rt-cards-n">0</small></button>
-            <button type="button" data-t="ends" data-i="🏁"><span><span lang="en">Endings</span><span lang="zh">结局</span></span><small class="rt-ends-n">0/9</small></button>
+            <button type="button" data-t="fl" data-i="🌼"><span><span lang="en">Flowers</span><span lang="zh">花册</span></span><small class="rt-fl-n">0/12</small></button>
+            <button type="button" data-t="ends" data-i="🏁"><span><span lang="en">Endings</span><span lang="zh">结局</span></span><small class="rt-ends-n">0/10</small></button>
             <button type="button" data-t="parts" data-i="🔩"><span><span lang="en">Parts</span><span lang="zh">改装</span></span><small class="rt-parts-n">0/48</small></button>
             <button type="button" data-t="log" data-i="📓"><span><span lang="en">Log</span><span lang="zh">日志</span></span></button>
             <button type="button" data-t="help" data-i="💡"><span><span lang="en">Help</span><span lang="zh">玩法</span></span></button>
             <button type="button" class="rt-again" aria-label="Start over / 重新开始"><span><span lang="en">Start over</span><span lang="zh">重新开始</span></span></button>
           </div>
           <div class="rt-cards"></div>
+          <div class="rt-fl"></div>
           <div class="rt-ends"></div>
           <div class="rt-parts"></div>
           <ul class="rt-log"></ul>
           <div class="rt-help">
             <ul>
-              <li><span lang="en">Get from Bristol to the ceilidh on the Isle of Skye before 20:00 on day 5. Or don't: there are nine ways for this to end.</span><span lang="zh">在第 5 天 20:00 之前，从布里斯托开到斯凯岛的凯利舞会。不去也行：这趟旅行有九种结局。</span></li>
+              <li><span lang="en">Get from Bristol to the ceilidh on the Isle of Skye before 20:00 on day 5. Or don't: there are ten ways for this to end.</span><span lang="zh">在第 5 天 20:00 之前，从布里斯托开到斯凯岛的凯利舞会。不去也行：这趟旅行有十种结局。</span></li>
               <li><span lang="en">Everything happens in the picture. Tap the view for the sight, people with their thumb out to give them a lift, the road sign to drive on, the houses to go into town. The boot, the faces and the radio can be tapped too.</span><span lang="zh">所有操作都在画面里。点风景去看景点，点举着大拇指的人让他们上车，点路牌出发去下一站，点房子进城。后备厢、头像和收音机也都能点。</span></li>
+              <li><span lang="en">Wildflowers go by while you drive. Tap one to pick it. Three make a bunch for somebody in the car, and the more you pick and the kinder you are, the more grows beside the road.</span><span lang="zh">开车时路边会经过野花，点一下就能摘。攒够三朵，可以送给车上的人一束。花摘得越多、对人越好，路边开的花就越多。</span></li>
               <li><span lang="en">Things that cost something ask twice: the first tap tells you what it does, the second tap does it.</span><span lang="zh">要花钱的东西会问两次：点第一下告诉你它有什么用，再点一下才算数。</span></li>
               <li><span lang="en">Look after the fuel, energy ⚡, mood ❤ and the car 🔧 on the dashboard. Motorways are fast but thirsty, country roads are tiring, single tracks are hard on the car.</span><span lang="zh">照顾好仪表盘上的油量、精力 ⚡、心情 ❤ 和车况 🔧。高速快但费油，乡间路费精力，单行道伤车。</span></li>
               <li><span lang="en">Road trouble is played in turns. Pick a move from the tray, or tap a passenger, then tap an icon over the road: it clears that one and its neighbours to the right. Red ones bite when you tap the hourglass.</span><span lang="zh">路上的麻烦是回合制的。先在下面选一招，或者点一位乘客，再点路上方的图标：会把它和右边相邻的一起清掉。点沙漏结束回合时，红色的会发作。</span></li>
@@ -123,9 +126,10 @@
 <script src="assets/rt-art.js?v=13"></script>
 <script src="assets/rt-town.js?v=3"></script>
 <script src="assets/rt-way.js?v=1"></script>
-<script src="assets/rt-sound.js?v=2"></script>
-<script src="assets/rt-story.js?v=5"></script>
-<script src="assets/roadtrip.js?v=19"></script>
+<script src="assets/rt-sound.js?v=3"></script>
+<script src="assets/rt-story.js?v=6"></script>
+<script src="assets/rt-bloom.js?v=1"></script>
+<script src="assets/roadtrip.js?v=20"></script>
 <script src="assets/fun.js?v=32"></script>
 </body>
 </html>

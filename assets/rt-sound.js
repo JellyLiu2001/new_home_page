@@ -58,6 +58,7 @@ window.RTSound = (function () {
     woof: function (t) { [0, 0.19].forEach(function (d) { tone(420, t + d, 0.11, 'square', 0.1, fx, 150); noise(t + d, 0.08, 700, 1, 0.16, fx); }); },
     thump: function (t) { tone(130, t, 0.22, 'sine', 0.6, fx, 40); noise(t, 0.12, 300, 0.8, 0.3, fx); },
     ding: function (t) { [76, 83, 88].forEach(function (m, i) { tone(hz(m), t + i * 0.08, 0.4, 'triangle', 0.13, fx); }); },
+    pick: function (t) { [84, 88, 91].forEach(function (m, i) { tone(hz(m), t + i * 0.05, 0.22, 'sine', 0.12, fx); }); },
     click: function (t) { noise(t, 0.03, 3200, 2, 0.4, fx); noise(t + 0.09, 0.05, 2200, 2, 0.3, fx); },
     clear: function (t) { tone(hz(72), t, 0.12, 'triangle', 0.13, fx); tone(hz(79), t + 0.07, 0.16, 'triangle', 0.13, fx); },
     spanner: function (t) { for (var i = 0; i < 4; i++) noise(t + i * 0.09, 0.03, 4200, 6, 0.4, fx); },
