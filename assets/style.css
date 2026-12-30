@@ -2272,3 +2272,16 @@ html.m-app .nav-drop { display: none; }
 @media (min-width: 961px) and (min-height: 880px) { .pj-device { position: sticky; top: 100px; } }
 /* on phones the egg counter would sit on the D-pad */
 @media (max-width: 760px) { .page-pocket .egg-chip { display: none; } }
+/* Pocket Jelly: the small stat row on the handheld, only when the stat panel is not beside it */
+.pj-glance { display: none; }
+@media (max-width: 960px) {
+  .pj-glance { display: flex; align-items: center; gap: 6px; margin: 10px 4px 0; }
+  .pj-glance-s { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .pj-glance-s b { font-size: 12px; line-height: 1; }
+  .pj-glance-s i { flex: 1; height: 6px; border-radius: 99px; background: #0000002e; box-shadow: inset 0 1px 0 #0000001f; overflow: hidden; }
+  .pj-glance-s u { display: block; height: 100%; border-radius: inherit; background: #fff8e8; transition: width .4s; }
+  .pj-glance-s.low u { background: #c62828; animation: pjGlanceLow 1s steps(2) infinite; }
+  .pj-glance-c { flex: none; padding: 2px 8px; border-radius: 99px; background: #00000026; color: #fff8e8; font: 700 11.5px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+}
+@keyframes pjGlanceLow { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .pj-glance-s.low u { animation: none; } }

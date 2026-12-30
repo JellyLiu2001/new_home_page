@@ -1578,6 +1578,12 @@
   }
   function refuse(en, zh) { start('no', 700); say(en, zh); }
 
+  // phones: the stat panel is far below the handheld, so a small row of bars sits on the handheld itself (CSS shows it only there)
+  var miniRow = h('div', 'pj-glance'), miniBars = {};
+  miniRow.setAttribute('aria-hidden', 'true');
+  [['hunger', '🍜'], ['mood', '💛'], ['energy', '⚡'], ['clean', '🫧']].forEach(function (q) { var d = h('span', 'pj-glance-s', '<b>' + q[1] + '</b><i><u></u></i>', miniRow); miniBars[q[0]] = { el: d, bar: d.querySelector('u') }; });
+  var miniCoins = h('span', 'pj-glance-c', '', miniRow);
+  root.querySelector('.pj-screen-wrap').after(miniRow);
   var stats = {};
   ['hunger', 'mood', 'energy', 'clean', 'phd'].forEach(function (k) {
     var el = root.querySelector('[data-stat="' + k + '"]');
@@ -1592,6 +1598,7 @@
       stats[k].bar.style.width = v + '%';
       stats[k].num.textContent = v + (k === 'phd' ? '%' : '');
       stats[k].el.classList.toggle('low', k !== 'phd' && v < 25);
+      if (miniBars[k]) { miniBars[k].bar.style.width = v + '%'; miniBars[k].el.classList.toggle('low', v < 25); }
     }
     var age = Math.floor((Date.now() - S.born) / DAY);
     var m = L('Age: ' + age + (age === 1 ? ' day' : ' days'), '年龄：' + age + ' 天') + ' · ' +
@@ -1602,6 +1609,7 @@
     led.classList.toggle('on', needsAttention());
     led.classList.toggle('on', needsAttention());
     root.classList.toggle('is-asleep', S.asleep);
+    var mc = '🪙 ' + (S.cheat ? '∞' : S.coins); if (miniCoins.textContent !== mc) miniCoins.textContent = mc;
     todayUI(); roomUI(); hintUI();
   }
 
