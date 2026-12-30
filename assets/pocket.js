@@ -414,8 +414,9 @@
     ctx.save(); ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip();
     rect(ix, iy, iw, ih, sky);
     if (tod === 'day' && wx === 'clear') { glow(ix + iw - 4, iy + 3.6, 7, '#fff3b0', 0.9); el(ix + iw - 4, iy + 3.6, 1.7, 1.7, '#ffd94a'); }
-    if (tod === 'dusk') { glow(ix + iw * 0.6, iy + ih - 3, 9, '#ffe0a0', 0.9); el(ix + iw * 0.6, iy + ih - 3, 2, 2, '#fff0bd'); }
-    if (tod === 'night' && wx === 'clear') { for (i = 0; i < 9; i++) al(0.4 + 0.6 * Math.abs(Math.sin(t / 900 + i)), function () { el(ix + (i * 5.3) % iw, iy + 1 + (i * 3.1) % (ih * 0.6), 0.15, 0.15, '#fff'); }); glow(ix + iw - 4.5, iy + 3.5, 5, '#f6efc6', 0.35); el(ix + iw - 4.5, iy + 3.5, 1.6, 1.6, '#f8f1cf'); el(ix + iw - 3.8, iy + 3, 1.35, 1.35, '#1a2649'); }
+    if (tod === 'dusk' && holiday() !== 'midautumn') { glow(ix + iw * 0.6, iy + ih - 3, 9, '#ffe0a0', 0.9); el(ix + iw * 0.6, iy + ih - 3, 2, 2, '#fff0bd'); }
+    if (tod !== 'day' && wx !== 'rain' && holiday() === 'midautumn') { glow(ix + iw * 0.7, iy + ih * 0.32, 9, '#fff3c4', 0.6); el(ix + iw * 0.7, iy + ih * 0.32, 3.2, 3.2, ['#fff8dc', '#f3d98a']); el(ix + iw * 0.7 - 1, iy + ih * 0.32 - 0.8, 0.7, 0.6, '#e6c46e88'); el(ix + iw * 0.7 + 1, iy + ih * 0.32 + 0.9, 0.9, 0.7, '#e6c46e88'); }
+    else if (tod === 'night' && wx === 'clear') { for (i = 0; i < 9; i++) al(0.4 + 0.6 * Math.abs(Math.sin(t / 900 + i)), function () { el(ix + (i * 5.3) % iw, iy + 1 + (i * 3.1) % (ih * 0.6), 0.15, 0.15, '#fff'); }); glow(ix + iw - 4.5, iy + 3.5, 5, '#f6efc6', 0.35); el(ix + iw - 4.5, iy + 3.5, 1.6, 1.6, '#f8f1cf'); el(ix + iw - 3.8, iy + 3, 1.35, 1.35, '#1a2649'); }
     if (tod !== 'night' && wx !== 'clear' || tod === 'day') for (i = 0; i < 2; i++) { var cx = ix - 5 + ((t / 2600) + i * 13) % (iw + 10), cy = iy + 5 + i * 4; al(0.9, function () { el(cx, cy, 2.6, 0.9, '#fff'); el(cx - 0.6, cy - 0.7, 1.3, 1, '#fff'); el(cx + 1, cy - 0.4, 1, 0.8, '#fff'); }); }
     // the street outside
     al(tod === 'night' ? 0.55 : 0.8, function () { for (i = 0; i < 6; i++) { var bx = ix + i * iw / 5.4 - 1, bh = 2.6 + (i * 7) % 3; rect(bx, iy + ih - bh, iw / 5.8, bh, tod === 'night' ? '#141c38' : ['#c98f72', '#d8b48f', '#a9bccb', '#c7a18a', '#b8c4a8', '#d3a98c'][i]); po([[bx - 0.2, iy + ih - bh], [bx + iw / 11.6, iy + ih - bh - 1.3], [bx + iw / 5.8 + 0.2, iy + ih - bh]], tod === 'night' ? '#0e1530' : '#7a5a50'); rect(bx + 0.9, iy + ih - bh + 0.8, 0.7, 0.8, tod === 'day' ? '#eaf4fa' : '#ffd97a'); rect(bx + 2.2, iy + ih - bh + 0.8, 0.7, 0.8, tod === 'day' ? '#eaf4fa' : i % 2 ? '#ffd97a' : '#2a3560'); } });
@@ -536,6 +537,12 @@
       drop(44, 62, 7); rr(43, 58, 2.4, 4, 0.3, soft2('#7a5232')); [[60, 7.6, 7], [55, 6.2, 6.4], [50.4, 4.6, 6]].forEach(function (q) { pa('M' + (44.2 - q[1]) + ' ' + q[0] + 'Q44.2 ' + (q[0] + 1.6) + ' ' + (44.2 + q[1]) + ' ' + q[0] + 'L44.2 ' + (q[0] - q[2] - 1.6) + 'Z', ['#4a9a5a', '#22613a'], null, 0, q[0] - q[2] - 1, q[0] + 1); });
       star5(44.2, 41.6, 1.5, '#ffd94a'); for (i = 0; i < 9; i++) { var bc = ['#e0453a', '#ffd23f', '#57c7ff'][i % 3], by = 47 + i * 1.4, bw = (by - 43) * 0.36; var bx2 = 44.2 + Math.sin(i * 2.4) * bw; if ((i + Math.floor(t / 400)) % 3 === 0) glow(bx2, by, 1.8, bc, 0.7); el(bx2, by, 0.6, 0.6, [shade(bc, 0.3), shade(bc, -0.15)]); }
       rr(49.6, 58, 4.4, 4, 0.3, soft2('#d8484e')); rr(51.4, 58, 0.8, 4, 0, '#ffd23f'); pa('M51.8 58C50.4 56.6 49.8 57.6 51.8 58C53.8 57.6 53.2 56.6 51.8 58Z', null, '#ffd23f', 0.35);
+    } else if (hol === 'midautumn') { // two round lanterns glowing on the wall
+      [13, 60].forEach(function (lx, k) { at(lx, 0, function () { ln([0, 0, 0, 3], '#6b4a22', 0.25); glow(0, 6.4, 6, '#ffd27a', 0.5); el(0, 6.4, 3.4, 3.4, ['#ffd166', '#f08a24']); [1.2, 2.4].forEach(function (q) { el(0, 6.4, q, 3.4, null, '#fff3c477', 0.18); }); rr(-1.3, 2.7, 2.6, 0.7, 0.2, '#b5542a'); rr(-1.3, 9.5, 2.6, 0.7, 0.2, '#b5542a'); ln([0, 10.2, 0, 12.4], '#e0453a', 0.3); }, 1, Math.sin(t / 1200 + k) * 0.05); });
+    } else if (hol === 'halloween') { // a carved pumpkin on the floor, lit after dark
+      drop(24, 62, 4); el(24, 59.2, 4.2, 3, ['#ff9a2e', '#d9610f']); el(22, 59.2, 1.6, 2.9, null, '#b8500c88', 0.2); el(26, 59.2, 1.6, 2.9, null, '#b8500c88', 0.2); rr(23.6, 55.4, 0.9, 1.6, 0.3, '#5d7a33');
+      var lit = hourKind() !== 'day', fc = lit ? '#ffe27a' : '#5a2a08'; if (lit) glow(24, 59.4, 6, '#ffb13b', 0.45);
+      pa('M21.9 58.4L22.9 57.4L23.5 58.6Z', fc); pa('M26.1 58.4L25.1 57.4L24.5 58.6Z', fc); pa('M21.8 60L26.2 60L25.4 61.2L24.6 60.6L24 61.3L23.4 60.6L22.6 61.2Z', fc);
     } else if (hol === 'cny') { // red lanterns and a fu on the wall
       [13, 60].forEach(function (lx, k) { at(lx, 0, function () { ln([0, 0, 0, 3], '#6b2a22', 0.25); rr(-1.6, 2.8, 3.2, 0.7, 0.2, '#e8b64c'); el(0, 6.2, 4, 3, ['#f2473f', '#b0161d']); [1.3, 2.7].forEach(function (q) { el(0, 6.2, q, 3, null, '#ff8d6a77', 0.18); }); rr(-1.6, 8.9, 3.2, 0.7, 0.2, '#e8b64c'); for (i = -1; i < 2; i++) ln([i * 0.6, 9.6, i * 0.6, 12], '#e8b64c', 0.22); }, 1, Math.sin(t / 1100 + k) * 0.05); });
       at(89.5, 30, function () { ctx.rotate(Math.PI / 4); rr(-2.7, -2.7, 5.4, 5.4, 0.2, soft2('#d6262b'), '#e8b64c', 0.25); ctx.rotate(-Math.PI / 4); txt('福', 0, 0.1, 3.6, '#ffd97a'); });
@@ -2347,6 +2354,7 @@
   }
 
   /* ---- life events: one in a while, a few a day at most */
+  var MIDAUTUMN = { 2026: '9-25', 2027: '9-15', 2028: '10-3', 2029: '9-22', 2030: '9-12', 2031: '10-1', 2032: '9-19' }; // the 15th of the 8th lunar month
   var CNY = { 2026: '2-17', 2027: '2-6', 2028: '1-26', 2029: '2-13', 2030: '2-3', 2031: '1-23', 2032: '2-11' };
   function awakeOnly() { return !S.asleep; }
   // which festival is on right now: decorations go up by themselves
@@ -2357,6 +2365,8 @@
     if (c) { var cp = c.split('-'), cd = new Date(y, +cp[0] - 1, +cp[1]), diff = (d - cd) / DAY; if (diff > -2 && diff < 6) return 'cny'; }
     if (m === 11 || (m === 0 && dd <= 5)) return 'xmas'; // up from December until Twelfth Night
     if (m === 10 && dd >= 4 && dd <= 6) return 'bonfire';
+    var ma = MIDAUTUMN[y]; if (ma) { var mp = ma.split('-'), md2 = (d - new Date(y, +mp[0] - 1, +mp[1])) / DAY; if (md2 > -2 && md2 < 2) return 'midautumn'; }
+    if (m === 9 && dd >= 25) return 'halloween';
     return '';
   }
   var EVENTS = [
@@ -2399,6 +2409,8 @@
     if (d.getMonth() === 11 && d.getDate() === 25 && S.holiday !== 'x' + y) { S.holiday = 'x' + y; ev = [["The UK's everything-is-closed season again.", '英国又到了啥都不开门的时候'], ['Christmas: everything was closed', '圣诞节，啥都不开门']]; if (S.owned.includes(7)) S.outfit = 7; }
     else if (CNY[y] === md && S.holiday !== 'c' + y) { S.holiday = 'c' + y; ev = [['Made dumplings and video-called Mum. Happy New Year!', '包了饺子，跟妈视频拜年，过年好！'], ['Chinese New Year: made dumplings and video-called Mum', '春节：包了饺子，跟妈视频拜年']]; contact('mum', 'call', t, true); S.pantry.dumpling = (S.pantry.dumpling || 0) + 6; if (S.owned.includes(12)) S.outfit = 12; }
     else if (d.getMonth() === 10 && d.getDate() === 5 && hourAt(t) >= 18 && S.holiday !== 'b' + y) { S.holiday = 'b' + y; ev = [['Remember, remember, the fifth of November. Fireworks!', '篝火之夜，外面在放烟花！'], ['Bonfire Night: watched the fireworks', '篝火之夜，看了烟花']]; }
+    else if (MIDAUTUMN[y] === md && hourAt(t) >= 18 && S.holiday !== 'm' + y) { S.holiday = 'm' + y; ev = [['Mooncakes, and a video call with Mum under the same moon. 🥮', '吃了月饼，和妈视频，看的是同一个月亮 🥮'], ['Mid-Autumn Festival: mooncakes and a video call with Mum', '中秋节：吃月饼，和妈视频']]; contact('mum', 'call', t, true); }
+    else if (d.getMonth() === 9 && d.getDate() === 31 && hourAt(t) >= 18 && S.holiday !== 'h' + y) { S.holiday = 'h' + y; ev = [['Bought sweets for trick-or-treaters. Nobody came. Ate them all. 🎃', '买了糖等小孩来要，一个都没来，自己全吃了 🎃'], ['Halloween: bought sweets, nobody knocked, ate them himself', '万圣节：买了糖没人来，自己吃了']]; S.hunger = clamp(S.hunger + 10); }
     else if (newYearsEve(t) && d.getMonth() === 0 && S.holiday !== 'n' + y) { // the first hours of New Year's Day: the midnight countdown
       S.holiday = 'n' + y;
       ev = [['3, 2, 1… Happy New Year! 🎆 This is the year I finish the PhD.', '3、2、1……新年快乐！🎆 今年一定毕业'], ["New Year's Eve: counted down to midnight with the fireworks on TV", '跨年夜：跟着电视里的烟花倒数到零点']];
