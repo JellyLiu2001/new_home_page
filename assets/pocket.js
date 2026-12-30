@@ -3309,6 +3309,24 @@
     showMenu({ fn: function () { M.map(back); }, back: back, icon: '🗺️', en: 'Map', zh: '地图', cols: 3,
       items: ROOMS.map(function (r) { var al = roomAlert(r.id); return { icon: r.icon, en: r.en, zh: r.zh, sub: al ? ['Needs you!', '需要你！'] : r.id === S.scene ? ['You are here', '你在这里'] : null, on: r.id === S.scene, awake: false, act: function () { goRoom(r.id); } }; }) });
   };
+  // a photo of the screen: the share sheet on phones that have one, otherwise a PNG download
+  function snapPhoto() {
+    try {
+      draw(performance.now());
+      cv.toBlob(function (blob) {
+        if (!blob) return;
+        var d = new Date(), name = 'pocket-jelly-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.png';
+        var file = window.File ? new File([blob], name, { type: 'image/png' }) : null;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
+          navigator.share({ files: [file], title: 'Pocket Jelly' }).catch(function () {});
+        } else {
+          var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        }
+        sfx('pop'); toast('📸 Snap!', '📸 咔嚓！');
+      }, 'image/png');
+    } catch (e) { toast("Couldn't take the photo", '拍照失败'); }
+  }
   // save codes: the game lives in this browser's storage, so a code is the way to back him up or move him to another phone
   function saveCodeOf() { save(); return 'PJ1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
   function readSaveCode(code) {
@@ -4103,6 +4121,7 @@
       { icon: '🏆', en: 'Achievements', zh: '成就', sub: [S.badges.length + '/' + BADGES.length, S.badges.length + '/' + BADGES.length], awake: false, act: function () { M.badges(M.start); } },
       { icon: '🤖', en: 'Auto life', zh: '自主生活', sub: S.autoLife ? ['On: he looks after himself', '开：会自己照顾自己'] : ['Off', '关'], on: S.autoLife, awake: false, act: function () { S.autoLife = !S.autoLife; S.nextAuto = Date.now() + 60000; } },
       { icon: '❓', en: 'How to play', zh: '怎么玩', awake: false, act: function () { M.help(M.start); } },
+      { icon: '📸', en: 'Photo', zh: '拍照', sub: ['Save this screen', '保存当前画面'], awake: false, close: true, act: function () { requestAnimationFrame(snapPhoto); } },
       { icon: S.sound ? '🔊' : '🔇', en: 'Sound', zh: '音效', sub: S.sound ? ['On: handheld blips', '开：游戏机音效'] : ['Off', '关'], on: !!S.sound, awake: false, act: function () { S.sound = !S.sound; sfx('pop'); } },
       { icon: '💾', en: 'Save code', zh: '存档码', sub: ['Move him to another device', '换设备也能接着养'], awake: false, act: function () { M.saveCode(M.start); } }] });
   };
