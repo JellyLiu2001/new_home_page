@@ -3769,7 +3769,13 @@
     ['viva', '🎓', 'The viva', '答辩', function () { return S.grads > 0; }]
   ];
   var REVIEW_LINES = [['The panel said: keep going.', '评审组说：继续加油。'], ['Passed. Two pages of comments, all of them fair.', '过了。两页意见，都挺中肯。'], ['Passed. Somebody asked about the timeline. Gulp.', '过了。有人问时间线，咽了口水。']];
-  function vivaDays() { return Math.max(0, Math.ceil((100 - S.phd) / 6)); }
+  // days left at the pace of the last few days he actually worked (6% a day until there is a record)
+  function vivaDays() {
+    var ks = Object.keys(S.diaries).sort(function (a, b) { return dayTime(b) - dayTime(a); }).slice(0, 4), sum = 0, n = 0;
+    ks.forEach(function (k) { var v = S.diaries[k]; if (v && v.phd > 0) { sum += v.phd; n++; } });
+    var pace = n ? Math.max(3, sum / n) : 6;
+    return Math.max(0, Math.ceil((100 - S.phd) / pace));
+  }
   function msTick(t, quiet) {
     MILESTONES.forEach(function (m) {
       if (S.ms.includes(m[0]) || !m[4]()) return; S.ms.push(m[0]);
