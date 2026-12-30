@@ -2373,6 +2373,11 @@
     if (d.getMonth() === 11 && d.getDate() === 25 && S.holiday !== 'x' + y) { S.holiday = 'x' + y; ev = [["The UK's everything-is-closed season again.", '英国又到了啥都不开门的时候'], ['Christmas: everything was closed', '圣诞节，啥都不开门']]; if (S.owned.includes(7)) S.outfit = 7; }
     else if (CNY[y] === md && S.holiday !== 'c' + y) { S.holiday = 'c' + y; ev = [['Made dumplings and video-called Mum. Happy New Year!', '包了饺子，跟妈视频拜年，过年好！'], ['Chinese New Year: made dumplings and video-called Mum', '春节：包了饺子，跟妈视频拜年']]; contact('mum', 'call', t, true); S.pantry.dumpling = (S.pantry.dumpling || 0) + 6; if (S.owned.includes(12)) S.outfit = 12; }
     else if (d.getMonth() === 10 && d.getDate() === 5 && hourAt(t) >= 18 && S.holiday !== 'b' + y) { S.holiday = 'b' + y; ev = [['Remember, remember, the fifth of November. Fireworks!', '篝火之夜，外面在放烟花！'], ['Bonfire Night: watched the fireworks', '篝火之夜，看了烟花']]; }
+    else if (newYearsEve(t) && d.getMonth() === 0 && S.holiday !== 'n' + y) { // the first hours of New Year's Day: the midnight countdown
+      S.holiday = 'n' + y;
+      ev = [['3, 2, 1… Happy New Year! 🎆 This is the year I finish the PhD.', '3、2、1……新年快乐！🎆 今年一定毕业'], ["New Year's Eve: counted down to midnight with the fireworks on TV", '跨年夜：跟着电视里的烟花倒数到零点']];
+      contact('mum', 'call', t, true);
+    }
     if (!ev) return;
     S.mood = clamp(S.mood + 10); earn(25); note('event', ev[1][0], ev[1][1], t);
     if (!quiet && !S.asleep) { say(ev[0][0], ev[0][1], 4000); toast('🎁 +25 🪙', '🎁 +25 🪙'); }
@@ -2386,12 +2391,12 @@
     S.wasAsleep = S.asleep;
     if (S.heater) td.heated = true;
     Object.keys(CHATS).forEach(function (id) { var th = thread(id); if (live(id) && myTurn(id) && th.wait && t - th.wait > 2 * HOUR) finishChat(id, t); });
+    holidays(t, quiet); // checked every tick, so the New Year countdown lands on midnight
     if (t < S.nextLife) return;
     S.nextLife = t + 10 * 60000;
     gardenTick(t); msTick(t, quiet); bdayTick(t, quiet); momentTick(t); labTick(t, quiet); visitTick(t, quiet);
     var hh = hourAt(t); if (!S.asleep && hh >= 2 && hh < 5 && chance(0.03)) catchCold(t, ['stayed up too late and caught a cold', '熬夜熬感冒了'], quiet);
     td.mood += S.mood; td.n++;
-    holidays(t, quiet);
     automations(t, quiet);
     if (t - S.lastOut > 2 * DAY && !S.asleep) {
       S.mood = clamp(S.mood - 0.5);
