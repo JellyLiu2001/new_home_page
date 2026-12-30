@@ -1,0 +1,58 @@
+/* Comfort page: the quiet half of the celebrate page. Loaded after celebrate.css, whose layout it shares */
+.page-comfort { background: #0a1020; }
+.page-comfort .cel-sky { background: radial-gradient(110% 70% at 50% 112%, #7a4630 0%, #3a2c46 32%, #162038 62%, #0a1020 88%); }
+.page-comfort .cel-sky::before { opacity: .5; animation-duration: 260s; }
+.page-comfort .cel-sky i { opacity: .16; animation-duration: 34s; }
+.page-comfort .cel-sky i:nth-child(1) { background: radial-gradient(closest-side, #7d9be0, transparent); }
+.page-comfort .cel-sky i:nth-child(2) { background: radial-gradient(closest-side, #6fb7c9, transparent); }
+.page-comfort .cel-sky i:nth-child(3) { background: radial-gradient(closest-side, #ffb27a, transparent); }
+.page-comfort .cel-eyebrow { color: #ffc69a; }
+.page-comfort .cel-title { background: linear-gradient(90deg, #fff, #ffd9b8, #c9dcff); -webkit-background-clip: text; background-clip: text; }
+.page-comfort .cel-sub { color: #cfd6e8; }
+.page-comfort .cel-reason input:focus { border-color: #ffc69a; box-shadow: 0 0 0 6px #ffc69a22; }
+.page-comfort .cel-chips button:hover, .page-comfort .cel-modes button:hover, .page-comfort .cel-tool:hover { border-color: #ffc69a; }
+.page-comfort .cel-modes button[aria-checked="true"] { background: #ffc69a; border-color: #ffc69a; color: #1a1420; }
+.page-comfort .cel-stats b { background: linear-gradient(180deg, #fff, #ffc69a); -webkit-background-clip: text; background-clip: text; }
+.page-comfort .cel-list time { color: #ffc69a; }
+.page-comfort .cel-list li.new { border-color: #ffc69a88; }
+.page-comfort .cel-toast { background: #ffd9b8; }
+
+/* the jellyfish you press */
+.com-btn-wrap { margin: 26px 0 18px; display: grid; justify-items: center; }
+.com-go { position: relative; width: clamp(200px, min(56vw, 32vh), 270px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.com-halo { position: absolute; inset: -16%; border-radius: 50%; background: radial-gradient(closest-side, #ffb27a88, #ffb27a2e 58%, transparent); animation: comBreath 7s ease-in-out infinite; }
+.com-go svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: comBreath 7s ease-in-out infinite; }
+.com-go .legs path { transform-origin: 100px 120px; animation: comSway 6s ease-in-out infinite alternate; }
+.com-go .legs path:nth-child(even) { animation-direction: alternate-reverse; }
+.com-go .arm { transform-box: fill-box; transition: transform .7s cubic-bezier(.3,1.2,.4,1); }
+.com-go .arm.l { transform-origin: 100% 0; transform: rotate(34deg); }
+.com-go .arm.r { transform-origin: 0 0; transform: rotate(-34deg); }
+.com-go.hug .arm { transform: none; }
+.com-go .you { opacity: 0; transform: translateY(26px); transition: opacity .5s, transform .7s; }
+.com-go.hug .you { opacity: 1; transform: none; }
+@keyframes comBreath { 50% { transform: scale(1.05); } }
+@keyframes comSway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.com-go.guided svg, .com-go.guided .com-halo { animation: none; transform: scale(var(--b, 1)); transition: transform var(--bt, 4s) ease-in-out; }
+.com-go:focus-visible { outline: 3px solid #fff; outline-offset: 10px; }
+.com-word { margin: 6px 0 0; min-height: 1.3em; font: 700 clamp(20px, 5vw, 26px)/1.3 var(--sans); color: #fff; }
+.com-word small { display: block; min-height: 1.4em; margin-top: 4px; font: 500 13px/1.4 var(--sans); color: #b8c1d8; }
+
+/* what it says back */
+.page-comfort .cel-shout::before { background: radial-gradient(ellipse 75% 50% at 50% 50%, #0a1020ee 0%, #0a1020aa 50%, transparent 82%); }
+.com-say { position: relative; display: grid; gap: 18px; justify-items: center; max-width: 680px; }
+.com-say b { font: 400 clamp(28px, 6.2vw, 54px)/1.3 var(--serif); color: #fff; text-wrap: balance; }
+.com-say i { font: 400 italic clamp(16px, 3.6vw, 21px)/1.4 var(--serif); color: #ffd9b8; overflow-wrap: anywhere; }
+.com-say b, .com-say i { animation: comIn 1.2s ease-out both; }
+.com-say b { animation-delay: .25s; }
+@keyframes comIn { from { opacity: 0; transform: translateY(14px); } }
+.page-comfort .cel-shout.out { animation: comOut .9s ease-in forwards; }
+@keyframes comOut { to { opacity: 0; } }
+
+/* diary */
+.com-ok { flex: none; border: 1px solid #ffffff30; border-radius: 999px; background: none; color: #ffd9b8; padding: 7px 12px; font: 600 12.5px/1 var(--sans); cursor: pointer; text-decoration: none; }
+.com-ok:hover { border-color: #ffc69a; color: #fff; }
+.cel-list li.past .why { color: #98a2ba; text-decoration: line-through; text-decoration-color: #98a2ba80; }
+.com-help { margin: 34px 0 0; padding: 18px 20px; border-radius: 18px; border: 1px solid #ffffff1a; background: #ffffff0a; color: #cfd6e8; font-size: 14.5px; line-height: 1.65; }
+.com-help a { color: #ffd9b8; }
+@media (prefers-reduced-motion: reduce) { .com-go svg, .com-halo, .com-go .legs path, .com-say b, .com-say i { animation: none; } }

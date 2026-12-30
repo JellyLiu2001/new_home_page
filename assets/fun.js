@@ -56,6 +56,7 @@
     { k: 'page', en: 'Games', zh: '游戏', p: 'games', kw: 'game games play 游戏 小游戏', id: 'games', s: 'life' },
     { k: 'page', en: 'Pocket Jelly (game)', zh: '口袋金桔（游戏）', p: 'pocket-jelly', kw: 'pocket jelly virtual pet tamagotchi game 口袋金桔 电子宠物 游戏', id: 'pocket-jelly', s: 'life' },
     { k: 'page', en: 'Celebrate', zh: '庆祝', p: 'celebrate', kw: 'celebrate celebration party fireworks confetti champagne button 庆祝 烟花 彩纸 香槟 派对 开心', id: 'celebrate', s: 'life' },
+    { k: 'page', en: 'Comfort', zh: '安慰', p: 'comfort', kw: 'comfort hug sad tired lantern breathe rain 安慰 抱抱 难过 累 天灯 孔明灯 深呼吸 听雨', id: 'comfort', s: 'life' },
     { k: 'page', en: 'Road to Skye (game)', zh: '去斯凯岛的路（游戏）', p: 'road-to-skye', kw: 'road trip skye jazz car drive driving game scotland 公路 自驾 斯凯岛 游戏', id: 'road-to-skye', s: 'life' },
     // sections
     { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about#press', kw: 'news media article 新闻 报道' },
@@ -221,6 +222,7 @@
     setSbLabel(); langHooks.push(setSbLabel);
     sb.addEventListener('click', function () { openPalette(); });
     langBtn.parentNode.insertBefore(sb, langBtn);
+    if (window.jellyDrop) jellyDrop(sb, [{ en: 'Terminal', zh: '终端', act: function () { closePalette(); openTerm(); } }]);
   }
 
   /* ------------------------------------------------------------------

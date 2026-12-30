@@ -307,6 +307,7 @@ try {
   var cur = -1;
   seq.forEach(function (a, i) { if (norm(a.pathname) === here) cur = i; });
   var active = header.querySelector('nav a[aria-current="page"]');
+  if (cur < 0 && active) cur = seq.indexOf(active); // a page that sits under one of the links
 
   // tab bar
   var bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Tabs');
@@ -317,7 +318,7 @@ try {
     if (a === active) t.setAttribute('aria-current', 'page');
     t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[key(a)] + '</svg><span class="tb-label">' + a.innerHTML + '</span>';
     t.addEventListener('click', function (e) {
-      if (a === active && !t.hash && !a.target) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (a === active && norm(a.pathname) === here && !t.hash && !a.target) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
       var j = seq.indexOf(a); if (j >= 0 && cur >= 0) dir(j > cur ? 'fwd' : 'back');
     });
     bar.appendChild(t);
@@ -392,4 +393,57 @@ try {
     } else { setX(0, true); setTimeout(reset, 260); }
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+})();
+
+// ---- Menus under the header: they drop down when the mouse rests on a link (phones have the same choices on the pages)
+// jellyDrop(anchor, items): an item is { en, zh, href } or { en, zh, act }
+window.jellyDrop = (function () {
+  var header = document.querySelector('.nav'), openOne = null;
+  var norm = function (p) { return p.replace(/index(\.html)?$/, '').replace(/\.html$/, ''); };
+  return function (link, items) {
+    if (!header || !link) return;
+    var box = document.createElement('div'), t = 0, back = false; box.className = 'nav-drop';
+    items.forEach(function (it) {
+      var a = document.createElement(it.href ? 'a' : 'button');
+      a.innerHTML = '<span lang="en">' + it.en + '</span><span lang="zh">' + it.zh + '</span>';
+      if (it.href) a.href = it.href; else a.type = 'button';
+      a.addEventListener('click', function () { shut(); if (it.act) it.act(); else if (a.hash && norm(a.pathname) === norm(location.pathname)) scrollTo(0, 0); });
+      box.appendChild(a);
+    });
+    var list = Array.prototype.slice.call(box.children);
+    header.appendChild(box);
+    var shut = function () { clearTimeout(t); box.classList.remove('open'); if (openOne === shut) openOne = null; };
+    var close = function (ms) { clearTimeout(t); t = setTimeout(shut, ms); };
+    var open = function () {
+      clearTimeout(t); if (openOne && openOne !== shut) openOne(); openOne = shut;
+      list.forEach(function (a) { if (a.href && norm(a.pathname) === norm(location.pathname) && a.hash === location.hash) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      var r = link.getBoundingClientRect(), h = header.getBoundingClientRect(), half = box.offsetWidth / 2 + 8;
+      box.style.left = Math.max(half, Math.min(h.width - half, r.left - h.left + r.width / 2)) + 'px'; box.style.top = (r.bottom - h.top) + 'px'; box.classList.add('open');
+    };
+    [link, box].forEach(function (e) {
+      e.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'touch') open(); });
+      e.addEventListener('pointerleave', function () { close(220); });
+      e.addEventListener('focusout', function () { close(120); });
+    });
+    link.addEventListener('focus', function () { if (!back && link.matches(':focus-visible')) open(); });
+    link.addEventListener('click', shut);
+    link.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); open(); void box.offsetWidth; list[0].focus(); } });
+    box.addEventListener('focusin', function () { clearTimeout(t); });
+    box.addEventListener('keydown', function (e) {
+      var n = list.indexOf(document.activeElement), d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+      if (e.key === 'Escape' || (d && n + d < 0)) { e.preventDefault(); back = true; link.focus(); back = false; shut(); } else if (d) { e.preventDefault(); list[Math.min(list.length - 1, n + d)].focus(); }
+    });
+  };
+})();
+(function () {
+  var MENUS = {
+    celebrate: [['Comfort', '安慰', 'comfort']],
+    gallery: [['Travel', '旅游', '#travel'], ['Inventions', '发明', '#inventions'], ['Friends', '朋友', '#friends'], ['Middle school', '初中', '#school'], ['High school', '高中', '#highschool']],
+    showcase: [['Showroom', '展厅', '#cars'], ['Shoe cabinet', '鞋柜', '#shoes'], ['Electronics window', '电子产品', '#tech'], ['Toy shelf', '玩具书架', '#toys'], ['Transport museums', '交通博物馆', '#museums'], ['Postcard wall', '明信片墙', '#cards'], ['Game arcade', '游戏厅', '#games']],
+    games: [['Pocket Jelly', '口袋金桔', 'pocket-jelly'], ['Road to Skye', '去斯凯岛的路', 'road-to-skye']]
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.nav nav a'), function (a) {
+    var h = a.getAttribute('href') || '', k = h.replace(/^.*\//, ''), up = h.slice(0, h.length - k.length); if (!MENUS[k]) return;
+    jellyDrop(a, MENUS[k].map(function (m) { return { en: m[0], zh: m[1], href: m[2].charAt(0) === '#' ? h + m[2] : up + m[2] }; }));
+  });
 })();

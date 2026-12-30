@@ -24,9 +24,10 @@ life.html             life home: intro, writing bento, friends, guestbook
 gallery.html          Photo gallery
 writing.html          List of life articles
 games.html            Pocket Jelly, a virtual pet (assets/pocket.js)
+celebrate.html        the celebration button; comfort.html is its quiet twin (a menu under the same nav link)
 writing/*.html        the other articles
 assets/style.css      styles (shared by every page)
-assets/main.js        language toggle, scroll reveal, lightbox, open-project-from-link
+assets/main.js        language toggle, scroll reveal, lightbox, open-project-from-link, menus under the nav links (MENUS)
 assets/img/           site photos (EXIF/GPS removed)
 assets/img/projects/  project screenshots and demo-day slides
 assets/img/writing/   article photos (resized, EXIF/GPS removed)
