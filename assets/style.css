@@ -1630,7 +1630,7 @@ html[data-lang="zh"] .sc-cards .ex-photo::after { content: "来自路上的问�
 .pj-menu.cards .pj-tile-art canvas { height: 40px; border-radius: 3px; }
 .pj-menu.small .pj-tile-art { height: 24px; font-size: 19px; }
 .pj-menu.small .pj-tile { font-size: 11px; padding: 7px 3px; }
-.pj-tile-t { overflow-wrap: anywhere; }
+.pj-tile-t { overflow-wrap: normal; -webkit-hyphens: auto; hyphens: auto; } /* a long English word gets a hyphen where the browser can, never a stray last letter */
 .pj-tile-s { color: #cdbfe0; font-size: 10.5px; font-weight: 500; }
 .pj-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
 .pj-chips em { padding: 1px 4px; border-radius: 6px; background: #4ef08a26; color: #a5f5c5; font: 700 10px var(--sans); font-style: normal; }

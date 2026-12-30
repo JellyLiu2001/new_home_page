@@ -2824,6 +2824,7 @@
   function showMenu(o) {
     var again = !menu.hidden && curMenu === o.fn, keep = again ? focusables().indexOf(document.activeElement) : -1;
     menuGen++; curMenu = o.fn || null; menuBack = o.back || null;
+    if (!again) { clearTimeout(bubbleTimer); bubble.hidden = true; } // a fresh menu clears an old speech bubble that would sit on top of it
     menu.innerHTML = ''; menu.className = 'pj-menu' + (o.cls ? ' ' + o.cls : ''); menu.hidden = false; root.classList.add('menu-open');
     var head = h('div', 'pj-menu-head', null, menu);
     h('p', 'pj-menu-h', '<i aria-hidden="true">' + (o.icon || '') + '</i>' + L(o.en, o.zh), head);
