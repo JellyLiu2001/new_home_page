@@ -1987,9 +1987,10 @@ html { touch-action: manipulation; }
 
 /* ===== SEASONS (assets/seasons.js) ===== */
 .season-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
-.season-snow i { position: absolute; top: -20px; color: #fff; text-shadow: 0 0 6px #fff8; animation-name: snowFall, snowSway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
-@keyframes snowFall { to { top: 105%; } }
-@keyframes snowSway { from { margin-left: -14px; } to { margin-left: 14px; } }
+.season-snow i { position: absolute; top: -20px; color: #fff; text-shadow: 0 0 6px #fff8; will-change: transform, translate; animation-name: snowFall, snowSway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+/* moved with translate/transform (not top/margin) so the browser does not lay out and repaint every flake each frame */
+@keyframes snowFall { from { translate: 0 0; } to { translate: 0 calc(105vh + 20px); } }
+@keyframes snowSway { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
 .season-confetti i { position: absolute; top: -20px; border-radius: 2px; animation: confFall linear forwards; }
 @keyframes confFall { to { top: 108%; transform: rotate(var(--r)) translateX(30px); } }
 .season-lanterns { z-index: 15; }
