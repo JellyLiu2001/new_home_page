@@ -107,7 +107,7 @@
     var nowS = simNow || Date.now(), bedH = S.sleptAt ? new Date(S.sleptAt).getHours() : 0, minS = (bedH >= 18 || bedH < 7 ? 6 : 1.5) * HOUR;
     if (S.asleep && S.energy >= 100 && (!S.sleptAt || nowS - S.sleptAt >= minS)) {
       S.asleep = false;
-      if (!quiet) say('Good morning! ☀️', '早上好！☀️');
+      if (!quiet) { var wh = new Date(nowS).getHours(); if (wh >= 4 && wh < 12) say('Good morning! ☀️', '早上好！☀️'); else if (wh >= 12 && wh < 18) say('Nap over. Where was I? ☕', '午觉睡醒了，我刚才干嘛来着？☕'); else say('Awake again. Night owl mode 🦉', '又醒了，夜猫子模式启动 🦉'); }
     }
     if (!S.asleep && S.energy <= 0) {
       S.asleep = true; S.scene = 'bedroom'; S.sleptAt = simNow || Date.now();
@@ -2445,7 +2445,7 @@
     var p = curProject(), failed = chance(0.16);
     if (failed) { S.failures++; S.failStreak++; }
     else { if (S.failStreak >= 5) S.winAfter5 = true; S.failStreak = 0; S.projects[p.id] = clamp((S.projects[p.id] || 0) + gain); }
-    var line = failed ? pick(p.fails) : pick(p.lines.concat(STUDY));
+    var line = failed ? pick(p.fails) : pick(p.lines.concat(STUDY).filter(function (l) { return !/2am/.test(l[0]) || (h >= 1 && h < 4); })); // a '2am' line only at 2am
     note(failed ? 'fail' : 'study', line[0], line[1], t, p.id);
     dayStat(t).phd += gain;
     return { gain: gain, failed: failed, line: line };
