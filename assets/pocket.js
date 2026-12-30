@@ -103,12 +103,14 @@
       S.sick = true; S.sickAt = simNow || Date.now();
       if (!quiet) say("I don't feel well. Doctor?", '我不太舒服……带我看医生？', 3500);
     }
-    if (S.asleep && S.energy >= 100) {
+    // a night's sleep lasts at least 6 hours, a daytime nap at least an hour and a half (you can still wake him at the bed)
+    var nowS = simNow || Date.now(), bedH = S.sleptAt ? new Date(S.sleptAt).getHours() : 0, minS = (bedH >= 18 || bedH < 7 ? 6 : 1.5) * HOUR;
+    if (S.asleep && S.energy >= 100 && (!S.sleptAt || nowS - S.sleptAt >= minS)) {
       S.asleep = false;
       if (!quiet) say('Good morning! ☀️', '早上好！☀️');
     }
     if (!S.asleep && S.energy <= 0) {
-      S.asleep = true; S.scene = 'bedroom';
+      S.asleep = true; S.scene = 'bedroom'; S.sleptAt = simNow || Date.now();
       if (!quiet) say('…passed out 💤', '……直接睡着了 💤');
     }
   }
@@ -1724,7 +1726,7 @@
       if (S.energy < 80) { S.mood = clamp(S.mood - 8); say("Damn, I'm dead tired. What's all this crap?", '妈的困死了，整着逼事儿'); }
       else say('F**k, survived another day.', '操，又活了一天');
     } else {
-      closeMenu(); act = null; S.asleep = true; S.scene = 'bedroom'; note('sleep', 'went to bed', '睡觉'); say('Night night, babe.', '晚安宝贝儿');
+      closeMenu(); act = null; S.asleep = true; S.scene = 'bedroom'; S.sleptAt = Date.now(); note('sleep', 'went to bed', '睡觉'); say('Night night, babe.', '晚安宝贝儿');
     }
     render(); save();
   }
@@ -1888,7 +1890,9 @@
     }
     of('build').forEach(function (e) { zh.push(e.zh); en.push(e.en); });
     var fr = of('friend');
-    if (fr.length) { zh.push(uniq(fr.map(function (e) { return e.zh; })).join('，')); en.push(enList(uniq(fr.map(function (e) { return e.en; })))); }
+    if (fr.length) { var fz = uniq(fr.map(function (e) { return e.zh; })), fe = uniq(fr.map(function (e) { return e.en; }));
+      zh.push(fz.slice(0, 4).join('，') + (fz.length > 4 ? '，还和另外 ' + (fz.length - 4) + ' 个人聊过' : ''));
+      en.push(enList(fe.slice(0, 4).concat(fe.length > 4 ? ['caught up with ' + (fe.length - 4) + ' more people'] : []))); }
     if (of('hamster').length) { zh.push('顺便照顾了一下谷雨靠'); en.push('looked after Guyukao too'); }
     var evs = of('event'), ez = uniq(evs.map(function (e) { return e.zh; })), ee = uniq(evs.map(function (e) { return e.en; }));
     if (ez.length) { zh.push(ez.slice(0, 5).join('，')); en.push(ee.slice(0, 5).join('; ')); }
@@ -2442,7 +2446,7 @@
     if (S.sick && time - (S.sickAt || 0) > 2 * HOUR) { S.sick = false; S.hunger = Math.max(25, S.hunger); S.clean = Math.max(25, S.clean); S.dishes = Math.min(3, S.dishes); msg = ['I took my medicine.', '我自己吃药啦。']; anim = 'pill'; }
     else if (S.energy < 25 || (h >= 3 && h < 7 && S.energy < 85)) {
       var worked = S.log.some(function (e) { return (e.k === 'study' || e.k === 'fail') && time - e.t < 8 * HOUR; });
-      S.asleep = true; S.scene = 'bedroom'; note('sleep', 'went to bed', '睡觉', time);
+      S.asleep = true; S.scene = 'bedroom'; S.sleptAt = time; note('sleep', 'went to bed', '睡觉', time);
       msg = worked ? ["Not finished. Tomorrow's problem.", '今天又没干完，明天再说'] : ['Time for bed.', '困了，睡觉去。'];
     }
     else if (S.hunger < 40) { var f = autoMeal(); eatCore(f, time); room = 'kitchen'; anim = 'eat'; msg = ['Made myself some ' + f.en + '.', '自己弄了点' + f.zh + '。']; }
@@ -3245,7 +3249,7 @@
       L('A yellow ! means something needs you: dirty dishes, an empty stomach, a finished paper…', '黄色的 ! 表示有事要做：脏碗、肚子饿、论文写完了……'),
       L('Kitchen: food and the sink. Study: research (only at night) and papers. Garage: road trips. Shop: spend your coins.', '厨房吃饭洗碗；书房做科研（只在晚上）和投稿；车库自驾游；商店花金币。'),
       L('He has a life of his own: he shops, calls friends, builds things in the workshop and keeps a diary. Check his phone (bedroom, or MENU) to see what he got up to.', '他有自己的生活：会网购、联系朋友、在工作间捣鼓电子项目，每天写日记。看看他的手机（卧室床头或「菜单」）就知道他都干了啥。'),
-      L('Everything he buys has its own animation and its own use: gadgets are on the bench in the study, clothes have perks, car things are on the shelf in the garage.', '买到的每样东西都有自己的动画和用处：电子产品在书房的玩具台，衣服各有加成，汽车用品在车库的架子上。'),
+      L('Everything he buys has its own animation and its own use: gadgets go on the gadget shelf in the study, clothes have perks, car things are on the shelf in the garage.', '买到的每样东西都有自己的动画和用处：电子产品放在书房的收藏架，衣服各有加成，汽车用品在车库的架子上。'),
       L('Keyboard: arrow keys, Z or Enter = A, X or Esc = B.', '键盘：方向键，Z 或回车 = A，X 或 Esc = B。')] });
   };
   
