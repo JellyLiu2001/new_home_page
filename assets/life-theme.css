@@ -834,6 +834,8 @@ html.m-app .page-gallery .gallery a:active img { filter: brightness(.75); }
 
 /* seasonal greeting: above the tab bar instead of over the page title */
 html.m-app .season-note { top: auto; bottom: calc(var(--tb) + 66px); max-width: calc(100vw - 32px); }
+/* ...except on the Life home, where the bottom of the first screen is the hero text: there it sits under the header, over the photo */
+html.m-app body.page-life .season-note { top: calc(env(safe-area-inset-top, 0px) + 62px); bottom: auto; }
 /* inside a showcase hall: the back button stays pinned at the left of the strip, like an iOS back button */
 html.m-app .page-showcase .g-tabs .g-back { position: sticky; left: 10px; z-index: 1; background: #2a2533; color: var(--kq, #ffb35c); box-shadow: -12px 0 0 2px #15121d, 8px 0 12px -4px #15121d; }
 html.m-app .page-showcase .g-title h2 { font-size: 24px; }
