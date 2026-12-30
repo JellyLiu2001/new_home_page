@@ -1572,6 +1572,22 @@
     }
     toast(en.join(' · '), zh.join(' · '));
   }
+  // little chiptune blips, off until the player turns them on (Menu → Sound); square waves, like a real handheld
+  var actx = null;
+  function sfx(kind) {
+    if (!S.sound) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var notes = { tap: [[660, 0.035]], ok: [[784, 0.05], [1175, 0.07]], back: [[523, 0.05], [392, 0.06]], coin: [[988, 0.06], [1319, 0.12]], spend: [[440, 0.05], [330, 0.08]], pop: [[880, 0.04], [1047, 0.05], [1319, 0.08]] }[kind] || [[660, 0.04]];
+      var t = actx.currentTime + 0.01;
+      notes.forEach(function (n) {
+        var o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1]);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + n[1] + 0.02); t += n[1] * 0.9;
+      });
+    } catch (e) {}
+  }
   function toast(en, zh) {
     toastEl.innerHTML = L(en, zh); toastEl.hidden = false;
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
@@ -4053,6 +4069,7 @@
       { icon: '🏆', en: 'Achievements', zh: '成就', sub: [S.badges.length + '/' + BADGES.length, S.badges.length + '/' + BADGES.length], awake: false, act: function () { M.badges(M.start); } },
       { icon: '🤖', en: 'Auto life', zh: '自主生活', sub: S.autoLife ? ['On: he looks after himself', '开：会自己照顾自己'] : ['Off', '关'], on: S.autoLife, awake: false, act: function () { S.autoLife = !S.autoLife; S.nextAuto = Date.now() + 60000; } },
       { icon: '❓', en: 'How to play', zh: '怎么玩', awake: false, act: function () { M.help(M.start); } },
+      { icon: S.sound ? '🔊' : '🔇', en: 'Sound', zh: '音效', sub: S.sound ? ['On: handheld blips', '开：游戏机音效'] : ['Off', '关'], on: !!S.sound, awake: false, act: function () { S.sound = !S.sound; sfx('pop'); } },
       { icon: '💾', en: 'Save code', zh: '存档码', sub: ['Move him to another device', '换设备也能接着养'], awake: false, act: function () { M.saveCode(M.start); } }] });
   };
 
@@ -4174,7 +4191,7 @@
   root.querySelectorAll('[data-pad]').forEach(function (b) {
     var k = b.dataset.pad, dir = k === 'left' ? -1 : k === 'right' ? 1 : 0, t0 = 0, held = false;
     // a tiny buzz under the thumb, like real buttons (phones that support it; touch only)
-    b.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} });
+    b.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} sfx(k === 'a' ? 'ok' : k === 'b' ? 'back' : 'tap'); });
     if (dir) { // hold to keep walking, tap for a few steps
       b.addEventListener('pointerdown', function (e) { if (e.button) return; t0 = performance.now(); held = walkOn(dir); if (held) try { b.setPointerCapture(e.pointerId); } catch (x) {} });
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, function () { if (walk === dir) walk = 0; }); });
@@ -4191,7 +4208,7 @@
     var k = KEYS[e.key];
     if (!k || e.altKey || e.ctrlKey || e.metaKey || !e.target.closest('.pj-device')) return;
     if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'BUTTON' && !e.target.dataset.pad) return; // let real buttons click themselves
-    e.preventDefault(); if ((k === 'left' || k === 'right') && !simon && !mini && menu.hidden && roomy()) { if (!e.repeat || !walk) if (walkOn(k === 'left' ? -1 : 1)) walkKey = k; return; }
+    e.preventDefault(); if (!e.repeat) sfx(k === 'a' ? 'ok' : k === 'b' ? 'back' : 'tap'); if ((k === 'left' || k === 'right') && !simon && !mini && menu.hidden && roomy()) { if (!e.repeat || !walk) if (walkOn(k === 'left' ? -1 : 1)) walkKey = k; return; }
     pad(k);
   });
   window.pocketJellyCheat = toggleCheat; // the site terminal's hidden "ojbk" command calls this
@@ -4266,7 +4283,7 @@
       hudCoins.textContent = S.coins;
       if (lastCoins != null) {
         coinPill.classList.remove('bump'); void coinPill.offsetWidth; coinPill.classList.add('bump');
-        var dlt = S.coins - lastCoins, fx = h('span', 'pj-coin-fx' + (dlt < 0 ? ' neg' : ''), (dlt > 0 ? '+' : '') + dlt, coinPill);
+        var dlt = S.coins - lastCoins, fx = h('span', 'pj-coin-fx' + (dlt < 0 ? ' neg' : ''), (dlt > 0 ? '+' : '') + dlt, coinPill); sfx(dlt > 0 ? 'coin' : 'spend');
         setTimeout(function () { fx.remove(); }, 1100);
       }
       lastCoins = S.coins;
