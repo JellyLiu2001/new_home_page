@@ -6,11 +6,12 @@ window.RTTown = function (ART) {
   function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
   function sh(c, k) { return '#' + hex(c).map(function (v) { return Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, '0'); }).join(''); }
   function mix(a, b, k) { a = hex(a); b = hex(b); return '#' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0'); }).join(''); }
-  function r(x, y, w, h, c) { R0(x, y, w, h, ART.cc(c)); }
-  function p(a, c) { P0(a, ART.cc(c)); }
-  function c0(x, y, q, c) { C0(x, y, q, ART.cc(c)); }
-  function l(a, b, c, d, k, w) { L0(a, b, c, d, ART.cc(k), w || 1); }
-  function raw(x, y, w, h, c) { R0(x, y, w, h, c); } // things that shine
+  var FX = null; // set to the middle line while something is drawn back to front
+  function r(x, y, w, h, c) { R0(FX == null ? x : FX * 2 - x - w, y, w, h, ART.cc(c)); }
+  function p(a, c) { if (FX != null) a = a.map(function (v, i) { return i % 2 ? v : FX * 2 - v; }); P0(a, ART.cc(c)); }
+  function c0(x, y, q, c) { C0(FX == null ? x : FX * 2 - x, y, q, ART.cc(c)); }
+  function l(a, b, c, d, k, w) { if (FX != null) { a = FX * 2 - a; c = FX * 2 - c; } L0(a, b, c, d, ART.cc(k), w || 1); }
+  function raw(x, y, w, h, c) { R0(FX == null ? x : FX * 2 - x - w, y, w, h, c); } // things that shine
   function dark() { return E.night || E.hour > 18.4 || E.hour < 7; }
   function rng(s) { return function () { s = (s * 16807 + 11) % 2147483647; return (s & 0xffffff) / 0x1000000; }; }
 
@@ -462,7 +463,9 @@ window.RTTown = function (ART) {
   var RIDE = { london: ['bus', 'taxi'], manchester: ['tram', 'taxi'], blackpool: ['tram2', 'taxi'], birmingham: ['tram3', 'taxi'], edinburgh: ['coach', 'taxi'], oxford: ['bikes', 'bus2'], bath: ['bus2', 'taxi'], cheltenham: ['bus2', 'taxi'], cotswolds: ['tractor', 'mg'], brecon: ['tractor', 'camper'], eryri: ['camper', 'tractor'], peak: ['tractor', 'camper'], lakes: ['camper', 'coach'], lochlomond: ['camper', 'coach'], glencoe: ['camper', 'mg'], fortwilliam: ['coach', 'camper'], inverness: ['coach', 'tractor'], skye: ['camper', 'mail'], llangollen: ['mail', 'camper'], shrewsbury: ['mail', 'mg'], bristol: ['bikes', 'mail'], leeds: ['bus2', 'taxi'], yorkshire: ['bus', 'mail'], chester: ['bus', 'mail'], liverpool: ['bus', 'taxi'], newcastle: ['bus3', 'taxi'], glasgow: ['bus2', 'taxi'] };
   function wheels(x, y, a) { a.forEach(function (d) { c0(x + d, y - 4, 4, '#1b1c21'); c0(x + d, y - 4, 1.8, '#a8b0ba'); }); }
   function pane(x, y, w, h) { if (dark()) raw(x, y, w, h, '#ffe2a0'); else { r(x, y, w, h, '#7fa4bc'); r(x, y, w, 1, '#c4dcec'); } }
+  function mirror(f) { FX = 160; f(); FX = null; }
   function ride(k, x, y, t) {
+    t = t || 0; if (FX != null) x = 320 - x;
     var i, c; r(x - 1, y - 1, k === 'bikes' ? 40 : 58, 2, '#00000040');
     if (/^bus/.test(k)) { c = { bus: '#d8242c', bus2: '#2f8a5a', bus3: '#ffc83a' }[k]; r(x, y - 38, 60, 35, c); r(x, y - 38, 60, 1, sh(c, 1.35)); r(x, y - 21, 60, 2, '#fff4dc'); for (i = 0; i < 7; i++) pane(x + 3 + i * 8, y - 35, 7, 8); for (i = 0; i < 5; i++) pane(x + 3 + i * 8, y - 18, 7, 8); pane(x + 53, y - 18, 6, 10); r(x + 44, y - 18, 7, 14, sh(c, 0.7)); r(x + 57, y - 34, 3, 1, '#ffffff'); r(x, y - 5, 60, 2, sh(c, 0.6)); wheels(x, y, [12, 47]); }
     else if (/^tram/.test(k)) { c = { tram: '#ffd23f', tram2: '#2f9a6a', tram3: '#3f6fc0' }[k]; r(x - 30, y - 28, 92, 24, c); r(x - 30, y - 28, 92, 2, sh(c, 1.3)); r(x + 14, y - 28, 3, 24, '#5a606c'); for (i = 0; i < 9; i++) if (i !== 4) pane(x - 27 + i * 10, y - 24, 8, 9); r(x - 30, y - 9, 92, 1, '#fffdf0'); r(x - 28, y - 4, 88, 3, '#3a3e48'); l(x + 6, y - 28, x + 12, y - 36, '#3a3e48'); l(x + 12, y - 36, x + 20, y - 36, '#3a3e48'); }
@@ -485,5 +488,8 @@ window.RTTown = function (ART) {
   }
   // street lamps beside the parked car
   function kerb(id) { var o = TOWNS[id] || DEF, k = o.pave === 'grass' ? null : /gas/.test(o.prop) ? 'gas' : /modern/.test(o.prop) ? 'modern' : 'lamp'; if (!k) return; [22, 164].forEach(function (x) { PROP[k](x, RY + 2); lampLight(k, x, RY + 2); }); }
-  return { kerb: kerb, folk: folk, passing: passing, near: near, mark: mark, has: function (id) { return !!MARK[id]; }, towns: TOWNS, street: street, row: row, pave: pave, prop: PROP, dark: dark };
+  function fence(a, b, y) { for (var x = a; x <= b; x += 12) r(x, y - 11, 2, 11, '#8a6a4a'); r(a, y - 9, b - a, 1, '#a8845c'); r(a, y - 5, b - a, 1, '#a8845c'); }
+  function base(y, f) { var b = B; B = y; f(); B = b; }
+  var KIT = { r: r, pave: pave, p: p, c0: c0, l: l, raw: raw, sh: sh, mix: mix, rng: rng, mass: mass, tiles: tiles, tip: tip, arch: arch, glass: glass, panes: panes, ball: ball, dome: dome, cone: cone, clock: clock, merlons: merlons, wall: wall, build: build, hill: hill, wood: wood, pots: pots, barge: barge, smoke: smoke, fence: fence, base: base, ride: ride, mirror: mirror, win: win, beams: beams, roof: roof, door: door, fascia: fascia, awning: awning, pool: pool, halo: halo, walker: walker, pineAt: pine0, treeAt: function (x, y, h, c) { base(y, function () { tree(x, h, c || '#5fa050'); }); } };
+  return { kit: KIT, region: function () { return 'south'; }, kerb: kerb, folk: folk, passing: passing, near: near, mark: mark, has: function (id) { return !!MARK[id]; }, towns: TOWNS, street: street, row: row, pave: pave, prop: PROP, dark: dark };
 };
