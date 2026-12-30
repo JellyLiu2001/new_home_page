@@ -3259,6 +3259,26 @@
     showMenu({ fn: function () { M.map(back); }, back: back, icon: '🗺️', en: 'Map', zh: '地图', cols: 3,
       items: ROOMS.map(function (r) { var al = roomAlert(r.id); return { icon: r.icon, en: r.en, zh: r.zh, sub: al ? ['Needs you!', '需要你！'] : r.id === S.scene ? ['You are here', '你在这里'] : null, on: r.id === S.scene, awake: false, act: function () { goRoom(r.id); } }; }) });
   };
+  // save codes: the game lives in this browser's storage, so a code is the way to back him up or move him to another phone
+  function saveCodeOf() { save(); return 'PJ1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
+  function readSaveCode(code) {
+    try { code = String(code || '').replace(/\s+/g, ''); if (code.indexOf('PJ1:') !== 0) return null; var s = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); return s && s.v === 1 && s.born ? s : null; } catch (e) { return null; }
+  }
+  M.saveCode = function (back) {
+    showMenu({ fn: M.saveCode, back: back, icon: '💾', en: 'Save code', zh: '存档码', cols: 2,
+      info: [L('He only lives in this browser. Copy the code to back him up, or load it on another phone or computer.', '他只住在这个浏览器里。复制存档码备份一下，或者在别的手机、电脑上读取，就能接着养。')],
+      items: [
+        { icon: '📋', en: 'Copy save code', zh: '复制存档码', sub: ['Keep it somewhere safe', '找个地方存好'], awake: false, act: function () {
+          var code = saveCodeOf(), shown = function () { window.prompt(isZh() ? '复制这段存档码：' : 'Copy this save code:', code); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { toast('📋 Save code copied', '📋 存档码已复制'); }, shown); else shown();
+        } },
+        { icon: '📥', en: 'Load save code', zh: '读取存档码', sub: ['Replaces this one', '会覆盖现在的存档'], awake: false, act: function () {
+          var code = window.prompt(isZh() ? '粘贴存档码：' : 'Paste a save code:'); if (code == null) return;
+          var s = readSaveCode(code); if (!s) return toast("That code doesn't work", '这个存档码读不出来');
+          if (!window.confirm(isZh() ? '读取后现在的存档会被覆盖，确定吗？' : 'This replaces the Jelly you have now. Load it?')) return;
+          S = s; save(); location.reload();
+        } }] });
+  };
   M.help = function (back) {
     showMenu({ fn: function () { M.help(back); }, back: back, icon: '❓', en: 'How to play', zh: '怎么玩', items: [], info: [
       L('Hold ◀ ▶ to walk. Rooms are wider than the screen, and the doors at both ends lead to the next room. A uses the thing beside him, ▲ ▼ picks another. Or just tap things: he walks over by himself.', '按住 ◀ ▶ 走路。房间比屏幕宽，走到两头的门就进下一个房间。A 使用身边的东西，▲ ▼ 换一个。也可以直接点屏幕上的东西，他会自己走过去。'),
@@ -4030,7 +4050,8 @@
       { icon: '📋', en: 'Things to do', zh: '安排', sub: ['Jobs, decorating, friends', '兼职、装修、请朋友'], on: !!S.job || !!visitOn(), awake: false, act: function () { M.plans(M.start); } },
       { icon: '🏆', en: 'Achievements', zh: '成就', sub: [S.badges.length + '/' + BADGES.length, S.badges.length + '/' + BADGES.length], awake: false, act: function () { M.badges(M.start); } },
       { icon: '🤖', en: 'Auto life', zh: '自主生活', sub: S.autoLife ? ['On: he looks after himself', '开：会自己照顾自己'] : ['Off', '关'], on: S.autoLife, awake: false, act: function () { S.autoLife = !S.autoLife; S.nextAuto = Date.now() + 60000; } },
-      { icon: '❓', en: 'How to play', zh: '怎么玩', awake: false, act: function () { M.help(M.start); } }] });
+      { icon: '❓', en: 'How to play', zh: '怎么玩', awake: false, act: function () { M.help(M.start); } },
+      { icon: '💾', en: 'Save code', zh: '存档码', sub: ['Move him to another device', '换设备也能接着养'], awake: false, act: function () { M.saveCode(M.start); } }] });
   };
 
   /* ------------------------------------------------------------------ rooms: moving around, the bars on the screen */
