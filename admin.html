@@ -1207,7 +1207,7 @@ label > small, .lbl small { color: var(--muted); font-size: 12.5px; margin-left:
     setMeta('meta[name="description"]', sumPlain || titlePlain);
     setMeta('meta[property="og:title"]', doc.title);
     setMeta('meta[property="og:description"]', sumPlain || titlePlain);
-    setMeta('meta[property="og:image"]', /^blob:/.test(cover) ? '' : '../' + cover);
+    setMeta('meta[property="og:image"]', /^blob:/.test(cover) ? '' : 'https://jellyjinzheliu.com/' + cover);
     var art = doc.querySelector('article.article') || doc.querySelector('main');
     if (ed.isNew && art) Array.prototype.slice.call(art.children).forEach(function (c) {
       if (!c.matches('.back, .article-head, .article-body')) c.remove();
