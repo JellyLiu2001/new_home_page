@@ -93,6 +93,7 @@ window.RTArt = function (cv) {
       var xs = [], yy = y + 0.5;
       ps.forEach(function (p) { for (var i = 0, n = p.length; i < n; i++) { var A = p[i], B = p[(i + 1) % n]; if ((A[1] <= yy) !== (B[1] <= yy)) xs.push(A[0] + (yy - A[1]) / (B[1] - A[1]) * (B[0] - A[0])); } });
       xs.sort(function (m, n) { return m - n; });
+      if (!sh && !gr) { for (var e = 0; e + 1 < xs.length; e += 2) { var l0 = Math.max(0, Math.ceil(xs[e] - 0.5)), l1 = Math.min(W, Math.ceil(xs[e + 1] - 0.5)); if (l1 > l0) flat(l0, y, l1, y + 1, c[0], c[1], c[2], a); } continue; }
       for (var i = 0; i + 1 < xs.length; i += 2) for (var x = Math.max(0, Math.ceil(xs[i] - 0.5)); x < Math.min(W, Math.ceil(xs[i + 1] - 0.5)); x++) { var k = sh ? shadeK(x, y, x0, y0, x1 - x0, y1 - y0) : 1; q = gr ? gradAt(f, x, y) : c; put(x, y, Math.min(255, q[0] * k), Math.min(255, q[1] * k), Math.min(255, q[2] * k), a); }
     }
   }
@@ -165,17 +166,20 @@ window.RTArt = function (cv) {
     var l = lightAt(h, E.weather); E.hour = l.h; E.tint = l.t; E.sky = l.s; E.night = l.h < 5.6 || l.h > 21; 
     var key = Math.round(l.h * 24) + E.weather;
     if (key !== skyKey) {
-      skyKey = key; var n = 13;
+      skyKey = key; var n = 13, dry = E.weather !== 'rain', f0 = (l.h - 5.2) / 16.2, up0 = Math.sin(clamp(f0, 0, 1) * Math.PI), low0 = l.h > 5 && l.h < 21.7 && dry ? clamp(1 - up0 * 1.4, 0, 1) : 0, sx0 = 20 + f0 * (W - 60), sy0 = 84 - up0 * 66, glow = [255, 190, 120], wisp = low0 > 0.2 ? [255, 196, 158] : [255, 255, 255], wk = l.h < 5 || l.h > 21.8 ? 0.05 : E.weather === 'cloud' ? 0.34 : 0.26;
       for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
         var u = clamp(y / 100, 0, 1), q = clamp(Math.floor(u * n + bay(x, y) * 1.1 - 0.05) / n, 0, 1), c = q < 0.55 ? mix(l.s[0], l.s[1], q / 0.55) : mix(l.s[1], l.s[2], (q - 0.55) / 0.45), i = (y * W + x) * 4;
+        if (low0 > 0.05) { var ds = Math.sqrt((x - sx0) * (x - sx0) * 0.4 + (y - sy0) * (y - sy0) * 1.6), gk = clamp(Math.floor((1 - ds / 96) * 7 + bay(x, y) - 0.5) / 7, 0, 1); if (gk > 0) c = mix(c, glow, gk * low0 * 0.75); }
+        if (dry && y > 12 && y < 78) { var ln = Math.sin(y * 0.83) + Math.sin(y * 0.31 + 2), ws = Math.sin(x / 47 + y * 0.21) + Math.sin(x / 19 - y * 0.37 + 1.3) * 0.5 + Math.sin(x / 101 + 4 + y * 0.05); if (ln > 0.7 && ws > 0.75) c = mix(c, wisp, wk * (ws > 1.25 ? 1 : 0.5)); }
         skyBuf[i] = c[0]; skyBuf[i + 1] = c[1]; skyBuf[i + 2] = c[2]; skyBuf[i + 3] = 255;
       }
     }
     D.set(skyBuf);
     var dark = clamp((0.62 - (l.t[0] + l.t[1]) / 2) / 0.2, 0, 1);
     if (dark > 0 && E.weather !== 'rain') {
-      for (var i2 = 0; i2 < 60; i2++) { var tw = (i2 * 7 + Math.floor(t / 380)) % 11; g.globalAlpha = dark * (tw ? (i2 % 3 ? 0.5 : 0.95) : 0.2); R((i2 * 89 + 13) % W, (i2 * 41) % 78, 1, 1, i2 % 5 ? '#e8ecff' : '#ffe6b8'); }
-      g.globalAlpha = dark; C(W - 46, 24, 7, '#f3efd2'); R(W - 50, 20, 3, 2, '#d9d3ae'); R(W - 45, 26, 3, 3, '#d9d3ae'); R(W - 43, 20, 2, 1, '#d9d3ae'); g.globalAlpha = 1;
+      for (var mw = 0; mw < 150; mw++) { var ma = (mw * 61) % 320, mb = 66 - ma * 0.19 + Math.sin(mw * 7.3) * 13; g.globalAlpha = dark * (mw % 4 ? 0.16 : 0.34); R(ma, mb, mw % 5 ? 1 : 2, 1, mw % 3 ? '#a8b4f0' : '#e0d0f4'); }
+      for (var i2 = 0; i2 < 84; i2++) { var tw = (i2 * 7 + Math.floor(t / 380)) % 11; g.globalAlpha = dark * (tw ? (i2 % 3 ? 0.5 : 0.95) : 0.2); R((i2 * 89 + 13) % W, (i2 * 41) % 78, 1, 1, i2 % 5 ? '#e8ecff' : '#ffe6b8'); }
+      g.globalAlpha = dark * 0.1; C(W - 46, 24, 17, '#dfe6ff'); C(W - 46, 24, 12, '#dfe6ff'); g.globalAlpha = dark; C(W - 46, 24, 7, '#f3efd2'); R(W - 50, 20, 3, 2, '#d9d3ae'); R(W - 45, 26, 3, 3, '#d9d3ae'); R(W - 43, 20, 2, 1, '#d9d3ae'); g.globalAlpha = 1;
     }
     if (E.weather !== 'rain' && l.h > 5 && l.h < 21.7) {
       var f = (l.h - 5.2) / 16.2, sx = 20 + f * (W - 60), sy = 84 - Math.sin(clamp(f, 0, 1) * Math.PI) * 66, low = clamp(1 - Math.sin(clamp(f, 0, 1) * Math.PI) * 1.4, 0, 1), sc2 = low > 0.3 ? '#ffd9a0' : '#fff6cf';
@@ -208,9 +212,9 @@ window.RTArt = function (cv) {
     for (x = 0; x < w; x++) {
       var sl = (tops[(x + 9) % w] - tops[(x + w - 9) % w]) / 18, lean = clamp((tops[(x + 22) % w] - tops[(x + w - 22) % w]) / 20, -1.5, 1.5);
       for (var y = Math.round(tops[x]); y < 110; y++) {
-        var d = y - tops[x], b = bay(x, y), v = 0.52 - sl * (o.sharp ? 0.42 : 0.5) + (rib(((x - d * lean) % w + w) % w) - 0.5) * (o.ribs || 0.7) + (b - 0.5) * 0.4 - d * 0.004;
+        var d = y - tops[x], b = bay(x, y), v = 0.52 - sl * (o.sharp ? 0.42 : 0.5) + (rib(((x - d * lean) % w + w) % w) - 0.5) * (o.ribs || 0.7) + (b - 0.5) * 0.16 - d * 0.004;
         var i = v > 0.62 ? 0 : v > 0.34 ? 1 : 2;
-        if (d > (o.haze || 34) * (0.55 + b)) i = 3;
+        if (d > (o.haze || 34) * (0.9 + b * 0.25)) i = 3;
         S.d[y * w + x] = sn && tops[x] < o.top + o.amp * 0.42 && d < (o.top + o.amp * 0.44 - tops[x]) * (0.35 + rib(x) * 0.8) ? sn[v > 0.42 ? 0 : 1] : cs[i];
       }
     }
@@ -270,7 +274,13 @@ window.RTArt = function (cv) {
     var z = { far: range(k, o.far), mid: o.mid ? range(k + 31, o.mid) : null, near: near(r), sea: o.sea, water: o.water, ground: o.ground };
     if (z.mid) mids(r, z.mid, q);
     var G = z.gr = new Strip(320, 9), c = o.ground.map(function (h) { return G.c(h); }); for (var y = 0; y < 9; y++) for (var x = 0; x < 320; x++) G.d[y * 320 + x] = c[clamp(Math.floor(y / 3 + bay(x, y) + (q() - 0.5) * 0.9 - 0.4), 0, 2)];
-    var F = z.front = new Strip(960, 30); for (var i = 0; i < 9; i++) { x = i * 107 + q() * 60; if (r === 'city') { continue; } for (var b = 0; b < 10; b++) F.r(x + b * 2 + q() * 2, 30 - 4 - q() * 9, 1, 14, [DEEP[1], DEEP[2], DEEP[3]][b % 3]); if (r === 'high' || r === 'moor') F.blob(x + 9, 25, 8, 5, ['#8a5f86', '#64506a', '#483c50']); if (r === 'coast') F.blob(x + 9, 29, 12, 4, ['#d8c88a', '#b8a868', '#98884e']); }
+    var i, F = z.front = new Strip(960, 30), fc = r === 'city' ? ['#aaacb4', '#8e9099', '#c4c6cc'] : r === 'coast' ? ['#d8c284', '#efdca4', '#b89c60'] : r === 'high' || r === 'moor' ? ['#8f8448', '#a89a58', '#66683a'] : ['#5f9a44', '#7ab552', '#457a38'];
+    if (r === 'city') { F.r(0, 24, 960, 1, fc[2]); F.r(0, 25, 960, 5, fc[0]); for (x = 0; x < 960; x += 20) F.r(x, 25, 1, 5, fc[1]); F.r(0, 27, 960, 1, fc[1]); }
+    else {
+      F.r(0, 26, 960, 4, fc[0]); for (i = 0; i < 900; i++) { x = q() * 960; var fh = 2 + q() * (Math.sin(x / 960 * 25.13) > 0.4 ? 9 : 3); F.r(x, 28 - fh, 1, fh + 1, fc[Math.floor(q() * 3)]); }
+      for (i = 0; i < 90; i++) F.r(q() * 960, 23 + q() * 5, 2, 2, (r === 'high' || r === 'moor' ? ['#c070a8', '#a85a94', '#e8c84a'] : r === 'coast' ? ['#ffffff', '#f0a890', '#ffd23f'] : ['#ffffff', '#ffd23f', '#ff8fab'])[i % 3]);
+      if (r !== 'south') for (i = 0; i < 8; i++) { x = q() * 960; F.blob(x, 27, 6, 4, r === 'coast' ? ['#efdca4', '#d8c284', '#b89c60'] : ['#b4b2a8', '#8f8d84', '#686660']); }
+    }
     return (RS[r] = z);
   }
   function tintPal(S, haze) { return S.pal.map(function (h, i) { if (!i || !h) return null; var l = S.lit[i]; if (l) return E.night || E.tint[1] < 0.7 ? col(l[1]) : cc(l[0]); var c = cc(h.slice(0, 7)); return haze && E.sky ? mix(c, E.sky[2], haze) : c; }); }
@@ -315,10 +325,10 @@ window.RTArt = function (cv) {
   }
   // the air between here and there
   function haze(y0, y1, k) { var c = E.sky ? E.sky[2] : [200, 210, 220]; for (var y = y0; y < y1; y++) flat(0, y, W, y + 1, c[0], c[1], c[2], k * Math.min(1, (y - y0) / 40)); }
-  function mist(y, k) { var c = E.sky ? E.sky[2] : [220, 225, 230]; for (var j = 0; j < 16; j++) for (var x = 0; x < W; x++) if (bay(x, y + j) < k * Math.sin((j + 0.5) / 16 * Math.PI) * (0.75 + 0.5 * Math.sin((x + E.now * 0.004) / 37 + j / 9))) put(x, y + j, c[0], c[1], c[2], 0.7); }
+  function mist(y, k) { var c = E.sky ? E.sky[2] : [220, 225, 230]; for (var j = 0; j < 16; j++) for (var x = 0; x < W; x++) { var a = Math.floor(k * Math.sin((j + 0.5) / 16 * Math.PI) * (0.75 + 0.5 * Math.sin((x + E.now * 0.004) / 37 + j / 9)) * 6 + bay(x, y + j) * 0.7) / 6; if (a > 0) put(x, y + j, c[0], c[1], c[2], Math.min(0.85, a * 0.75)); } }
   function verge(r, sc, still) {
     if (still) { var z = region(r); var y0 = E.tint; blit(z.gr, 0, GY, 0, W); for (var i = 0; i < 4; i++) { var B = i < 2 ? i * 12 : W - 40 + i * 10; } void y0; if (r === 'high' || r === 'lakes') { sprite('pine', 10); sprite('pine2', 306); } else if (r !== 'city' && r !== 'coast') { sprite('oak', 12); sprite('oak', 308); } return; }
-    layer(r, 'near', E.sc != null ? E.sc : sc, 0.8, GY - 90, 0); layer(r, 'gr', sc, 1.3, GY, 0);
+    layer(r, 'near', E.sc != null ? E.sc : sc, 0.8, GY - 90, 0); if (E.beside && !still) E.beside(); layer(r, 'gr', sc, 1.3, GY, 0);
   }
   var SP = {};
   function sprite(k, x) { var S = SP[k]; if (!S) { S = SP[k] = new Strip(320, 60); if (k === 'oak') S.oak(30, 59, 16, GREEN); else S.pine(30, 59, k === 'pine' ? 34 : 26, PINE); } blit(S, 30 - x, GY - 58, Math.max(0, x - 28), Math.min(W, x + 28)); }
@@ -326,6 +336,7 @@ window.RTArt = function (cv) {
     var a = cc('#5a5d68'), b = cc('#4c4f5a'), c = cc('#3f424c'), wet = E.wet;
     for (var y = RY; y < H; y++) for (var x = 0; x < W; x++) { var n = ((x + Math.floor(sc * 1.6)) * 7 + y * 31) % 53, q = n === 0 ? a : y < RY + 2 ? a : bay(x, y) < (y - RY) / 60 ? c : b, i = (y * W + x) * 4; D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; }
     if (wet && E.sky) for (y = RY + 3; y < H; y++) for (x = 0; x < W; x++) if (bay(x + Math.floor(sc * 1.6), y) < 0.5 && Math.sin((x + sc * 1.6) / 19 + y) > 0.1) put(x, y, E.sky[1][0], E.sky[1][1], E.sky[1][2], 0.22);
+    if (wet && E.sky) for (var pd = 0; pd < 4; pd++) { var pw = 26 + pd * 7, pq = ((pd * 131 + 40 - sc * 1.6) % (W + 180) + W + 180) % (W + 180) - 80, py0 = RY + 9 + (pd * 11) % 21, pc = mix(E.sky[2], [60, 70, 90], 0.35); g.globalAlpha = 0.55; R(pq + 4, py0 - 1, pw - 10, 1, pc); R(pq, py0, pw, 2, pc); R(pq + 6, py0 + 2, pw - 9, 1, pc); g.globalAlpha = 0.5; var rr = (E.now / 90 + pd * 5) % 12; R(pq + pw / 2 - rr, py0 + 1, 2, 1, '#eef4fa'); R(pq + pw / 2 + rr, py0 + 1, 2, 1, '#eef4fa'); g.globalAlpha = 1; }
     R(0, RY, W, 1, cc('#8a8d96')); R(0, RY + 2, W, 1, cc('#cfcabc'));
     var kind = E.road || 'a', m = function (p, w) { return ((p - sc * 1.6) % w + w) % w; };
     if (kind !== 'single') for (var d = 0; d < W + 32; d += 32) R(m(d, W + 32) - 16, 133, 14, 2, cc('#e6dfcc')); else for (d = 0; d < W + 80; d += 57) { var gx = m(d, W + 80) - 40; R(gx, 132, 18, 1, cc('#6a7a4a')); R(gx + 5, 133, 9, 1, cc('#5a6a40')); }
@@ -335,10 +346,15 @@ window.RTArt = function (cv) {
 
   var CL = null;
   function clouds(t, sc) {
-    if (!CL) { CL = []; var q = rng(4242); for (var k = 0; k < 6; k++) { var S = new Strip(320, 34), n = 4 + Math.floor(q() * 4), w = 26 + k * 6, cs = [S.c('#ffffff'), S.c('#e4ecf4'), S.c('#c3d0de')]; for (var i = 0; i < n; i++) { var cx = 20 + q() * w, r = 5 + q() * 8, cy = 24 - r * 0.5 - q() * 5; for (var y = -r; y <= r; y++) for (var x = -r; x <= r; x++) if (x * x + y * y <= r * r && cy + y < 27) { var v = -y / r * 0.8 - x / r * 0.3 + (bay(Math.round(cx + x), Math.round(cy + y)) - 0.5) * 0.8, ci = v > 0.15 ? 0 : v > -0.45 ? 1 : 2, X = Math.round(cx + x), Y = Math.round(cy + y), old = S.d[Y * 320 + X]; if (!old || old > cs[ci]) S.s(X, Y, cs[ci]); } } CL.push({ S: S, w: w + 40 }); } }
-    var many = E.weather === 'sun' ? 3 : 6, dark = E.weather === 'rain' ? 0.52 : 0.12;
-    if (E.weather === 'rain') for (var j = 0; j < 46; j++) for (var a = 0; a < W; a++) if (bay(a, j) < 0.85 - j / 50 + Math.sin((a + t * 0.006 + sc * 0.03) / 23) * 0.12) { var s = E.sky[0]; put(a, j, s[0] * 0.82, s[1] * 0.84, s[2] * 0.88, 0.85); }
-    for (i = 0; i < many; i++) { var o = CL[i], span = W + 160, px = ((i * 97 + 30 - t * (0.003 + i * 0.0006) - sc * (0.03 + (i % 2) * 0.03)) % span + span) % span - 100, py = 4 + (i * 17) % 38, p = o.S.pal; void p; blitC(o.S, px, py, o.w, dark); }
+    if (!CL) { CL = []; var q = rng(977); [92, 58, 34, 108, 46, 24, 72, 40].forEach(function (w) {
+      var S = new Strip(320, 44), n = Math.max(3, Math.round(w / 11)), cs = [S.c('#ffffff'), S.c('#eaf1f8'), S.c('#cfdcea'), S.c('#b2c3d8')];
+      for (var i = 0; i < n; i++) { var u = i / (n - 1), r = (0.42 + Math.sin(u * 3.1416) * 0.58) * Math.min(15, w * 0.17) * (0.8 + q() * 0.4) + 1.5, cx = 6 + r + u * (w - r * 2), cy = 39 - r * 0.55 - Math.sin(u * 3.1416) * w * 0.05 - q() * 3;
+        for (var y = -r; y <= r; y++) for (var x = -r; x <= r; x++) { var X = Math.round(cx + x), Y = Math.round(cy + y); if (x * x + y * y > r * r || Y > 39 || Y < 0) continue; var v = -y / r * 0.75 - x / r * 0.35 - (Y - 30) / 16 + (bay(X, Y) - 0.5) * 0.3, ci = v > 0.3 ? 0 : v > -0.25 ? 1 : v > -0.8 ? 2 : 3, old = S.d[Y * 320 + X]; if (!old || old > cs[ci]) S.s(X, Y, cs[ci]); } }
+      CL.push({ S: S, w: w + 14 }); }); }
+    var pl = E.place || 0;
+    var many = E.weather === 'sun' ? 5 : 8, dark = E.weather === 'rain' ? 0.52 : 0.12;
+    if (E.weather === 'rain') { var s0 = E.sky[0], s1 = E.sky[1]; for (var ly = 2; ly >= 0; ly--) { var kc = [0.72, 0.84, 0.95][ly], lc = [s0[0] * kc * 0.7 + s1[0] * 0.24, s0[1] * kc * 0.7 + s1[1] * 0.24, s0[2] * kc * 0.72 + s1[2] * 0.24, 1]; for (var a = 0; a < W; a += 2) { var ax = a + t * (0.004 + ly * 0.002) + sc * 0.03 + ly * 71 + pl * 37; R(a, 0, 2, 11 + ly * 9 + Math.abs(Math.sin(ax / 17)) * 7 + Math.abs(Math.sin(ax / 29 + 1)) * 6, lc); } } return; }
+    for (var i = 0; i < many; i++) { var o = CL[(i + pl) % 8], span = W + 170, px = ((i * 101 + 30 + pl * 43 - t * (0.003 + i * 0.0006) - sc * (0.03 + (i % 2) * 0.03)) % span + span) % span - 120, py = -6 + (i * 17 + pl * 7) % 40; blitC(o.S, px, py, o.w, dark); }
   }
   function blitC(S, px, py, w, dark) { var c = [null, 1, 2, 3].map(function (i) { return i && mix(cc(S.pal[i]), E.sky[i === 1 && E.sun && E.sun[2] > 0.2 ? 2 : 1], i === 1 ? 0.22 + dark : 0.42 + dark); }); px = Math.round(px); for (var y = 0; y < 34; y++) for (var x = 0; x < w; x++) { var i = S.d[y * 320 + x]; if (i) put(px + x, py + y, c[i][0], c[i][1], c[i][2], 0.92); } }
   function rain(t, heavy) {
@@ -362,16 +378,35 @@ window.RTArt = function (cv) {
   function person(x, feet, o) {
     o = o || {}; var k = o.k || ((o.s || 1.6) > 2 ? 2 : 1.4), L0 = o.look || {}; x = Math.round(x); feet = Math.round(feet);
     if (o.dog) return dog(x, feet, { k: k, walk: o.walk, dir: o.dir });
-    var d = o.dir < 0 ? -1 : 1, top = cc(o.col || LOOK.jelly.col), dk = sh(top, 0.76), skin = cc(o.skin || L0.skin || LOOK.jelly.skin), hair = cc(o.hair || LOOK.jelly.hair), leg = cc('#34405a'), lk = cc('#283148'), w = o.walk != null ? Math.sin(o.walk) : 0, y = 0;
-    if (o.walk != null) y = Math.abs(Math.cos(o.walk)) > 0.7 ? 1 : 0; else if (!o.sit) y = Math.sin(E.now / 700 + x) > 0.4 ? 1 : 0;
-    var q = function (a, b, ww, hh, c) { var l = Math.round(d > 0 ? x + a * k : x - (a + ww) * k), r = Math.round(d > 0 ? x + (a + ww) * k : x - a * k), t = Math.round(feet + b * k); R(l, t, Math.max(1, r - l), Math.max(1, Math.round(feet + (b + hh) * k) - t), c); };
-    if (!o.sit) { q(-3 + Math.round(w * 3), -9, 3, 8, lk); q(Math.round(-w * 3), -9, 3, 8, leg); q(-3 + Math.round(w * 3), -2, 4, 2, cc('#1d1c22')); q(Math.round(-w * 3), -2, 4, 2, cc('#1d1c22')); }
-    else { q(-3, -8, 9, 3, leg); q(4, -6, 3, 6, leg); q(4, -1, 4, 1, cc('#1d1c22')); }
-    q(-4, -18 + y, 8, 10, top); q(-4, -18 + y, 2, 10, dk); q(-4, -10 + y, 8, 1, dk);
-    q(-1, -20 + y, 3, 2, sh(skin, 0.8)); q(-3, -27 + y, 7, 7, skin); q(-3, -27 + y, 2, 7, sh(skin, 0.84)); q(2, -24 + y, 1, 2, '#1d1c22'); q(3, -22 + y, 1, 1, sh(skin, 0.7));
-    q(-4, -29 + y, 8, 3, hair); q(-4, -28 + y, 2, 6, hair); if (o.style === 'long' || o.style === 'bob' || o.style === 'curly') q(-5, -27 + y, 3, o.style === 'long' ? 11 : 7, hair); if (o.style === 'cap') { q(-4, -29 + y, 8, 3, cc('#2f3a4e')); q(3, -27 + y, 3, 1, cc('#2f3a4e')); } if (o.beard) q(0, -22 + y, 4, 3, hair);
-    if (o.arm === 'up') { q(3, -27 + y, 2, 10, dk); q(3, -29 + y, 2, 2, skin); } else if (o.arm === 'wave') { var up = Math.sin(E.now / 110) > 0 ? 0 : 3; q(4 + up, -26 + y + up, 2, 8 - up, dk); q(4 + up, -28 + y + up, 2, 2, skin); } else if (o.arm === 'fwd') { q(2, -17 + y, 7, 2, dk); q(9, -17 + y, 2, 2, skin); } else if (o.arm === 'fiddle') { q(2, -17 + y, 5, 2, dk); q(3, -20 + y, 6, 3, '#8a4a22'); q(8, -20 + y, 4, 1, '#3a2418'); L(x + d * (3 + Math.sin(E.now / 90) * 4) * k, feet + (-23 + y) * k, x + d * (8 + Math.sin(E.now / 90) * 4) * k, feet + (-15 + y) * k, '#e8dcc0'); } else { q(1 + Math.round(w * 2), -17 + y, 2, 7, dk); q(1 + Math.round(w * 2), -10 + y, 2, 2, skin); }
-    if (o.eye) q(2, -24 + y, 1, 2, skin);
+    var m = k / 1.4, d = o.dir < 0 ? -1 : 1, top = cc(o.col || LOOK.jelly.col), dk = sh(top, 0.74), hi = sh(top, 1.16), skin = cc(o.skin || L0.skin || LOOK.jelly.skin), sd = sh(skin, 0.82), hair = cc(o.hair || LOOK.jelly.hair), hh1 = sh(hair, 1.5), leg = cc('#3a4a6a'), lk = cc('#28324a'), boot = cc('#4a3226'), sole = cc('#1d1c22'), w = o.walk != null ? Math.sin(o.walk) : 0, c = o.walk != null ? Math.cos(o.walk) : 0, y = 0, st = o.style, ex = o.extra || (o.beard ? 'beard' : '');
+    if (o.walk != null) y = Math.abs(w) > 0.7 ? 1 : 0; else if (!o.sit) y = Math.sin(E.now / 700 + x) > 0.4 ? 1 : 0;
+    // a is counted from the middle towards where they look, b up from the ground
+    var q = function (a, b, ww, h, z) { var l = Math.round(d > 0 ? x + a * m : x - (a + ww) * m), r = Math.round(d > 0 ? x + (a + ww) * m : x - a * m), t = Math.round(feet + b * m); R(l, t, Math.max(1, r - l), Math.max(1, Math.round(feet + (b + h) * m) - t), z); };
+    var u = function (a, b, ww, h, z) { q(a, b + y, ww, h, z); };
+    if (!o.sit) [[-1, lk], [1, leg]].forEach(function (f) { var s = f[0] < 0 ? w : -w, a = f[0] < 0 ? -4 : 0, up = o.walk != null && (f[0] < 0 ? c : -c) > 0.2 ? 2 : 0, z = f[1]; if (o.walk == null && f[0] > 0) a = 1; q(a + Math.round(s * 2), -14, 4, 7, z); q(a + Math.round(s * 4), -8 - up, 4, 6, z); if (f[0] > 0) q(a + 3 + Math.round(s * 2), -13, 1, 5, sh(z, 1.2)); q(a + Math.round(s * 4), -3 - up, 5, 2, boot); q(a + Math.round(s * 4), -1 - up, 6, 1, sole); });
+    else { q(-4, -12, 12, 4, leg); q(-4, -9, 9, 1, lk); q(5, -9, 4, 7, leg); q(5, -3, 5, 2, boot); q(5, -1, 6, 1, sole); }
+    // jacket: a collar, a zip, a lit front and a hem
+    u(-4, -27, 8, 1, top); u(-5, -26, 10, 14, top); u(-5, -26, 2, 14, dk); u(4, -25, 1, 11, hi); u(2, -26, 1, 12, dk); u(-5, -13, 10, 1, dk); u(3, -17, 1, 2, dk);
+    u(-1, -29, 4, 3, sd); u(-1, -27, 5, 1, hi);
+    // face
+    u(-4, -38, 9, 9, skin); u(-3, -29, 7, 1, skin); u(-4, -38, 3, 9, sd); u(5, -34, 1, 2, skin); u(-2, -34, 2, 3, skin); u(-1, -33, 1, 1, sd); u(3, -35, 1, 2, '#1d1c22'); u(2, -37, 3, 1, hair); u(3, -31, 2, 1, sh(skin, 0.62)); u(1, -32, 1, 1, sh(skin, 0.92));
+    // hair
+    if (st !== 'cap') { u(-4, -42, 8, 1, hair); u(-5, -41, 10, 4, hair); u(-5, -38, 2, 6, hair); u(-3, -38, 2, 3, hair); u(4, -38, 1, 1, hair); u(-1, -41, 4, 1, hh1); u(-3, -40, 2, 1, hh1); }
+    if (st === 'long') { u(-7, -39, 3, 17, hair); u(-5, -37, 2, 13, hair); u(-6, -36, 1, 10, hh1); } else if (st === 'bob') { u(-6, -40, 3, 10, hair); u(-4, -34, 2, 4, hair); u(3, -38, 3, 2, hair); u(-5, -38, 1, 5, hh1); }
+    else if (st === 'curly') { u(-7, -41, 4, 10, hair); u(-6, -44, 10, 4, hair); u(3, -42, 3, 4, hair); u(-5, -32, 2, 2, hair); [[-5, -42], [-2, -43], [1, -42], [-6, -38], [-6, -35]].forEach(function (e) { u(e[0], e[1], 1, 1, hh1); }); } else if (st === 'mop') { u(-6, -42, 11, 3, hair); u(3, -39, 3, 2, hair); u(0, -43, 5, 1, hair); u(0, -42, 4, 1, hh1); }
+    else if (st === 'cap') { u(-5, -36, 2, 5, hair); u(-4, -42, 8, 1, cc('#46566e')); u(-5, -41, 10, 4, cc('#37465c')); u(4, -38, 5, 1, cc('#22304a')); u(-5, -38, 10, 1, cc('#22304a')); }
+    if (ex === 'beard') { u(-1, -31, 6, 3, hair); u(-3, -33, 2, 4, hair); u(1, -28, 4, 1, hair); u(3, -30, 2, 1, sh(skin, 0.6)); }
+    else if (ex === 'tache') { u(2, -32, 4, 1, hair); u(-5, -24, 1, 1, dk); u(1, -26, 1, 5, cc('#ffffff')); u(1, -25, 1, 4, cc('#8a2430')); }
+    else if (ex === 'scarf') { u(-4, -29, 8, 3, cc('#f0b83a')); u(-4, -27, 8, 1, cc('#c88a22')); u(-3, -26, 3, 6, cc('#f0b83a')); u(-3, -22, 3, 1, cc('#c88a22')); }
+    else if (ex === 'specs') { u(2, -36, 4, 1, cc('#2a2c34')); u(2, -33, 4, 1, cc('#2a2c34')); u(-1, -35, 3, 1, cc('#2a2c34')); u(4, -35, 1, 1, '#dff2fa'); }
+    else if (ex === 'strap') { u(-3, -26, 2, 2, cc('#3a2a22')); u(-1, -24, 2, 2, cc('#3a2a22')); u(1, -22, 5, 4, cc('#2a2c34')); u(1, -22, 5, 1, cc('#8a929e')); u(4, -21, 2, 2, cc('#9fd0e4')); }
+    else if (ex === 'band') { u(-5, -39, 10, 2, cc('#d8405a')); u(-5, -39, 10, 1, cc('#f0708a')); u(-1, -31, 1, 1, cc('#ffd23f')); }
+    // arms
+    if (o.arm === 'up') { u(3, -36, 3, 13, dk); u(3, -37, 3, 1, hi); u(3, -40, 3, 3, skin); } else if (o.arm === 'wave') { var up = Math.sin(E.now / 110) > 0 ? 0 : 3; u(2, -26, 5, 4, dk); u(5, -31, 3, 8, dk); u(6 + (up ? 1 : 0), -35 + up / 3, 3, 5, dk); u(6 + (up ? 2 : 0), -36 + up / 3, 3, 1, hi); u(6 + (up ? 2 : 0), -39 + up / 3, 3, 3, skin); }
+    else if (o.arm === 'fwd') { u(1, -24, 4, 4, dk); u(4, -23, 7, 3, dk); u(4, -23, 7, 1, top); u(11, -23, 1, 3, hi); u(12, -23, 3, 3, skin); }
+    else if (o.arm === 'fiddle') { u(2, -24, 7, 3, dk); u(4, -29, 7, 4, '#8a4a22'); u(5, -29, 5, 1, '#b86a34'); u(11, -28, 6, 1, '#3a2418'); u(9, -26, 2, 2, skin); L(x + d * (3 + Math.sin(E.now / 90) * 4) * k, feet + (-23 + y) * k, x + d * (8 + Math.sin(E.now / 90) * 4) * k, feet + (-15 + y) * k, '#e8dcc0'); }
+    else { var s2 = Math.round(w * 3); u(-1 + Math.round(w), -25, 3, 6, dk); u(-1 + s2, -20, 3, 5, dk); u(-1 + s2, -16, 3, 1, hi); u(-1 + s2, -15, 3, 3, skin); }
+    if (o.eye) u(3, -35, 1, 2, skin);
   }
   function sheep(x, y, t, i, o) {
     o = o || {}; x = Math.round(x); y = Math.round(y); var z0 = 1.35, wk = o.walk ? Math.sin(t / 80 + i * 2) : 0, b = o.jump ? -Math.round(Math.abs(Math.sin(t / 120 + i)) * 5) : 0, d = o.dir < 0 ? -1 : 1, wool = cc('#f3efe4'), sd = cc('#cfc8b8'), dk = cc('#332f2e'), q = function (a, c, w, h, z) { var l = Math.round(d > 0 ? x + a * z0 : x - (a + w) * z0), r = Math.round(d > 0 ? x + (a + w) * z0 : x - a * z0), t0 = Math.round(y + (c + b) * z0); R(l, t0, Math.max(1, r - l), Math.max(1, Math.round(y + (c + b + h) * z0) - t0), z); };
@@ -401,15 +436,17 @@ window.RTArt = function (cv) {
   };
   // a still part of the picture, painted once and kept until its key changes (the last few are remembered)
   var KEPT = {}, KEYS = [];
-  function keep(key, draw) {
+  function keep(key, draw, dx) {
     var k = KEPT[key], i;
     if (!k) {
       var real = D, a = g.globalAlpha, m = new Uint8ClampedArray(D.length); for (i = 0; i < m.length; i += 4) { m[i] = 255; m[i + 1] = 0; m[i + 2] = 253; }
       g.globalAlpha = 1; D = m; try { draw(); } finally { D = real; g.globalAlpha = a; }
       var at = []; for (i = 0; i < m.length; i += 4) if (m[i] !== 255 || m[i + 1] !== 0 || m[i + 2] !== 253) at.push(i);
-      k = KEPT[key] = { at: new Uint32Array(at), m: m }; KEYS.push(key); if (KEYS.length > 12) delete KEPT[KEYS.shift()];
+      var px = new Uint8Array(at.length * 3); for (i = 0; i < at.length; i++) { px[i * 3] = m[at[i]]; px[i * 3 + 1] = m[at[i] + 1]; px[i * 3 + 2] = m[at[i] + 2]; }
+      k = KEPT[key] = { at: new Uint32Array(at), px: px }; KEYS.push(key); if (KEYS.length > 40) delete KEPT[KEYS.shift()];
     }
-    for (i = 0; i < k.at.length; i++) { var j = k.at[i]; D[j] = k.m[j]; D[j + 1] = k.m[j + 1]; D[j + 2] = k.m[j + 2]; }
+    var q = k.px; dx = Math.round(dx || 0);
+    for (i = 0; i < k.at.length; i++) { var j = k.at[i]; if (dx) { var X = (j >> 2) % W + dx; if (X < 0 || X >= W) continue; j += dx * 4; } D[j] = q[i * 3]; D[j + 1] = q[i * 3 + 1]; D[j + 2] = q[i * 3 + 2]; }
   }
   // puts back what was there before, everywhere outside the shape
   function stencil(was, draw) {
