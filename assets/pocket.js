@@ -2683,6 +2683,14 @@
   function need(fn) { return function () { if (S.job) return say('At work. Later.', '在上班呢，等会儿'); if (S.asleep) return say(ASLEEP[0], ASLEEP[1]); if (busy()) return; fn(); render(); save(); }; }
   function need2(fn, now) { return function () { if (S.asleep || S.job || busy()) return now(); fn(); render(); save(); }; } // an animation first, then the panel
   function soft(fn) { return function () { fn(); render(); save(); }; }
+  // claiming the daily reward on days in a row: 25 coins, then 5 more each day up to 50
+  function streakNow() { return S.dstreakDay === dayKey() || S.dstreakDay === dayKey(Date.now() - DAY) ? (S.dstreak || 0) : 0; }
+  function nextReward() { var n = S.dstreakDay === dayKey(Date.now() - DAY) ? (S.dstreak || 0) + 1 : 1; return 25 + 5 * Math.min(n - 1, 5); }
+  function claimDaily() {
+    if (!canClaim()) return;
+    var r = nextReward(); S.dstreak = S.dstreakDay === dayKey(Date.now() - DAY) ? (S.dstreak || 0) + 1 : 1; S.dstreakDay = dayKey();
+    daily().claimed = true; earn(r); toast('+' + r + ' 🪙' + (S.dstreak > 1 ? ' · 🔥 ' + S.dstreak + '-day streak' : ''), '+' + r + ' 🪙' + (S.dstreak > 1 ? ' · 🔥 连续 ' + S.dstreak + ' 天' : ''));
+  }
   function canClaim() { var d = daily(); return !d.claimed && d.feed >= 2 && d.study >= 2 && d.play >= 1; }
   function hamsterLow() { return S.furniture.includes('hamster') && (S.hamsterFood < 30 || S.hamsterWater < 30 || S.hamsterClean < 30); }
   function lampLit() { return S.devices.includes('light') && (S.lamp > 0 || (S.autoLight && hourKind() !== 'day')); }
@@ -2908,8 +2916,8 @@
     showMenu({ fn: self, back: back, icon: '📅', en: 'Today', zh: '今天',
       info: S.events.slice(0, 3).map(function (e) { return '• ' + L(e.en, e.zh) + (e.reward ? ' <b>+' + e.reward + ' 🪙</b>' : ''); }),
       items: [task('🍜', 'Eat twice', '吃两顿饭', d.feed, 2), task('💻', 'Study twice', '学习两次', d.study, 2), task('🎮', 'Play once', '玩一次', d.play, 1),
-        { icon: '🎁', en: d.claimed ? 'Claimed' : 'Claim 25 🪙', zh: d.claimed ? '已领取' : '领取 25 🪙', on: d.claimed, disabled: !canClaim(), awake: false,
-          act: function () { if (canClaim()) { daily().claimed = true; earn(25); toast('+25 🪙', '+25 🪙'); } } },
+        { icon: '🎁', en: d.claimed ? 'Claimed' : 'Claim ' + nextReward() + ' 🪙', zh: d.claimed ? '已领取' : '领取 ' + nextReward() + ' 🪙', sub: streakNow() > 1 ? ['🔥 ' + streakNow() + '-day streak', '🔥 连续 ' + streakNow() + ' 天'] : ['Days in a row pay more', '连续几天，奖励越多'], on: d.claimed, disabled: !canClaim(), awake: false,
+          act: claimDaily },
         { icon: '📔', en: "Jelly's diary", zh: '金桔日记', awake: false, act: function () { M.diary(self); } },
         { icon: '✅', en: got ? 'Checked in' : 'Check in +15 🪙', zh: got ? '已签到' : '签到 +15 🪙', on: got, disabled: got, awake: false,
           act: function () { if (S.giftDay !== dayKey()) { S.giftDay = dayKey(); earn(15); toast('+15 🪙', '+15 🪙'); } } }] });
@@ -4310,7 +4318,7 @@
     if (!todayEl) return;
     var d = daily(), rows = [['🍜', 'Eat twice', '吃两顿饭', d.feed, 2], ['💻', 'Study twice', '学习两次', d.study, 2], ['🎮', 'Play once', '玩一次', d.play, 1]];
     var html = rows.map(function (x) { var n = Math.min(x[3], x[4]); return '<li class="' + (n >= x[4] ? 'done' : '') + '"><span>' + x[0] + ' ' + L(x[1], x[2]) + '</span><b>' + n + '/' + x[4] + '</b></li>'; }).join('') +
-      '<li class="reward' + (d.claimed ? ' done' : canClaim() ? ' ready' : '') + '"><span>🎁 ' + L(d.claimed ? 'Reward claimed' : canClaim() ? 'Reward ready: tap the calendar' : 'Reward: 25 coins', d.claimed ? '奖励已领取' : canClaim() ? '奖励可以领了：去点日历' : '奖励：25 金币') + '</span></li>';
+      '<li class="reward' + (d.claimed ? ' done' : canClaim() ? ' ready' : '') + '"><span>🎁 ' + L(d.claimed ? 'Reward claimed' : canClaim() ? 'Reward ready: tap the calendar' : 'Reward: ' + nextReward() + ' coins', d.claimed ? '奖励已领取' : canClaim() ? '奖励可以领了：去点日历' : '奖励：' + nextReward() + ' 金币') + (streakNow() > 1 ? ' · 🔥 ' + streakNow() : '') + '</span></li>';
     if (todayEl._h !== html) { todayEl.innerHTML = html; todayEl._h = html; }
   }
 
