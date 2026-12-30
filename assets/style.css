@@ -2228,3 +2228,22 @@ html.mtab-in-back body > :not(.nav):not(.tabbar):not(script) { animation: mtFbL 
   .pj { align-items: start; }
   .pj > .pj-device { position: sticky; top: 92px; }
 }
+
+/* Pocket Jelly on phones: bigger invisible touch areas round the console buttons */
+.pj-dpad button, .pj-ab button, .pj-sys button, .pj-rb { position: relative; }
+.pj-dpad button::before, .pj-ab button::before, .pj-sys button::before, .pj-rb::before { content: ""; position: absolute; }
+.pj-dpad button::before { inset: -8px; }
+.pj-dpad .up::before { bottom: 0; } .pj-dpad .down::before { top: 0; } .pj-dpad .left::before { right: 0; } .pj-dpad .right::before { left: 0; }
+.pj-ab button::before { inset: -7px; border-radius: 50%; }
+.pj-sys button::before { inset: -6px -4px; }
+.pj-rb::before { inset: -10px -9px; }
+/* very narrow phones: slimmer margins so the screen gets the room */
+@media (max-width: 380px) {
+  .page-pocket #pocket.section { padding-left: 10px; padding-right: 10px; }
+  .page-pocket .pj-device { padding: 12px 9px 14px; }
+}
+/* tab bar with 7 tabs on the narrowest phones: a little more width and smaller labels so none get cut */
+@media (max-width: 369px) {
+  html.m-app .tabbar.tb-many { left: 6px; right: 6px; padding: 0 1px; }
+  .tabbar.tb-many .tb-label { font-size: 8.4px; letter-spacing: -.035em; }
+}
