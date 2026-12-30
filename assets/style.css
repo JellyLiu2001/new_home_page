@@ -2007,7 +2007,7 @@ html { touch-action: manipulation; }
 html.season-bday .jf-pet::before { content: ""; position: absolute; left: 50%; top: -15px; z-index: 2; width: 0; height: 0; margin-left: -9px; border: 9px solid transparent; border-bottom: 20px solid #ff7aa8; border-top: 0; filter: drop-shadow(0 2px 2px #0006); }
 html.season-bday .jf-pet::after { content: ""; position: absolute; left: 50%; top: -20px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #ffd166; z-index: 3; }
 @media (prefers-reduced-motion: reduce) { .lt-hang { animation: none; } }
-@media (max-width: 700px) { .season-note { top: 122px; font-size: 13.5px; } .lt-hang { top: 104px; } }
+@media (max-width: 700px) { .season-note { top: calc(env(safe-area-inset-top, 0px) + 62px); max-width: calc(100vw - 24px); font-size: 13px; padding: 7px 38px 7px 13px; white-space: nowrap; } .lt-hang { top: 104px; } }
 
 /* Pocket Jelly: things to arrange, as a list outside the handheld, and list-style menus on its screen */
 .pj-plans-list { list-style: none; margin: 0 -10px -6px; padding: 0; }
@@ -2103,6 +2103,10 @@ html.m-app .jf-pet, html.m-app .spice-meter, html.m-app .odometer { bottom: calc
 html.m-app .egg-chip { bottom: calc(var(--tb) + 20px); }
 html.m-app .egg-sheet { bottom: calc(var(--tb) + 62px); max-height: min(60vh, 520px); }
 html.m-app .egg-toast { bottom: calc(var(--tb) + 16px); }
+/* narrow screens: pop-ups stay off the page text. The egg toast shows over the tab bar for its few seconds
+   (taps still reach the tabs); the season greeting's narrow-screen spot is in the max-width: 700px rule above */
+html.m-app .egg-toast { left: 10px; right: 10px; max-width: none; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); min-height: 58px; display: flex; align-items: center; justify-content: center; pointer-events: none; padding: 8px 14px; font-size: 13.5px; line-height: 1.35; transform: translateY(140%); }
+html.m-app .egg-toast.on { transform: none; }
 /* page-to-page slide, like switching apps' tabs */
 @media (orientation: portrait) and (max-width: 760px) {
   @view-transition { navigation: auto; }

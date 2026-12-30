@@ -619,6 +619,17 @@
 
   var homeDrone = null;
   var heroWrap = document.querySelector('.hero-wrap');
+  // html.hero-on while the home hero still reaches the bottom strip of the screen, where the floating
+  // pet and egg counter sit: on narrow screens the CSS hides them then, so they don't cover the hero text
+  if (heroWrap) {
+    var heroTick = 0, heroOn = function () {
+      heroTick = 0;
+      var b = heroWrap.getBoundingClientRect().bottom;
+      document.documentElement.classList.toggle('hero-on', b > innerHeight - 160);
+    };
+    var heroQueue = function () { if (!heroTick) heroTick = requestAnimationFrame(heroOn); };
+    addEventListener('scroll', heroQueue, { passive: true }); addEventListener('resize', heroQueue); heroOn();
+  }
   if (heroWrap && !reduce) {
     var hd = el('div', CAR ? 'drone car drone-home' : 'drone drone-home');
     hd.innerHTML = VEHICLE_SVG;
@@ -630,7 +641,13 @@
       var r = heroWrap.getBoundingClientRect(), ph = heroWrap.querySelector('.hero-photo');
       if (CAR) { // parked on the "road" along the bottom of the hero
         if (!ph) return { x: r.width - 90, y: r.height - 56 };
-        var pr = ph.getBoundingClientRect();
+        var pr = ph.getBoundingClientRect(), tx = heroWrap.querySelector('.hero-text');
+        // narrow screens: the text sits under the photo, so park on the photo's bottom edge instead of on the name
+        if (tx && tx.getBoundingClientRect().top >= pr.bottom - 20) {
+          // wheels on the bottom edge of the picture itself, above the polaroid's caption strip (its bottom border)
+          var im = ph.querySelector('img') || ph, ir = im.getBoundingClientRect(), bb = parseFloat(getComputedStyle(im).borderBottomWidth) || 0;
+          return { x: ir.left - r.left + 72, y: ir.bottom - bb - r.top - 31 };
+        }
         return { x: pr.right - r.left - 70, y: Math.min(pr.bottom - r.top + 36, r.height - 40) };
       }
       if (ph && window.innerWidth > 960) {

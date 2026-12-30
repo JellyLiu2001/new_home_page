@@ -745,3 +745,11 @@ body:not(.page-life) .egg-chip { left: 14px; }
 [data-site="life"] .friends .env-letter { box-shadow: 5px 5px 0 var(--kq); }
 [data-site="life"] .friends .env-front { box-shadow: 4px 4px 0 #0009; }
 [data-site="life"] .friends .friend-q.env:hover .env-front { box-shadow: 6px 6px 0 var(--cherry); }
+
+/* Life home on narrow screens: nothing sits on the hero text.
+   The floating pet and egg counter wait until the hero has scrolled up past the bottom strip (fun.js sets html.hero-on),
+   and the background stickers behind the text are fainter */
+body.page-life .egg-chip, body.page-life .jf-pet { transition: opacity .3s, transform .3s; }
+html.m-app.hero-on body.page-life .jf-pet, html.m-app.hero-on body.page-life .egg-chip { opacity: 0; transform: translateY(16px); pointer-events: none; }
+html.m-app body.page-life .lb-shape, html.m-app body.page-life .lb-emoji { opacity: .2; }
+html.m-app body.page-life .lb-jelly { opacity: .22; }
