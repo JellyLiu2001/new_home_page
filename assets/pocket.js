@@ -415,13 +415,13 @@
     rect(ix, iy, iw, ih, sky);
     if (tod === 'day' && wx === 'clear') { glow(ix + iw - 4, iy + 3.6, 7, '#fff3b0', 0.9); el(ix + iw - 4, iy + 3.6, 1.7, 1.7, '#ffd94a'); }
     if (tod === 'dusk') { glow(ix + iw * 0.6, iy + ih - 3, 9, '#ffe0a0', 0.9); el(ix + iw * 0.6, iy + ih - 3, 2, 2, '#fff0bd'); }
-    if (tod === 'night') { for (i = 0; i < 9; i++) al(0.4 + 0.6 * Math.abs(Math.sin(t / 900 + i)), function () { el(ix + (i * 5.3) % iw, iy + 1 + (i * 3.1) % (ih * 0.6), 0.15, 0.15, '#fff'); }); glow(ix + iw - 4.5, iy + 3.5, 5, '#f6efc6', 0.35); el(ix + iw - 4.5, iy + 3.5, 1.6, 1.6, '#f8f1cf'); el(ix + iw - 3.8, iy + 3, 1.35, 1.35, '#1a2649'); }
+    if (tod === 'night' && wx === 'clear') { for (i = 0; i < 9; i++) al(0.4 + 0.6 * Math.abs(Math.sin(t / 900 + i)), function () { el(ix + (i * 5.3) % iw, iy + 1 + (i * 3.1) % (ih * 0.6), 0.15, 0.15, '#fff'); }); glow(ix + iw - 4.5, iy + 3.5, 5, '#f6efc6', 0.35); el(ix + iw - 4.5, iy + 3.5, 1.6, 1.6, '#f8f1cf'); el(ix + iw - 3.8, iy + 3, 1.35, 1.35, '#1a2649'); }
     if (tod !== 'night' && wx !== 'clear' || tod === 'day') for (i = 0; i < 2; i++) { var cx = ix - 5 + ((t / 2600) + i * 13) % (iw + 10), cy = iy + 5 + i * 4; al(0.9, function () { el(cx, cy, 2.6, 0.9, '#fff'); el(cx - 0.6, cy - 0.7, 1.3, 1, '#fff'); el(cx + 1, cy - 0.4, 1, 0.8, '#fff'); }); }
     // the street outside
     al(tod === 'night' ? 0.55 : 0.8, function () { for (i = 0; i < 6; i++) { var bx = ix + i * iw / 5.4 - 1, bh = 2.6 + (i * 7) % 3; rect(bx, iy + ih - bh, iw / 5.8, bh, tod === 'night' ? '#141c38' : ['#c98f72', '#d8b48f', '#a9bccb', '#c7a18a', '#b8c4a8', '#d3a98c'][i]); po([[bx - 0.2, iy + ih - bh], [bx + iw / 11.6, iy + ih - bh - 1.3], [bx + iw / 5.8 + 0.2, iy + ih - bh]], tod === 'night' ? '#0e1530' : '#7a5a50'); rect(bx + 0.9, iy + ih - bh + 0.8, 0.7, 0.8, tod === 'day' ? '#eaf4fa' : '#ffd97a'); rect(bx + 2.2, iy + ih - bh + 0.8, 0.7, 0.8, tod === 'day' ? '#eaf4fa' : i % 2 ? '#ffd97a' : '#2a3560'); } });
     if (wx === 'snow') { rect(ix, iy + ih - 0.8, iw, 0.8, '#ffffffdd'); for (i = 0; i < 16; i++) el(ix + (i * 5.7 + Math.sin(t / 700 + i) * 1.2 + 40) % iw, iy + (t / 380 + i * 3.7) % ih, 0.28, 0.28, '#fff'); }
     if (wx === 'rain') for (i = 0; i < 14; i++) { var rx = ix + (i * 4.7) % iw, ry = iy + (t / 45 + i * 5.3) % (ih + 2) - 2; ln([rx, ry, rx - 0.35, ry + 1.6], '#e6f3fbaa', 0.14); }
-    if (holiday() === 'bonfire' && tod !== 'day') for (var fw = 0; fw < 2; fw++) { var fp = ((t / 1400) + fw * 0.5) % 1, fx = ix + 5 + fw * (iw - 10), fy = iy + 4 + fw * 2, fc = fw ? '#ff6fae' : '#ffd23f'; if (fp < 0.75) al(1 - fp, function () { for (var q = 0; q < 12; q++) { var an = q * Math.PI / 6; ln([fx + Math.cos(an) * fp * 3, fy + Math.sin(an) * fp * 3, fx + Math.cos(an) * fp * 4.6, fy + Math.sin(an) * fp * 4.6], fc, 0.22); } }); }
+    if ((holiday() === 'bonfire' || newYearsEve()) && tod !== 'day') for (var fw = 0; fw < 2; fw++) { var fp = ((t / 1400) + fw * 0.5) % 1, fx = ix + 5 + fw * (iw - 10), fy = iy + 4 + fw * 2, fc = fw ? '#ff6fae' : '#ffd23f'; if (fp < 0.75) al(1 - fp, function () { for (var q = 0; q < 12; q++) { var an = q * Math.PI / 6; ln([fx + Math.cos(an) * fp * 3, fy + Math.sin(an) * fp * 3, fx + Math.cos(an) * fp * 4.6, fy + Math.sin(an) * fp * 4.6], fc, 0.22); } }); }
     al(0.16, function () { po([[ix + iw * 0.1, iy], [ix + iw * 0.3, iy], [ix + iw * 0.05, iy + ih], [ix - iw * 0.15, iy + ih]], '#fff'); po([[ix + iw * 0.62, iy], [ix + iw * 0.76, iy], [ix + iw * 0.5, iy + ih], [ix + iw * 0.36, iy + ih]], '#fff'); });
     ctx.restore();
     rect(x + w / 2 - 0.5, iy, 1, ih, soft2(fr, 0.05)); rect(ix, y + hh / 2 - 0.4, iw, 0.8, soft2(fr, 0.05));
@@ -2324,10 +2324,12 @@
   var CNY = { 2026: '2-17', 2027: '2-6', 2028: '1-26', 2029: '2-13', 2030: '2-3', 2031: '1-23', 2032: '2-11' };
   function awakeOnly() { return !S.asleep; }
   // which festival is on right now: decorations go up by themselves
+  // New Year's Eve evening until the small hours of New Year's Day: fireworks out of the window
+  function newYearsEve(t) { var d = t ? new Date(t) : new Date(), m = d.getMonth(), dd = d.getDate(), h = d.getHours(); return (m === 11 && dd === 31 && h >= 17) || (m === 0 && dd === 1 && h < 3); }
   function holiday(t) {
     var d = t ? new Date(t) : new Date(), m = d.getMonth(), dd = d.getDate(), y = d.getFullYear(), c = CNY[y];
     if (c) { var cp = c.split('-'), cd = new Date(y, +cp[0] - 1, +cp[1]), diff = (d - cd) / DAY; if (diff > -2 && diff < 6) return 'cny'; }
-    if (m === 11 && dd <= 26) return 'xmas';
+    if (m === 11 || (m === 0 && dd <= 5)) return 'xmas'; // up from December until Twelfth Night
     if (m === 10 && dd >= 4 && dd <= 6) return 'bonfire';
     return '';
   }
@@ -4020,11 +4022,10 @@
   var roomName = root.querySelector('.pj-room'), roomDots = root.querySelector('.pj-dots'), hintEl = root.querySelector('.pj-hint');
   function roomAlert(id) {
     if (id === 'kitchen') return S.sick || S.hunger < 25 || S.dishes >= 3;
-    if (id === 'bedroom') return !S.asleep && S.energy < 20;
+    if (id === 'bedroom') return (!S.asleep && S.energy < 20) || phoneNews();
     if (id === 'home') return hamsterLow() || canClaim();
     if (id === 'lab') return (S.research >= 100 && !S.reviewAt) || !!S.mail;
     if (id === 'workshop') return S.haDown;
-    if (id === 'bedroom' && phoneNews()) return true;
     if (id === 'garage') return S.fuel < 15 || S.serviceKm >= 1000;
     return false;
   }
@@ -4231,7 +4232,7 @@
       lastCoins = S.coins;
     }
     hudPapers.textContent = S.papers;
-    var w = { clear: ['☀️ Sunny', '☀️ 晴'], rain: ['🌧️ Rain', '🌧️ 雨'], cloud: ['☁️ Cloudy', '☁️ 阴'] }[S.weather] || ['☀️', '☀️'];
+    var w = { clear: hourKind() === 'night' ? ['🌙 Clear', '🌙 晴'] : ['☀️ Sunny', '☀️ 晴'], rain: ['🌧️ Rain', '🌧️ 雨'], cloud: ['☁️ Cloudy', '☁️ 阴'], snow: ['❄️ Snow', '❄️ 雪'] }[S.weather] || ['☀️ Sunny', '☀️ 晴'];
     var wh = L(w[0], w[1]) + ' · ' + S.temperature.toFixed(0) + '°';
     if (hudWeather.innerHTML !== wh) hudWeather.innerHTML = wh;
     if (lastAv !== S.outfit) { lastAv = S.outfit; var g, face = avatar(S.outfit, true); avCv.width = face.width; avCv.height = face.height; g = avCv.getContext('2d'); g.drawImage(face, 0, 0); }
