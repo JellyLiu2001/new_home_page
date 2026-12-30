@@ -631,6 +631,7 @@
       if (CAR) { // parked on the "road" along the bottom of the hero
         if (!ph) return { x: r.width - 90, y: r.height - 56 };
         var pr = ph.getBoundingClientRect();
+        if (document.documentElement.classList.contains('m-app')) return { x: pr.right - r.left - 96, y: pr.bottom - r.top - 58 }; // phone app layout: parked on the photo card
         return { x: pr.right - r.left - 70, y: Math.min(pr.bottom - r.top + 36, r.height - 40) };
       }
       if (ph && window.innerWidth > 960) {
