@@ -21,6 +21,7 @@
 .com-btn-wrap { margin: 18px 0 12px; display: grid; justify-items: center; }
 .com-go { position: relative; width: clamp(170px, min(52vw, 29vh), 270px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.com-halo, .com-go svg { will-change: transform; }
 .com-halo { position: absolute; inset: -16%; border-radius: 50%; background: radial-gradient(closest-side, #ffb27a88, #ffb27a2e 58%, transparent); animation: comBreath 7s ease-in-out infinite; }
 .com-go svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: comBreath 7s ease-in-out infinite; }
 .com-go .legs path { transform-origin: 100px 120px; animation: comSway 6s ease-in-out infinite alternate; }
@@ -52,6 +53,13 @@ html[data-lang="zh"] .com-say b { word-break: keep-all; overflow-wrap: anywhere;
 
 /* breathing: only the jellyfish and the count are left */
 html.com-calm .cel-hero > :not(.com-btn-wrap) { opacity: .1; }
+/* lantern: held in both arms until it is let go */
+.com-held { position: absolute; left: 50%; top: 86%; width: 46%; aspect-ratio: 13 / 17; transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: opacity .4s, transform .5s cubic-bezier(.3,1.3,.4,1); pointer-events: none; }
+.com-held canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 16px #ffb765aa); }
+.com-go.holds .com-held { opacity: 1; transform: translate(-50%, -50%); }
+.com-go.holds.gone .com-held { opacity: 0; transition: none; transform: translate(-50%, -50%) scale(.6); }
+.com-go.holds:not(.gone) .arm { transform: none; }
+.com-go.holds { margin-bottom: 22px; }
 /* rain: it puts up an umbrella and ducks under it */
 .com-go .all { transform-origin: 100px 200px; transition: transform .6s cubic-bezier(.3,1.3,.4,1); }
 .com-go .brolly { opacity: 0; transform-origin: 100px 160px; transform: translateY(30px) scale(.5); transition: opacity .3s, transform .6s cubic-bezier(.3,1.3,.4,1); }

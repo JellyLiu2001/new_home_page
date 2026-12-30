@@ -102,6 +102,17 @@
     c.sz = size * 1.3; return (emo[k] = c);
   };
   var op = '', setOp = function (o) { if (o !== op) { ctx.globalCompositeOperation = o; op = o; } };
+  // light beams for the party: long thin triangles that swing from the top and from the bottom
+  var discoFrom = 0, discoTo = 0, BEAMS = ['#ff7ac8', '#4cc9f0', '#ffd23f', '#3ddc97', '#b48cff', '#ff5964'];
+  var beams = function (now) {
+    var t = reduce ? 0 : now / 1000, len = Math.sqrt(W * W + H * H), a = Math.min(1, (now - discoFrom) / 400, (discoTo + 500 - now) / 500); if (a <= 0) return;
+    setOp('lighter');
+    for (var i = 0; i < 12; i++) {
+      var top = i < 6, y = top ? -30 : H + 30, dir = (top ? Math.PI / 2 : -Math.PI / 2) + Math.sin(t * (top ? 1.1 : 0.8) + i * 1.05) * 1.25, w = 0.055;
+      ctx.globalAlpha = a * (top ? 0.3 : 0.17) * (0.75 + 0.25 * Math.sin(t * 12.5 + i)); ctx.fillStyle = BEAMS[i % 6];
+      ctx.beginPath(); ctx.moveTo(W / 2, y); ctx.lineTo(W / 2 + Math.cos(dir - w) * len, y + Math.sin(dir - w) * len); ctx.lineTo(W / 2 + Math.cos(dir + w) * len, y + Math.sin(dir + w) * len); ctx.fill();
+    }
+  };
   var kick = function () { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
   var loop = function (now) {
     var dt = Math.min(3, (now - last) / 16.667); last = now;
@@ -109,6 +120,7 @@
     var i, p, k;
     op = ''; ctx.lineCap = 'round';
     var B = {};
+    if (discoTo > now - 500) beams(now);
     // rockets
     setOp('lighter');
     for (i = R.length - 1; i >= 0; i--) {
@@ -166,7 +178,7 @@
       ctx.beginPath(); for (var q = 0; q < sg.length; q += 4) { ctx.moveTo(sg[q], sg[q + 1]); ctx.lineTo(sg[q + 2], sg[q + 3]); } ctx.stroke();
     }
     ctx.globalAlpha = 1; setOp('source-over');
-    if (P.length || R.length) requestAnimationFrame(loop); else { running = false; ctx.clearRect(0, 0, W, H); }
+    if (P.length || R.length || discoTo > now - 500) requestAnimationFrame(loop); else { running = false; ctx.clearRect(0, 0, W, H); }
   };
 
   /* ------------------------------------------------------------------ sound (all synthesized) */
@@ -273,7 +285,7 @@
   var later = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
   var partyOff = 0;
   var party = function (sec) {
-    root.classList.add('cel-party'); sfx.beat(sec); clearTimeout(partyOff);
+    root.classList.add('cel-party'); sfx.beat(sec); discoFrom = performance.now(); discoTo = discoFrom + sec * 1000; kick(); clearTimeout(partyOff);
     partyOff = setTimeout(function () { root.classList.remove('cel-party'); }, sec * 1000);
   };
   var fireworks = function (count, span) {
@@ -293,6 +305,7 @@
     var th = themeOf(why), em = th && th.e;
     if (th && th.tune) sfx.birthday(); else sfx.fanfare(power >= 2);
     var m = opts.mode || mode, p = power;
+    if (m === 'fireworks') { burst(W * 0.2, H * 0.34, pick(shapes), { size: 5 }); later(160, function () { burst(W * 0.8, H * 0.3, pick(shapes), { size: 5 }); }); } // something at once, while the rockets are still climbing
     if (m === 'fireworks' || m === 'all') { fireworks(Math.round((m === 'all' ? 5 : 8) * p), 1400 + p * 500); finale(1500 + p * 500, Math.round(3 + p * 2)); }
     if (m === 'confetti' || m === 'all') { cannon(-1, 110 * p); cannon(1, 110 * p); later(700, function () { cannon(-1, 70 * p); cannon(1, 70 * p); }); rain(m === 'all' ? 20 * p : 40 * p, em); } else if (em) rain(16 * p, em);
     if (m === 'champagne' || (m === 'all' && p >= 2)) { champagne(); later(900, function () { cannon(-1, 60 * p, GOLD); cannon(1, 60 * p, GOLD); }); later(400, function () { burst(W / 2, H * 0.3, 'willow', { size: 6, big: true }); }); }
@@ -311,7 +324,12 @@
     while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
     return n;
   };
-  var fmt = function (t) { var d = new Date(t), p = function (x) { return (x < 10 ? '0' : '') + x; }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  // "Today 14:05", "Yesterday 09:30", then the date
+  var fmt = function (t) {
+    var d = new Date(t), n = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }, day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); }, ago = Math.round((day(n) - day(d)) / 864e5), hm = ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    if (ago === 0) return T('Today', '今天') + hm; if (ago === 1) return T('Yesterday', '昨天') + hm;
+    return (d.getFullYear() === n.getFullYear() ? '' : d.getFullYear() + '.') + p(d.getMonth() + 1) + '.' + p(d.getDate()) + hm;
+  };
   var render = function (fresh) {
     var total = store.get('cel-total', log.length);
     nEl.textContent = total; stEl.textContent = streak(); bestEl.textContent = '×' + best.toFixed(1).replace(/\.0$/, '');
