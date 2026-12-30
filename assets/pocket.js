@@ -1555,8 +1555,30 @@
 
   var onScreen = true;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { onScreen = en[0].isIntersecting; }).observe(cv);
+  // a real game controller (Xbox, PlayStation, Switch Pro...): D-pad or left stick walks, A/B, Start = Menu, Select = Map
+  var gpWas = {}, gpWalk = 0, gpOn = false;
+  addEventListener('gamepadconnected', function () { if (!gpOn) { gpOn = true; toast('🎮 Controller connected', '🎮 手柄已连接'); } });
+  function gamepad(now) {
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [], g = null, i;
+    for (i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; break; }
+    if (!g) return;
+    var btn = function (n) { return !!(g.buttons[n] && g.buttons[n].pressed); }, ax = g.axes[0] || 0, ay = g.axes[1] || 0;
+    var st = { left: btn(14) || ax < -0.5, right: btn(15) || ax > 0.5, up: btn(12) || ay < -0.5, down: btn(13) || ay > 0.5, a: btn(0), b: btn(1), start: btn(9), select: btn(8), prev: btn(4), next: btn(5) };
+    // left and right: held means walking in a room; anywhere else they act like presses
+    var dir = st.left ? -1 : st.right ? 1 : 0;
+    if (dir && !gpWalk && !simon && !mini && menu.hidden && roomy()) { if (walkOn(dir)) gpWalk = dir; }
+    if (gpWalk && gpWalk !== dir) { if (walk === gpWalk) walk = 0; gpWalk = 0; }
+    Object.keys(st).forEach(function (k) {
+      if (gpWalk && (k === 'left' || k === 'right')) { gpWas[k] = st[k] ? now : 0; return; }
+      var t0 = gpWas[k] || 0;
+      if (st[k] && !t0) { gpWas[k] = now; sfx(k === 'a' ? 'ok' : k === 'b' ? 'back' : 'tap'); pad(k); }
+      else if (st[k] && /up|down|left|right/.test(k) && now - t0 > 320) { gpWas[k] = now - 180; pad(k); } // hold to repeat in menus
+      else if (!st[k]) gpWas[k] = 0;
+    });
+  }
   function loop(now) {
     var dt = Math.min(now - (loop.prev || now), 100); loop.prev = now;
+    if (gpOn) gamepad(now);
     stepMotion(now, dt);
     if (onScreen && (now - lastFrame >= 32 || now < lastFrame)) { lastFrame = now; draw(now); } // about 30 pictures a second, none while the screen is scrolled out of sight
     requestAnimationFrame(loop);
