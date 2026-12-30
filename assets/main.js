@@ -442,7 +442,7 @@ window.jellyDrop = (function () {
     celebrate: [['Comfort', '安慰', 'comfort']],
     gallery: [['Travel', '旅游', '#travel'], ['Inventions', '发明', '#inventions'], ['Friends', '朋友', '#friends'], ['Middle school', '初中', '#school'], ['High school', '高中', '#highschool']],
     showcase: [['Showroom', '展厅', '#cars'], ['Shoe cabinet', '鞋柜', '#shoes'], ['Electronics window', '电子产品', '#tech'], ['Toy shelf', '玩具书架', '#toys'], ['Transport museums', '交通博物馆', '#museums'], ['Postcard wall', '明信片墙', '#cards'], ['Game arcade', '游戏厅', '#games']],
-    games: [['Pocket Jelly', '口袋金桔', 'pocket-jelly'], ['Road to Skye', '去斯凯岛的路', 'road-to-skye']]
+    games: [['Pocket Jelly', '口袋金桔', 'pocket-jelly'], ['Road to Skye', '一路繁花', 'road-to-skye']]
   };
   Array.prototype.forEach.call(document.querySelectorAll('.nav nav a'), function (a) {
     var h = a.getAttribute('href') || '', k = h.replace(/^.*\//, ''), up = h.slice(0, h.length - k.length); if (!MENUS[k]) return;

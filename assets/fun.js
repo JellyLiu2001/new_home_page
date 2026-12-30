@@ -57,7 +57,7 @@
     { k: 'page', en: 'Pocket Jelly (game)', zh: '口袋金桔（游戏）', p: 'pocket-jelly', kw: 'pocket jelly virtual pet tamagotchi game 口袋金桔 电子宠物 游戏', id: 'pocket-jelly', s: 'life' },
     { k: 'page', en: 'Celebrate', zh: '庆祝', p: 'celebrate', kw: 'celebrate celebration party fireworks confetti champagne button 庆祝 烟花 彩纸 香槟 派对 开心', id: 'celebrate', s: 'life' },
     { k: 'page', en: 'Comfort', zh: '安慰', p: 'comfort', kw: 'comfort hug sad tired lantern breathe rain 安慰 抱抱 难过 累 天灯 孔明灯 深呼吸 听雨', id: 'comfort', s: 'life' },
-    { k: 'page', en: 'Road to Skye (game)', zh: '去斯凯岛的路（游戏）', p: 'road-to-skye', kw: 'road trip skye jazz car drive driving game scotland 公路 自驾 斯凯岛 游戏', id: 'road-to-skye', s: 'life' },
+    { k: 'page', en: 'Road to Skye (game)', zh: '一路繁花（游戏）', p: 'road-to-skye', kw: 'road trip skye jazz car drive driving game scotland 公路 自驾 斯凯岛 游戏', id: 'road-to-skye', s: 'life' },
     // sections
     { k: 'section', en: 'In the press', zh: '媒体报道', p: 'about#press', kw: 'news media article 新闻 报道' },
     { k: 'section', en: 'What my supervisors say', zh: '导师评语', p: 'about#supervisors', kw: 'supervisor phd review feedback 导师 评语 评价' },
@@ -451,7 +451,7 @@
     ojbk: function () {
       var on;
       if (window.roadToSkyeCheat) {
-        if (window.roadToSkyeCheat() === 'ON') out(t('OJBK ✔ Road to Skye: unlimited money.', 'OJBK ✔ 去斯凯岛的路：无限金钱。'), 'acc');
+        if (window.roadToSkyeCheat() === 'ON') out(t('OJBK ✔ Road to Skye: unlimited money.', 'OJBK ✔ 一路繁花：无限金钱。'), 'acc');
         else out(t('OJBK off. Back to being broke.', 'OJBK 已关闭，回到穷光蛋生活。'), 'dim');
         return;
       }

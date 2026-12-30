@@ -719,7 +719,7 @@
       banner(lit ? k === 'friends' ? T('Everyone came!', '大家都来了！') : k === 'band' ? T('One, two, three…', '一、二、三……') : T('Ceilidh!', '凯利舞会！') : T('Too late…', '来晚了……'), seg(p, 0, 1), lit ? '#c8323a' : '#3a3f5a');
     },
     cars: function () { visH = 12; showroom(); },
-    intro: function (p, t) { visH = 9; stopScene(t); person(CARX + 98, RY + 23, { arm: 'wave' }); banner(T('Road to Skye', '去斯凯岛的路'), 1, '#1f6b3a'); }
+    intro: function (p, t) { visH = 9; stopScene(t); person(CARX + 98, RY + 23, { arm: 'wave' }); banner(T('Road to Skye', '一路繁花'), 1, '#1f6b3a'); }
   };
 
   // ---- animation player
