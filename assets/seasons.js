@@ -36,6 +36,7 @@
     return l;
   }
   function note(en, zh, key) {
+    if (document.querySelector('.pj, .rt')) return; // not over a game screen
     var k = 'season-note-' + key;
     try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
     var n = document.createElement('div');

@@ -2222,3 +2222,9 @@ html.mtab-in-back body > :not(.nav):not(.tabbar):not(script) { animation: mtFbL 
 }
 .friends .env-seal { top: 46%; }
 @media (max-width: 960px) { .friends .env-seal { top: 40%; } }
+
+/* Pocket Jelly: on a tall enough desktop the console stays in view while the side panel scrolls */
+@media (min-width: 1001px) and (min-height: 820px) {
+  .pj { align-items: start; }
+  .pj > .pj-device { position: sticky; top: 92px; }
+}
