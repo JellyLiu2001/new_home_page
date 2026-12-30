@@ -204,10 +204,11 @@ holds the simulated clock so each day's spending and diary land on the right dat
 
 ## Road to Skye (`road-to-skye.html`)
 
-A road trip from Bristol to Skye. Four scripts, loaded in this order:
+A road trip from Bristol to Skye. Seven scripts, loaded in this order (`rt-town.js` and `rt-way.js` draw the towns and the way between them):
 - `assets/rt-art.js`: the pixel renderer (320×240, layered scenery per region, light by the hour, weather, people, the Jazz, the dashboard).
 - `assets/rt-sound.js`: radio tapes and effects, all made in code. Off until the visitor turns them on.
 - `assets/rt-story.js`: the words: who you are, luggage, passengers' stories, small talk, traits, garage parts, endings.
+- `assets/rt-bloom.js`: the twelve wildflowers: where they grow, how they look, the ones along the road, the jar on the dashboard.
 - `assets/roadtrip.js`: map, rules, scenes (`DRAW`), saving, and the controls.
 
 Notes:
@@ -217,6 +218,8 @@ Notes:
 - The trip is saved in `localStorage` as `road-to-skye-v1` (`upgrade()` fills in fields older saves lack). Garage parts and found endings outlive a trip: `road-to-skye-meta`.
 - **Road trouble** (`TR`, `RULE`): a row of icons (`KIND`). A move (`moves()`) clears the tapped icon and its neighbours to the right (`reach()`); `bites()` says how many bite when the turn ends.
   A new trouble needs a `TR` entry, a `RULE` line and a drawing in `DRAW.ev`.
+- **Wildflowers** (`wild` in `roadtrip.js`): one to three go by on each drive; `.rt-wild` is a real button that moves with the flower. `S.fl` counts the kinds of this trip (eight on Skye in time: ending `bloom`), `S.stems` is the jar, `META.fl` the travel book.
+  `bloom()` says how much grows beside the road: flowers picked, bunches given, people dropped off, friends made.
 - **Roads** (`ROAD`, `MWAY`): motorway, country road or single track, each with its own cost.
 - **Cars** (`car` in `rt-story.js`, `CARS` in `rt-art.js`): chosen before the trip, kept in `S.ride` (`S.car` is the condition). Seats, boot and effects (`e`, summed by `mod()`) come from the story file, shapes from the art file. Text says "Jazz"; `T()` swaps in the name and colour of the car being driven.
 - **Car parts** (`parts`, `places` in `rt-story.js`): 48 parts, six for each of eight places, fitted together unless two share a `g` (tyres, ride height, big roof loads, body colour). `META.fit` lists what is on the car, `META.parts` what is owned.

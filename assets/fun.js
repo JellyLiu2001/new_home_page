@@ -642,7 +642,8 @@
       if (CAR) { // parked on the "road" along the bottom of the hero
         if (!ph) return { x: r.width - 90, y: r.height - 56 };
         var pr = ph.getBoundingClientRect(), tx = heroWrap.querySelector('.hero-text');
-        // narrow screens: the text sits under the photo, so park on the photo's bottom edge instead of on the name
+        if (document.documentElement.classList.contains('m-app')) return { x: pr.right - r.left - 96, y: pr.bottom - r.top - 58 }; // phone app layout: parked on the photo card
+        // other narrow screens: the text sits under the photo, so park on the photo's bottom edge instead of on the name
         if (tx && tx.getBoundingClientRect().top >= pr.bottom - 20) {
           // wheels on the bottom edge of the picture itself, above the polaroid's caption strip (its bottom border)
           var im = ph.querySelector('img') || ph, ir = im.getBoundingClientRect(), bb = parseFloat(getComputedStyle(im).borderBottomWidth) || 0;
