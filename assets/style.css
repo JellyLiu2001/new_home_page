@@ -2301,3 +2301,5 @@ html.m-app .nav-drop { display: none; }
   .page-pocket .pj-ab { grid-area: ab; justify-self: center; }
   .page-pocket .pj-sys { grid-area: sys; justify-self: center; align-self: end; }
 }
+.pj-menu .pj-away { display: block; line-height: 1.6; color: #e9e4f5; }
+.pj-menu .pj-away small { display: inline-block; min-width: 3.2em; color: #a79fc0; font-variant-numeric: tabular-nums; }

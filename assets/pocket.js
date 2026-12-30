@@ -4279,6 +4279,19 @@
     var el = root.querySelector('.pj-persona-list'); if (!el) return;
     el.innerHTML = PERSONA.map(function (p) { return '<li><span>' + L(p[1], p[2]) + '</span><span class="pj-bar"><i style="width:' + p[3] + '%"></i></span><b>' + p[3] + '</b></li>'; }).join('');
   }
+  // back after a few hours: a card of what he got up to on his own
+  function awaySummary(was) {
+    var evs = S.log.filter(function (e) { return e.t > was.t; }), hrs = Math.round((Date.now() - was.t) / HOUR);
+    if (!evs.length) return;
+    var count = function (k) { return evs.filter(function (e) { return e.k === k; }).length; };
+    var bits = [[count('eat'), '🍜', 'meal', 'meals', '顿饭'], [count('study'), '💻', 'study session', 'study sessions', '次科研'], [count('buy') + count('parcel'), '🛒', 'shopping trip', 'shopping trips', '次购物'], [count('friend'), '💬', 'chat', 'chats', '次聊天'], [count('out'), '🚗', 'outing', 'outings', '次出门']]
+      .filter(function (b) { return b[0]; }).map(function (b) { return b[1] + ' ' + L(b[0] + ' ' + (b[0] === 1 ? b[2] : b[3]), b[0] + ' ' + b[4]); }).join(' · ');
+    var dc = S.coins - was.coins, nums = '🪙 ' + (dc ? was.coins + ' → ' + S.coins + ' (' + (dc > 0 ? '+' : '') + dc + ')' : S.coins) + (S.grads > was.grads ? ' · 🎓 ' + L('graduated!', '毕业了！') : ' · 🎓 ' + L('PhD ', '博士 ') + Math.floor(was.phd) + '% → ' + Math.floor(S.phd) + '%');
+    var lines = evs.filter(function (e) { return e.k !== 'wake' && e.k !== 'sleep'; }).slice(-5).reverse().map(function (e) { return '<small>' + hm(e.t) + '</small> ' + (LOG_ICON[e.k] || '•') + ' ' + L(cap(e.en), e.zh); });
+    showMenu({ fn: null, icon: '👋', en: 'While you were away · ' + hrs + ' h', zh: '你不在的这 ' + hrs + ' 小时', cols: 1,
+      info: [bits || L('A quiet one.', '过得挺安静。'), nums].concat(lines.length ? ['<span class="pj-away">' + lines.join('<br>') + '</span>'] : []),
+      items: [{ icon: '👍', en: 'Got it', zh: '知道了', awake: false, close: true, act: function () {} }] });
+  }
   var LOG_ICON = { eat: '🍜', study: '💻', fail: '💥', buy: '🛒', parcel: '📦', out: '🚗', friend: '💬', build: '🔧', event: '✨', refuse: '😎', sleep: '💤', wake: '☀️', hamster: '🐹', auto: '🤖', work: '💼', play: '🏸' };
   function logUI() {
     var el = root.querySelector('.pj-log-list'); if (!el) return;
@@ -4334,6 +4347,7 @@
 
   // catch up on time spent away (capped at two days, he never dies): he keeps living, shopping and writing his diary
   away = Date.now() - S.last;
+  var was = { t: S.last, coins: S.coins, phd: S.phd, grads: S.grads };
   catchUp(away);
   S.last = Date.now();
   checks(true); lifeTick(S.last, true);
@@ -4345,6 +4359,7 @@
   else if (S.asleep) say(ASLEEP[0], ASLEEP[1]);
   else if (away > 2 * DAY) say('Hello? Did you forget about me?', '人呢？把我忘了？', 3600);
   else if (away > HOUR) say("Yo babe, you're back!", '哟宝贝儿，你回来啦！', 3200);
+  if (!firstVisit && away > 3 * HOUR) setTimeout(function () { if (menu.hidden && !viva && !ending) awaySummary(was); }, 2600);
   if (!firstVisit && away > 6 * HOUR) setTimeout(function () { toast('📔 He wrote in his diary. Check his phone.', '📔 他写了日记，去手机里看看'); }, 3800);
   requestAnimationFrame(loop);
 })();
