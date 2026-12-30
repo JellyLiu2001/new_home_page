@@ -113,7 +113,7 @@ window.RTTown = function (ART) {
     if (o.stairs && seed % 2 && up > 1) { for (j = 0; j < up; j++) { var sy = B - g - j * 14; r(x + w - 14, sy - 1, 13, 1, '#1c1d22'); r(x + w - 14, sy - 6, 13, 1, '#1c1d22'); for (i = 0; i < 5; i++) r(x + w - 14 + i * 3, sy - 6, 1, 5, '#1c1d22'); if (j) l(x + w - 13, sy - 1, x + w - 4, sy + 13, '#1c1d22'); } }
     return y;
   }
-  function fascia(x, y, w, c, s) { r(x, y, w, 7, c); r(x, y, w, 1, sh(c, 1.35)); r(x, y + 6, w, 1, sh(c, 0.6)); if (s) ART.TX(s, x + w / 2, y + 4, '#fff6da', 8); }
+  function fascia(x, y, w, c, s) { r(x, y, w, 7, c); r(x, y, w, 1, sh(c, 1.35)); r(x, y + 6, w, 1, sh(c, 0.6)); if (s) ART.TX(s, x + w / 2, y + 3.4, '#fff6da', 8); }
   function awning(x, y, w, a, b) { for (var i = 0; i < w; i += 4) { r(x + i, y, Math.min(4, w - i), 5, i % 8 ? a : b); r(x + i, y + 5, Math.min(3, w - i), 1, i % 8 ? sh(a, 0.8) : sh(b, 0.8)); } r(x, y + 6, w, 1, '#00000055'); }
   function door(x, y, w, h, c) { r(x - 1, y - h - 1, w + 2, h + 1, '#f2eee2'); r(x, y - h, w, h, c); r(x + 1, y - h + 1, w - 2, 3, dark() ? '#ffd98a' : '#8fb0c8'); r(x + 1, y - h + 6, w - 2, 1, sh(c, 0.75)); r(x + w - 2, y - h / 2, 1, 1, '#ffd166'); r(x - 1, y - 1, w + 2, 1, '#cfcabc'); }
 

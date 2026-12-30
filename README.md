@@ -222,7 +222,6 @@ Notes:
 - **Car parts** (`parts`, `places` in `rt-story.js`): 48 parts, six for each of eight places, fitted together unless two share a `g` (tyres, ride height, big roof loads, body colour). `META.fit` lists what is on the car, `META.parts` what is owned.
   `e` holds the effects; `mod('fuel')` adds up what is fitted. A new kind of effect needs a `mod()` call where it acts. How a part looks on the car is in `jazz()` in `rt-art.js`.
 - **Boot** (`ITEM`, `LUG`): 8 spaces (more with a roof box). Keep `size` at 1 or 2 so the grid always packs.
-- Text drawn in the picture uses `assets/fonts/rt-pixel-*.woff2`, cut down from [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) (OFL, licence alongside) to the characters in use.
-  A new Chinese character on a sign needs the font cut again, or it falls back to the system font.
+- Words in the picture (`TX`, `TXo`) are not pixels: `rt-art.js` puts them on `.rt-ink`, a layer as sharp as the screen, and notes which pixel shows which word, so things drawn later still cover them.
 - `ojbk` in the site terminal (`~`) on this page switches unlimited money on and off (`META.cheat`, `purse()`); the real sum waits in `S.cash`, and best scores are not kept while it is on.
 - `?rtdebug` exposes `window.__rt` (`__rt.trouble('sheep')`, `__rt.ends('band')`).

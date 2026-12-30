@@ -6,6 +6,8 @@ window.RTArt = function (cv) {
   'use strict';
   var W = 320, H = 150, FH = 240, GY = 108, RY = 117;
   var out = cv.getContext('2d'), frame = out.createImageData(W, FH), D = frame.data;
+  // words are not pixels: they go on a finer layer of their own (see `ink`). M remembers which word, if any, shows in each pixel
+  var M = new Uint16Array(W * FH), WORDS = [], mute = 0;
   var E = { now: 0, hour: 12, night: false, weather: 'sun', wet: 0, tint: [1, 1, 1], shade: false, scroll: 0, sky: null };
   var BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return (v + 0.5) / 16; });
   function bay(x, y) { return BAY[(y & 3) * 4 + (x & 3)]; }
@@ -29,7 +31,7 @@ window.RTArt = function (cv) {
   function put(x, y, r, g, b, a) {
     if (x < 0 || y < 0 || x >= W || y >= FH) return;
     var i = (y * W + x) * 4;
-    if (a >= 1) { D[i] = r; D[i + 1] = g; D[i + 2] = b; } else { D[i] += (r - D[i]) * a; D[i + 1] += (g - D[i + 1]) * a; D[i + 2] += (b - D[i + 2]) * a; }
+    if (a >= 1) { D[i] = r; D[i + 1] = g; D[i + 2] = b; M[i >> 2] = 0; } else { if (a >= 0.5) M[i >> 2] = 0; D[i] += (r - D[i]) * a; D[i + 1] += (g - D[i + 1]) * a; D[i + 2] += (b - D[i + 2]) * a; }
   }
   var g = {
     fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, globalAlpha: 1, font: '8px sans-serif', textAlign: 'left', textBaseline: 'middle',
@@ -66,7 +68,7 @@ window.RTArt = function (cv) {
     strokeRect: function (x, y, w, h) { this.beginPath(); this.moveTo(x, y); this.lineTo(x + w - 1, y); this.lineTo(x + w - 1, y + h - 1); this.lineTo(x, y + h - 1); this.closePath(); this.stroke(); },
     createLinearGradient: function (x0, y0, x1, y1) { return { y0: y0, y1: y1, s: [], addColorStop: function (p, c) { this.s.push([p, col(c)]); } }; },
     fillText: function (s, x, y) { text(s, x, y, this.fillStyle); },
-    strokeText: function (s, x, y) { var c = this.strokeStyle; for (var i = -1; i < 2; i++) for (var j = -1; j < 2; j++) if (i || j) text(s, x + i, y + j, c, true); },
+    strokeText: function () { rim = this.strokeStyle; },
     drawImage: function (im, x, y, w, h) { var b = bitmap(im, Math.round(w), Math.round(h)); if (b) stamp(b, x, y); }
   };
   function gradAt(f, x, y) { var t = clamp((y - f.y0) / (f.y1 - f.y0), 0, 1), n = 9, q = Math.floor(t * n + bay(x, y)) / n, a = f.s[0], b = f.s[f.s.length - 1]; return mix(a[1], b[1], clamp(q, 0, 1)); }
@@ -75,6 +77,8 @@ window.RTArt = function (cv) {
   // one plain colour over a rectangle, the quick way: most of every picture goes through here
   function flat(x0, y0, x1, y1, r, g0, b, a) {
     var k = 1 - a; r *= a; g0 *= a; b *= a;
+    if (a < 1 && x1 - x0 >= W - 20 && y1 - y0 > 90) WORDS.forEach(function (o) { if (o.y >= y0 && o.y < y1) o.a *= k; }); // the picture fading out takes the words with it
+    else if (a >= 0.5 && x1 > x0) for (var z = y0; z < y1; z++) M.fill(0, z * W + x0, z * W + x1);
     for (var y = y0; y < y1; y++) { var i = (y * W + x0) * 4, e = (y * W + x1) * 4; if (a >= 1) for (; i < e; i += 4) { D[i] = r; D[i + 1] = g0; D[i + 2] = b; } else for (; i < e; i += 4) { D[i] = D[i] * k + r; D[i + 1] = D[i + 1] * k + g0; D[i + 2] = D[i + 2] * k + b; } }
   }
   function block(x0, y0, x1, y1, f, al) {
@@ -104,22 +108,59 @@ window.RTArt = function (cv) {
 
   // ---- words and pictures
   var tc = document.createElement('canvas'), tx = tc.getContext('2d', { willReadFrequently: true }), TB = {}, IB = {}, nTB = 0;
+  var FONT = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+  function sizeOf(px) { return px <= 8 ? 8 : px <= 11 ? 10 : 12; }
   function textBits(s, px) {
-    var f = px <= 8 ? 8 : px <= 11 ? 10 : 12, key = f + s; if (TB[key]) return TB[key];
+    var f = sizeOf(px), key = f + s; if (TB[key]) return TB[key];
     if (nTB++ > 500) { TB = {}; nTB = 0; }
-    var font = f + 'px RTPix' + f + ', system-ui, sans-serif'; tx.font = font;
-    var w = Math.max(1, Math.ceil(tx.measureText(s).width) + 2), h = f + 6; tc.width = w; tc.height = h;
-    tx.font = font; tx.textBaseline = 'alphabetic'; tx.fillStyle = '#fff'; tx.fillText(s, 1, f + 1);
-    var d = tx.getImageData(0, 0, w, h).data, on = [];
-    for (var i = 0; i < w * h; i++) if (d[i * 4 + 3] > 110) { var r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2]; on.push([i % w, i / w | 0, r + gg + b < 690 ? [r, gg, b] : null]); }
-    var ys = on.map(function (o) { return o[1]; }), t = Math.min.apply(0, ys.concat(99)), m = Math.max.apply(0, ys.concat(0));
-    return (TB[key] = { w: w, on: on, cy: /[\u4e00-\u9fff]/.test(s) || t > m ? f / 2 + 3 : (t + m + 1) / 2 });
+    tx.font = '700 ' + f * 8 + 'px ' + FONT; tx.textBaseline = 'alphabetic'; tx.textAlign = 'left';
+    var q = tx.measureText(s), up = q.actualBoundingBoxAscent / 8, dn = q.actualBoundingBoxDescent / 8; if (!(up + dn > 0)) { up = f * 0.75; dn = 0; }
+    return (TB[key] = { f: f, w: Math.max(1, Math.ceil(q.width / 8) + 2), up: up, dn: dn, h: Math.ceil(up + dn) });
   }
-  function text(s, x, y, c, flat) {
-    var b = textBits(String(s), parseFloat(/(\d+(\.\d+)?)px/.exec(g.font)[1])), p = g.X(x, y), k = col(c), a = (k[3] == null ? 1 : k[3]) * g.globalAlpha;
-    var x0 = Math.round(p[0] - (g.textAlign === 'center' ? b.w / 2 : g.textAlign === 'right' ? b.w : 0)), y0 = Math.round(p[1] - b.cy);
-    b.on.forEach(function (o) { var q = o[2] && !flat ? o[2] : k; put(x0 + o[0], y0 + o[1], q[0], q[1], q[2], a); });
+  var rim = null; // the outline colour asked for by strokeText, used by the fillText that follows it
+  function text(s, x, y, c) {
+    s = String(s); var b = textBits(s, parseFloat(/(\d+(\.\d+)?)px/.exec(g.font)[1])), p = g.X(x, y), k = col(c), e = rim ? 1 : 0, o = rim; rim = null;
+    if (mute || !s) return b.w;
+    var x0 = Math.round(p[0] - (g.textAlign === 'center' ? b.w / 2 : g.textAlign === 'right' ? b.w : 0)) - e, y0 = Math.round(p[1] - b.h / 2) - e;
+    word({ s: s, b: b, x: x0, y: y0, w: b.w + 2 * e, h: b.h + 2 * e, e: e, rim: o, c: 'rgb(' + [k[0], k[1], k[2]].map(function (v) { return Math.min(255, Math.round(v / 6) * 6); }) + ')', a: (k[3] == null ? 1 : k[3]) * g.globalAlpha, dx: 0, under: {} });
     return b.w;
+  }
+  // puts a word on the list and marks its pixels; `mask` (from a kept picture) says which of them were free
+  function word(o, mask) {
+    if (WORDS.length > 60000) return; WORDS.push(o); var id = WORDS.length;
+    for (var j = 0; j < o.h; j++) for (var i = 0; i < o.w; i++) { var X = o.x + i, Y = o.y + j; if (X < 0 || Y < 0 || X >= W || Y >= FH || (mask && !mask[j * o.w + i])) continue; var q = Y * W + X; if (M[q]) o.under[M[q]] = 1; M[q] = id; }
+  }
+  function shows(o, id, i, j) { var X = o.x + i, Y = o.y + j; if (X < 0 || Y < 0 || X >= W || Y >= FH) return false; var q = M[Y * W + X]; return q === id || (q > id && !!WORDS[q - 1].under[id]); }
+  // the layer itself: as sharp as the screen
+  var ink = document.createElement('canvas'), ix = ink.getContext('2d'), IK = 0, WSP = {}, nWS = 0, sig = '';
+  ink.className = 'rt-ink'; ink.setAttribute('aria-hidden', 'true'); cv.parentNode.insertBefore(ink, cv.nextSibling);
+  function fitInk() { var k = clamp(Math.ceil(cv.clientWidth * (window.devicePixelRatio || 1) / W * 4) / 4 || 3, 1, 6); if (k !== IK) { IK = k; ink.width = W * k; ink.height = FH * k; WSP = {}; nWS = 0; sig = ''; } }
+  fitInk(); window.addEventListener('resize', fitInk); if (window.ResizeObserver) new ResizeObserver(fitInk).observe(cv);
+  function inked(o) {
+    var key = o.b.f + o.c + (o.rim || '') + o.s; if (WSP[key]) return WSP[key];
+    if (nWS++ > 260) { WSP = {}; nWS = 1; }
+    var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = Math.ceil(o.w * IK); c.height = Math.ceil(o.h * IK);
+    x.scale(IK, IK); x.font = '700 ' + o.b.f + 'px ' + FONT; x.textBaseline = 'alphabetic'; x.textAlign = 'center'; x.lineJoin = 'round';
+    var bx = o.w / 2, by = o.e + (o.b.h - o.b.up - o.b.dn) / 2 + o.b.up;
+    if (o.rim) { x.strokeStyle = o.rim; x.lineWidth = 2; x.strokeText(o.s, bx, by); }
+    x.fillStyle = o.c; x.fillText(o.s, bx, by);
+    return (WSP[key] = c);
+  }
+  function paintInk() {
+    var todo = [], now = IK + '';
+    WORDS.forEach(function (o, n) {
+      if (o.a < 0.03) return; var rows = [], full = true, r = '';
+      for (var j = 0; j < o.h; j++) for (var i = 0, s = -1; i <= o.w; i++) { var on = i < o.w && shows(o, n + 1, i, j); if (!on && i < o.w) full = false; if (on && s < 0) s = i; else if (!on && s >= 0) { rows.push([s, j, i - s]); r += s + ',' + j + ',' + i + ';'; s = -1; } }
+      if (!rows.length) return; todo.push([o, full ? null : rows]); now += '|' + [o.s, o.c, o.b.f, o.x + o.dx, o.y, o.a.toFixed(2), full ? '' : r].join('/');
+    });
+    if (now === sig) return; sig = now;
+    ix.clearRect(0, 0, ink.width, ink.height);
+    todo.forEach(function (q) {
+      var o = q[0], c = inked(o), k = IK, x = (o.x + o.dx) * k, y = o.y * k; ix.globalAlpha = Math.min(1, o.a);
+      if (!q[1]) { ix.drawImage(c, x, y); return; }
+      ix.save(); ix.beginPath(); q[1].forEach(function (s) { ix.rect(x + s[0] * k, y + s[1] * k, s[2] * k, k); }); ix.clip(); ix.drawImage(c, x, y); ix.restore();
+    });
+    ix.globalAlpha = 1;
   }
   function wide(s, px) { return textBits(String(s), px).w; }
   function bitmap(im, w, h) {
@@ -286,7 +327,7 @@ window.RTArt = function (cv) {
   function tintPal(S, haze) { return S.pal.map(function (h, i) { if (!i || !h) return null; var l = S.lit[i]; if (l) return E.night || E.tint[1] < 0.7 ? col(l[1]) : cc(l[0]); var c = cc(h.slice(0, 7)); return haze && E.sky ? mix(c, E.sky[2], haze) : c; }); }
   function blit(S, off, y0, a, b, haze) {
     var p = tintPal(S, haze), w = S.w; off = Math.floor(off); a = Math.max(0, Math.round(a)); b = Math.min(W, Math.round(b));
-    for (var y = 0; y < S.h; y++) { var Y = y + y0; if (Y < 0 || Y >= H) continue; var row = y * w; for (var x = a; x < b; x++) { var c = p[S.d[row + (((x + off) % w) + w) % w]]; if (c && (M1 > 1 || (bay(x, Y) >= M0 && bay(x, Y) < M1))) { var i = (Y * W + x) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; } } }
+    for (var y = 0; y < S.h; y++) { var Y = y + y0; if (Y < 0 || Y >= H) continue; var row = y * w; for (var x = a; x < b; x++) { var c = p[S.d[row + (((x + off) % w) + w) % w]]; if (c && (M1 > 1 || (bay(x, Y) >= M0 && bay(x, Y) < M1))) { var i = (Y * W + x) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; M[i >> 2] = 0; } } }
   }
   var M0 = 0, M1 = 2; // which part of the dither pattern is being painted
   // the next region slides in from the right, each layer at its own speed
@@ -439,18 +480,20 @@ window.RTArt = function (cv) {
   function keep(key, draw, dx) {
     var k = KEPT[key], i;
     if (!k) {
-      var real = D, a = g.globalAlpha, m = new Uint8ClampedArray(D.length); for (i = 0; i < m.length; i += 4) { m[i] = 255; m[i + 1] = 0; m[i + 2] = 253; }
-      g.globalAlpha = 1; D = m; try { draw(); } finally { D = real; g.globalAlpha = a; }
+      var real = D, a = g.globalAlpha, m = new Uint8ClampedArray(D.length), M0 = M, W0 = WORDS; M = new Uint16Array(W * FH); WORDS = []; for (i = 0; i < m.length; i += 4) { m[i] = 255; m[i + 1] = 0; m[i + 2] = 253; }
+      g.globalAlpha = 1; D = m; var ws = [];
+      try { draw(); WORDS.forEach(function (o, n) { var f = new Uint8Array(o.w * o.h), any = 0; for (var y = 0; y < o.h; y++) for (var x = 0; x < o.w; x++) if (shows(o, n + 1, x, y)) f[y * o.w + x] = any = 1; if (any) ws.push([o, f]); }); } finally { D = real; g.globalAlpha = a; M = M0; WORDS = W0; }
       var at = []; for (i = 0; i < m.length; i += 4) if (m[i] !== 255 || m[i + 1] !== 0 || m[i + 2] !== 253) at.push(i);
       var px = new Uint8Array(at.length * 3); for (i = 0; i < at.length; i++) { px[i * 3] = m[at[i]]; px[i * 3 + 1] = m[at[i] + 1]; px[i * 3 + 2] = m[at[i] + 2]; }
-      k = KEPT[key] = { at: new Uint32Array(at), px: px }; KEYS.push(key); if (KEYS.length > 40) delete KEPT[KEYS.shift()];
+      k = KEPT[key] = { at: new Uint32Array(at), px: px, ws: ws }; KEYS.push(key); if (KEYS.length > 40) delete KEPT[KEYS.shift()];
     }
     var q = k.px; dx = Math.round(dx || 0);
-    for (i = 0; i < k.at.length; i++) { var j = k.at[i]; if (dx) { var X = (j >> 2) % W + dx; if (X < 0 || X >= W) continue; j += dx * 4; } D[j] = q[i * 3]; D[j + 1] = q[i * 3 + 1]; D[j + 2] = q[i * 3 + 2]; }
+    for (i = 0; i < k.at.length; i++) { var j = k.at[i]; if (dx) { var X = (j >> 2) % W + dx; if (X < 0 || X >= W) continue; j += dx * 4; } D[j] = q[i * 3]; D[j + 1] = q[i * 3 + 1]; D[j + 2] = q[i * 3 + 2]; M[j >> 2] = 0; }
+    k.ws.forEach(function (w) { var o = {}; for (var n in w[0]) o[n] = w[0][n]; o.x += dx; o.under = {}; word(o, w[1]); });
   }
   // puts back what was there before, everywhere outside the shape
   function stencil(was, draw) {
-    var real = D, m = new Uint8ClampedArray(D.length), a = g.globalAlpha; g.globalAlpha = 1; D = m; draw(); D = real; g.globalAlpha = a;
+    var real = D, m = new Uint8ClampedArray(D.length), a = g.globalAlpha, M0 = M; g.globalAlpha = 1; D = m; M = new Uint16Array(W * FH); mute++; draw(); mute--; M = M0; D = real; g.globalAlpha = a;
     for (var i = 0; i < m.length; i += 4) if (!m[i]) { D[i] = was[i]; D[i + 1] = was[i + 1]; D[i + 2] = was[i + 2]; }
   }
   // corners of a shape, rounded off by up to r
@@ -679,8 +722,7 @@ window.RTArt = function (cv) {
     var n = Math.round(Math.sin(E.now / (o.speed > 0.1 ? 150 : 600)) * (o.speed > 0.1 ? 2 : 1)), jx = 287; R(jx - 1, y - 3, 3, 4, c('#8a8f9c')); R(jx - 5 + n, y - 14, 11, 7, '#ff9f1c'); R(jx - 3 + n, y - 16, 7, 2, '#ff9f1c'); R(jx - 3 + n, y - 15, 3, 1, '#ffd38a'); R(jx - 3 + n, y - 11, 1, 2, '#15131c'); R(jx + 3 + n, y - 11, 1, 2, '#15131c'); for (i = 0; i < 4; i++) R(jx - 4 + i * 3 + n, y - 7, 1, 3 + (i % 2) + (Math.sin(E.now / 200 + i) > 0 ? 1 : 0), '#ffd23f');
   }
   function indoors() { E.tint = [1, 1, 1]; E.night = false; E.wet = 0; E.sun = null; }
-  function shake(dx) { if (!dx) return; var c = new Uint8ClampedArray(D); for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var i = (y * W + x) * 4, j = (y * W + clamp(x + dx, 0, W - 1)) * 4; D[i] = c[j]; D[i + 1] = c[j + 1]; D[i + 2] = c[j + 2]; } }
-  function flush() { for (var i = 3; i < D.length; i += 4) D[i] = 255; out.putImageData(frame, 0, 0); g.m = [1, 0, 0, 1, 0, 0]; g.st = []; g.globalAlpha = 1; }
-  if (document.fonts && document.fonts.load) Promise.all([8, 10, 12].map(function (n) { return document.fonts.load(n + 'px RTPix' + n, '斯Skye'); })).then(function () { TB = {}; }, function () {});
+  function shake(dx) { if (!dx) return; WORDS.forEach(function (o) { if (o.y < H) o.dx -= dx; }); var c = new Uint8ClampedArray(D); for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var i = (y * W + x) * 4, j = (y * W + clamp(x + dx, 0, W - 1)) * 4; D[i] = c[j]; D[i + 1] = c[j + 1]; D[i + 2] = c[j + 2]; } }
+  function flush() { for (var i = 3; i < D.length; i += 4) D[i] = 255; out.putImageData(frame, 0, 0); paintInk(); WORDS = []; M.fill(0); g.m = [1, 0, 0, 1, 0, 0]; g.st = []; g.globalAlpha = 1; }
   return { wide: wide, g: g, E: E, W: W, H: H, GY: GY, RY: RY, LOOK: LOOK, cc: cc, R: R, C: C, P: P, L: L, TX: TX, TXo: TXo, dots: dots, sky: sky, hills: hills, verge: verge, road: road, front: front, rain: rain, mist: mist, person: person, dog: dog, sheep: sheep, jazz: jazz, carAt: carAt, CARK: CARK, keep: keep, haze: haze, topAt: function (ride, u) { return topAt(CARS[ride], u); }, tall: tall, CARS: CARS, face: face, dash: dash, shake: shake, indoors: indoors, flush: flush, lightAt: lightAt, lerp: lerp };
 };

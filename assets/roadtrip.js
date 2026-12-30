@@ -885,10 +885,10 @@
     R(0, 200, W, 40, '#1d212e'); R(0, 200, W, 1, '#0c0e15'); R(0, 201, W, 1, '#3c4358'); ART.dots(0, 202, W, 38, '#262b3a', 0.35);
   }
   function hudFx() {
-    var ring = function (s) { return s.replace(/0/g, 'O'); }, nm = B(N[S.node]), to = curLeg && B(N[curLeg.to]), w = Math.max(30, ART.wide(to ? '→ ' + to : nm, 10) + 10);
-    R(4, 3, w, 14, '#0d2a18'); R(5, 4, w - 2, 12, '#1f6b3a'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(5.5, 4.5, w - 3, 11); TX(to ? '→ ' + to : nm, 4 + w / 2, 10, '#fff', 10);
+    var nm = B(N[S.node]), to = curLeg && B(N[curLeg.to]), w = Math.max(30, ART.wide(to ? '→ ' + to : nm, 10) + 14);
+    R(4, 2, w, 17, '#0d2a18'); R(5, 3, w - 2, 15, '#1f6b3a'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(5.5, 3.5, w - 3, 14); TX(to ? '→ ' + to : nm, 4 + w / 2, 10.5, '#fff', 10);
     if (S.over) return;
-    var s = ring(T('Day ', '第') + S.day + T(' ', '天 ') + clock(S.hour % 24)), inf = !!META.cheat, m = inf ? '£' : ring(money(S.money)), mw = ART.wide(m, 10) + (inf ? 9 : 0); if (inf) { R(W - 13, 6, 9, 7, '#1b1c21'); gly('inf', W - 12, 7, '#7dffb0'); } TXo(m, W - 5 - mw / 2 - (inf ? 4 : 0), 10, S.money < 15 ? '#ff8fab' : '#7dffb0', 10); TXo(s, W - 12 - mw - ART.wide(s, 10) / 2, 10, S.day >= LAST ? '#ffd166' : '#ffffff', 10);
+    var s = (T('Day ', '第') + S.day + T(' ', '天 ') + clock(S.hour % 24)), inf = !!META.cheat, m = inf ? '£' : money(S.money), mw = ART.wide(m, 10) + (inf ? 9 : 0); if (inf) { R(W - 13, 6, 9, 7, '#1b1c21'); gly('inf', W - 12, 7, '#7dffb0'); } TXo(m, W - 5 - mw / 2 - (inf ? 4 : 0), 10, S.money < 15 ? '#ff8fab' : '#7dffb0', 10); TXo(s, W - 12 - mw - ART.wide(s, 10) / 2, 10, S.day >= LAST ? '#ffd166' : '#ffffff', 10);
     if (curLeg) { var a = 100, b = 180; R(a, 145, b - a + 60, 2, '#0008'); R(a, 145, Math.round((b - a + 60) * curLeg.done), 2, '#ffd166'); R(a - 1 + Math.round((b - a + 60) * curLeg.done), 143, 3, 6, '#fff'); }
   }
   function paintParts() {
