@@ -2634,7 +2634,8 @@
             w === 'rain' ? ['Bristol rain, as usual.', '布里斯托又下雨了。'] : w === 'cloud' ? ['Grey sky. Classic UK.', '阴天，经典英国。'] : ['Sunny! Perfect for a photo walk.', '大晴天，适合扫街拍照！'];
     say(l[0], l[1]);
   }
-  function tellTime() { if (!busy()) fx('clock'); var s = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); say("It's " + s, '现在 ' + s); }
+  function tellTime() { if (!busy()) fx('clock'); var d = new Date(), s = d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }), h = d.getHours(), m = ('0' + d.getMinutes()).slice(-2);
+    var part = h < 5 ? '凌晨' : h < 9 ? '早上' : h < 12 ? '上午' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上'; say("It's " + s, '现在是' + part + ' ' + (h % 12 || 12) + ':' + m); }
   function airCheck() { if (!busy()) fx('air'); var l = S.clean >= 50 ? ['Air quality: good.', '空气质量：良好。'] : ['Why is the TVOC so high again?', 'TVOC咋又这么高']; say(l[0], l[1]); }
   function waterPlant() {
     var age = Math.floor((Date.now() - S.born) / DAY) + 1;
