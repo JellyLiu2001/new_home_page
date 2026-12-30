@@ -3822,8 +3822,10 @@
   }
   M.viva = function (back) {
     var self = function () { M.viva(back); }, d = vivaDays();
+    // from 95% he stops studying on his own: the last stretch is the player's, so say so instead of a countdown that never moves
+    var last = S.phd >= 95 ? '<b>' + L('The last stretch is up to you: he will not finish alone. Study at the computer in the evening; 100% starts the viva.', '最后一段得靠你了：他自己不会冲线。晚上去电脑前学习，到 100% 就开始答辩。') + '</b>' : null;
     showMenu({ fn: self, back: back, icon: '⏳', en: 'Viva countdown', zh: '答辩倒计时', cols: 1,
-      info: ['<b style="font-size:1.4em">' + L(d ? '≈ ' + d + ' days to go' : 'Ready for the viva', d ? '还有约 ' + d + ' 天' : '可以答辩了') + '</b>', L('PhD ' + Math.floor(S.phd) + '% · at a normal pace. Research at night to get there. Reaching 100% starts the viva.', '博士进度 ' + Math.floor(S.phd) + '% · 按正常速度估算。晚上做科研推进度，到 100% 就答辩。')],
+      info: ['<b style="font-size:1.4em">' + L(d ? '≈ ' + d + ' days to go' : 'Ready for the viva', d ? '还有约 ' + d + ' 天' : '可以答辩了') + '</b>', L('PhD ' + Math.floor(S.phd) + '% · at a normal pace. Research at night to get there. Reaching 100% starts the viva.', '博士进度 ' + Math.floor(S.phd) + '% · 按正常速度估算。晚上做科研推进度，到 100% 就答辩。')].concat(last ? [last] : []),
       items: MILESTONES.map(function (m) { var ok = S.ms.includes(m[0]) || m[4](); return { icon: ok ? '✅' : m[1], en: m[2], zh: m[3], sub: ok ? ['Done', '已完成'] : ['Not yet', '还没'], on: ok, dim: !ok }; }) });
   };
   var viva = null;
