@@ -102,6 +102,17 @@
     c.sz = size * 1.3; return (emo[k] = c);
   };
   var op = '', setOp = function (o) { if (o !== op) { ctx.globalCompositeOperation = o; op = o; } };
+  // light beams for the party: long thin triangles that swing from the top and from the bottom
+  var discoFrom = 0, discoTo = 0, BEAMS = ['#ff7ac8', '#4cc9f0', '#ffd23f', '#3ddc97', '#b48cff', '#ff5964'];
+  var beams = function (now) {
+    var t = reduce ? 0 : now / 1000, len = Math.sqrt(W * W + H * H), a = Math.min(1, (now - discoFrom) / 400, (discoTo + 500 - now) / 500); if (a <= 0) return;
+    setOp('lighter');
+    for (var i = 0; i < 12; i++) {
+      var top = i < 6, y = top ? -30 : H + 30, dir = (top ? Math.PI / 2 : -Math.PI / 2) + Math.sin(t * (top ? 1.1 : 0.8) + i * 1.05) * 1.25, w = 0.055;
+      ctx.globalAlpha = a * (top ? 0.3 : 0.17) * (0.75 + 0.25 * Math.sin(t * 12.5 + i)); ctx.fillStyle = BEAMS[i % 6];
+      ctx.beginPath(); ctx.moveTo(W / 2, y); ctx.lineTo(W / 2 + Math.cos(dir - w) * len, y + Math.sin(dir - w) * len); ctx.lineTo(W / 2 + Math.cos(dir + w) * len, y + Math.sin(dir + w) * len); ctx.fill();
+    }
+  };
   var kick = function () { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
   var loop = function (now) {
     var dt = Math.min(3, (now - last) / 16.667); last = now;
@@ -109,6 +120,7 @@
     var i, p, k;
     op = ''; ctx.lineCap = 'round';
     var B = {};
+    if (discoTo > now - 500) beams(now);
     // rockets
     setOp('lighter');
     for (i = R.length - 1; i >= 0; i--) {
@@ -166,7 +178,7 @@
       ctx.beginPath(); for (var q = 0; q < sg.length; q += 4) { ctx.moveTo(sg[q], sg[q + 1]); ctx.lineTo(sg[q + 2], sg[q + 3]); } ctx.stroke();
     }
     ctx.globalAlpha = 1; setOp('source-over');
-    if (P.length || R.length) requestAnimationFrame(loop); else { running = false; ctx.clearRect(0, 0, W, H); }
+    if (P.length || R.length || discoTo > now - 500) requestAnimationFrame(loop); else { running = false; ctx.clearRect(0, 0, W, H); }
   };
 
   /* ------------------------------------------------------------------ sound (all synthesized) */
@@ -205,6 +217,10 @@
         notes.forEach(function (f, i) { var s = t + i * 0.09, last = i === notes.length - 1; tone(s, 'sawtooth', f, 0.09, 0.01, last ? 1.1 : 0.22); tone(s, 'square', f / 2, 0.04, 0.01, last ? 1.1 : 0.2); });
         var end = t + notes.length * 0.09; [523.25, 659.25, 783.99].forEach(function (f) { tone(end, 'triangle', f, 0.08, 0.02, 1.4); });
       },
+      birthday: function () {
+        if (!ok()) return; var t = AC.currentTime + 0.05, b = 0.34;
+        [[392, .75], [392, .25], [440, 1], [392, 1], [523.25, 1], [493.88, 2], [392, .75], [392, .25], [440, 1], [392, 1], [587.33, 1], [523.25, 2]].forEach(function (n) { tone(t, 'triangle', n[0], 0.2, 0.01, n[1] * b * 1.1); tone(t, 'square', n[0] * 2, 0.025, 0.01, n[1] * b * 0.8); t += n[1] * b; });
+      },
       beat: function (sec) {
         if (!ok()) return; var t = AC.currentTime + 0.05, step = 0.25, bass = [65.4, 65.4, 82.4, 98];
         for (var i = 0; i < Math.floor(sec / step); i++) {
@@ -227,16 +243,33 @@
 
   /* ------------------------------------------------------------------ words */
   var EX = { en: ['YES!!!', 'WOOHOO!', 'LET\'S GO!', 'NAILED IT!', 'BOOM!', 'HOORAY!', 'LEGEND!'], zh: ['太棒了！', '冲啊！', '牛！', '耶！！！', '干杯！', '绝了！', '好耶！'] };
+  // some reasons get their own words, their own rain and, for a birthday, their own tune
+  var THEMES = [
+    { r: /熬过来|got through/i, en: ['YOU DID IT!'], zh: ['熬过来了！'], e: ['🌈', '☀️', '💪', '✨'] },
+    { r: /生日|birthday/i, en: ['BIRTHDAY!'], zh: ['生日快乐！'], e: ['🎂', '🎁', '🎈', '🥳', '🧁'], tune: 1 },
+    { r: /新年|跨年|元旦|春节|new year/i, en: ['NEW YEAR!'], zh: ['新年快乐！'], e: ['🎆', '🧧', '🥂', '✨', '🏮'] },
+    { r: /工资|奖金|发钱|涨薪|payday|salary|bonus|paid/i, en: ['CHA-CHING!', 'RICH!'], zh: ['发财了！', '有钱了！'], e: ['💰', '💸', '🪙', '🤑', '💵'] },
+    { r: /论文|毕业|答辩|投稿|录用|paper|thesis|graduat|viva|accept/i, en: ['BRILLIANT!', 'GENIUS!'], zh: ['太牛了！', '搞定了！'], e: ['📄', '🎓', '📚', '✍️', '🏆'] },
+    { r: /bug|代码|修好|跑通|实验|code|fixed|works|experiment/i, en: ['IT WORKS!', 'FIXED!'], zh: ['跑通了！', '修好了！'], e: ['🐛', '✅', '💻', '🔧', '🚀'] },
+    { r: /周五|周末|放假|下班|friday|weekend|holiday/i, en: ['FREEDOM!', 'WEEKEND!'], zh: ['下班！', '自由了！'], e: ['🍻', '🍕', '🎮', '🛋️', '😎'] },
+    { r: /结婚|恋爱|脱单|纪念日|订婚|wedding|married|anniversary|engaged/i, en: ['SO SWEET!'], zh: ['好甜！', '百年好合！'], e: ['💖', '🌹', '💍', '🥂', '💐'] }
+  ];
+  var themeOf = function (why) { return THEMES.filter(function (q) { return why && q.r.test(why); })[0]; };
   var shout = $('.cel-shout'), shoutT = 0;
+  // the words go in the space above the button; with the button off the screen, in the middle
+  var place = function () { var r = go.getBoundingClientRect(), h = $('.nav').offsetHeight, ok = r.top > h + 170 && r.top < innerHeight; shout.style.top = ok ? h + 'px' : ''; shout.style.bottom = ok ? innerHeight - r.top + 26 + 'px' : ''; shout.classList.toggle('mid', !ok); root.classList.add('cel-saying'); };
   var showWords = function (why, power) {
-    var ex = pick(EX[zh() ? 'zh' : 'en']);
-    if (power >= 2.6) ex = zh() ? '超级庆祝！' : 'MEGA!!!';
+    var th = themeOf(why), ex = pick((th || EX)[zh() ? 'zh' : 'en']);
+    if (!th && power >= 2.6) ex = zh() ? '超级庆祝！' : 'MEGA!!!';
+    if (why.replace(/[!！\s]/g, '').toLowerCase() === ex.replace(/[!！\s]/g, '').toLowerCase()) why = '';
+    ex = ex.replace(/！/g, '!'); shout.style.setProperty('--n', Array.prototype.reduce.call(ex, function (n, ch) { return n + (/[\u3400-\u9fff]/.test(ch) ? 1.02 : ch === '!' ? 0.36 : 0.72); }, 0).toFixed(2));
     var exH = Array.prototype.map.call(Array.from ? Array.from(ex) : ex.split(''), function (ch, i) { return '<span style="animation-delay:' + (i * 55) + 'ms">' + (ch === ' ' ? '&nbsp;' : esc(ch)) + '</span>'; }).join('');
     var words = (why || '').split(/(\s+)/), whyH = words.map(function (w, i) { return '<span style="animation-delay:' + (350 + i * 70) + 'ms">' + esc(w) + '</span>'; }).join('');
-    shout.classList.remove('out');
+    shout.classList.remove('out'); place();
     shout.innerHTML = '<div class="s-wrap"><span class="s-ex">' + exH + '</span>' + (why ? '<span class="s-why">' + whyH + '</span>' : '') + '</div>';
-    clearTimeout(shoutT); shoutT = setTimeout(function () { shout.classList.add('out'); shoutT = setTimeout(function () { shout.innerHTML = ''; shout.classList.remove('out'); }, 650); }, 2600 + power * 400);
+    clearTimeout(shoutT); shoutT = setTimeout(function () { shout.classList.add('out'); root.classList.remove('cel-saying'); shoutT = setTimeout(function () { shout.innerHTML = ''; shout.classList.remove('out'); }, 650); }, 2600 + power * 400);
   };
+  var go = $('#cel-go');
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ------------------------------------------------------------------ the show */
@@ -252,7 +285,7 @@
   var later = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
   var partyOff = 0;
   var party = function (sec) {
-    root.classList.add('cel-party'); sfx.beat(sec); clearTimeout(partyOff);
+    root.classList.add('cel-party'); sfx.beat(sec); discoFrom = performance.now(); discoTo = discoFrom + sec * 1000; kick(); clearTimeout(partyOff);
     partyOff = setTimeout(function () { root.classList.remove('cel-party'); }, sec * 1000);
   };
   var fireworks = function (count, span) {
@@ -269,10 +302,12 @@
     var why = (opts.why != null ? opts.why : input.value).trim();
     jolt(4 + power * 4);
     showWords(why, power);
-    sfx.fanfare(power >= 2);
+    var th = themeOf(why), em = th && th.e;
+    if (th && th.tune) sfx.birthday(); else sfx.fanfare(power >= 2);
     var m = opts.mode || mode, p = power;
+    if (m === 'fireworks') { burst(W * 0.2, H * 0.34, pick(shapes), { size: 5 }); later(160, function () { burst(W * 0.8, H * 0.3, pick(shapes), { size: 5 }); }); } // something at once, while the rockets are still climbing
     if (m === 'fireworks' || m === 'all') { fireworks(Math.round((m === 'all' ? 5 : 8) * p), 1400 + p * 500); finale(1500 + p * 500, Math.round(3 + p * 2)); }
-    if (m === 'confetti' || m === 'all') { cannon(-1, 110 * p); cannon(1, 110 * p); later(700, function () { cannon(-1, 70 * p); cannon(1, 70 * p); }); rain(m === 'all' ? 20 * p : 40 * p); }
+    if (m === 'confetti' || m === 'all') { cannon(-1, 110 * p); cannon(1, 110 * p); later(700, function () { cannon(-1, 70 * p); cannon(1, 70 * p); }); rain(m === 'all' ? 20 * p : 40 * p, em); } else if (em) rain(16 * p, em);
     if (m === 'champagne' || (m === 'all' && p >= 2)) { champagne(); later(900, function () { cannon(-1, 60 * p, GOLD); cannon(1, 60 * p, GOLD); }); later(400, function () { burst(W / 2, H * 0.3, 'willow', { size: 6, big: true }); }); }
     if (m === 'party' || (m === 'all' && p >= 2.6)) { party(m === 'party' ? 7 : 5); fireworks(Math.round(6 * p), 5000); later(300, function () { cannon(-1, 90 * p); cannon(1, 90 * p); }); later(2500, function () { cannon(-1, 90); cannon(1, 90); }); rain(25, ['🪩', '🎶', '🕺', '💃', '✨', '🎉']); }
     if (!opts.replay) record(why, power);
@@ -289,13 +324,18 @@
     while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
     return n;
   };
-  var fmt = function (t) { var d = new Date(t), p = function (x) { return (x < 10 ? '0' : '') + x; }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  // "Today 14:05", "Yesterday 09:30", then the date
+  var fmt = function (t) {
+    var d = new Date(t), n = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }, day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); }, ago = Math.round((day(n) - day(d)) / 864e5), hm = ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    if (ago === 0) return T('Today', '今天') + hm; if (ago === 1) return T('Yesterday', '昨天') + hm;
+    return (d.getFullYear() === n.getFullYear() ? '' : d.getFullYear() + '.') + p(d.getMonth() + 1) + '.' + p(d.getDate()) + hm;
+  };
   var render = function (fresh) {
     var total = store.get('cel-total', log.length);
     nEl.textContent = total; stEl.textContent = streak(); bestEl.textContent = '×' + best.toFixed(1).replace(/\.0$/, '');
     if (!log.length) { list.innerHTML = '<li class="empty">' + T('Nothing yet. Press the button!', '还没有记录，快按按钮！') + '</li>'; clearBtn.hidden = true; return; }
     list.innerHTML = log.slice(0, 12).map(function (e, i) {
-      return '<li' + (fresh && i === 0 ? ' class="new"' : '') + '><time>' + fmt(e.t) + '</time><span class="why">' + esc(e.r || T('Just because', '没有理由，就是想庆祝')) + '</span>' + (e.p > 1.2 ? '<span class="pow">×' + e.p.toFixed(1) + '</span>' : '') + '</li>';
+      return '<li' + (fresh && i === 0 ? ' class="new"' : '') + '><time>' + fmt(e.t) + '</time><span class="why">' + esc(e.r || T('Just because', '没有理由，就是想庆祝')) + '</span>' + (e.p > 1.2 ? '<span class="pow">×' + e.p.toFixed(1) + '</span>' : '') + '<button type="button" class="com-ok" data-i="' + i + '">' + T('Again', '再放一次') + '</button></li>';
     }).join('');
     clearBtn.hidden = false;
   };
@@ -307,6 +347,7 @@
     [nEl, stEl].forEach(function (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
     if (total % 10 === 0) later(1800, function () { toast(T('Celebration number ' + total + '! Here is a bonus.', '第 ' + total + ' 次庆祝！送你一场加场烟花。')); finale(0, 7); rain(30, ['🏆', '👑', '✨', '🥇']); });
   };
+  list.addEventListener('click', function (ev) { var b = ev.target.closest('.com-ok'), q = b && log[+b.getAttribute('data-i')]; if (q) celebrate(q.p, { why: q.r || '', replay: true }); });
   clearBtn.addEventListener('click', function () {
     if (!confirm(T('Clear the whole diary?', '确定清空全部庆祝日记吗？'))) return;
     log = []; store.set('cel-log', log); store.set('cel-total', 0); best = 1; store.set('cel-best', 1); render();
@@ -314,6 +355,8 @@
 
   /* ------------------------------------------------------------------ controls */
   var input = $('#cel-why');
+  // around New Year the first idea is the obvious one
+  (function () { var d = new Date(), k = (d.getMonth() + 1) * 100 + d.getDate(); if (k < 1230 && k > 103) return; var b = document.createElement('button'), c = $('.cel-chips'); b.type = 'button'; b.setAttribute('data-en', 'Happy New Year!'); b.setAttribute('data-zh', '新年快乐！'); b.innerHTML = '<span lang="en">Happy New Year!</span><span lang="zh">新年快乐！</span>'; c.insertBefore(b, c.firstChild); })();
   var syncPh = function () { input.placeholder = input.getAttribute(zh() ? 'data-ph-zh' : 'data-ph-en'); render(); };
   new MutationObserver(syncPh).observe(root, { attributes: true, attributeFilter: ['data-lang'] });
   syncPh();
@@ -333,7 +376,7 @@
   paintSound();
 
   // the big button: tap, or hold to charge (up to x3)
-  var go = $('#cel-go'), meter = $('.cel-meter b'), hold = null;
+  var meter = $('.cel-meter b'), hold = null;
   var startHold = function () {
     if (hold) return; sfx.init();
     hold = { t0: performance.now(), p: 0, snd: sfx.charge(), raf: 0 };
