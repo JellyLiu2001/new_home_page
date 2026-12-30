@@ -1546,10 +1546,12 @@
 
   function needsAttention() { return S.sick || S.dishes >= 3 || S.hunger < 25 || S.mood < 25 || S.energy < 20 || S.clean < 25; }
 
+  var onScreen = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { onScreen = en[0].isIntersecting; }).observe(cv);
   function loop(now) {
     var dt = Math.min(now - (loop.prev || now), 100); loop.prev = now;
     stepMotion(now, dt);
-    if (now - lastFrame >= 32 || now < lastFrame) { lastFrame = now; draw(now); } // about 30 pictures a second
+    if (onScreen && (now - lastFrame >= 32 || now < lastFrame)) { lastFrame = now; draw(now); } // about 30 pictures a second, none while the screen is scrolled out of sight
     requestAnimationFrame(loop);
   }
 
