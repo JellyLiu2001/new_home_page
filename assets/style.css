@@ -2268,10 +2268,8 @@ html.mtab-in-back body > :not(.nav):not(.tabbar):not(script) { animation: mtFbL 
 html.m-app .nav-drop { display: none; }
 .nav:has(.nav-drop.open) { z-index: 9999; } /* above the season greeting */
 
-/* Pocket Jelly: on a tall desktop screen the handheld stays in view while the panel beside it scrolls */
-@media (min-width: 961px) and (min-height: 880px) { .pj-device { position: sticky; top: 100px; } }
 /* on phones the egg counter would sit on the D-pad */
-@media (max-width: 760px) { .page-pocket .egg-chip { display: none; } }
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) { .page-pocket .egg-chip { display: none; } }
 /* Pocket Jelly: the small stat row on the handheld, only when the stat panel is not beside it */
 .pj-glance { display: none; }
 @media (max-width: 960px) {
@@ -2285,3 +2283,21 @@ html.m-app .nav-drop { display: none; }
 }
 @keyframes pjGlanceLow { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .pj-glance-s.low u { animation: none; } }
+
+/* Pocket Jelly on a phone turned sideways: a wide handheld, D-pad left, screen in the middle, A/B right.
+   The header scrolls away here so the console can have the whole height. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .page-pocket .nav { position: relative; }
+  .page-pocket .pj-side { max-width: 620px; }
+  .page-pocket .pj-device {
+    width: 100%; max-width: none; display: grid; grid-template-columns: minmax(110px, 1fr) auto minmax(110px, 1fr); grid-template-areas: "dpad screen ab" "sys glance ab";
+    align-items: center; column-gap: 14px; padding: 10px 14px; border-radius: 30px;
+  }
+  .page-pocket .pj-top, .page-pocket .pj-speaker { display: none; }
+  .page-pocket .pj-screen-wrap { grid-area: screen; width: min(calc(100vw - 330px), calc((100svh - 72px) * 4 / 3)); } /* leaves room for the D-pad and A/B */
+  .page-pocket .pj-glance { grid-area: glance; margin: 8px 2px 0; }
+  .page-pocket .pj-controls { display: contents; }
+  .page-pocket .pj-dpad { grid-area: dpad; justify-self: center; }
+  .page-pocket .pj-ab { grid-area: ab; justify-self: center; }
+  .page-pocket .pj-sys { grid-area: sys; justify-self: center; align-self: end; }
+}
