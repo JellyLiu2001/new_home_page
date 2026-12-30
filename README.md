@@ -17,7 +17,7 @@ about.html            academic bio, press, supervisor feedback
 research.html         Research (PhD)
 experience.html       Timeline (+ links to the CV PDFs, Chinese CV and career notes)
 projects.html         All project write-ups (BEng, MSc, personal) + demo-day slides
-writing/career.html, writing/resume-cn.html, writing/demo-day.html
+writing/career.html, writing/demo-day.html
 
 Life (data-site="life")
 life.html             life home: intro, writing bento, friends, guestbook
