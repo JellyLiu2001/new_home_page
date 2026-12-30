@@ -3356,7 +3356,8 @@
       L('Kitchen: food and the sink. Study: research (only at night) and papers. Garage: road trips. Shop: spend your coins.', '厨房吃饭洗碗；书房做科研（只在晚上）和投稿；车库自驾游；商店花金币。'),
       L('He has a life of his own: he shops, calls friends, builds things in the workshop and keeps a diary. Check his phone (bedroom, or MENU) to see what he got up to.', '他有自己的生活：会网购、联系朋友、在工作间捣鼓电子项目，每天写日记。看看他的手机（卧室床头或「菜单」）就知道他都干了啥。'),
       L('Everything he buys has its own animation and its own use: gadgets go on the gadget shelf in the study, clothes have perks, car things are on the shelf in the garage.', '买到的每样东西都有自己的动画和用处：电子产品放在书房的收藏架，衣服各有加成，汽车用品在车库的架子上。'),
-      L('Keyboard: arrow keys, Z or Enter = A, X or Esc = B.', '键盘：方向键，Z 或回车 = A，X 或 Esc = B。')] });
+      L('Keyboard: arrow keys, Z or Enter = A, X or Esc = B. A game controller works too (Start = MENU, Select = MAP).', '键盘：方向键，Z 或回车 = A，X 或 Esc = B。也可以接手柄（Start = 菜单，Select = 地图）。'),
+      L('MENU also has Photo (save the screen), Sound (handheld blips, off by default) and Save code: he lives only in this browser, so copy the code to back him up or move him to another device.', '菜单里还有：拍照（保存当前画面）、音效（默认关）和存档码：他只住在这个浏览器里，复制存档码就能备份，或者换设备接着养。')] });
   };
   
   /* ---- the computer in the study, and his phone */
