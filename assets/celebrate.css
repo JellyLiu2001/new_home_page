@@ -1,6 +1,6 @@
 /* Celebrate page: one big button, a lot of noise */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.page-celebrate { background: #0b0614; }
+.page-celebrate { background: #0b0614; overflow-x: clip; }
 .page-celebrate .life-bg, .page-celebrate .jf-sea { display: none; }
 
 /* night sky behind everything */
@@ -42,9 +42,9 @@ html.cel-party .cel-sky i { animation: celStrobe .5s steps(2) infinite; }
 .cel-shout:has(.s-wrap)::before { opacity: 1; }
 .cel-shout .s-wrap { position: relative; display: grid; gap: 1vh; justify-items: center; }
 .cel-shout .s-ex, .cel-shout .s-why { display: block; line-height: 1; }
-  .cel-shout .s-ex { filter: drop-shadow(0 6px 0 #00000066); font: 900 clamp(64px, 17vw, 220px)/.9 var(--sans); letter-spacing: -.04em; }
-.cel-shout .s-why { font: 400 italic clamp(26px, 6.5vw, 72px)/1.1 var(--serif); color: #fff; text-shadow: 0 4px 30px #000c; max-width: 92vw; }
-.cel-shout .s-ex span { display: inline-block; background: linear-gradient(180deg, #fff 10%, #ffd23f 45%, #ff7ac8 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  .cel-shout .s-ex { filter: drop-shadow(0 6px 0 #00000066); font: 900 min(clamp(64px, min(17vw, 27vh), 220px), calc(88vw / var(--n, 4)))/1 var(--sans); letter-spacing: -.02em; }
+.cel-shout .s-why { font: 400 italic clamp(24px, min(6.5vw, 8vh), 64px)/1.15 var(--serif); color: #fff; text-shadow: 0 4px 30px #000c; max-width: 92vw; }
+.cel-shout .s-ex span { display: inline-block; padding: .1em 0 .16em; margin: -.1em 0 -.16em; background: linear-gradient(180deg, #fff 10%, #ffd23f 45%, #ff7ac8 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: celLetter .9s cubic-bezier(.2,1.6,.4,1) both; }
 .cel-shout .s-why span { display: inline-block; white-space: pre; animation: celWord .7s cubic-bezier(.2,1.3,.4,1) both; }
 .cel-shout.out { animation: celOut .6s ease-in forwards; }
@@ -56,26 +56,26 @@ html.cel-party .cel-sky i { animation: celStrobe .5s steps(2) infinite; }
 .cel-stage { position: relative; z-index: 1; }
 .cel-stage.shake { animation: celShake .5s cubic-bezier(.36,.07,.19,.97); }
 @keyframes celShake { 10%, 90% { transform: translate3d(calc(var(--k, 6px) * -.3), 0, 0); } 20%, 80% { transform: translate3d(calc(var(--k, 6px) * .6), calc(var(--k, 6px) * -.3), 0); } 30%, 50%, 70% { transform: translate3d(calc(var(--k, 6px) * -1), calc(var(--k, 6px) * .4), 0); } 40%, 60% { transform: translate3d(var(--k, 6px), 0, 0); } }
-.cel-hero { max-width: 760px; margin: 0 auto; padding: 104px 22px 40px; text-align: center; min-height: 92vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cel-hero { max-width: 780px; margin: 0 auto; padding: 18px 22px 26px; text-align: center; min-height: calc(100vh - 86px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .cel-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; font: 700 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: #ffd23f; }
-.cel-title { margin: 0; font: 400 clamp(38px, min(6vw, 8vh), 68px)/1.02 var(--serif); letter-spacing: -.02em; color: #fff;
+.cel-title { margin: 0; font: 400 clamp(34px, min(5.4vw, 7vh), 60px)/1.1 var(--serif); letter-spacing: -.02em; color: #fff;
   background: linear-gradient(90deg, #fff, #ffd23f, #ff7ac8, #4cc9f0, #fff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @keyframes celSheen { to { background-position: 300% 0; } }
-.cel-sub { margin: 12px auto 20px; max-width: 520px; color: #d9d2ea; font-size: 16px; line-height: 1.55; }
+.cel-sub { margin: 8px auto 16px; max-width: 520px; color: #d9d2ea; font-size: 16px; line-height: 1.55; }
 
 .cel-reason { display: block; width: min(100%, 520px); }
-.cel-reason input { width: 100%; box-sizing: border-box; padding: 16px 20px; border-radius: 18px; border: 2px solid #ffffff2a; background: #ffffff0d; color: #fff; text-align: center;
+.cel-reason input { width: 100%; box-sizing: border-box; padding: 14px 20px; border-radius: 18px; border: 2px solid #ffffff2a; background: #ffffff0d; color: #fff; text-align: center;
   font: 600 19px/1.2 var(--sans); outline: none; transition: border-color .2s, background .2s, box-shadow .2s; }
 .cel-reason input::placeholder { color: #ffffff70; }
 .cel-reason input:focus { border-color: #ffd23f; background: #ffffff14; box-shadow: 0 0 0 6px #ffd23f22; }
-.cel-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0 6px; max-width: 560px; }
+.cel-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; max-width: 700px; }
 .cel-chips button, .cel-modes button, .cel-tool { border: 1px solid #ffffff26; background: #ffffff0a; color: #e9e3f5; border-radius: 999px; padding: 8px 14px; font: 600 13.5px/1 var(--sans); cursor: pointer; transition: transform .15s, background .2s, border-color .2s, color .2s; }
 .cel-chips button:hover, .cel-modes button:hover, .cel-tool:hover { border-color: #ffd23f; color: #fff; }
 .cel-chips button:active, .cel-modes button:active, .cel-tool:active { transform: scale(.94); }
 
 /* THE button */
-.cel-btn-wrap { position: relative; margin: 30px 0 20px; display: grid; justify-items: center; gap: 14px; }
-.cel-go { --p: 0; position: relative; width: clamp(180px, min(52vw, 30vh), 250px); aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; cursor: pointer; background: none;
+.cel-btn-wrap { position: relative; margin: 36px 0 18px; display: grid; justify-items: center; gap: 14px; }
+.cel-go { --p: 0; position: relative; width: clamp(160px, min(50vw, 27vh), 250px); aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; cursor: pointer; background: none;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
   transform: scale(calc(1 + var(--p) * .12)); transition: transform .25s cubic-bezier(.2,1.6,.4,1); }
 .cel-ring { position: absolute; inset: -14px; border-radius: 50%;
@@ -102,7 +102,7 @@ html[data-lang="zh"] .cel-go-big { font-size: clamp(34px, 9vw, 44px); letter-spa
 .cel-tool .off { display: none; }
 .cel-tool[aria-pressed="false"] .on { display: none; }
 .cel-tool[aria-pressed="false"] .off { display: inline; }
-.cel-tip { margin: 18px 0 0; color: #a99fbf; font-size: 13px; }
+.cel-tip { margin: 14px 0 0; color: #a99fbf; font-size: 13px; }
 
 /* diary */
 .cel-log { max-width: 760px; margin: 0 auto; padding: 20px 22px 80px; }
@@ -129,8 +129,14 @@ html[data-lang="zh"] .cel-go-big { font-size: clamp(34px, 9vw, 44px); letter-spa
 .cel-toast.on { transform: translate(-50%, 0); opacity: 1; }
 
 @media (max-width: 600px) {
-  .cel-hero { padding-top: 96px; min-height: 0; }
-  .cel-sub { font-size: 15px; }
+  .cel-hero { padding: 14px 16px 22px; min-height: calc(100vh - 150px); min-height: calc(100svh - 150px); }
+  .cel-sub { font-size: 15px; margin: 6px auto 14px; }
+  html[data-lang="en"] .cel-title { font-size: min(34px, 8.1vw); }
+  .cel-switch { margin-bottom: 10px; } .cel-switch a { padding: 9px 18px; }
+  .cel-btn-wrap { margin: 32px 0 10px; }
+  /* one row of ideas that slides sideways, so the button stays on the screen */
+  .cel-chips { flex-wrap: nowrap; justify-content: flex-start; align-self: stretch; margin: 10px -16px 0; padding: 0 16px; max-width: none; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #0000, #000 16px calc(100% - 34px), #0000); mask: linear-gradient(90deg, #0000, #000 16px calc(100% - 34px), #0000); }
+  .cel-chips::-webkit-scrollbar { display: none; } .cel-chips button { flex: none; }
   .cel-chips button, .cel-modes button, .cel-tool { padding: 8px 12px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -139,7 +145,19 @@ html[data-lang="zh"] .cel-go-big { font-size: clamp(34px, 9vw, 44px); letter-spa
 }
 
 /* Celebrate / Comfort: the switch at the top of both pages */
-.cel-switch { display: inline-flex; gap: 4px; margin: 0 0 22px; padding: 4px; border-radius: 999px; border: 1px solid #ffffff22; background: #ffffff0d; }
+.cel-switch { display: inline-flex; gap: 4px; margin: 0 0 14px; padding: 4px; border-radius: 999px; border: 1px solid #ffffff22; background: #ffffff0d; }
 .cel-switch a { padding: 10px 20px; border-radius: 999px; color: #d9d2ea; font: 700 14px/1 var(--sans); text-decoration: none; }
 .cel-switch a:hover { color: #fff; }
 .cel-switch a[aria-current="page"] { background: #fff; color: #15131c; }
+
+/* while the big words are up, the rest of the page steps back so nothing shows through them */
+.cel-hero > * { transition: opacity .35s; }
+html.cel-saying .cel-hero > :not(.cel-btn-wrap):not(.com-btn-wrap) { opacity: 0; }
+.cel-shout::before { display: none; }
+.cel-shout.mid::before { display: block; }
+/* the greeting of the season stays out of the way of the switch */
+.page-celebrate .season-note { top: auto; bottom: calc(var(--tb, 0px) + 16px); width: max-content; max-width: 88vw; box-sizing: border-box; }
+.page-comfort .season-note { display: none; }
+@media (max-width: 760px) { .page-celebrate :is(.season-note, .egg-chip), .page-celebrate ~ .egg-chip { display: none; } }
+.com-ok { flex: none; border: 1px solid #ffffff30; border-radius: 999px; background: none; color: #ffd9b8; padding: 7px 12px; font: 600 12.5px/1 var(--sans); cursor: pointer; text-decoration: none; }
+.com-ok:hover { border-color: #ffc69a; color: #fff; }
