@@ -4171,6 +4171,8 @@
   function walkOn(dir) { if (!canWalk()) return false; sel = hov = null; goal = reach = null; walk = dir; hintUI(); return true; }
   root.querySelectorAll('[data-pad]').forEach(function (b) {
     var k = b.dataset.pad, dir = k === 'left' ? -1 : k === 'right' ? 1 : 0, t0 = 0, held = false;
+    // a tiny buzz under the thumb, like real buttons (phones that support it; touch only)
+    b.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} });
     if (dir) { // hold to keep walking, tap for a few steps
       b.addEventListener('pointerdown', function (e) { if (e.button) return; t0 = performance.now(); held = walkOn(dir); if (held) try { b.setPointerCapture(e.pointerId); } catch (x) {} });
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, function () { if (walk === dir) walk = 0; }); });
