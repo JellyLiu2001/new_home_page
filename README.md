@@ -216,7 +216,7 @@ Notes:
   `place()` is a stop (roadside or high street), `paintFight()` road trouble, `show()` turns any other scene (`btn()` choices) into a note plus icons. `px()` turns an emoji into a pixel icon.
   Choices in `TWICE` explain themselves on the first tap and happen on the second. Map, boot and travel book unfold in `.rt-sheet`.
 - The trip is saved in `localStorage` as `road-to-skye-v1` (`upgrade()` fills in fields older saves lack). Garage parts and found endings outlive a trip: `road-to-skye-meta`.
-- **Road trouble** (`TR`, `RULE`): a row of icons (`KIND`). A move (`moves()`) clears the tapped icon and its neighbours to the right (`reach()`); `bites()` says how many bite when the turn ends.
+- **Road trouble** (`TR`, `RULE`): a row of icons (`KIND`). A move (`moves()`) clears the tapped icon and its neighbours to the right (`reach()`); `bites()` says how many bite; `mark()` picks them when the turn begins, so clearing a red one really avoids it.
   A new trouble needs a `TR` entry, a `RULE` line and a drawing in `DRAW.ev`.
 - **Wildflowers** (`wild` in `roadtrip.js`): one to three go by on each drive; `.rt-wild` is a real button that moves with the flower. `S.fl` counts the kinds of this trip (eight on Skye in time: ending `bloom`), `S.stems` is the jar, `META.fl` the travel book.
   `bloom()` says how much grows beside the road: flowers picked, bunches given, people dropped off, friends made.
