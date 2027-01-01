@@ -564,6 +564,7 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .rt-cap { position: absolute; z-index: 2; left: 3%; right: 3%; top: calc(20 * var(--u)); max-height: calc(82 * var(--u)); overflow: auto; padding: calc(4 * var(--u)) calc(7 * var(--u)); background: #fffdf6f2; border: 2px solid #1b1c21; box-shadow: 3px 3px 0 #0006; font: 500 clamp(12.5px, calc(7.4 * var(--u)), 19px)/1.45 var(--sans); cursor: pointer; }
 .rt-cap[hidden] { display: none; } .rt-cap.min { max-height: calc(12 * var(--u)); width: calc(24 * var(--u)); overflow: hidden; color: transparent; }
 .rt-cap.min::after { content: "…"; position: absolute; inset: 0; color: #1b1c21; text-align: center; }
+.rt-cap.more:not(.min)::after { content: "▾"; position: sticky; float: right; bottom: calc(-4 * var(--u)); padding: 0 6px; background: #ffc85a; color: #1b1c21; font-weight: 700; pointer-events: none; }
 .rt-cap b { font-weight: 700; } .rt-cap i { font-style: normal; color: #8a4a08; } .rt-cap small { color: #6a6455; font-size: .85em; }
 .rt-say { position: absolute; z-index: 3; left: clamp(4px, var(--at, 3%), 45%); bottom: calc(37.5% + 8px); max-width: 56%; padding: 5px 10px; background: #fffdf6; font: 600 clamp(12.5px, calc(7 * var(--u)), 18px)/1.4 var(--sans); border: 2px solid #1b1c21; box-shadow: 3px 3px 0 #0006; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .rt-say.on { opacity: 1; }
@@ -597,7 +598,7 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .rt-tabs { display: flex; gap: 3px; padding: 5px 48px 0 5px; }
 .rt-tabs button { position: relative; flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; border: 2px solid #1b1c21; background: #e5dcc4; color: #1b1c21; font-size: 13px; } .rt-tabs button[aria-pressed="true"] { background: #ffc85a; }
 .rt-tabs .px { width: 24px; height: 24px; } .rt-tabs small { font-size: 11px; } .rt-tabs button.rt-again { background: #c9e4c0; }
-.rt-sheet[data-tab="cards"] .rt-cards, .rt-sheet[data-tab="fl"] .rt-fl, .rt-sheet[data-tab="ends"] .rt-ends, .rt-sheet[data-tab="parts"] .rt-parts, .rt-sheet[data-tab="log"] .rt-log, .rt-sheet[data-tab="help"] .rt-help { display: block; }
+.rt-sheet[data-tab="cards"] .rt-cards, .rt-sheet[data-tab="ends"] .rt-ends, .rt-sheet[data-tab="parts"] .rt-parts, .rt-sheet[data-tab="log"] .rt-log, .rt-sheet[data-tab="help"] .rt-help { display: block; }
 .rt-sheet[data-tab="cards"] .rt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px; align-content: start; }
 .rt-cards figure { margin: 0; } .rt-cards img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; display: block; pointer-events: none; image-rendering: pixelated; border: 2px solid #1b1c21; } .rt-cards .mu img { object-fit: contain; image-rendering: auto; background: #e5dcc4; }
 .rt-cards figcaption { font-size: 11.5px; color: #4a4538; line-height: 1.3; } .rt-cards p { grid-column: 1 / -1; margin: 0; font-size: 14px; color: #4a4538; }
@@ -610,9 +611,14 @@ a.game-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 0 
 .rt .muted { color: #6a6455; }
 @media (max-width: 620px) {
   .page-road #road { padding-left: 0; padding-right: 0; } .page-road #road > .section-head { padding: 0 16px; }
-  .rt-stage { border-width: 3px 0; border-radius: 0; box-shadow: none; } .rt-tabs button > span { display: none; } .rt-tabs small { position: absolute; right: 2px; bottom: 1px; font-size: 10px; line-height: 1.2; background: #fffdf6cc; } .rt-tabs .px { margin-bottom: 8px; } .rt-album { grid-template-columns: 1fr 1fr; }
+  .rt-stage { border-width: 3px 0; border-radius: 0; box-shadow: none; } .rt-album { grid-template-columns: 1fr 1fr; }
   body:has(#road-trip) :is(.jf-pet, .egg-chip, .season-layer) { display: none; } body:has(#road-trip) .season-note { top: auto; bottom: 100px; }
 }
+/* by the width of the game, not of the window: a phone on its side has a small game in a wide window */
+@container (max-width: 940px) { .rt-tabs button { font-size: 11px; gap: 2px; padding: 0 2px; } .rt-tabs small { position: absolute; right: 2px; bottom: 1px; font-size: 10px; line-height: 1.2; background: #fffdf6cc; } .rt-tabs button:has(small) :is(.px, span) { margin-bottom: 8px; } }
+@container (max-width: 700px) { .rt-tabs button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@container (max-width: 400px) { .rt-cap { font-size: 12px; line-height: 1.35; } .rt-h.part.car > .px { width: calc(14 * var(--u)); height: calc(14 * var(--u)); } .rt-h.part.car { padding-top: calc(3 * var(--u)); } .rt-h.part.car > b { font-size: 9px; } .rt-h.part.car > small { bottom: calc(4 * var(--u)); font-size: 9px; } }
+@container (min-width: 760px) { .rt-fl p { font-size: clamp(12.5px, calc(4.6 * var(--u)), 16.5px); } .rt-fl b, .rt-fl .rt-fl-now { font-size: clamp(13px, calc(5 * var(--u)), 18px); } .rt-sheet[data-tab="fl"] .rt-fl { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } .rt-item small { font-size: clamp(11px, calc(5 * var(--u)), 18px); } }
 @media (prefers-reduced-motion: reduce) { .rt-h, .rt-h > .px, .rt-map .pin.go circle { animation: none !important; } .rt-say { transition: none; } }
 
 
